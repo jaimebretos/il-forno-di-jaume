@@ -5,7 +5,7 @@ pages_build_output_dir = "public"
 # Variables públicas (puedes sobrescribirlas en el panel de Cloudflare Pages > Settings > Environment variables)
 [vars]
 WHATSAPP_PHONE = "34711295901"          # CAMBIA ESTO por tu teléfono con prefijo de país sin '+' (ej: 34612345678)
-SITE_URL = "https://ilfornodijaume.com" # Tu dominio definitivo
+SITE_URL = "https://fornodijaume.com" # Tu dominio definitivo
 
 # Base de datos Cloudflare D1
 # Ejecuta: npx wrangler d1 create il-forno-db
