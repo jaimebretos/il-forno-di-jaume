@@ -8,15 +8,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/config.js"></script>
+  <script src="/menu-config.js"></script>
   <style>
     * { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
     body { background: #F5F5F7; color: #1D1D1F; }
     .card { background: #fff; border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
     input, select, textarea { font-size: 16px; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; }
-    }
+    @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -26,13 +24,11 @@
     <div class="card p-8 w-full max-w-sm text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#1D1D1F] text-white font-bold text-lg flex items-center justify-center mx-auto mb-4">🥔</div>
       <h1 class="text-xl font-bold">Panel de Control</h1>
-      <p class="text-xs text-[#6E6E73] mt-1 mb-6">Il Forno di Jaume · Acceso restringido</p>
+      <p class="text-xs text-[#6E6E73] mt-1 mb-6">Il Forno di Jaume · Obrador</p>
       <form onsubmit="handleAdminLogin(event)" class="space-y-3">
         <input id="admin-secret-input" type="password" required placeholder="Clave maestra (ADMIN_SECRET)"
                class="w-full px-4 py-3 rounded-xl bg-[#F5F5F7] outline-none focus:ring-2 focus:ring-[#1D1D1F]" />
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold hover:bg-black">
-          Entrar al horno
-        </button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">Entrar al horno</button>
       </form>
       <p id="auth-error" class="text-xs text-red-600 mt-3 hidden"></p>
     </div>
@@ -44,7 +40,7 @@
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <span class="w-8 h-8 rounded-full bg-[#1D1D1F] text-white text-xs font-bold flex items-center justify-center">IF</span>
-          <span class="font-semibold text-sm sm:text-base">Control Il Forno</span>
+          <span class="font-semibold text-sm sm:text-base">Control Obrador · Il Forno</span>
         </div>
         <div class="flex items-center gap-2">
           <a href="/" target="_blank" class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#F5F5F7]">Ver Web ↗</a>
@@ -57,36 +53,59 @@
       <!-- Tabs -->
       <div class="no-print flex gap-1.5 bg-black/5 p-1 rounded-full overflow-x-auto">
         <button id="tab-btn-orders" onclick="switchTab('orders')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap">
-          🍕 Pedidos
+          🍕 Pedidos por franja
+        </button>
+        <button id="tab-btn-prep" onclick="switchTab('prep')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
+          🥣 Ingredientes a preparar
         </button>
         <button id="tab-btn-tokens" onclick="switchTab('tokens')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
           🎟️ Códigos y QR
         </button>
         <button id="tab-btn-dates" onclick="switchTab('dates')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
-          📅 Fechas y Cupos
+          📅 Fechas y Capacidad
         </button>
       </div>
 
-      <!-- TAB 1: ORDERS (Default tab when Jaume clicks from email) -->
+      <!-- TAB 1: ORDERS GROUPED BY DATE & SLOT -->
       <section id="tab-orders" class="space-y-4">
-        <div class="card p-5 sm:p-6">
-          <div class="flex items-center justify-between mb-4">
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 class="text-base font-bold">Pedidos y Validación</h2>
-              <p class="text-xs text-[#6E6E73]">Al pulsar Validar se confirma el pedido y se avisa al cliente por WhatsApp.</p>
+              <h2 class="text-base font-bold">Pedidos por franja horaria</h2>
+              <p class="text-xs text-[#6E6E73]">Estados: Pendiente → Validado (envía WhatsApp) → Entregado</p>
             </div>
-            <button onclick="loadOrders()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F5F5F7]">↻ Actualizar</button>
+            <div class="flex items-center gap-2">
+              <select id="filter-order-date" onchange="renderOrdersBySlot()" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
+                <option value="all">Todas las fechas</option>
+              </select>
+              <button onclick="loadOrders()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F5F5F7]">↻ Actualizar</button>
+            </div>
           </div>
-          <div id="orders-list" class="space-y-3"></div>
+          <div id="orders-grouped-list" class="space-y-5"></div>
         </div>
       </section>
 
-      <!-- TAB 2: TOKENS & QR -->
+      <!-- TAB 2: INGREDIENTS PREP LIST -->
+      <section id="tab-prep" class="hidden space-y-4">
+        <div class="card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold">Total de ingredientes a preparar</h2>
+              <p class="text-xs text-[#6E6E73]">Agrupado por masas, bases, pre-horno y post-horno (pedidos no cancelados)</p>
+            </div>
+            <select id="filter-prep-date" onchange="renderPrepSummary()" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
+              <option value="all">Todas las fechas activas</option>
+            </select>
+          </div>
+          <div id="prep-summary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TOKENS & QR -->
       <section id="tab-tokens" class="hidden space-y-6">
-        <div class="no-print card p-5 sm:p-6">
+        <div class="no-print card p-5">
           <h2 class="text-base font-bold mb-1">Generar invitaciones QR de un solo uso</h2>
-          <p class="text-xs text-[#6E6E73] mb-4">Cada QR abre la web con el código activado y se quema al reservar.</p>
-          <form onsubmit="generateTokens(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <form onsubmit="generateTokens(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-3">
             <div>
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cantidad de QR</label>
               <input id="tk-count" type="number" min="1" max="50" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
@@ -96,7 +115,7 @@
               <input id="tk-max" type="number" min="1" max="20" value="4" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta (opcional)</label>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta</label>
               <input id="tk-label" type="text" placeholder="Ej: Cena viernes" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div class="flex items-end">
@@ -105,7 +124,7 @@
           </form>
         </div>
 
-        <div id="qr-preview-box" class="hidden card p-5 sm:p-6">
+        <div id="qr-preview-box" class="hidden card p-5">
           <div class="no-print flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">QR Recién Generados</h3>
             <button onclick="window.print()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-white">🖨️ Imprimir</button>
@@ -113,7 +132,7 @@
           <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
         </div>
 
-        <div class="no-print card p-5 sm:p-6 overflow-x-auto">
+        <div class="no-print card p-5 overflow-x-auto">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Historial de Invitaciones</h3>
             <button onclick="loadTokens()" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
@@ -129,26 +148,31 @@
         </div>
       </section>
 
-      <!-- TAB 3: DATES -->
+      <!-- TAB 4: DATES & SLOT CAPACITY -->
       <section id="tab-dates" class="hidden space-y-6">
-        <div class="card p-5 sm:p-6">
-          <h2 class="text-base font-bold mb-1">Habilitar nueva fecha de horneado</h2>
-          <form onsubmit="saveDate(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-3">
+        <div class="card p-5">
+          <h2 class="text-base font-bold mb-1">Habilitar fecha y capacidad por franja</h2>
+          <p class="text-xs text-[#6E6E73] mb-3">La capacidad se calcula en número de pizzas por franja y total de masas al día.</p>
+          <form onsubmit="saveDate(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Fecha</label>
               <input id="dt-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cupo máx. pizzas</label>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Masas totales día</label>
               <input id="dt-max" type="number" min="1" value="14" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Pizzas máx. / franja</label>
+              <input id="dt-slot-cap" type="number" min="1" value="4" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cierre (horas antes)</label>
               <input id="dt-cutoff" type="number" min="0" value="48" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Franjas</label>
-              <input id="dt-slots" type="text" value="20:00 - 20:30, 20:30 - 21:00, 21:00 - 21:30" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Franjas (comas)</label>
+              <input id="dt-slots" type="text" value="20:00 - 20:30, 20:30 - 21:00, 21:00 - 21:30, 21:30 - 22:00" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div class="flex items-end">
               <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">Guardar</button>
@@ -156,7 +180,7 @@
           </form>
         </div>
 
-        <div class="card p-5 sm:p-6 overflow-x-auto">
+        <div class="card p-5 overflow-x-auto">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Fechas Configuradas</h3>
             <button onclick="loadDates()" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
@@ -164,7 +188,7 @@
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="border-b border-black/10 text-[#6E6E73]">
-                <th class="pb-2">Fecha</th><th class="pb-2">Reservadas / Cupo</th><th class="pb-2">Antelación</th><th class="pb-2">Estado</th><th class="pb-2 text-right">Acciones</th>
+                <th class="pb-2">Fecha</th><th class="pb-2">Masas reservadas / Cupo</th><th class="pb-2">Antelación</th><th class="pb-2">Estado</th><th class="pb-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody id="dates-tbody" class="divide-y divide-black/5"></tbody>
@@ -177,6 +201,7 @@
   <script>
     let ADMIN_KEY = sessionStorage.getItem("ifj_admin_secret") || "";
     let PUBLIC_SITE_URL = (window.IFJ_CONFIG && window.IFJ_CONFIG.SITE_URL) || window.location.origin;
+    let ALL_ORDERS = [];
 
     function apiHeaders() {
       return { "Content-Type": "application/json", "Authorization": `Bearer ${ADMIN_KEY}` };
@@ -200,141 +225,216 @@
       enterDashboard();
     }
 
-    function logoutAdmin() {
-      sessionStorage.removeItem("ifj_admin_secret");
-      location.reload();
-    }
+    function logoutAdmin() { sessionStorage.removeItem("ifj_admin_secret"); location.reload(); }
 
     function enterDashboard() {
       document.getElementById("auth-gate").classList.add("hidden");
       document.getElementById("admin-app").classList.remove("hidden");
-      loadOrders();
-      loadTokens();
-      loadDates();
+      loadOrders(); loadTokens(); loadDates();
     }
 
     function switchTab(tab) {
-      ["orders", "tokens", "dates"].forEach(t => {
+      ["orders", "prep", "tokens", "dates"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-btn-${t}`).className = t === tab
           ? "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap"
           : "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap";
       });
+      if (tab === "prep") renderPrepSummary();
     }
 
-    // ---- ORDERS ----
+    // ---- ORDERS GROUPED BY SLOT ----
     async function loadOrders() {
       const res = await fetch("/api/order", { headers: apiHeaders() });
       const data = await res.json();
       if (!data.ok) return;
+      ALL_ORDERS = data.orders || [];
 
-      const list = document.getElementById("orders-list");
-      if (!data.orders.length) {
-        list.innerHTML = `<p class="text-xs text-[#6E6E73]">Todavía no hay pedidos registrados.</p>`;
+      const uniqueDates = [...new Set(ALL_ORDERS.map(o => o.service_date))].sort();
+      ["filter-order-date", "filter-prep-date"].forEach(selId => {
+        const sel = document.getElementById(selId);
+        const cur = sel.value;
+        sel.innerHTML = `<option value="all">Todas las fechas</option>` +
+          uniqueDates.map(d => `<option value="${d}">${d}</option>`).join("");
+        if (uniqueDates.includes(cur)) sel.value = cur;
+      });
+
+      renderOrdersBySlot();
+      renderPrepSummary();
+    }
+
+    function renderOrdersBySlot() {
+      const dateFilter = document.getElementById("filter-order-date").value;
+      const filtered = dateFilter === "all" ? ALL_ORDERS : ALL_ORDERS.filter(o => o.service_date === dateFilter);
+      const container = document.getElementById("orders-grouped-list");
+
+      if (!filtered.length) {
+        container.innerHTML = `<p class="text-xs text-[#6E6E73]">No hay pedidos para mostrar.</p>`;
         return;
       }
 
-      list.innerHTML = data.orders.map(o => {
-        let items = [];
-        try { items = JSON.parse(o.items_json || "[]"); } catch {}
-        const statusMap = {
-          pending: { label: "Pendiente de validar", cls: "bg-amber-100 text-amber-800" },
-          validated: { label: "Validado ✅", cls: "bg-green-100 text-green-700" },
-          confirmed: { label: "Confirmado", cls: "bg-green-100 text-green-700" },
-          cancelled: { label: "Cancelado", cls: "bg-red-100 text-red-700" }
-        };
-        const st = statusMap[o.status] || { label: o.status, cls: "bg-gray-100 text-gray-700" };
+      // Agrupar por fecha + franja
+      const groups = {};
+      filtered.forEach(o => {
+        const key = `${o.service_date} · ${o.pickup_slot}`;
+        if (!groups[key]) groups[key] = { date: o.service_date, slot: o.pickup_slot, totalPizzas: 0, orders: [] };
+        groups[key].orders.push(o);
+        if (o.status !== "cancelled") groups[key].totalPizzas += Number(o.total_pizzas || 0);
+      });
 
-        return `
-          <div class="p-4 rounded-2xl bg-[#F5F5F7] flex flex-col gap-3">
-            <div class="space-y-1 text-xs">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono font-bold text-sm">${o.id}</span>
-                <span class="px-2.5 py-0.5 rounded-full ${st.cls} font-semibold">${st.label}</span>
-                <span class="text-[#6E6E73]">📅 ${o.service_date} · ⏰ ${o.pickup_slot}</span>
-              </div>
-              <div class="font-semibold">${o.user_name} · 📱 ${o.user_phone || "Sin teléfono"} · ${o.user_email}</div>
-              <ul class="list-disc pl-4 text-[#1D1D1F] space-y-0.5 pt-1">
-                ${items.map(it => `<li><strong>${it.name}</strong> — ${it.details}</li>`).join("")}
-              </ul>
-              ${o.customer_notes ? `<div class="text-orange-700 pt-1">📝 ${o.customer_notes}</div>` : ""}
-            </div>
+      const statusMap = {
+        pending: { label: "Pendiente", cls: "bg-amber-100 text-amber-800" },
+        validated: { label: "Validado ✅", cls: "bg-green-100 text-green-700" },
+        confirmed: { label: "Validado ✅", cls: "bg-green-100 text-green-700" },
+        delivered: { label: "Entregado 📦", cls: "bg-blue-100 text-blue-700" },
+        cancelled: { label: "Cancelado", cls: "bg-red-100 text-red-700" }
+      };
 
-            <div class="flex flex-wrap gap-2 pt-1">
-              ${o.status === "pending" ? `
-                <button onclick="validateOrder('${o.id}')" class="text-xs font-bold px-4 py-2 rounded-full bg-[#25D366] text-white hover:bg-[#1ebe5d]">
-                  ✅ Validar y enviar WhatsApp al cliente
-                </button>
-              ` : ""}
-              ${o.status !== "cancelled" ? `
-                <button onclick="cancelOrder('${o.id}')" class="text-xs font-semibold px-3.5 py-2 rounded-full bg-red-100 text-red-700">
-                  Cancelar pedido
-                </button>
-              ` : ""}
-            </div>
+      container.innerHTML = Object.values(groups).map(g => `
+        <div class="rounded-2xl border border-black/10 overflow-hidden">
+          <div class="bg-[#1D1D1F] text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
+            <span>📅 ${g.date} · ⏰ ${g.slot}</span>
+            <span class="bg-white/20 px-2.5 py-0.5 rounded-full">${g.totalPizzas} pizzas activas</span>
           </div>
-        `;
-      }).join("");
+          <div class="p-3 space-y-3 bg-[#FAFAFC]">
+            ${g.orders.map(o => {
+              let items = [];
+              try { items = JSON.parse(o.items_json || "[]"); } catch {}
+              const st = statusMap[o.status] || { label: o.status, cls: "bg-gray-100 text-gray-700" };
+              return `
+                <div class="p-3.5 rounded-2xl bg-white border border-black/5 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono font-bold text-sm">${o.id}</span>
+                      <span class="px-2.5 py-0.5 rounded-full ${st.cls} font-semibold">${st.label}</span>
+                    </div>
+                    <span class="font-bold">${Number(o.total_price || 0).toFixed(2).replace(".", ",")} €</span>
+                  </div>
+                  <div class="font-semibold">${o.user_name} · 📱 ${o.user_phone || "Sin teléfono"} · ${o.user_email}</div>
+                  <ul class="list-disc pl-4 space-y-0.5">
+                    ${items.map(it => `<li><strong>${it.name}</strong> — ${it.details}</li>`).join("")}
+                  </ul>
+                  ${o.customer_notes ? `<div class="text-orange-700 bg-orange-50 px-2.5 py-1.5 rounded-lg">📝 ${o.customer_notes}</div>` : ""}
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    ${o.status === "pending" ? `<button onclick="orderAction('${o.id}','validate')" class="px-3.5 py-1.5 rounded-full bg-[#25D366] text-white font-bold">✅ Validar y WhatsApp</button>` : ""}
+                    ${(o.status === "validated" || o.status === "confirmed") ? `<button onclick="orderAction('${o.id}','deliver')" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white font-bold">📦 Marcar entregado</button>` : ""}
+                    ${o.status !== "cancelled" && o.status !== "delivered" ? `<button onclick="orderAction('${o.id}','cancel')" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 font-semibold">Cancelar</button>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
-    async function validateOrder(id) {
-      const res = await fetch("/api/order", {
-        method: "PATCH",
-        headers: apiHeaders(),
-        body: JSON.stringify({ id, action: "validate" })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) return alert(data.error || "Error validando pedido.");
+    // ---- INGREDIENTS PREP AGGREGATION ----
+    function renderPrepSummary() {
+      const dateFilter = document.getElementById("filter-prep-date").value;
+      const activeOrders = ALL_ORDERS.filter(o =>
+        o.status !== "cancelled" && (dateFilter === "all" || o.service_date === dateFilter)
+      );
 
-      loadOrders();
-      if (data.whatsapp_auto_sent) {
-        alert("✅ Pedido validado y WhatsApp automático enviado al cliente.");
-      } else if (data.customer_whatsapp_url) {
-        // Fallback 1-clic si Meta Cloud API aún no está activada
-        window.open(data.customer_whatsapp_url, "_blank");
+      const doughs = {};
+      const bases = {};
+      const preHorno = {};
+      const postHorno = {};
+      const ingCatalog = (window.IFJ_MENU && window.IFJ_MENU.INGREDIENTS) || [];
+      const baseCatalog = (window.IFJ_MENU && window.IFJ_MENU.BASES) || [];
+
+      const inc = (obj, k, n = 1) => { obj[k] = (obj[k] || 0) + n; };
+
+      activeOrders.forEach(o => {
+        let items = [];
+        try { items = JSON.parse(o.items_json || "[]"); } catch {}
+        items.forEach(it => {
+          // Si tiene estructura estructurada (Fase 3/4)
+          if (it.meta) {
+            inc(doughs, it.meta.dough === "nogluten" ? "Masa Sin Gluten" : "Masa Madre Con Gluten", 1);
+            const bObj = baseCatalog.find(b => b.id === it.meta.base);
+            inc(bases, bObj ? bObj.name : (it.meta.base || "Tomate"), 1);
+            if (it.meta.cheese > 0) inc(preHorno, "Mozzarella Fior di Latte", it.meta.cheese);
+            for (const [ingId, doses] of Object.entries(it.meta.toppings || {})) {
+              const ingObj = ingCatalog.find(i => i.id === ingId);
+              const label = ingObj ? ingObj.name : ingId;
+              if (ingObj && ingObj.momento === "post-horno") inc(postHorno, label, doses);
+              else inc(preHorno, label, doses);
+            }
+          } else {
+            // Compatibilidad con pedidos anteriores sin meta
+            inc(doughs, (it.details || "").includes("Sin Gluten") ? "Masa Sin Gluten" : "Masa Madre Con Gluten", 1);
+            inc(preHorno, `${it.name} (ver detalle)`, 1);
+          }
+        });
+      });
+
+      const renderCard = (title, map, badgeCls) => {
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        return `
+          <div class="p-4 rounded-2xl bg-[#F5F5F7]">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">${title}</h3>
+            ${entries.length ? `<ul class="space-y-1.5 text-xs">${entries.map(([k, v]) =>
+              `<li class="flex items-center justify-between bg-white px-3 py-2 rounded-xl">
+                <span class="font-semibold">${k}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${badgeCls}">${v} dosis</span>
+              </li>`).join("")}</ul>` : `<p class="text-xs text-[#6E6E73]">Nada pendiente.</p>`}
+          </div>
+        `;
+      };
+
+      document.getElementById("prep-summary-grid").innerHTML =
+        renderCard("1. Masas (bolas)", doughs, "bg-[#1D1D1F] text-white") +
+        renderCard("2. Bases", bases, "bg-red-100 text-red-700") +
+        renderCard("3. Ingredientes Pre-horno", preHorno, "bg-orange-100 text-orange-800") +
+        renderCard("4. Al salir del horno (Post-horno)", postHorno, "bg-green-100 text-green-800");
+    }
+
+    async function orderAction(id, action) {
+      let body = { id, action };
+      if (action === "cancel") {
+        if (!confirm("¿Cancelar este pedido y liberar el cupo?")) return;
+        body.reactivate_token = confirm("¿Reactivar también el código QR del cliente?");
+      }
+      const res = await fetch("/api/order", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return alert(data.error || "Error actualizando pedido.");
+      loadOrders(); loadDates(); loadTokens();
+      if (action === "validate") {
+        if (data.whatsapp_auto_sent) alert("✅ Pedido validado y WhatsApp automático enviado.");
+        else if (data.customer_whatsapp_url) window.open(data.customer_whatsapp_url, "_blank");
       }
     }
 
-    async function cancelOrder(id) {
-      if (!confirm("¿Cancelar este pedido y devolver el cupo de masa?")) return;
-      const reactivateToken = confirm("¿Quieres reactivar también el código QR del cliente?");
-      await fetch("/api/order", {
-        method: "PATCH",
-        headers: apiHeaders(),
-        body: JSON.stringify({ id, action: "cancel", reactivate_token: reactivateToken })
-      });
-      loadOrders(); loadDates(); loadTokens();
-    }
-
-    // ---- TOKENS & QR ----
+    // ---- TOKENS & DATES ----
     async function generateTokens(e) {
       e.preventDefault();
-      const count = parseInt(document.getElementById("tk-count").value, 10) || 1;
-      const maxPizzas = parseInt(document.getElementById("tk-max").value, 10) || 4;
-      const label = document.getElementById("tk-label").value.trim();
-      const res = await fetch("/api/tokens", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ count, max_pizzas_allowed: maxPizzas, label }) });
+      const res = await fetch("/api/tokens", {
+        method: "POST", headers: apiHeaders(),
+        body: JSON.stringify({
+          count: parseInt(document.getElementById("tk-count").value, 10) || 1,
+          max_pizzas_allowed: parseInt(document.getElementById("tk-max").value, 10) || 4,
+          label: document.getElementById("tk-label").value.trim()
+        })
+      });
       const data = await res.json();
-      if (!data.ok) return alert(data.error || "Error generando códigos.");
-      renderQRCards(data.created);
-      loadTokens();
+      if (!data.ok) return alert(data.error || "Error");
+      renderQRCards(data.created); loadTokens();
     }
 
     function renderQRCards(tokens) {
-      const box = document.getElementById("qr-preview-box");
+      document.getElementById("qr-preview-box").classList.remove("hidden");
       const grid = document.getElementById("qr-grid");
-      box.classList.remove("hidden");
       grid.innerHTML = "";
       tokens.forEach((t, idx) => {
         const inviteUrl = `${PUBLIC_SITE_URL.replace(/\/$/, "")}/?code=${encodeURIComponent(t.code)}`;
         const card = document.createElement("div");
         card.className = "p-4 rounded-2xl border border-black/10 bg-[#FAFAFC] flex flex-col items-center text-center";
         card.innerHTML = `
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#FF453A]">Il Forno di Jaume</div>
+          <div class="text-[11px] font-bold uppercase text-[#FF453A]">Il Forno di Jaume</div>
           <div class="text-xs font-semibold mb-2">${t.label || "Invitación Privada"}</div>
-          <div id="qr-canvas-${idx}" class="bg-white p-2.5 rounded-xl mb-2"></div>
+          <div id="qr-canvas-${idx}" class="bg-white p-2 rounded-xl mb-2"></div>
           <div class="font-mono text-xs font-bold">${t.code}</div>
-          <div class="text-[10px] text-[#6E6E73] mb-2">Máx. ${t.max_pizzas_allowed} pizzas</div>
-          <button onclick="copyText('${inviteUrl}')" class="no-print text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-black/10">Copiar enlace</button>
+          <button onclick="copyText('${inviteUrl}')" class="no-print mt-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-black/10">Copiar enlace</button>
         `;
         grid.appendChild(card);
         new QRCode(document.getElementById(`qr-canvas-${idx}`), { text: inviteUrl, width: 140, height: 140 });
@@ -351,12 +451,12 @@
           : t.status === "used" ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold">Usado</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Revocado</span>`;
         return `<tr>
-          <td class="py-2.5 font-mono font-bold">${t.code}</td>
-          <td class="py-2.5">${badge}</td>
-          <td class="py-2.5">${t.max_pizzas_allowed}</td>
-          <td class="py-2.5 text-[#6E6E73]">${t.label || ""} ${t.used_by_email ? `(${t.used_by_email})` : ""}</td>
-          <td class="py-2.5 text-right space-x-1 whitespace-nowrap">
-            <button onclick="renderQRCards([{code:'${t.code}', max_pizzas_allowed:${t.max_pizzas_allowed}, label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">QR</button>
+          <td class="py-2 font-mono font-bold">${t.code}</td>
+          <td class="py-2">${badge}</td>
+          <td class="py-2">${t.max_pizzas_allowed}</td>
+          <td class="py-2 text-[#6E6E73]">${t.label || ""} ${t.used_by_email ? `(${t.used_by_email})` : ""}</td>
+          <td class="py-2 text-right space-x-1 whitespace-nowrap">
+            <button onclick="renderQRCards([{code:'${t.code}',max_pizzas_allowed:${t.max_pizzas_allowed},label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">QR</button>
             <button onclick="copyText('${url}')" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Link</button>
             ${t.status === "active"
               ? `<button onclick="setTokenStatus('${t.code}','revoked')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600">Revocar</button>`
@@ -371,16 +471,20 @@
       loadTokens();
     }
 
-    // ---- DATES ----
     async function saveDate(e) {
       e.preventDefault();
-      const service_date = document.getElementById("dt-date").value;
-      const max_pizzas = parseInt(document.getElementById("dt-max").value, 10);
-      const cutoff_hours = parseInt(document.getElementById("dt-cutoff").value, 10);
-      const slots = document.getElementById("dt-slots").value.split(",").map(s => s.trim()).filter(Boolean);
-      const res = await fetch("/api/dates", { method: "POST", headers: apiHeaders(), body: JSON.stringify({ service_date, max_pizzas, cutoff_hours, slots }) });
+      const res = await fetch("/api/dates", {
+        method: "POST", headers: apiHeaders(),
+        body: JSON.stringify({
+          service_date: document.getElementById("dt-date").value,
+          max_pizzas: parseInt(document.getElementById("dt-max").value, 10),
+          pizzas_per_slot: parseInt(document.getElementById("dt-slot-cap").value, 10),
+          cutoff_hours: parseInt(document.getElementById("dt-cutoff").value, 10),
+          slots: document.getElementById("dt-slots").value.split(",").map(s => s.trim()).filter(Boolean)
+        })
+      });
       const data = await res.json();
-      if (!data.ok) return alert(data.error || "Error guardando fecha.");
+      if (!data.ok) return alert(data.error || "Error");
       loadDates();
     }
 
@@ -390,12 +494,12 @@
       if (!data.ok) return;
       document.getElementById("dates-tbody").innerHTML = data.dates.map(d => `
         <tr>
-          <td class="py-2.5 font-semibold">${d.service_date}</td>
-          <td class="py-2.5">${d.booked_pizzas} / ${d.max_pizzas}</td>
-          <td class="py-2.5">${d.cutoff_hours}h</td>
-          <td class="py-2.5">${d.is_open ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Abierta</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold">Cerrada</span>'}</td>
-          <td class="py-2.5 text-right space-x-1">
-            <button onclick="toggleDate(${d.id}, ${d.is_open ? 0 : 1})" class="px-2.5 py-1 rounded-lg bg-[#F5F5F7]">${d.is_open ? "Cerrar" : "Abrir"}</button>
+          <td class="py-2 font-semibold">${d.service_date}</td>
+          <td class="py-2">${d.booked_pizzas} / ${d.max_pizzas}</td>
+          <td class="py-2">${d.cutoff_hours}h</td>
+          <td class="py-2">${d.is_open ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Abierta</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold">Cerrada</span>'}</td>
+          <td class="py-2 text-right space-x-1">
+            <button onclick="toggleDate(${d.id},${d.is_open ? 0 : 1})" class="px-2.5 py-1 rounded-lg bg-[#F5F5F7]">${d.is_open ? "Cerrar" : "Abrir"}</button>
             ${d.booked_pizzas === 0 ? `<button onclick="deleteDate(${d.id})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600">Borrar</button>` : ""}
           </td>
         </tr>
@@ -406,13 +510,11 @@
       await fetch("/api/dates", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify({ id, is_open }) });
       loadDates();
     }
-
     async function deleteDate(id) {
-      if (!confirm("¿Eliminar esta fecha?")) return;
+      if (!confirm("¿Borrar fecha?")) return;
       await fetch(`/api/dates?id=${id}`, { method: "DELETE", headers: apiHeaders() });
       loadDates();
     }
-
     function copyText(txt) { navigator.clipboard.writeText(txt).then(() => alert("Enlace copiado.")); }
 
     if (ADMIN_KEY) {

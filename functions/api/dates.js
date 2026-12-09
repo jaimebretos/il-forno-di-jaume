@@ -1,7 +1,26 @@
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
-// GET /api/dates -> Público: fechas abiertas con cupo y dentro de antelación
-// GET /api/dates?all=1 (con Bearer ADMIN_SECRET) -> Admin: todas las fechas
+// Normaliza slots_json tanto si viene como ["20:00 - 20:30"] o como [{"label":"20:00 - 20:30","max_pizzas":4}]
+function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
+  let raw = [];
+  try { raw = JSON.parse(slotsJson || "[]"); } catch { raw = []; }
+  if (!Array.isArray(raw) || raw.length === 0) {
+    raw = ["20:00 - 20:30", "20:30 - 21:00", "21:00 - 21:30", "21:30 - 22:00"];
+  }
+  const defaultPerSlot = Math.max(2, Math.ceil((maxPizzasDay || 12) / raw.length));
+  return raw.map(item => {
+    if (typeof item === "string") {
+      return { label: item, max_pizzas: defaultPerSlot };
+    }
+    return {
+      label: String(item.label || item.slot || "").trim(),
+      max_pizzas: Math.max(1, parseInt(item.max_pizzas || defaultPerSlot, 10))
+    };
+  }).filter(s => s.label);
+}
+
+// GET /api/dates -> Público: fechas abiertas con detalle de pizzas restantes por día y por franja
+// GET /api/dates?all=1 (Admin) -> Todas las fechas
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const wantAll = url.searchParams.get("all") === "1";
@@ -17,33 +36,71 @@ export async function onRequestGet({ request, env }) {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const { results } = await env.DB.prepare(
+  const { results: dateRows } = await env.DB.prepare(
     "SELECT * FROM available_dates WHERE is_open = 1 AND service_date >= ? ORDER BY service_date ASC"
   ).bind(today).all();
 
-  const available = results
-    .map(d => {
-      const remaining = Math.max(0, d.max_pizzas - d.booked_pizzas);
-      let slots = [];
-      try { slots = JSON.parse(d.slots_json || "[]"); } catch { slots = []; }
-      return {
-        id: d.id,
-        service_date: d.service_date,
-        max_pizzas: d.max_pizzas,
-        booked_pizzas: d.booked_pizzas,
-        remaining_pizzas: remaining,
-        cutoff_hours: d.cutoff_hours,
-        slots,
-        bookable: remaining > 0 && isDateBookable(d.service_date, d.cutoff_hours),
-        notes: d.notes || ""
-      };
-    })
-    .filter(d => d.bookable);
+  // Calcular pizzas reservadas por (service_date, pickup_slot) en tiempo real
+  const { results: slotUsageRows } = await env.DB.prepare(
+    `SELECT service_date, pickup_slot, COALESCE(SUM(total_pizzas), 0) AS booked
+     FROM orders
+     WHERE status != 'cancelled' AND service_date >= ?
+     GROUP BY service_date, pickup_slot`
+  ).bind(today).all();
 
-  return json({ ok: true, dates: available });
+  const slotBookedMap = {};
+  for (const r of slotUsageRows) {
+    slotBookedMap[`${r.service_date}__${r.pickup_slot}`] = Number(r.booked || 0);
+  }
+
+  const dates = dateRows.map(d => {
+    const dailyRemaining = Math.max(0, d.max_pizzas - d.booked_pizzas);
+    const inCutoff = isDateBookable(d.service_date, d.cutoff_hours);
+    const slots = parseSlotsWithCapacity(d.slots_json, d.max_pizzas).map(s => {
+      const bookedInSlot = slotBookedMap[`${d.service_date}__${s.label}`] || 0;
+      // Lo que queda en la franja no puede superar las masas restantes del día
+      const remainingInSlot = Math.max(0, Math.min(s.max_pizzas - bookedInSlot, dailyRemaining));
+      return {
+        label: s.label,
+        max_pizzas: s.max_pizzas,
+        booked_pizzas: bookedInSlot,
+        remaining_pizzas: remainingInSlot,
+        is_full: remainingInSlot <= 0
+      };
+    });
+
+    const hasAvailableSlot = slots.some(s => !s.is_full);
+    const soldOut = dailyRemaining <= 0 || !hasAvailableSlot;
+
+    return {
+      id: d.id,
+      service_date: d.service_date,
+      max_pizzas: d.max_pizzas,
+      booked_pizzas: d.booked_pizzas,
+      remaining_pizzas: dailyRemaining,
+      cutoff_hours: d.cutoff_hours,
+      slots,
+      in_cutoff: inCutoff,
+      sold_out: soldOut,
+      bookable: inCutoff && !soldOut,
+      notes: d.notes || ""
+    };
+  }).filter(d => d.in_cutoff);
+
+  // Masas disponibles hoy (o próxima fecha disponible si hoy no hay servicio)
+  const todayEntry = dates.find(d => d.service_date === today);
+  const nextEntry = dates.find(d => !d.sold_out) || dates[0] || null;
+
+  return json({
+    ok: true,
+    today,
+    today_remaining: todayEntry ? todayEntry.remaining_pizzas : 0,
+    next_service: nextEntry ? { date: nextEntry.service_date, remaining: nextEntry.remaining_pizzas } : null,
+    dates
+  });
 }
 
-// POST /api/dates (Admin) -> Crear o actualizar una fecha disponible
+// POST /api/dates (Admin) -> Crear o actualizar fecha con cupo por franja
 export async function onRequestPost({ request, env }) {
   if (!isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
@@ -56,11 +113,17 @@ export async function onRequestPost({ request, env }) {
   const serviceDate = String(body.service_date).trim();
   const maxPizzas = Math.max(1, parseInt(body.max_pizzas || 15, 10));
   const cutoffHours = Math.max(0, parseInt(body.cutoff_hours ?? 48, 10));
+  const perSlotCap = Math.max(1, parseInt(body.pizzas_per_slot || 4, 10));
   const notes = String(body.notes || "").trim();
-  const slotsArr = Array.isArray(body.slots) && body.slots.length > 0
+
+  const rawSlots = Array.isArray(body.slots) && body.slots.length > 0
     ? body.slots
     : ["20:00 - 20:30", "20:30 - 21:00", "21:00 - 21:30", "21:30 - 22:00"];
-  const slotsJson = JSON.stringify(slotsArr);
+
+  const normalizedSlots = rawSlots.map(s => {
+    if (typeof s === "string") return { label: s.trim(), max_pizzas: perSlotCap };
+    return { label: String(s.label || "").trim(), max_pizzas: Math.max(1, parseInt(s.max_pizzas || perSlotCap, 10)) };
+  }).filter(s => s.label);
 
   try {
     await env.DB.prepare(
@@ -72,7 +135,7 @@ export async function onRequestPost({ request, env }) {
          slots_json = excluded.slots_json,
          notes = excluded.notes,
          is_open = 1`
-    ).bind(serviceDate, maxPizzas, cutoffHours, slotsJson, notes).run();
+    ).bind(serviceDate, maxPizzas, cutoffHours, JSON.stringify(normalizedSlots), notes).run();
 
     return json({ ok: true, service_date: serviceDate });
   } catch (err) {
@@ -80,46 +143,32 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
-// PATCH /api/dates (Admin) -> Abrir/cerrar fecha o ajustar cupo
 export async function onRequestPatch({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
-    return errorJson("No autorizado.", 401);
-  }
+  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const body = await request.json().catch(() => null);
-  if (!body || !body.id) {
-    return errorJson("Falta el ID de la fecha.");
-  }
+  if (!body || !body.id) return errorJson("Falta el ID de la fecha.");
 
   if (typeof body.is_open === "number" || typeof body.is_open === "boolean") {
-    const val = body.is_open ? 1 : 0;
     await env.DB.prepare("UPDATE available_dates SET is_open = ? WHERE id = ?")
-      .bind(val, body.id).run();
+      .bind(body.is_open ? 1 : 0, body.id).run();
   }
   if (body.max_pizzas !== undefined) {
-    const maxP = Math.max(1, parseInt(body.max_pizzas, 10));
     await env.DB.prepare("UPDATE available_dates SET max_pizzas = ? WHERE id = ?")
-      .bind(maxP, body.id).run();
+      .bind(Math.max(1, parseInt(body.max_pizzas, 10)), body.id).run();
   }
-
   return json({ ok: true });
 }
 
-// DELETE /api/dates?id=123 (Admin) -> Eliminar fecha sin pedidos
 export async function onRequestDelete({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
-    return errorJson("No autorizado.", 401);
-  }
-  const url = new URL(request.url);
-  const id = url.searchParams.get("id");
+  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  const id = new URL(request.url).searchParams.get("id");
   if (!id) return errorJson("Falta id.");
 
-  const row = await env.DB.prepare("SELECT booked_pizzas FROM available_dates WHERE id = ?")
-    .bind(id).first();
+  const row = await env.DB.prepare("SELECT booked_pizzas FROM available_dates WHERE id = ?").bind(id).first();
   if (!row) return errorJson("Fecha no encontrada.", 404);
   if (row.booked_pizzas > 0) {
     return errorJson("No puedes borrar una fecha con pedidos reservados. Ciérrala en su lugar.", 409);
   }
-
   await env.DB.prepare("DELETE FROM available_dates WHERE id = ?").bind(id).run();
   return json({ ok: true });
 }

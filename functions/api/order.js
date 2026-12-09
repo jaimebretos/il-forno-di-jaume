@@ -1,15 +1,22 @@
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
-// Helper: Enviar mensaje por WhatsApp Cloud API (Meta)
+function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
+  let raw = [];
+  try { raw = JSON.parse(slotsJson || "[]"); } catch { raw = []; }
+  if (!Array.isArray(raw) || raw.length === 0) raw = ["20:00 - 20:30", "20:30 - 21:00", "21:00 - 21:30"];
+  const defCap = Math.max(2, Math.ceil((maxPizzasDay || 12) / raw.length));
+  return raw.map(item => typeof item === "string"
+    ? { label: item, max_pizzas: defCap }
+    : { label: String(item.label || "").trim(), max_pizzas: Math.max(1, parseInt(item.max_pizzas || defCap, 10)) }
+  ).filter(s => s.label);
+}
+
 async function sendWhatsAppCloud(env, toPhone, { text, templateName, templateParams = [] }) {
   if (!env.WHATSAPP_CLOUD_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
     return { sent: false, reason: "Faltan WHATSAPP_CLOUD_TOKEN o WHATSAPP_PHONE_NUMBER_ID" };
   }
-
   const cleanPhone = String(toPhone || "").replace(/[^0-9]/g, "");
-  if (cleanPhone.length < 9) {
-    return { sent: false, reason: "Teléfono destinatario inválido" };
-  }
+  if (cleanPhone.length < 9) return { sent: false, reason: "Teléfono inválido" };
 
   const payload = templateName
     ? {
@@ -20,29 +27,18 @@ async function sendWhatsAppCloud(env, toPhone, { text, templateName, templatePar
           name: templateName,
           language: { code: "es" },
           components: templateParams.length
-            ? [{ type: "body", parameters: templateParams.map(val => ({ type: "text", text: String(val) })) }]
+            ? [{ type: "body", parameters: templateParams.map(v => ({ type: "text", text: String(v) })) }]
             : []
         }
       }
-    : {
-        messaging_product: "whatsapp",
-        to: cleanPhone,
-        type: "text",
-        text: { body: text }
-      };
+    : { messaging_product: "whatsapp", to: cleanPhone, type: "text", text: { body: text } };
 
   try {
-    const res = await fetch(
-      `https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.WHATSAPP_CLOUD_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      }
-    );
+    const res = await fetch(`https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${env.WHATSAPP_CLOUD_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
     const data = await res.json().catch(() => ({}));
     return { sent: res.ok, status: res.status, data };
   } catch (err) {
@@ -52,17 +48,14 @@ async function sendWhatsAppCloud(env, toPhone, { text, templateName, templatePar
 
 // GET /api/order (Admin) -> Listar todos los pedidos
 export async function onRequestGet({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
-    return errorJson("No autorizado.", 401);
-  }
+  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const { results } = await env.DB.prepare(
-    "SELECT * FROM orders ORDER BY created_at DESC LIMIT 200"
+    "SELECT * FROM orders ORDER BY service_date ASC, pickup_slot ASC, created_at DESC LIMIT 250"
   ).all();
-
   return json({ ok: true, orders: results });
 }
 
-// POST /api/order -> Permite invitado (sin correo) o usuario con cuenta. Guarda pedido 'pending' y avisa a Jaume por WhatsApp
+// POST /api/order -> Valida capacidad por franja y día, guarda 'pending' y avisa a Jaume por WhatsApp
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => null);
   if (!body) return errorJson("Cuerpo JSON inválido.");
@@ -88,28 +81,39 @@ export async function onRequestPost({ request, env }) {
   const totalPrice = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
 
   // 1. Validar token
-  const tokenRow = await env.DB.prepare(
-    "SELECT * FROM invite_tokens WHERE code = ?"
-  ).bind(code).first();
-
+  const tokenRow = await env.DB.prepare("SELECT * FROM invite_tokens WHERE code = ?").bind(code).first();
   if (!tokenRow) return errorJson("Código de invitación no encontrado.", 404);
   if (tokenRow.status !== "active") return errorJson("Este código ya fue usado o revocado.", 409);
   if (totalPizzas > tokenRow.max_pizzas_allowed) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
 
-  // 2. Validar fecha y cupo
-  const dateRow = await env.DB.prepare(
-    "SELECT * FROM available_dates WHERE service_date = ?"
-  ).bind(serviceDate).first();
-
+  // 2. Validar fecha, cupo diario y cupo de la franja horaria (por número de pizzas)
+  const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(serviceDate).first();
   if (!dateRow || dateRow.is_open !== 1) return errorJson("La fecha seleccionada ya no está disponible.", 409);
   if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
     return errorJson(`Esta fecha cerró pedidos (${dateRow.cutoff_hours}h de antelación).`, 409);
   }
   if (dateRow.booked_pizzas + totalPizzas > dateRow.max_pizzas) {
     const left = Math.max(0, dateRow.max_pizzas - dateRow.booked_pizzas);
-    return errorJson(`Solo quedan ${left} bolas de masa disponibles para esa fecha.`, 409);
+    return errorJson(`Solo quedan ${left} masas disponibles para esa fecha.`, 409);
+  }
+
+  const slots = parseSlotsWithCapacity(dateRow.slots_json, dateRow.max_pizzas);
+  const selectedSlotCfg = slots.find(s => s.label === pickupSlot);
+  if (!selectedSlotCfg) return errorJson("La franja horaria elegida no existe en esta fecha.", 400);
+
+  const slotBookedRow = await env.DB.prepare(
+    "SELECT COALESCE(SUM(total_pizzas), 0) AS booked FROM orders WHERE service_date = ? AND pickup_slot = ? AND status != 'cancelled'"
+  ).bind(serviceDate, pickupSlot).first();
+  const bookedInSlot = Number(slotBookedRow?.booked || 0);
+  const remainingInSlot = Math.max(0, selectedSlotCfg.max_pizzas - bookedInSlot);
+
+  if (totalPizzas > remainingInSlot) {
+    return errorJson(
+      `En la franja ${pickupSlot} solo caben ${remainingInSlot} pizzas más y tu pedido tiene ${totalPizzas}. Elige otra franja con más hueco.`,
+      409
+    );
   }
 
   // 3. Crear pedido y quemar token de forma atómica
@@ -118,8 +122,7 @@ export async function onRequestPost({ request, env }) {
   const nowIso = new Date().toISOString();
 
   const burnRes = await env.DB.prepare(
-    `UPDATE invite_tokens
-     SET status = 'used', used_at = ?, used_by_email = ?, order_id = ?
+    `UPDATE invite_tokens SET status = 'used', used_at = ?, used_by_email = ?, order_id = ?
      WHERE code = ? AND status = 'active'`
   ).bind(nowIso, userEmail, orderId, code).run();
 
@@ -128,8 +131,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const quotaRes = await env.DB.prepare(
-    `UPDATE available_dates
-     SET booked_pizzas = booked_pizzas + ?
+    `UPDATE available_dates SET booked_pizzas = booked_pizzas + ?
      WHERE service_date = ? AND is_open = 1 AND (booked_pizzas + ?) <= max_pizzas`
   ).bind(totalPizzas, serviceDate, totalPizzas).run();
 
@@ -150,7 +152,7 @@ export async function onRequestPost({ request, env }) {
     totalPizzas, totalPrice, customerNotes
   ).run();
 
-  // 4. Enviar WhatsApp automático al ADMINISTRADOR (Jaume)
+  // 4. WhatsApp automático a Jaume
   const adminPhone = env.ADMIN_WHATSAPP_PHONE || env.WHATSAPP_PHONE;
   const siteUrl = (env.SITE_URL || "https://fornodijaume.com").replace(/\/$/, "");
   const pizzasSummary = items.map((it, i) => `${i + 1}. ${it.name} (${it.details})`).join(" | ");
@@ -172,21 +174,27 @@ export async function onRequestPost({ request, env }) {
     templateParams: [orderId, userName, `${serviceDate} (${pickupSlot})`, pizzasSummary]
   });
 
+  const manageUrl = `${siteUrl}/?manage=${encodeURIComponent(orderId)}&token=${encodeURIComponent(code)}`;
+
   return json({
     ok: true,
     order_id: orderId,
+    token_code: code,
+    service_date: serviceDate,
+    pickup_slot: pickupSlot,
+    total_pizzas: totalPizzas,
+    total_price: totalPrice,
+    manage_url: manageUrl,
     admin_notified: waAdmin.sent
   });
 }
 
-// PATCH /api/order (Admin) -> 'validate' (marca OK + envía WhatsApp al CLIENTE) o 'cancel'
+// PATCH /api/order (Admin) -> 'validate' | 'deliver' | 'cancel'
 export async function onRequestPatch({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
-    return errorJson("No autorizado.", 401);
-  }
+  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const body = await request.json().catch(() => null);
-  if (!body || !body.id || !["validate", "cancel"].includes(body.action)) {
-    return errorJson("Indica id y action: 'validate' | 'cancel'.");
+  if (!body || !body.id || !["validate", "deliver", "cancel"].includes(body.action)) {
+    return errorJson("Indica id y action: 'validate' | 'deliver' | 'cancel'.");
   }
 
   const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(body.id).first();
@@ -227,14 +235,17 @@ export async function onRequestPatch({ request, env }) {
       ok: true,
       status: "validated",
       whatsapp_auto_sent: waCustomer.sent,
-      whatsapp_error: waCustomer.sent ? null : waCustomer.data || waCustomer.reason,
       customer_whatsapp_url: fallbackUrl
     });
   }
 
-  // action === 'cancel'
-  if (order.status === "cancelled") return errorJson("El pedido ya está cancelado.", 409);
+  if (body.action === "deliver") {
+    await env.DB.prepare("UPDATE orders SET status = 'delivered' WHERE id = ?").bind(body.id).run();
+    return json({ ok: true, status: "delivered" });
+  }
 
+  // cancel
+  if (order.status === "cancelled") return errorJson("El pedido ya está cancelado.", 409);
   await env.DB.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").bind(body.id).run();
   await env.DB.prepare(
     "UPDATE available_dates SET booked_pizzas = MAX(0, booked_pizzas - ?) WHERE service_date = ?"
@@ -245,6 +256,5 @@ export async function onRequestPatch({ request, env }) {
       "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
     ).bind(order.token_code).run();
   }
-
   return json({ ok: true, status: "cancelled" });
 }
