@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <circle cx="32" cy="32" r="24" fill="#FFF5E4" stroke="#231815" stroke-width="3.5"/>
+  <!-- Espiga de trigo -->
+  <path d="M32 16 V48" stroke="#C98A3E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M32 24 C26 22 24 18 24 18 C28 18 32 20 32 24 Z" fill="#E8B064" stroke="#231815" stroke-width="2"/>
+  <path d="M32 24 C38 22 40 18 40 18 C36 18 32 20 32 24 Z" fill="#E8B064" stroke="#231815" stroke-width="2"/>
+  <path d="M32 34 C26 32 24 28 24 28 C28 28 32 30 32 34 Z" fill="#E8B064" stroke="#231815" stroke-width="2"/>
+  <path d="M32 34 C38 32 40 28 40 28 C36 28 32 30 32 34 Z" fill="#E8B064" stroke="#231815" stroke-width="2"/>
+  <!-- Barra diagonal roja -->
+  <path d="M15 49 L49 15" stroke="#E6392E" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

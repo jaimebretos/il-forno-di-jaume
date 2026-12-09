@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <circle cx="52" cy="54" r="42" fill="#231815" opacity="0.12"/>
+  <circle cx="50" cy="50" r="42" fill="#E8B064" stroke="#231815" stroke-width="3.5"/>
+  <circle cx="50" cy="50" r="33" fill="#F7ECD5" stroke="#231815" stroke-width="2.5"/>
+  <!-- Mozzarella base -->
+  <circle cx="38" cy="38" r="10" fill="#FFF5E4"/>
+  <circle cx="62" cy="38" r="11" fill="#FFF5E4"/>
+  <circle cx="50" cy="54" r="12" fill="#FFF5E4"/>
+  <circle cx="36" cy="60" r="9" fill="#FFF5E4"/>
+  <circle cx="64" cy="60" r="10" fill="#FFF5E4"/>
+  
+  <polygon points="32,42 40,28 50,38 40,46" fill="#FFE394" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="54,44 62,30 72,40 62,48" fill="#FFE394" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="40,66 48,52 58,62 48,70" fill="#FFE394" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="40" cy="38" r="2" fill="#546E7A"/>
+  <circle cx="62" cy="40" r="2" fill="#546E7A"/>
+  <circle cx="48" cy="62" r="2" fill="#546E7A"/>
+
+</svg>

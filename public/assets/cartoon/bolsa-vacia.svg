@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 110" fill="none">
+  <!-- Tapa abierta -->
+  <path d="M24 54 L36 16 H104 L116 54 Z" fill="#F2D7B6" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Interior base caja -->
+  <path d="M16 54 H124 L112 88 H28 Z" fill="#FFF5E4" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Frente de la caja -->
+  <rect x="28" y="88" width="84" height="12" rx="3" fill="#E3BC8D" stroke="#231815" stroke-width="3.5"/>
+  <!-- Miguitas / marca circular tenue -->
+  <ellipse cx="70" cy="71" rx="24" ry="9" stroke="#C98A3E" stroke-width="2.5" stroke-dasharray="5 5"/>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 170" fill="none">
+  <!-- Fondo cálido suave -->
+  <rect x="4" y="4" width="312" height="162" rx="24" fill="#FFF5E4" stroke="#231815" stroke-width="3.5"/>
+  <!-- Suelo -->
+  <path d="M18 142 H302" stroke="#231815" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Horno de piedra a la izquierda -->
+  <path d="M26 142 V86 C26 48 64 30 98 30 C132 30 162 48 162 86 V142 Z" fill="#D96B43" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Ladrillos decorativos -->
+  <path d="M42 58 H60 M112 52 H132 M136 74 H152" stroke="#231815" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Boca del horno -->
+  <path d="M52 142 V94 C52 72 72 60 94 60 C116 60 136 72 136 94 V142 Z" fill="#3B231D" stroke="#231815" stroke-width="3.5"/>
+  <!-- Llamas cartoon dentro del horno -->
+  <path d="M68 128 C64 114 76 108 74 96 C84 102 88 112 86 128 Z" fill="#FF7A2F" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M84 128 C82 110 96 100 98 86 C108 98 114 110 108 128 Z" fill="#FFB703" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M104 128 C104 116 114 110 116 100 C124 108 126 118 120 128 Z" fill="#FF7A2F" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Repisa del horno -->
+  <rect x="40" y="132" width="110" height="10" rx="4" fill="#B55233" stroke="#231815" stroke-width="3"/>
+
+  <!-- Pala de madera con pizza saliendo -->
+  <path d="M98 114 L236 106" stroke="#A66B37" stroke-width="7" stroke-linecap="round"/>
+  <path d="M98 114 L236 106" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
+  <!-- Cabeza de la pala -->
+  <ellipse cx="144" cy="112" rx="34" ry="11" fill="#C68B53" stroke="#231815" stroke-width="3"/>
+  <!-- Pizza humeante sobre la pala -->
+  <ellipse cx="144" cy="108" rx="28" ry="9" fill="#E8B064" stroke="#231815" stroke-width="3"/>
+  <ellipse cx="144" cy="107" rx="21" ry="6" fill="#E6392E"/>
+  <circle cx="136" cy="106" r="3.5" fill="#FFE394"/>
+  <circle cx="150" cy="108" r="3.5" fill="#FFE394"/>
+  <circle cx="144" cy="104" r="2.5" fill="#2E8B57"/>
+  <!-- Vapor -->
+  <path d="M134 92 Q130 84 136 78 M148 90 Q144 82 150 76" stroke="#231815" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Pizzaiolo cartoon a la derecha -->
+  <!-- Cuerpo / Delantal -->
+  <path d="M214 142 V102 C214 90 226 84 242 84 C258 84 270 90 270 102 V142 Z" fill="#FFFFFF" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M226 98 H258 V142 H226 Z" fill="#E6392E" stroke="#231815" stroke-width="3"/>
+  <!-- Brazo sujetando la pala -->
+  <path d="M218 106 C204 106 196 108 188 109" stroke="#231815" stroke-width="12" stroke-linecap="round"/>
+  <path d="M218 106 C204 106 196 108 188 109" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="186" cy="109" r="7" fill="#F7C59F" stroke="#231815" stroke-width="3"/>
+  <circle cx="234" cy="107" r="7" fill="#F7C59F" stroke="#231815" stroke-width="3"/>
+
+  <!-- Cabeza -->
+  <circle cx="242" cy="64" r="20" fill="#F7C59F" stroke="#231815" stroke-width="3.5"/>
+  <!-- Ojos alegres -->
+  <circle cx="235" cy="61" r="2.5" fill="#231815"/>
+  <circle cx="249" cy="61" r="2.5" fill="#231815"/>
+  <!-- Mejillas -->
+  <circle cx="230" cy="67" r="3" fill="#E6392E" opacity="0.35"/>
+  <circle cx="254" cy="67" r="3" fill="#E6392E" opacity="0.35"/>
+  <!-- Bigote y sonrisa -->
+  <path d="M233 70 Q242 66 251 70" stroke="#231815" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M236 74 Q242 79 248 74" stroke="#231815" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Gorro de chef -->
+  <path d="M223 50 C216 38 225 24 236 28 C240 20 254 20 256 30 C267 28 272 40 262 50 Z" fill="#FFFFFF" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="223" y="45" width="38" height="8" rx="3" fill="#FFFFFF" stroke="#231815" stroke-width="3"/>
+</svg>

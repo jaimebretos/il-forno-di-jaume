@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <circle cx="52" cy="54" r="42" fill="#231815" opacity="0.12"/>
+  <circle cx="50" cy="50" r="42" fill="#E8B064" stroke="#231815" stroke-width="3.5"/>
+  <circle cx="50" cy="50" r="33" fill="#E6392E" stroke="#231815" stroke-width="2.5"/>
+  <!-- Mozzarella base -->
+  <circle cx="38" cy="38" r="10" fill="#FFF5E4"/>
+  <circle cx="62" cy="38" r="11" fill="#FFF5E4"/>
+  <circle cx="50" cy="54" r="12" fill="#FFF5E4"/>
+  <circle cx="36" cy="60" r="9" fill="#FFF5E4"/>
+  <circle cx="64" cy="60" r="10" fill="#FFF5E4"/>
+  
+  <circle cx="36" cy="36" r="7.5" fill="#C92A2A" stroke="#231815" stroke-width="2.5"/>
+  <circle cx="63" cy="37" r="7.5" fill="#C92A2A" stroke="#231815" stroke-width="2.5"/>
+  <circle cx="50" cy="51" r="7.5" fill="#C92A2A" stroke="#231815" stroke-width="2.5"/>
+  <circle cx="37" cy="63" r="7.5" fill="#C92A2A" stroke="#231815" stroke-width="2.5"/>
+  <circle cx="64" cy="62" r="7.5" fill="#C92A2A" stroke="#231815" stroke-width="2.5"/>
+  <path d="M44 31 Q50 26 56 31" stroke="#8E24AA" stroke-width="3" stroke-linecap="round"/>
+  <path d="M45 69 Q51 64 57 69" stroke="#8E24AA" stroke-width="3" stroke-linecap="round"/>
+
+</svg>

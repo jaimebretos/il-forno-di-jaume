@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <circle cx="56" cy="60" r="42" fill="#E8B064" stroke="#231815" stroke-width="4"/>
+  <circle cx="56" cy="60" r="32" fill="#E6392E" stroke="#231815" stroke-width="3"/>
+  <circle cx="44" cy="48" r="8" fill="#FFF5E4"/>
+  <circle cx="66" cy="50" r="9" fill="#FFF5E4"/>
+  <circle cx="52" cy="70" r="9" fill="#FFF5E4"/>
+  <path d="M40 60 C46 54 54 58 50 66 C44 68 38 64 40 60 Z" fill="#2E8B57" stroke="#231815" stroke-width="2.5"/>
+  <!-- Insignia Check Verde -->
+  <circle cx="88" cy="84" r="22" fill="#2E8B57" stroke="#231815" stroke-width="4"/>
+  <path d="M78 84 L85 91 L98 76" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

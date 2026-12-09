@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <ellipse cx="32" cy="40" rx="22" ry="15" fill="#E8B064" stroke="#231815" stroke-width="3.5"/>
+  <path d="M16 36 C18 24 46 24 48 36" fill="#FFF5E4" stroke="#231815" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24 34 Q32 28 40 34" stroke="#C98A3E" stroke-width="3" stroke-linecap="round"/>
+  <!-- Espiga simple -->
+  <path d="M46 14 L54 22 M50 12 L52 18 M44 18 L50 20" stroke="#FF7A2F" stroke-width="3" stroke-linecap="round"/>
+</svg>

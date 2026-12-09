@@ -179,6 +179,28 @@
     </div>
   </header>
 
+  <!-- Hero Cartoon -->
+  <section class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
+    <div class="apple-card p-3.5 sm:p-5 flex items-center justify-between gap-3 sm:gap-6">
+      <div class="min-w-0">
+        <span class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#E6392E] bg-[#E6392E]/10 px-2.5 py-1 rounded-full mb-1.5">
+          Horno a 450 °C
+        </span>
+        <h1 class="text-base sm:text-2xl font-extrabold tracking-tight leading-snug text-[#1D1D1F]">
+          Pizza artesanal · masa madre 48h
+        </h1>
+        <p class="text-[11px] sm:text-sm text-[#6E6E73] mt-0.5">
+          Hecha por encargo. Elige una clásica o crea la tuya.
+        </p>
+      </div>
+      <img src="/assets/cartoon/hero-pizzaiolo.svg"
+           alt="Pizzaiolo cartoon sacando una pizza artesanal del horno de piedra"
+           width="160" height="85"
+           fetchpriority="high"
+           class="w-32 sm:w-48 h-auto shrink-0 rounded-2xl" />
+    </div>
+  </section>
+
   <!-- Main App Layout -->
   <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
@@ -224,16 +246,22 @@
         <div class="apple-card p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">1. Tipo de Masa</div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03]">
-              <div class="font-bold text-sm">Con Gluten</div>
-              <div class="text-[11px] text-[#6E6E73]">Masa madre 48h</div>
-            </button>
-            <button id="dough-nogluten" onclick="setDough('nogluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm">Sin Gluten</span>
-                <span class="text-[11px] font-bold text-[#FF453A] price-ui">+2 €</span>
+            <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03] flex items-center gap-2.5">
+              <img src="/assets/cartoon/masa-madre.svg" alt="Icono cartoon de masa madre con gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
+              <div class="min-w-0">
+                <div class="font-bold text-sm leading-tight">Con Gluten</div>
+                <div class="text-[11px] text-[#6E6E73]">Masa madre 48h</div>
               </div>
-              <div class="text-[11px] text-[#6E6E73]">Artesanal celíacos</div>
+            </button>
+            <button id="dough-nogluten" onclick="setDough('nogluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7] flex items-center gap-2.5">
+              <img src="/assets/cartoon/masa-sin-gluten.svg" alt="Icono cartoon de masa sin gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-bold text-sm leading-tight">Sin Gluten</span>
+                  <span class="text-[11px] font-bold text-[#FF453A] price-ui">+2 €</span>
+                </div>
+                <div class="text-[11px] text-[#6E6E73]">Artesanal celíacos</div>
+              </div>
             </button>
           </div>
         </div>
@@ -263,9 +291,12 @@
             </div>
 
             <div class="pt-3 border-t border-black/[0.06] flex items-center justify-between">
-              <div>
-                <div class="text-sm font-bold">🧀 Mozzarella Fior di Latte</div>
-                <div class="text-[11px] text-[#6E6E73]">0 a 2 dosis · Libre de cupo</div>
+              <div class="flex items-center gap-2.5">
+                <img src="/assets/cartoon/ing-mozzarella.svg" alt="Icono cartoon de mozzarella fior di latte" width="34" height="34" loading="lazy" class="w-8 h-8 shrink-0" />
+                <div>
+                  <div class="text-sm font-bold">Mozzarella Fior di Latte</div>
+                  <div class="text-[11px] text-[#6E6E73]">0 a 2 dosis · Libre de cupo</div>
+                </div>
               </div>
               <div class="flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-full">
                 <button onclick="changeCheese(-1)" class="tap-btn w-8 h-8 rounded-full bg-white font-bold text-base shadow-xs">−</button>
@@ -386,7 +417,7 @@
   <div id="success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
-      <div class="w-14 h-14 rounded-full bg-green-100 text-green-600 text-2xl flex items-center justify-center mx-auto">✓</div>
+      <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="96" height="96" loading="lazy" class="w-24 h-24 mx-auto" />
       <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
       <p class="text-xs text-[#6E6E73] leading-relaxed">
         Hemos avisado a Jaume con tu pedido <strong id="success-order-id" class="text-[#1D1D1F]"></strong>.
@@ -451,23 +482,23 @@
     }
 
     const CLASSICS = [
-      { id: 'margherita', name: 'Margherita Verace', desc: 'Tomate San Marzano, Fior di Latte y albahaca.', price: 12.50, base: 'tomato', cheese: 1, toppings: { basil: 1 } },
-      { id: 'diavola', name: 'Diavola Picante', desc: 'Tomate, Fior di Latte, doble pepperoni y cebolla roja.', price: 14.90, base: 'tomato', cheese: 1, toppings: { pepperoni: 2, onion: 1 } },
-      { id: 'tartufata', name: 'Tartufata & Funghi', desc: 'Base blanca trufada, champiñón portobello y rúcula.', price: 16.50, base: 'white', cheese: 1, toppings: { mushroom: 2, arugula: 1 } },
-      { id: 'quattro', name: 'Quattro Formaggi', desc: 'Base blanca, doble Fior di Latte, gorgonzola y cebolla.', price: 15.90, base: 'white', cheese: 2, toppings: { gorgonzola: 1, onion: 1 } },
-      { id: 'prosciutto', name: 'Prosciutto & Rúcula', desc: 'Tomate, Fior di Latte, jamón de Parma y oliva negra.', price: 16.90, base: 'tomato', cheese: 1, toppings: { prosciutto: 1, arugula: 1, olive: 1 } }
+      { id: 'margherita', name: 'Margherita Verace', img: '/assets/cartoon/pizza-margherita.svg', desc: 'Tomate San Marzano, Fior di Latte y albahaca.', price: 12.50, base: 'tomato', cheese: 1, toppings: { basil: 1 } },
+      { id: 'diavola', name: 'Diavola Picante', img: '/assets/cartoon/pizza-diavola.svg', desc: 'Tomate, Fior di Latte, doble pepperoni y cebolla roja.', price: 14.90, base: 'tomato', cheese: 1, toppings: { pepperoni: 2, onion: 1 } },
+      { id: 'tartufata', name: 'Tartufata & Funghi', img: '/assets/cartoon/pizza-tartufata.svg', desc: 'Base blanca trufada, champiñón portobello y rúcula.', price: 16.50, base: 'white', cheese: 1, toppings: { mushroom: 2, arugula: 1 } },
+      { id: 'quattro', name: 'Quattro Formaggi', img: '/assets/cartoon/pizza-quattro.svg', desc: 'Base blanca, doble Fior di Latte, gorgonzola y cebolla.', price: 15.90, base: 'white', cheese: 2, toppings: { gorgonzola: 1, onion: 1 } },
+      { id: 'prosciutto', name: 'Prosciutto & Rúcula', img: '/assets/cartoon/pizza-prosciutto.svg', desc: 'Tomate, Fior di Latte, jamón de Parma y oliva negra.', price: 16.90, base: 'tomato', cheese: 1, toppings: { prosciutto: 1, arugula: 1, olive: 1 } }
     ];
 
     const INGREDIENTS = [
-      { id: 'pepperoni', name: 'Pepperoni', price: 1.80, piecesPerDose: 6, emoji: '🍕', renderPiece: () => `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#C92A2A" stroke="#8C1818" stroke-width="1.5"/><circle cx="12" cy="13" r="2.2" fill="#F8D7DA" opacity="0.8"/><circle cx="23" cy="15" r="2" fill="#F8D7DA" opacity="0.8"/></svg>` },
-      { id: 'prosciutto', name: 'Prosciutto', price: 2.40, piecesPerDose: 5, emoji: '🥓', renderPiece: () => `<svg viewBox="0 0 44 30"><path d="M4,15 Q12,3 24,8 T42,14 Q35,26 20,23 T4,15 Z" fill="#E57373" stroke="#C62828" stroke-width="1"/></svg>` },
-      { id: 'mushroom', name: 'Champiñón', price: 1.50, piecesPerDose: 6, emoji: '🍄', renderPiece: () => `<svg viewBox="0 0 34 34"><path d="M6,17 C6,8 28,8 28,17 C28,20 22,20 21,20 L21,28 C21,30 13,30 13,28 L13,20 C12,20 6,20 6,17 Z" fill="#D7CCC8" stroke="#8D6E63" stroke-width="1.4"/></svg>` },
-      { id: 'basil', name: 'Albahaca', price: 1.20, piecesPerDose: 6, emoji: '🌿', renderPiece: () => `<svg viewBox="0 0 32 28"><path d="M4,14 C10,3 24,4 28,14 C23,23 10,24 4,14 Z" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.2"/></svg>` },
-      { id: 'olive', name: 'Oliva Negra', price: 1.40, piecesPerDose: 7, emoji: '🫒', renderPiece: () => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#212529"/><circle cx="12" cy="12" r="3.6" fill="#C8231B"/></svg>` },
-      { id: 'onion', name: 'Cebolla Roja', price: 1.30, piecesPerDose: 6, emoji: '🧅', renderPiece: () => `<svg viewBox="0 0 36 24"><path d="M4,18 Q18,2 32,18" stroke="#8E24AA" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
-      { id: 'gorgonzola', name: 'Gorgonzola', price: 2.10, piecesPerDose: 5, emoji: '🧀', renderPiece: () => `<svg viewBox="0 0 32 30"><polygon points="6,22 14,6 27,18 18,26" fill="#FFF8E1" stroke="#E0C98D" stroke-width="1.2"/><circle cx="15" cy="15" r="2" fill="#546E7A"/></svg>` },
-      { id: 'arugula', name: 'Rúcula', price: 1.30, piecesPerDose: 6, emoji: '🥬', renderPiece: () => `<svg viewBox="0 0 38 24"><path d="M3,12 L10,7 L15,11 L22,6 L28,11 L35,9 L30,16 L22,14 L15,18 L9,14 Z" fill="#43A047"/></svg>` },
-      { id: 'pineapple_vip', name: 'Piña Imperial Oro 24k', price: 500.00, piecesPerDose: 5, vip: true, emoji: '🍍👑', renderPiece: () => `<svg viewBox="0 0 38 36"><path d="M19,4 L33,29 L5,29 Z" fill="#FFD54F" stroke="#D4AF37" stroke-width="2"/><circle cx="19" cy="19" r="2.5" fill="#FFFFFF"/></svg>` }
+      { id: 'pepperoni', name: 'Pepperoni', price: 1.80, piecesPerDose: 6, icon: '/assets/cartoon/ing-pepperoni.svg', renderPiece: () => `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#C92A2A" stroke="#8C1818" stroke-width="1.5"/><circle cx="12" cy="13" r="2.2" fill="#F8D7DA" opacity="0.8"/><circle cx="23" cy="15" r="2" fill="#F8D7DA" opacity="0.8"/></svg>` },
+      { id: 'prosciutto', name: 'Prosciutto', price: 2.40, piecesPerDose: 5, icon: '/assets/cartoon/ing-prosciutto.svg', renderPiece: () => `<svg viewBox="0 0 44 30"><path d="M4,15 Q12,3 24,8 T42,14 Q35,26 20,23 T4,15 Z" fill="#E57373" stroke="#C62828" stroke-width="1"/></svg>` },
+      { id: 'mushroom', name: 'Champiñón', price: 1.50, piecesPerDose: 6, icon: '/assets/cartoon/ing-mushroom.svg', renderPiece: () => `<svg viewBox="0 0 34 34"><path d="M6,17 C6,8 28,8 28,17 C28,20 22,20 21,20 L21,28 C21,30 13,30 13,28 L13,20 C12,20 6,20 6,17 Z" fill="#D7CCC8" stroke="#8D6E63" stroke-width="1.4"/></svg>` },
+      { id: 'basil', name: 'Albahaca', price: 1.20, piecesPerDose: 6, icon: '/assets/cartoon/ing-basil.svg', renderPiece: () => `<svg viewBox="0 0 32 28"><path d="M4,14 C10,3 24,4 28,14 C23,23 10,24 4,14 Z" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.2"/></svg>` },
+      { id: 'olive', name: 'Oliva Negra', price: 1.40, piecesPerDose: 7, icon: '/assets/cartoon/ing-olive.svg', renderPiece: () => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#212529"/><circle cx="12" cy="12" r="3.6" fill="#C8231B"/></svg>` },
+      { id: 'onion', name: 'Cebolla Roja', price: 1.30, piecesPerDose: 6, icon: '/assets/cartoon/ing-onion.svg', renderPiece: () => `<svg viewBox="0 0 36 24"><path d="M4,18 Q18,2 32,18" stroke="#8E24AA" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'gorgonzola', name: 'Gorgonzola', price: 2.10, piecesPerDose: 5, icon: '/assets/cartoon/ing-gorgonzola.svg', renderPiece: () => `<svg viewBox="0 0 32 30"><polygon points="6,22 14,6 27,18 18,26" fill="#FFF8E1" stroke="#E0C98D" stroke-width="1.2"/><circle cx="15" cy="15" r="2" fill="#546E7A"/></svg>` },
+      { id: 'arugula', name: 'Rúcula', price: 1.30, piecesPerDose: 6, icon: '/assets/cartoon/ing-arugula.svg', renderPiece: () => `<svg viewBox="0 0 38 24"><path d="M3,12 L10,7 L15,11 L22,6 L28,11 L35,9 L30,16 L22,14 L15,18 L9,14 Z" fill="#43A047"/></svg>` },
+      { id: 'pineapple_vip', name: 'Piña Imperial Oro 24k', price: 500.00, piecesPerDose: 5, vip: true, icon: '/assets/cartoon/ing-pineapple-vip.svg', renderPiece: () => `<svg viewBox="0 0 38 36"><path d="M19,4 L33,29 L5,29 Z" fill="#FFD54F" stroke="#D4AF37" stroke-width="2"/><circle cx="19" cy="19" r="2.5" fill="#FFFFFF"/></svg>` }
     ];
 
     let state = {
@@ -648,11 +679,12 @@
 
     function renderClassicsList() {
       document.getElementById('classics-list').innerHTML = CLASSICS.map(c => `
-        <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3.5 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[#1D1D1F]' : ''}">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm">${c.name}</div>
-              <div class="text-xs text-[#6E6E73] mt-0.5">${c.desc}</div>
+        <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[#1D1D1F]' : ''}">
+          <div class="flex items-center justify-between gap-3">
+            <img src="${c.img}" alt="Ilustración cenital de pizza ${c.name}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-sm leading-tight">${c.name}</div>
+              <div class="text-xs text-[#6E6E73] mt-0.5 leading-snug">${c.desc}</div>
             </div>
             <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
           </div>
@@ -670,7 +702,7 @@
                class="tap-btn p-3 rounded-2xl cursor-pointer ${ing.vip ? 'vip-gold-card col-span-2 sm:col-span-3' : 'bg-[#F5F5F7]'} ${d > 0 ? 'ring-2 ring-[#1D1D1F]' : ''} ${maxed && d === 0 ? 'opacity-45' : ''}">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xl shrink-0">${ing.emoji}</span>
+                <img src="${ing.icon}" alt="Icono cartoon de ${ing.name}" width="32" height="32" loading="lazy" class="w-8 h-8 shrink-0" />
                 <div class="min-w-0">
                   <div class="text-xs font-bold truncate">${ing.name}</div>
                   <div class="text-[11px] text-[#6E6E73] price-ui">+${formatEuro(ing.price)}</div>
@@ -824,7 +856,7 @@
       document.getElementById('cart-badge').textContent = state.cart.length;
       const list = document.getElementById('cart-items');
       if (!state.cart.length) {
-        list.innerHTML = `<div class="text-center py-4 text-xs text-[#6E6E73]">Tu bolsa está vacía.</div>`;
+        list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[#6E6E73]">Tu pedido está vacío</div></div>`;
         document.getElementById('cart-total').textContent = '0,00 €';
         return;
       }
