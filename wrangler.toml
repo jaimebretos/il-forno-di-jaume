@@ -1,0 +1,20 @@
+name = "il-forno-di-jaume"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+# Variables públicas (puedes sobrescribirlas en el panel de Cloudflare Pages > Settings > Environment variables)
+[vars]
+WHATSAPP_PHONE = "34600000000"          # CAMBIA ESTO por tu teléfono con prefijo de país sin '+' (ej: 34612345678)
+SITE_URL = "https://ilfornodijaume.com" # Tu dominio definitivo
+
+# Base de datos Cloudflare D1
+# Ejecuta: npx wrangler d1 create il-forno-db
+# Y pega aquí el database_id que te devuelva Cloudflare:
+[[d1_databases]]
+binding = "DB"
+database_name = "il-forno-db"
+database_id = "PEGA_AQUI_TU_DATABASE_ID"
+
+# SECRETOS (NO los pongas en este archivo; configúralos en Cloudflare Dashboard o .dev.vars):
+# - ADMIN_SECRET: Clave maestra para entrar a /patata
+# - SUPABASE_JWT_SECRET (opcional): Para verificar criptográficamente el JWT de Supabase
