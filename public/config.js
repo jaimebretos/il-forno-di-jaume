@@ -6,7 +6,7 @@ window.IFJ_CONFIG = {
   SITE_URL: window.location.origin,
 
   // Teléfono de WhatsApp de respaldo (el backend también devuelve el enlace oficial)
-  WHATSAPP_PHONE: "34600000000",
+  WHATSAPP_PHONE: "34711295901",
 
   // Muestra u oculta los precios en la web (true = visibles, false = modo invitación sin precios)
   SHOW_PRICES: true,
