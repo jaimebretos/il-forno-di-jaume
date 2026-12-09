@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect x="6" y="6" width="108" height="108" rx="24" fill="#FFF5E4" stroke="#231815" stroke-width="3.5"/>
+  <!-- Mapa base -->
+  <path d="M20 88 L42 74 L78 84 L100 70 V96 L78 104 L42 96 L20 104 Z" fill="#E3D5C5" stroke="#231815" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Pin rojo -->
+  <path d="M60 22 C44 22 34 34 34 48 C34 66 60 88 60 88 C60 88 86 66 86 48 C86 34 76 22 60 22 Z" fill="#E6392E" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="60" cy="48" r="11" fill="#FFF5E4" stroke="#231815" stroke-width="3"/>
+  <circle cx="60" cy="48" r="4" fill="#2E8B57"/>
+</svg>

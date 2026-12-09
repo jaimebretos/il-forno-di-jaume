@@ -3,7 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Il Forno di Jaume — Pizza Artesanal</title>
+  <title>Il Forno di Jaume — Pizza Artesanal por Encargo | Masa Madre 48h</title>
+  <meta name="description" content="Reserva pizzas artesanales de masa madre 48h horneadas a 450 °C en Il Forno di Jaume. Elige entre nuestras 5 clásicas, pizza dulce o crea la tuya por encargo." />
+  <link rel="canonical" href="https://fornodijaume.com/" />
+
+  <!-- Open Graph / Redes Sociales y WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="Il Forno di Jaume" />
+  <meta property="og:title" content="Il Forno di Jaume — Pizza Artesanal · Masa Madre 48h" />
+  <meta property="og:description" content="Pizza artesanal por encargo en horno a 450 °C. Elige una clásica o diseña tu pizza paso a paso y reserva tu franja horaria." />
+  <meta property="og:url" content="https://fornodijaume.com/" />
+  <meta property="og:image" content="https://fornodijaume.com/assets/cartoon/og-forno.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Datos estructurados JSON-LD (Restaurant + Carta) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Il Forno di Jaume",
+    "description": "Pizzería artesanal por encargo con masa madre de 48 horas de fermentación y horno de piedra a 450 °C.",
+    "url": "https://fornodijaume.com/",
+    "image": "https://fornodijaume.com/assets/cartoon/og-forno.png",
+    "servesCuisine": ["Italiana", "Pizza artesanal"],
+    "priceRange": "€€",
+    "telephone": "+34600000000",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "[COMPLETAR: Calle y número]",
+      "addressLocality": "[COMPLETAR: Ciudad]",
+      "postalCode": "[COMPLETAR: CP]",
+      "addressCountry": "ES"
+    },
+    "hasMenu": {
+      "@type": "Menu",
+      "name": "Carta de Pizzas Artesanales",
+      "hasMenuSection": [
+        {
+          "@type": "MenuSection",
+          "name": "5 Clásicas y Pizza Dulce",
+          "hasMenuItem": [
+            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.", "offers": { "@type": "Offer", "price": "12.50", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja.", "offers": { "@type": "Offer", "price": "14.90", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.", "offers": { "@type": "Offer", "price": "16.50", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.", "offers": { "@type": "Offer", "price": "15.90", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.", "offers": { "@type": "Offer", "price": "16.90", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado.", "offers": { "@type": "Offer", "price": "13.50", "priceCurrency": "EUR" } }
+          ]
+        }
+      ]
+    }
+  }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
@@ -12,7 +66,7 @@
     :root {
       --bg-apple: #F5F5F7;
       --text-primary: #1D1D1F;
-      --text-secondary: #6E6E73;
+      --text-secondary: #52525B;
       --accent-tomato: #FF453A;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -40,7 +94,7 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
       border: 1px solid rgba(0, 0, 0, 0.04);
     }
-    .tap-btn { transition: transform 0.2s var(--spring), background-color 0.2s ease; user-select: none; }
+    .tap-btn { transition: transform 0.2s var(--spring), background-color 0.2s ease; user-select: none; min-height: 44px; }
     .tap-btn:active { transform: scale(0.95); }
 
     .pizza-stage {
@@ -134,7 +188,7 @@
     <div class="max-w-md mx-auto px-4 pb-2.5">
       <div class="grid grid-cols-2 bg-black/[0.06] p-1 rounded-full">
         <button id="seg-classics" onclick="switchMode('classics')" class="tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs">5 Clásicas + Dulce</button>
-        <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-semibold text-[#6E6E73]">Crea la tuya</button>
+        <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]">Crea la tuya</button>
       </div>
     </div>
   </header>
@@ -154,7 +208,7 @@
         <h1 class="text-base sm:text-2xl font-extrabold tracking-tight leading-snug text-[#1D1D1F]">
           Pizza artesanal · masa madre 48h
         </h1>
-        <p class="text-[11px] sm:text-sm text-[#6E6E73] mt-0.5">
+        <p class="text-[11px] sm:text-sm text-[#52525B] mt-0.5">
           Hecha por encargo. Elige una clásica o crea la tuya.
         </p>
       </div>
@@ -175,7 +229,7 @@
           Elige masa → añade ingredientes (máx. 2 dosis por ingrediente, 5 en total) → reserva tu franja.
         </div>
       </div>
-      <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-7 h-7 rounded-full bg-black/[0.05] text-xs font-bold text-[#6E6E73] shrink-0">✕</button>
+      <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-7 h-7 rounded-full bg-black/[0.05] text-xs font-bold text-[#52525B] shrink-0">✕</button>
     </div>
   </section>
 
@@ -224,7 +278,7 @@
           <!-- Añadir a tu pedido -->
           <div class="mt-3 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div id="stage-pizza-name" class="text-[11px] font-medium text-[#6E6E73] truncate">Margherita Verace</div>
+              <div id="stage-pizza-name" class="text-[11px] font-medium text-[#52525B] truncate">Margherita Verace</div>
               <div id="stage-pizza-price" class="text-base font-extrabold text-[#1D1D1F] leading-tight price-ui">12,50 €</div>
             </div>
             <button onclick="addCurrentPizzaToCart()" class="tap-btn bg-[#FF453A] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-sm shrink-0">
@@ -248,13 +302,13 @@
 
         <!-- 1. DOUGH + Aviso legal trazas Sin Gluten -->
         <div class="apple-card p-4 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">1. Tipo de Masa</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#52525B]">1. Tipo de Masa</div>
           <div class="grid grid-cols-2 gap-2.5">
             <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03] flex items-center gap-2.5">
               <img src="/assets/cartoon/masa-madre.svg" alt="Icono cartoon de masa madre con gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
               <div class="min-w-0">
                 <div class="font-bold text-sm leading-tight">Con Gluten</div>
-                <div class="text-[11px] text-[#6E6E73]">Masa madre 48h</div>
+                <div class="text-[11px] text-[#52525B]">Masa madre 48h</div>
               </div>
             </button>
             <button id="dough-nogluten" onclick="setDough('nogluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7] flex items-center gap-2.5">
@@ -262,9 +316,9 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-bold text-sm leading-tight">Sin Gluten</span>
-                  <span id="gf-price-tag" class="text-[11px] font-bold text-[#6E6E73] price-ui">+0 €</span>
+                  <span id="gf-price-tag" class="text-[11px] font-bold text-[#52525B] price-ui">+0 €</span>
                 </div>
-                <div class="text-[11px] text-[#6E6E73]">Ver aviso trazas</div>
+                <div class="text-[11px] text-[#52525B]">Ver aviso trazas</div>
               </div>
             </button>
           </div>
@@ -275,7 +329,7 @@
 
         <!-- PANEL A: 5 CLÁSICAS + PIZZA DULCE -->
         <div id="panel-classics" class="space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] px-1">2. Elige una Clásica o la Dulce</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] px-1">2. Elige una Clásica o la Dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
         </div>
 
@@ -284,14 +338,14 @@
 
           <!-- 3 Sugerencias de Jaume -->
           <div class="apple-card p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2">Sugerencias de Jaume (cargar y editar)</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2">Sugerencias de Jaume (cargar y editar)</div>
             <div id="jaume-presets-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           </div>
 
           <!-- Bases ampliadas + Mozzarella Fior di Latte -->
           <div class="apple-card p-4 space-y-3.5">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2">2. Elige tu Base (no consume cupo)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2">2. Elige tu Base (no consume cupo)</div>
               <div id="bases-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
 
@@ -300,7 +354,7 @@
                 <img src="/assets/cartoon/ing-mozzarella.svg" alt="Icono cartoon de mozzarella fior di latte" width="34" height="34" loading="lazy" class="w-8 h-8 shrink-0" />
                 <div>
                   <div class="text-sm font-bold">Mozzarella Fior di Latte</div>
-                  <div class="text-[11px] text-[#6E6E73]">0 a 2 dosis · Libre de cupo · Alérgeno: Lácteos</div>
+                  <div class="text-[11px] text-[#52525B]">0 a 2 dosis · Libre de cupo · Alérgeno: Lácteos</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-full">
@@ -314,7 +368,7 @@
           <!-- Ingredientes con filtros (Vegetariano / Vegano / Picante), categoría, momento y alérgenos -->
           <div class="apple-card p-4">
             <div class="flex items-center justify-between mb-1.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">3. Toca para añadir ingredientes</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#52525B]">3. Toca para añadir ingredientes</div>
               <div class="flex items-center gap-2">
                 <span id="dose-counter-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#1D1D1F] text-white">0/5 dosis</span>
                 <button onclick="resetCustomPizza()" class="text-xs font-semibold text-[#FF453A]">Limpiar</button>
@@ -338,7 +392,7 @@
               <button onclick="toggleDietFilter('Picante')" id="flt-Picante" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">Picante</button>
             </div>
 
-            <p class="text-[11px] text-[#6E6E73] mb-3">Toca el icono <strong>ⓘ</strong> de cualquier ingrediente para ver sus 14 alérgenos UE.</p>
+            <p class="text-[11px] text-[#52525B] mb-3">Toca el icono <strong>ⓘ</strong> de cualquier ingrediente para ver sus 14 alérgenos UE.</p>
             <div id="ingredients-categories-container" class="space-y-4"></div>
           </div>
         </div>
@@ -347,11 +401,165 @@
     </div>
   </main>
 
+  <!-- SECCIONES DE CONFIANZA E INFORMACIÓN (HTML estático real indexable para SEO) -->
+  <section aria-label="Información sobre Il Forno di Jaume" class="max-w-6xl mx-auto px-3 sm:px-6 mt-10 space-y-5">
+
+    <!-- 1. Quiénes somos -->
+    <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+      <img src="/assets/cartoon/sec-historia.svg" alt="Ilustración cartoon del horno de piedra a 450 grados de Il Forno di Jaume" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
+      <div class="space-y-1.5 text-center sm:text-left">
+        <h2 class="text-lg font-extrabold text-[#1D1D1F]">Quiénes somos</h2>
+        <p class="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+          <strong>Il Forno di Jaume</strong> nace de la obsesión de Jaume por la masa madre viva de 48 horas de fermentación en frío y la cocción rápida en piedra refractaria a <strong>450 °C</strong>. Trabajamos en lotes pequeños y solo por encargo para que cada pizza salga aireada, ligera y en su punto exacto.
+        </p>
+      </div>
+    </article>
+
+    <!-- 2. Cómo funciona (3 pasos) -->
+    <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+      <img src="/assets/cartoon/sec-pasos.svg" alt="Ilustración cartoon de los tres pasos para reservar tu pizza" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
+      <div class="flex-1 w-full">
+        <h2 class="text-lg font-extrabold text-[#1D1D1F] text-center sm:text-left mb-3">Cómo funciona</h2>
+        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
+            <strong class="block text-[#1D1D1F] mb-0.5">1. Elige o crea tu pizza</strong>
+            <span class="text-[#52525B]">Escoge entre las 5 clásicas, la pizza dulce o diseña la tuya (máx. 5 dosis).</span>
+          </li>
+          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
+            <strong class="block text-[#1D1D1F] mb-0.5">2. Reserva tu franja</strong>
+            <span class="text-[#52525B]">Introduce tu código QR de invitación, elige día disponible y franja horaria.</span>
+          </li>
+          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
+            <strong class="block text-[#1D1D1F] mb-0.5">3. Confirmación por WhatsApp</strong>
+            <span class="text-[#52525B]">Jaume valida tu encargo y te llega la confirmación automática a tu WhatsApp.</span>
+          </li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- 3. Dónde recoger (campos editables claramente marcados) -->
+    <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+      <img src="/assets/cartoon/sec-recogida.svg" alt="Ilustración cartoon del punto de recogida de pizzas" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
+      <div class="space-y-1.5 text-center sm:text-left flex-1">
+        <h2 class="text-lg font-extrabold text-[#1D1D1F]">Dónde recoger tu pedido</h2>
+        <p class="text-xs sm:text-sm text-[#52525B]">
+          <strong>Dirección:</strong> [COMPLETAR: Calle, número y ciudad]<br/>
+          <strong>Horarios de horneado:</strong> [COMPLETAR: Ej. Viernes y sábados de 20:00 a 22:00, según fechas habilitadas]
+        </p>
+        <p class="text-[11px] text-[#52525B]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
+      </div>
+    </article>
+
+    <!-- 4. Preguntas frecuentes (HTML nativo accesible e indexable) -->
+    <article class="apple-card p-5 sm:p-6">
+      <h2 class="text-lg font-extrabold text-[#1D1D1F] mb-3">Preguntas frecuentes</h2>
+      <div class="divide-y divide-black/10 text-xs sm:text-sm">
+        <details class="py-3 group">
+          <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
+            <span>¿Con cuánta antelación debo reservar?</span>
+            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Nuestra masa madre fermenta 48 horas en frío, por lo que los pedidos suelen cerrarse 48 horas antes de cada fecha de horneado.</p>
+        </details>
+        <details class="py-3 group">
+          <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
+            <span>¿Cómo consigo un código QR de invitación?</span>
+            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. Si necesitas uno, escríbenos por WhatsApp desde el botón inferior.</p>
+        </details>
+        <details class="py-3 group">
+          <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
+            <span>¿La masa sin gluten es apta para celíacos?</span>
+            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.</p>
+        </details>
+        <details class="py-3 group">
+          <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
+            <span>¿Puedo cambiar la franja o cancelar mi reserva?</span>
+            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Sí, tras confirmar tu pedido recibirás un enlace directo para cambiar de franja horaria o cancelar (y recuperar tu código QR) siempre que estés dentro del plazo de cierre.</p>
+        </details>
+      </div>
+    </article>
+
+    <!-- Carta resumida indexable para buscadores (sin depender de JS) -->
+    <noscript>
+      <div class="apple-card p-5 text-xs space-y-1">
+        <h2 class="font-bold text-sm">Carta de Il Forno di Jaume</h2>
+        <p>Margherita Verace (12,50 €), Diavola Picante (14,90 €), Tartufata &amp; Funghi (16,50 €), Quattro Formaggi (15,90 €), Prosciutto &amp; Rúcula (16,90 €), Dolce al Pistacchio &amp; Fresas (13,50 €).</p>
+      </div>
+    </noscript>
+  </section>
+
+  <!-- PIE DE PÁGINA LEGAL + BOTÓN WHATSAPP -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 pt-6 pb-8 border-t border-black/10 text-xs text-[#52525B] space-y-4">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <div class="font-bold text-[#1D1D1F]">© 2026 Il Forno di Jaume</div>
+        <div>Pizza artesanal por encargo · Masa madre 48h · Horno a 450 °C</div>
+      </div>
+      <a id="footer-whatsapp-link" href="https://wa.me/34600000000" target="_blank" rel="noopener noreferrer"
+         class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-[#1D1D1F] font-bold shadow-xs">
+        <span>Hablar por WhatsApp</span>
+      </a>
+    </div>
+    <nav aria-label="Enlaces legales" class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 pt-2">
+      <a href="/legal/privacidad.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Política de privacidad</a>
+      <a href="/legal/aviso-legal.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Aviso legal</a>
+      <a href="/legal/cookies.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Política de cookies</a>
+      <button onclick="openCookieSettings()" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Configurar cookies</button>
+    </nav>
+  </footer>
+
+  <!-- BANNER DE COOKIES (Normativa Española AEPD / LSSI-CE) -->
+  <div id="cookie-banner" role="dialog" aria-label="Aviso de cookies" class="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 hidden">
+    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-black/10 space-y-3 text-xs">
+      <div class="font-bold text-sm text-[#1D1D1F]">Uso de cookies</div>
+      <p class="text-[#52525B] leading-relaxed">
+        Usamos cookies técnicas necesarias para tu reserva y cookies analíticas opcionales para medir el uso del configurador. Consulta nuestra <a href="/legal/cookies.html" class="underline font-semibold text-[#1D1D1F]">Política de cookies</a>.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setCookieConsent(true)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[#1D1D1F] text-white font-bold">Aceptar todas</button>
+        <button onclick="setCookieConsent(false)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-bold">Rechazar</button>
+        <button onclick="openCookieSettings()" class="tap-btn w-full sm:w-auto px-3 py-2 rounded-full border border-black/15 text-[#1D1D1F] font-semibold">Configurar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN DE COOKIES -->
+  <div id="cookie-settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeCookieSettings()" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Configurar cookies</h3>
+        <button onclick="closeCookieSettings()" aria-label="Cerrar" class="w-11 h-11 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+      </div>
+      <div class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between gap-3">
+        <div>
+          <div class="font-bold text-[#1D1D1F]">Cookies técnicas (necesarias)</div>
+          <div class="text-[11px] text-[#52525B]">Reserva, código QR y sesión.</div>
+        </div>
+        <span class="text-[11px] font-bold text-green-700">Siempre activas</span>
+      </div>
+      <label class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between gap-3 cursor-pointer">
+        <div>
+          <div class="font-bold text-[#1D1D1F]">Cookies analíticas de embudo</div>
+          <div class="text-[11px] text-[#52525B]">Nos ayudan a mejorar el proceso de pedido.</div>
+        </div>
+        <input id="cookie-analytics-toggle" type="checkbox" class="w-5 h-5" />
+      </label>
+      <button onclick="saveCookieSettings()" class="tap-btn w-full py-3 rounded-full bg-[#1D1D1F] text-white font-bold text-sm">Guardar preferencias</button>
+    </div>
+  </div>
+
   <!-- Barra fija inferior -->
   <div class="fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <div id="bottom-bar-count" class="text-xs font-semibold text-[#6E6E73]">0 pizzas en tu pedido</div>
+        <div id="bottom-bar-count" class="text-xs font-semibold text-[#52525B]">0 pizzas en tu pedido</div>
         <div id="bottom-bar-total" class="text-lg font-extrabold leading-tight text-[#1D1D1F] price-ui">0,00 €</div>
       </div>
       <button onclick="openCart()" class="tap-btn bg-[#1D1D1F] text-white font-bold text-sm px-6 py-3 rounded-full shadow-md shrink-0">Ver pedido</button>
@@ -367,7 +575,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold">Tu pedido y reserva</h3>
-          <p class="text-xs text-[#6E6E73]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
+          <p class="text-xs text-[#52525B]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
         </div>
         <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-sm font-bold">✕</button>
       </div>
@@ -377,11 +585,11 @@
       <!-- Status Pills -->
       <div class="grid grid-cols-2 gap-2 text-xs">
         <button onclick="openInviteModal()" class="p-3 rounded-2xl bg-[#F5F5F7] text-left">
-          <div class="text-[10px] font-bold uppercase text-[#6E6E73]">Invitación QR</div>
+          <div class="text-[10px] font-bold uppercase text-[#52525B]">Invitación QR</div>
           <div id="checkout-token-status" class="font-bold truncate mt-0.5 text-amber-700">Sin código</div>
         </button>
         <button onclick="openAuthModal()" class="p-3 rounded-2xl bg-[#F5F5F7] text-left">
-          <div class="text-[10px] font-bold uppercase text-[#6E6E73]">Cuenta (opcional)</div>
+          <div class="text-[10px] font-bold uppercase text-[#52525B]">Cuenta (opcional)</div>
           <div id="checkout-user-status" class="font-bold truncate mt-0.5 text-[#1D1D1F]">Pedir como invitado</div>
         </button>
       </div>
@@ -418,7 +626,7 @@
           <textarea id="checkout-notes" rows="2" placeholder="Sin cebolla, alergias..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] outline-none"></textarea>
         </div>
 
-        <label class="flex items-start gap-2.5 text-xs text-[#6E6E73]">
+        <label class="flex items-start gap-2.5 text-xs text-[#52525B]">
           <input id="checkout-rgpd" type="checkbox" class="mt-0.5 w-4 h-4" />
           <span>Acepto el uso de mis datos para gestionar esta reserva en Il Forno di Jaume.</span>
         </label>
@@ -426,7 +634,7 @@
 
       <div class="pt-3 border-t border-black/10 space-y-3">
         <div class="flex items-center justify-between price-ui">
-          <span class="text-sm font-semibold text-[#6E6E73]">Total</span>
+          <span class="text-sm font-semibold text-[#52525B]">Total</span>
           <span id="cart-total" class="text-xl font-extrabold">0,00 €</span>
         </div>
         <button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[#1D1D1F] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
@@ -441,7 +649,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 id="alg-modal-title" class="text-base font-bold">Ficha de alérgenos</h3>
-          <p id="alg-modal-moment" class="text-[11px] text-[#6E6E73]"></p>
+          <p id="alg-modal-moment" class="text-[11px] text-[#52525B]"></p>
         </div>
         <button onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
       </div>
@@ -458,7 +666,7 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
       <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="88" height="88" loading="lazy" class="w-22 h-22 mx-auto" />
       <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
-      <p class="text-xs text-[#6E6E73]">Pedido <strong id="success-order-id" class="text-[#1D1D1F]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
+      <p class="text-xs text-[#52525B]">Pedido <strong id="success-order-id" class="text-[#1D1D1F]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
       <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] text-xs space-y-1.5"></div>
       <div class="space-y-2 pt-1">
         <button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
@@ -511,7 +719,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold">Tu cuenta</h3>
-          <p class="text-[11px] text-[#6E6E73]">Guarda tu historial entrando con tu cuenta (opcional)</p>
+          <p class="text-[11px] text-[#52525B]">Guarda tu historial entrando con tu cuenta (opcional)</p>
         </div>
         <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold shrink-0">✕</button>
       </div>
@@ -526,7 +734,7 @@
           <input id="auth-email-input" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] outline-none" />
           <button type="submit" class="tap-btn w-full py-2.5 rounded-xl bg-[#FF453A] text-white text-sm font-bold">Entrar con Correo</button>
         </form>
-        <p id="auth-modal-msg" class="text-[11px] text-[#6E6E73] text-center"></p>
+        <p id="auth-modal-msg" class="text-[11px] text-[#52525B] text-center"></p>
       </div>
     </div>
   </div>
@@ -674,7 +882,7 @@
       const present = new Set(ing.allergens || []);
       document.getElementById('alg-modal-grid').innerHTML = MENU.EU_ALLERGENS.map(a => {
         const has = present.has(a.id);
-        return `<div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between ${has ? 'bg-red-100 text-red-900 font-bold' : 'bg-[#F5F5F7] text-[#6E6E73]'}">
+        return `<div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between ${has ? 'bg-red-100 text-red-900 font-bold' : 'bg-[#F5F5F7] text-[#52525B]'}">
           <span>${a.short}</span><span>${has ? 'Sí' : 'No'}</span>
         </div>`;
       }).join('');
@@ -687,8 +895,8 @@
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
-      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#6E6E73]';
-      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#6E6E73]';
+      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]';
+      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]';
       document.getElementById('panel-classics').classList.toggle('hidden', !isC);
       document.getElementById('panel-custom').classList.toggle('hidden', isC);
       document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
@@ -751,6 +959,7 @@
       if (cur >= MENU.PRICES.maxDosesPerIngredient) return showFloatBadge(`Máx. 2 de ${ing.name}`);
       if (getTotalExtraDoses() >= MENU.PRICES.maxTotalExtraDoses) return showFloatBadge('Límite de 5 dosis');
       state.customToppings[ingId] = cur + 1;
+      trackFunnelStep('add_ingredient', { ingredient: ingId });
       generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: cur + 1, ...pt }));
       renderToppingsDOM(); renderIngredientsByCategory(); updateSummaryUI();
       showFloatBadge(ing.vip ? `👑 Piña Oro (${formatEuro(ing.price)})` : `+${ing.name}`, ing.vip);
@@ -814,7 +1023,7 @@
                 ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${c.badge}</span>` : ''}
                 ${renderDietTags(c.tags)}
               </div>
-              <div class="text-xs text-[#6E6E73] mt-0.5 leading-snug">${c.desc}</div>
+              <div class="text-xs text-[#52525B] mt-0.5 leading-snug">${c.desc}</div>
             </div>
             <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
           </div>
@@ -831,7 +1040,7 @@
           </div>
           <div class="flex items-center justify-between mt-1">
             <div class="flex gap-1">${renderDietTags(b.tags)}</div>
-            <span class="text-[10px] font-semibold text-[#6E6E73] price-ui">${b.price > 0 ? '+' + formatEuro(b.price) : 'Incluida'}</span>
+            <span class="text-[10px] font-semibold text-[#52525B] price-ui">${b.price > 0 ? '+' + formatEuro(b.price) : 'Incluida'}</span>
           </div>
         </button>
       `).join('');
@@ -846,7 +1055,7 @@
       const categories = [...new Set(filtered.map(i => i.category))];
       const container = document.getElementById('ingredients-categories-container');
       if (!categories.length) {
-        container.innerHTML = `<p class="text-xs text-[#6E6E73]">No hay ingredientes con este filtro.</p>`;
+        container.innerHTML = `<p class="text-xs text-[#52525B]">No hay ingredientes con este filtro.</p>`;
         return;
       }
 
@@ -854,7 +1063,7 @@
         const items = filtered.filter(i => i.category === cat);
         return `
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] mb-2">${cat}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#52525B] mb-2">${cat}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${items.map(ing => {
                 const d = state.customToppings[ing.id] || 0;
@@ -871,13 +1080,13 @@
                             ${ing.momento === 'post-horno' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">Al salir del horno</span>` : ''}
                           </div>
                           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span class="text-[11px] font-semibold text-[#6E6E73] price-ui">+${formatEuro(ing.price)}</span>
+                            <span class="text-[11px] font-semibold text-[#52525B] price-ui">+${formatEuro(ing.price)}</span>
                             ${renderDietTags(ing.tags)}
                           </div>
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[#6E6E73] text-[11px] font-bold">ⓘ</button>
+                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[#52525B] text-[11px] font-bold">ⓘ</button>
                         ${d > 0
                           ? `<div class="flex items-center gap-1 bg-[#1D1D1F] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
                           : `<span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold">+</span>`}
@@ -918,7 +1127,7 @@
       document.getElementById('jaume-presets-grid').innerHTML = MENU.JAUME_PRESETS.map(p => `
         <button onclick="loadJaumePreset('${p.id}')" class="tap-btn text-left p-2.5 rounded-2xl bg-[#F5F5F7]">
           <div class="text-xs font-bold">${p.name}</div>
-          <div class="text-[11px] text-[#6E6E73] leading-snug mt-0.5">${p.desc}</div>
+          <div class="text-[11px] text-[#52525B] leading-snug mt-0.5">${p.desc}</div>
         </button>
       `).join('');
     }
@@ -1077,13 +1286,13 @@
       const list = document.getElementById('cart-items');
       let sum = 0;
       if (!count) {
-        list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[#6E6E73]">Tu pedido está vacío</div></div>`;
+        list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[#52525B]">Tu pedido está vacío</div></div>`;
       } else {
         list.innerHTML = state.cart.map(it => {
           sum += it.price;
           return `<div class="p-3 rounded-2xl bg-[#F5F5F7] flex justify-between gap-2 text-xs">
-            <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[#6E6E73]">${it.details}</div></div>
-            <button onclick="removeCartItem(${it.id})" class="text-[#6E6E73] px-1">✕</button>
+            <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[#52525B]">${it.details}</div></div>
+            <button onclick="removeCartItem(${it.id})" class="text-[#52525B] px-1">✕</button>
           </div>`;
         }).join('');
       }
@@ -1173,6 +1382,7 @@
     function openCart() {
       updateCartUI(); updateInviteUI(); updateUserUI(); loadAvailableDates();
       document.getElementById('cart-modal').classList.remove('hidden');
+      trackFunnelStep('open_order', { pizzas: state.cart.length });
     }
     function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
 
@@ -1227,6 +1437,7 @@
           <div><strong>Pizzas (${itemsSnapshot.length}):</strong> ${itemsSnapshot.map(i => i.name).join(', ')}</div>
           <div><strong>Total:</strong> ${formatEuro(data.total_price)}</div>
         `;
+        trackFunnelStep('submit_reservation', { pizzas: itemsSnapshot.length, total: data.total_price });
         document.getElementById("success-modal").classList.remove("hidden");
       } finally {
         btn.disabled = false; btn.textContent = "Confirmar Reserva";
@@ -1271,6 +1482,7 @@
       showToast(`Franja cambiada a ${new_slot}`);
       document.getElementById("manage-modal").classList.add("hidden");
       loadAvailableDates();
+    initCookieBanner();
     }
 
     async function submitOrderCancel() {
@@ -1292,6 +1504,63 @@
       t.classList.remove('hidden');
       clearTimeout(window._tt);
       window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+
+    // ---- COOKIES (AEPD) Y ANALÍTICA DE EMBUDO ----
+    const FUNNEL_SESSION_ID = sessionStorage.getItem('ifj_sid') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+    sessionStorage.setItem('ifj_sid', FUNNEL_SESSION_ID);
+
+    function hasAnalyticsConsent() {
+      try {
+        const c = JSON.parse(localStorage.getItem('ifj_cookie_consent') || 'null');
+        return Boolean(c && c.analytics === true);
+      } catch { return false; }
+    }
+
+    function trackFunnelStep(step, meta = {}) {
+      if (!hasAnalyticsConsent()) return; // Bloqueado hasta consentimiento expreso
+      try {
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ step, session_id: FUNNEL_SESSION_ID, meta }),
+          keepalive: true
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function initCookieBanner() {
+      const saved = localStorage.getItem('ifj_cookie_consent');
+      if (!saved) {
+        document.getElementById('cookie-banner').classList.remove('hidden');
+      } else if (hasAnalyticsConsent()) {
+        trackFunnelStep('view_pizzas');
+      }
+      // Actualizar enlace WhatsApp del pie con config.js
+      if (CFG.WHATSAPP_PHONE) {
+        const clean = String(CFG.WHATSAPP_PHONE).replace(/[^0-9]/g, '');
+        const waLink = document.getElementById('footer-whatsapp-link');
+        if (waLink && clean) waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`;
+      }
+    }
+
+    function setCookieConsent(allowAnalytics) {
+      localStorage.setItem('ifj_cookie_consent', JSON.stringify({ necessary: true, analytics: Boolean(allowAnalytics), date: new Date().toISOString() }));
+      document.getElementById('cookie-banner').classList.add('hidden');
+      if (allowAnalytics) trackFunnelStep('view_pizzas');
+    }
+
+    function openCookieSettings() {
+      document.getElementById('cookie-analytics-toggle').checked = hasAnalyticsConsent();
+      document.getElementById('cookie-settings-modal').classList.remove('hidden');
+    }
+    function closeCookieSettings() { document.getElementById('cookie-settings-modal').classList.add('hidden'); }
+    function saveCookieSettings() {
+      const allow = document.getElementById('cookie-analytics-toggle').checked;
+      setCookieConsent(allow);
+      closeCookieSettings();
+      showToast('Preferencias de cookies guardadas');
     }
 
     // INIT
