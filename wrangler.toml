@@ -4,7 +4,7 @@ pages_build_output_dir = "public"
 
 # Variables públicas (puedes sobrescribirlas en el panel de Cloudflare Pages > Settings > Environment variables)
 [vars]
-WHATSAPP_PHONE = "34600000000"          # CAMBIA ESTO por tu teléfono con prefijo de país sin '+' (ej: 34612345678)
+WHATSAPP_PHONE = "34711295901"          # CAMBIA ESTO por tu teléfono con prefijo de país sin '+' (ej: 34612345678)
 SITE_URL = "https://ilfornodijaume.com" # Tu dominio definitivo
 
 # Base de datos Cloudflare D1
@@ -13,7 +13,7 @@ SITE_URL = "https://ilfornodijaume.com" # Tu dominio definitivo
 [[d1_databases]]
 binding = "DB"
 database_name = "il-forno-db"
-database_id = "PEGA_AQUI_TU_DATABASE_ID"
+database_id = "b40cee49-9259-4189-9807-cf93985eac19"
 
 # SECRETOS (NO los pongas en este archivo; configúralos en Cloudflare Dashboard o .dev.vars):
 # - ADMIN_SECRET: Clave maestra para entrar a /patata
