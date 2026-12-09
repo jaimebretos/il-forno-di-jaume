@@ -1,89 +1,53 @@
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
-// Helper: Enviar correo al administrador usando Resend (gratis hasta 3.000 emails/mes)
-async function sendAdminEmail(env, order, items) {
-  if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL) {
-    return { sent: false, reason: "RESEND_API_KEY o ADMIN_EMAIL no configurados" };
-  }
-
-  const fromEmail = env.FROM_EMAIL || "Il Forno di Jaume <onboarding@resend.dev>";
-  const siteUrl = (env.SITE_URL || "https://fornodijaume.com").replace(/\/$/, "");
-  const itemsHtml = items
-    .map((it, i) => `<li style="margin-bottom:6px;"><strong>${i + 1}. ${it.name}</strong><br/><span style="color:#6E6E73;font-size:13px;">${it.details}</span></li>`)
-    .join("");
-
-  const html = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#F5F5F7;border-radius:18px;color:#1D1D1F;">
-      <h2 style="margin:0 0 6px;">🍕 Nuevo pedido pendiente de validar</h2>
-      <p style="margin:0 0 18px;color:#6E6E73;font-size:14px;">Pedido <strong>${order.id}</strong> · Invitación <strong>${order.token_code}</strong></p>
-
-      <div style="background:#FFFFFF;padding:18px;border-radius:14px;margin-bottom:16px;">
-        <p style="margin:4px 0;"><strong>Cliente:</strong> ${order.user_name}</p>
-        <p style="margin:4px 0;"><strong>Teléfono (WhatsApp):</strong> ${order.user_phone}</p>
-        <p style="margin:4px 0;"><strong>Correo:</strong> ${order.user_email}</p>
-        <p style="margin:4px 0;"><strong>Fecha:</strong> ${order.service_date} · <strong>${order.pickup_slot}</strong></p>
-        ${order.customer_notes ? `<p style="margin:10px 0 0;padding:10px;background:#FFF7ED;border-radius:8px;color:#9A3412;"><strong>📝 Notas/Alergias:</strong> ${order.customer_notes}</p>` : ""}
-      </div>
-
-      <div style="background:#FFFFFF;padding:18px;border-radius:14px;margin-bottom:20px;">
-        <h3 style="margin:0 0 10px;font-size:15px;">Pizzas (${order.total_pizzas})</h3>
-        <ul style="padding-left:18px;margin:0;">${itemsHtml}</ul>
-        <p style="margin:14px 0 0;font-weight:700;">Referencia total: ${Number(order.total_price).toFixed(2).replace(".", ",")} €</p>
-      </div>
-
-      <a href="${siteUrl}/patata" style="display:inline-block;background:#1D1D1F;color:#FFFFFF;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600;font-size:14px;">
-        Abrir /patata para validar y avisar por WhatsApp →
-      </a>
-    </div>
-  `;
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: fromEmail,
-        to: [env.ADMIN_EMAIL],
-        subject: `🍕 Nuevo pedido ${order.id} (${order.service_date}) — ${order.user_name}`,
-        html
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    return { sent: res.ok, data };
-  } catch (err) {
-    return { sent: false, reason: err.message };
-  }
-}
-
-// Helper: Enviar WhatsApp automático al cliente si está configurada WhatsApp Cloud API (Meta)
-async function sendAutoWhatsApp(env, phoneClean, messageText) {
+// Helper: Enviar mensaje por WhatsApp Cloud API (Meta)
+// Soporta texto libre (ventana 24h / pruebas) o plantillas aprobadas por Meta (producción)
+async function sendWhatsAppCloud(env, toPhone, { text, templateName, templateParams = [] }) {
   if (!env.WHATSAPP_CLOUD_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
-    return { sent: false, mode: "manual_fallback" };
+    return { sent: false, reason: "Faltan WHATSAPP_CLOUD_TOKEN o WHATSAPP_PHONE_NUMBER_ID" };
   }
+
+  const cleanPhone = String(toPhone || "").replace(/[^0-9]/g, "");
+  if (cleanPhone.length < 9) {
+    return { sent: false, reason: "Teléfono destinatario inválido" };
+  }
+
+  const payload = templateName
+    ? {
+        messaging_product: "whatsapp",
+        to: cleanPhone,
+        type: "template",
+        template: {
+          name: templateName,
+          language: { code: "es" },
+          components: templateParams.length
+            ? [{ type: "body", parameters: templateParams.map(val => ({ type: "text", text: String(val) })) }]
+            : []
+        }
+      }
+    : {
+        messaging_product: "whatsapp",
+        to: cleanPhone,
+        type: "text",
+        text: { body: text }
+      };
+
   try {
     const res = await fetch(
-      `https://graph.facebook.com/v20.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+      `https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
       {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${env.WHATSAPP_CLOUD_TOKEN}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: phoneClean,
-          type: "text",
-          text: { body: messageText }
-        })
+        body: JSON.stringify(payload)
       }
     );
     const data = await res.json().catch(() => ({}));
-    return { sent: res.ok, mode: "cloud_api", data };
+    return { sent: res.ok, status: res.status, data };
   } catch (err) {
-    return { sent: false, mode: "cloud_api_error", reason: err.message };
+    return { sent: false, reason: err.message };
   }
 }
 
@@ -99,7 +63,7 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, orders: results });
 }
 
-// POST /api/order -> Guardar pedido como 'pending', quemar token, restar cupo y enviar EMAIL a Jaume
+// POST /api/order -> Guarda pedido 'pending', quema token, resta cupo y envía WhatsApp a JAUME
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => null);
   if (!body) return errorJson("Cuerpo JSON inválido.");
@@ -107,8 +71,7 @@ export async function onRequestPost({ request, env }) {
   const code = String(body.token_code || "").trim().toUpperCase();
   const userEmail = String(body.user_email || "").trim().toLowerCase();
   const userName = String(body.user_name || "").trim();
-  const userPhoneRaw = String(body.user_phone || "").trim();
-  const userPhoneClean = userPhoneRaw.replace(/[^0-9]/g, "");
+  const userPhoneClean = String(body.user_phone || "").replace(/[^0-9]/g, "");
   const serviceDate = String(body.service_date || "").trim();
   const pickupSlot = String(body.pickup_slot || "").trim();
   const customerNotes = String(body.customer_notes || "").trim().slice(0, 300);
@@ -117,13 +80,11 @@ export async function onRequestPost({ request, env }) {
   if (!code) return errorJson("Necesitas un código de invitación válido.");
   if (!userEmail || !userEmail.includes("@")) return errorJson("Debes iniciar sesión con un correo válido.");
   if (!userName) return errorJson("Indica tu nombre para el pedido.");
-  if (userPhoneClean.length < 9) return errorJson("Indica un número de teléfono válido para recibir la confirmación por WhatsApp.");
+  if (userPhoneClean.length < 9) return errorJson("Indica un teléfono válido para recibir la confirmación por WhatsApp.");
   if (!serviceDate || !pickupSlot) return errorJson("Selecciona una fecha y franja horaria.");
   if (items.length === 0) return errorJson("Tu bolsa de pizzas está vacía.");
 
-  // Si el usuario metió 9 dígitos españoles (ej. 612345678), añadir 34 automáticamente
   const normalizedPhone = userPhoneClean.length === 9 ? `34${userPhoneClean}` : userPhoneClean;
-
   const totalPizzas = items.length;
   const totalPrice = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
 
@@ -133,9 +94,7 @@ export async function onRequestPost({ request, env }) {
   ).bind(code).first();
 
   if (!tokenRow) return errorJson("Código de invitación no encontrado.", 404);
-  if (tokenRow.status !== "active") {
-    return errorJson("Este código ya fue usado o revocado.", 409);
-  }
+  if (tokenRow.status !== "active") return errorJson("Este código ya fue usado o revocado.", 409);
   if (totalPizzas > tokenRow.max_pizzas_allowed) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
@@ -145,9 +104,7 @@ export async function onRequestPost({ request, env }) {
     "SELECT * FROM available_dates WHERE service_date = ?"
   ).bind(serviceDate).first();
 
-  if (!dateRow || dateRow.is_open !== 1) {
-    return errorJson("La fecha seleccionada ya no está disponible.", 409);
-  }
+  if (!dateRow || dateRow.is_open !== 1) return errorJson("La fecha seleccionada ya no está disponible.", 409);
   if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
     return errorJson(`Esta fecha cerró pedidos (${dateRow.cutoff_hours}h de antelación).`, 409);
   }
@@ -156,12 +113,11 @@ export async function onRequestPost({ request, env }) {
     return errorJson(`Solo quedan ${left} bolas de masa disponibles para esa fecha.`, 409);
   }
 
-  // 3. Generar ID de pedido
+  // 3. Crear pedido y quemar token de forma atómica
   const rand = Math.floor(1000 + Math.random() * 9000);
   const orderId = `IFJ-${serviceDate.replace(/-/g, "")}-${rand}`;
   const nowIso = new Date().toISOString();
 
-  // 4. Actualización atómica condicionada
   const burnRes = await env.DB.prepare(
     `UPDATE invite_tokens
      SET status = 'used', used_at = ?, used_by_email = ?, order_id = ?
@@ -190,41 +146,41 @@ export async function onRequestPost({ request, env }) {
      (id, token_code, user_email, user_name, user_phone, service_date, pickup_slot, items_json, total_pizzas, total_price, customer_notes, status)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
   ).bind(
-    orderId,
-    code,
-    userEmail,
-    userName,
-    normalizedPhone,
-    serviceDate,
-    pickupSlot,
-    JSON.stringify(items),
-    totalPizzas,
-    totalPrice,
-    customerNotes
+    orderId, code, userEmail, userName, normalizedPhone,
+    serviceDate, pickupSlot, JSON.stringify(items),
+    totalPizzas, totalPrice, customerNotes
   ).run();
 
-  // 5. Enviar correo de aviso al administrador (Jaume)
-  const emailResult = await sendAdminEmail(env, {
-    id: orderId,
-    token_code: code,
-    user_email: userEmail,
-    user_name: userName,
-    user_phone: normalizedPhone,
-    service_date: serviceDate,
-    pickup_slot: pickupSlot,
-    total_pizzas: totalPizzas,
-    total_price: totalPrice,
-    customer_notes: customerNotes
-  }, items);
+  // 4. Enviar WhatsApp automático al ADMINISTRADOR (Jaume)
+  const adminPhone = env.ADMIN_WHATSAPP_PHONE || env.WHATSAPP_PHONE;
+  const siteUrl = (env.SITE_URL || "https://fornodijaume.com").replace(/\/$/, "");
+  const pizzasSummary = items.map((it, i) => `${i + 1}. ${it.name} (${it.details})`).join(" | ");
+
+  const adminText = [
+    `🍕 *NUEVO PEDIDO PENDIENTE — ${orderId}*`,
+    `👤 ${userName} (${normalizedPhone})`,
+    `📅 ${serviceDate} · ⏰ ${pickupSlot}`,
+    `🎟️ Código: ${code}`,
+    `🍽️ Pizzas (${totalPizzas}): ${pizzasSummary}`,
+    customerNotes ? `📝 Notas: ${customerNotes}` : "",
+    ``,
+    `👉 Validar aquí: ${siteUrl}/patata`
+  ].filter(Boolean).join("\n");
+
+  const waAdmin = await sendWhatsAppCloud(env, adminPhone, {
+    text: adminText,
+    templateName: env.WHATSAPP_ADMIN_TEMPLATE || null,
+    templateParams: [orderId, userName, `${serviceDate} (${pickupSlot})`, pizzasSummary]
+  });
 
   return json({
     ok: true,
     order_id: orderId,
-    email_notified: emailResult.sent
+    admin_notified: waAdmin.sent
   });
 }
 
-// PATCH /api/order (Admin) -> 'validate' (marca OK + envía WhatsApp al cliente) o 'cancel'
+// PATCH /api/order (Admin) -> 'validate' (marca OK + envía WhatsApp al CLIENTE) o 'cancel'
 export async function onRequestPatch({ request, env }) {
   if (!isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
@@ -242,9 +198,9 @@ export async function onRequestPatch({ request, env }) {
 
     let items = [];
     try { items = JSON.parse(order.items_json || "[]"); } catch {}
-    const summary = items.map((it, idx) => `${idx + 1}. ${it.name} (${it.details})`).join("\n");
+    const pizzasSummary = items.map((it, i) => `${i + 1}. ${it.name} (${it.details})`).join("\n");
 
-    const customerMessage = [
+    const customerText = [
       `🍕 *¡Hola ${order.user_name}! Tu pedido en Il Forno di Jaume está CONFIRMADO* ✅`,
       ``,
       `🆔 Pedido: *${order.id}*`,
@@ -252,26 +208,28 @@ export async function onRequestPatch({ request, env }) {
       `⏰ Franja: *${order.pickup_slot}*`,
       ``,
       `*Tus pizzas:*`,
-      summary,
+      pizzasSummary,
       ``,
       `¡Ya estamos preparando tu masa madre de 48h! Nos vemos pronto 🔥`
     ].join("\n");
 
-    const phoneClean = (order.user_phone || "").replace(/[^0-9]/g, "");
-    const autoWa = phoneClean
-      ? await sendAutoWhatsApp(env, phoneClean, customerMessage)
-      : { sent: false, mode: "no_phone" };
+    const waCustomer = await sendWhatsAppCloud(env, order.user_phone, {
+      text: customerText,
+      templateName: env.WHATSAPP_CUSTOMER_TEMPLATE || null,
+      templateParams: [order.user_name, order.id, `${order.service_date} (${order.pickup_slot})`]
+    });
 
-    const customerWhatsappUrl = phoneClean
-      ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(customerMessage)}`
+    const phoneClean = (order.user_phone || "").replace(/[^0-9]/g, "");
+    const fallbackUrl = phoneClean
+      ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(customerText)}`
       : null;
 
     return json({
       ok: true,
       status: "validated",
-      whatsapp_auto_sent: autoWa.sent,
-      whatsapp_mode: autoWa.mode,
-      customer_whatsapp_url: customerWhatsappUrl
+      whatsapp_auto_sent: waCustomer.sent,
+      whatsapp_error: waCustomer.sent ? null : waCustomer.data || waCustomer.reason,
+      customer_whatsapp_url: fallbackUrl
     });
   }
 
