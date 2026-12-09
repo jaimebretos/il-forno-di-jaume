@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Control Forno — Il Forno di Jaume</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/config.js"></script>
+  <style>
+    * { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
+    body { background: #F5F5F7; color: #1D1D1F; }
+    .card { background: #fff; border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- LOGIN GATE -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card p-8 w-full max-w-sm text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#1D1D1F] text-white font-bold text-lg flex items-center justify-center mx-auto mb-4">
+        🥔
+      </div>
+      <h1 class="text-xl font-bold">Panel de Control</h1>
+      <p class="text-xs text-[#6E6E73] mt-1 mb-6">Il Forno di Jaume · Acceso restringido</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input id="admin-secret-input" type="password" required placeholder="Clave maestra (ADMIN_SECRET)"
+               class="w-full px-4 py-3 rounded-xl bg-[#F5F5F7] text-sm outline-none focus:ring-2 focus:ring-[#1D1D1F]" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold hover:bg-black">
+          Entrar al horno
+        </button>
+      </form>
+      <p id="auth-error" class="text-xs text-red-600 mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="admin-app" class="hidden">
+    <header class="no-print sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-black/5">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-[#1D1D1F] text-white text-xs font-bold flex items-center justify-center">IF</span>
+          <span class="font-semibold text-sm sm:text-base">Control Il Forno di Jaume</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/" target="_blank" class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-black/10">Ver Web ↗</a>
+          <button onclick="logoutAdmin()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-red-50 text-red-600 hover:bg-red-100">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+      <!-- Tabs -->
+      <div class="no-print flex gap-2 bg-black/5 p-1 rounded-full w-fit">
+        <button id="tab-btn-tokens" onclick="switchTab('tokens')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm">
+          🎟️ Códigos y QR
+        </button>
+        <button id="tab-btn-dates" onclick="switchTab('dates')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73]">
+          📅 Fechas y Cupos
+        </button>
+        <button id="tab-btn-orders" onclick="switchTab('orders')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73]">
+          🍕 Pedidos
+        </button>
+      </div>
+
+      <!-- TAB 1: TOKENS & QR -->
+      <section id="tab-tokens" class="space-y-6">
+        <div class="no-print card p-5 sm:p-6">
+          <h2 class="text-base font-bold mb-1">Generar invitaciones QR de un solo uso</h2>
+          <p class="text-xs text-[#6E6E73] mb-4">Cada QR abre la web con el código ya activado y se quema automáticamente al confirmar el pedido.</p>
+          <form onsubmit="generateTokens(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cantidad de QR</label>
+              <input id="tk-count" type="number" min="1" max="50" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Máx. pizzas / código</label>
+              <input id="tk-max" type="number" min="1" max="20" value="4" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta (opcional)</label>
+              <input id="tk-label" type="text" placeholder="Ej: Cena viernes" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold hover:bg-black">
+                + Generar QR
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Newly generated QR Cards (Printable) -->
+        <div id="qr-preview-box" class="hidden card p-5 sm:p-6">
+          <div class="no-print flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">QR Recién Generados</h3>
+            <button onclick="window.print()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-white">🖨️ Imprimir Tarjetas</button>
+          </div>
+          <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- All Tokens Table -->
+        <div class="no-print card p-5 sm:p-6 overflow-x-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">Historial de Invitaciones</h3>
+            <button onclick="loadTokens()" class="text-xs text-[#6E6E73] hover:text-black">↻ Actualizar</button>
+          </div>
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-black/10 text-[#6E6E73]">
+                <th class="pb-2">Código</th>
+                <th class="pb-2">Estado</th>
+                <th class="pb-2">Máx.</th>
+                <th class="pb-2">Etiqueta / Uso</th>
+                <th class="pb-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tokens-tbody" class="divide-y divide-black/5"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: DATES -->
+      <section id="tab-dates" class="hidden space-y-6">
+        <div class="card p-5 sm:p-6">
+          <h2 class="text-base font-bold mb-1">Habilitar nueva fecha de horneado</h2>
+          <p class="text-xs text-[#6E6E73] mb-4">Define cuántas bolas de masa madre preparas y con cuántas horas de antelación se cierra el pedido.</p>
+          <form onsubmit="saveDate(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Fecha</label>
+              <input id="dt-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cupo máx. pizzas</label>
+              <input id="dt-max" type="number" min="1" value="14" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cierre (horas antes)</label>
+              <input id="dt-cutoff" type="number" min="0" value="48" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Franjas (separadas por coma)</label>
+              <input id="dt-slots" type="text" value="20:00 - 20:30, 20:30 - 21:00, 21:00 - 21:30" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold hover:bg-black">
+                Guardar Fecha
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card p-5 sm:p-6 overflow-x-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">Fechas Configuradas</h3>
+            <button onclick="loadDates()" class="text-xs text-[#6E6E73] hover:text-black">↻ Actualizar</button>
+          </div>
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-black/10 text-[#6E6E73]">
+                <th class="pb-2">Fecha</th>
+                <th class="pb-2">Reservadas / Cupo</th>
+                <th class="pb-2">Antelación</th>
+                <th class="pb-2">Estado</th>
+                <th class="pb-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="dates-tbody" class="divide-y divide-black/5"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: ORDERS -->
+      <section id="tab-orders" class="hidden space-y-6">
+        <div class="card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold">Pedidos Registrados</h2>
+            <button onclick="loadOrders()" class="text-xs text-[#6E6E73] hover:text-black">↻ Actualizar</button>
+          </div>
+          <div id="orders-list" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let ADMIN_KEY = sessionStorage.getItem("ifj_admin_secret") || "";
+    let PUBLIC_SITE_URL = (window.IFJ_CONFIG && window.IFJ_CONFIG.SITE_URL) || window.location.origin;
+
+    function apiHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${ADMIN_KEY}`
+      };
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const secret = document.getElementById("admin-secret-input").value.trim();
+      const errEl = document.getElementById("auth-error");
+      errEl.classList.add("hidden");
+
+      const res = await fetch("/api/admin/verify", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${secret}` }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        errEl.textContent = data.error || "Acceso denegado.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      ADMIN_KEY = secret;
+      sessionStorage.setItem("ifj_admin_secret", secret);
+      if (data.siteUrl) PUBLIC_SITE_URL = data.siteUrl;
+      enterDashboard();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("ifj_admin_secret");
+      ADMIN_KEY = "";
+      location.reload();
+    }
+
+    function enterDashboard() {
+      document.getElementById("auth-gate").classList.add("hidden");
+      document.getElementById("admin-app").classList.remove("hidden");
+      loadTokens();
+      loadDates();
+      loadOrders();
+    }
+
+    function switchTab(tab) {
+      ["tokens", "dates", "orders"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-btn-${t}`).className = t === tab
+          ? "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm"
+          : "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73]";
+      });
+    }
+
+    // ---- TOKENS & QR ----
+    async function generateTokens(e) {
+      e.preventDefault();
+      const count = parseInt(document.getElementById("tk-count").value, 10) || 1;
+      const maxPizzas = parseInt(document.getElementById("tk-max").value, 10) || 4;
+      const label = document.getElementById("tk-label").value.trim();
+
+      const res = await fetch("/api/tokens", {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ count, max_pizzas_allowed: maxPizzas, label })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || "Error generando códigos.");
+
+      renderQRCards(data.created);
+      loadTokens();
+    }
+
+    function renderQRCards(tokens) {
+      const box = document.getElementById("qr-preview-box");
+      const grid = document.getElementById("qr-grid");
+      box.classList.remove("hidden");
+      grid.innerHTML = "";
+
+      tokens.forEach((t, idx) => {
+        const inviteUrl = `${PUBLIC_SITE_URL.replace(/\/$/, "")}/?code=${encodeURIComponent(t.code)}`;
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-black/10 bg-[#FAFAFC] flex flex-col items-center text-center";
+        card.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#FF453A]">Il Forno di Jaume</div>
+          <div class="text-xs font-semibold text-[#1D1D1F] mb-2">${t.label || "Invitación Privada"}</div>
+          <div id="qr-canvas-${idx}" class="bg-white p-2.5 rounded-xl shadow-xs mb-2"></div>
+          <div class="font-mono text-xs font-bold tracking-wider">${t.code}</div>
+          <div class="text-[10px] text-[#6E6E73] mb-2">Válido para 1 pedido (máx. ${t.max_pizzas_allowed} pizzas)</div>
+          <div class="no-print flex gap-2">
+            <button onclick="copyText('${inviteUrl}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-black/10">Copiar enlace</button>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        new QRCode(document.getElementById(`qr-canvas-${idx}`), {
+          text: inviteUrl,
+          width: 150,
+          height: 150,
+          colorDark: "#1D1D1F",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      });
+    }
+
+    async function loadTokens() {
+      const res = await fetch("/api/tokens", { headers: apiHeaders() });
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const tbody = document.getElementById("tokens-tbody");
+      tbody.innerHTML = data.tokens.map(t => {
+        const url = `${PUBLIC_SITE_URL.replace(/\/$/, "")}/?code=${encodeURIComponent(t.code)}`;
+        const badge = t.status === "active"
+          ? `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Activo</span>`
+          : t.status === "used"
+            ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold">Usado</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Revocado</span>`;
+        return `
+          <tr>
+            <td class="py-2.5 font-mono font-bold">${t.code}</td>
+            <td class="py-2.5">${badge}</td>
+            <td class="py-2.5">${t.max_pizzas_allowed}</td>
+            <td class="py-2.5 text-[#6E6E73]">
+              ${t.label ? `<div>${t.label}</div>` : ""}
+              ${t.used_by_email ? `<div class="text-[10px]">Por: ${t.used_by_email} (${t.order_id || ""})</div>` : ""}
+            </td>
+            <td class="py-2.5 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="renderQRCards([{code:'${t.code}', max_pizzas_allowed:${t.max_pizzas_allowed}, label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/10">Ver QR</button>
+              <button onclick="copyText('${url}')" class="px-2 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/10">Link</button>
+              ${t.status === "active"
+                ? `<button onclick="setTokenStatus('${t.code}','revoked')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600">Revocar</button>`
+                : `<button onclick="setTokenStatus('${t.code}','active')" class="px-2 py-1 rounded-lg bg-green-50 text-green-700">Reactivar</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function setTokenStatus(code, status) {
+      await fetch("/api/tokens", {
+        method: "PATCH",
+        headers: apiHeaders(),
+        body: JSON.stringify({ code, status })
+      });
+      loadTokens();
+    }
+
+    // ---- DATES ----
+    async function saveDate(e) {
+      e.preventDefault();
+      const service_date = document.getElementById("dt-date").value;
+      const max_pizzas = parseInt(document.getElementById("dt-max").value, 10);
+      const cutoff_hours = parseInt(document.getElementById("dt-cutoff").value, 10);
+      const slots = document.getElementById("dt-slots").value.split(",").map(s => s.trim()).filter(Boolean);
+
+      const res = await fetch("/api/dates", {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ service_date, max_pizzas, cutoff_hours, slots })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || "Error guardando fecha.");
+      loadDates();
+    }
+
+    async function loadDates() {
+      const res = await fetch("/api/dates?all=1", { headers: apiHeaders() });
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const tbody = document.getElementById("dates-tbody");
+      tbody.innerHTML = data.dates.map(d => `
+        <tr>
+          <td class="py-2.5 font-semibold">${d.service_date}</td>
+          <td class="py-2.5">${d.booked_pizzas} / ${d.max_pizzas} pizzas</td>
+          <td class="py-2.5">${d.cutoff_hours}h antes</td>
+          <td class="py-2.5">
+            ${d.is_open ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Abierta</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold">Cerrada</span>'}
+          </td>
+          <td class="py-2.5 text-right space-x-1.5">
+            <button onclick="toggleDate(${d.id}, ${d.is_open ? 0 : 1})" class="px-2.5 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/10">
+              ${d.is_open ? "Cerrar" : "Abrir"}
+            </button>
+            ${d.booked_pizzas === 0 ? `<button onclick="deleteDate(${d.id})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600">Borrar</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function toggleDate(id, is_open) {
+      await fetch("/api/dates", {
+        method: "PATCH",
+        headers: apiHeaders(),
+        body: JSON.stringify({ id, is_open })
+      });
+      loadDates();
+    }
+
+    async function deleteDate(id) {
+      if (!confirm("¿Eliminar esta fecha?")) return;
+      await fetch(`/api/dates?id=${id}`, { method: "DELETE", headers: apiHeaders() });
+      loadDates();
+    }
+
+    // ---- ORDERS ----
+    async function loadOrders() {
+      const res = await fetch("/api/order", { headers: apiHeaders() });
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const list = document.getElementById("orders-list");
+      if (data.orders.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#6E6E73]">Todavía no hay pedidos registrados.</p>`;
+        return;
+      }
+
+      list.innerHTML = data.orders.map(o => {
+        let items = [];
+        try { items = JSON.parse(o.items_json || "[]"); } catch {}
+        return `
+          <div class="p-4 rounded-2xl bg-[#F5F5F7] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono font-bold text-sm">${o.id}</span>
+                <span class="px-2 py-0.5 rounded-full ${o.status === 'confirmed' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} font-semibold">${o.status}</span>
+                <span class="text-[#6E6E73]">📅 ${o.service_date} · ⏰ ${o.pickup_slot}</span>
+              </div>
+              <div class="font-semibold">${o.user_name} · ${o.user_email} · 🎟️ ${o.token_code}</div>
+              <ul class="list-disc pl-4 text-[#1D1D1F] space-y-0.5 pt-1">
+                ${items.map(it => `<li><strong>${it.name}</strong> — ${it.details}</li>`).join("")}
+              </ul>
+              ${o.customer_notes ? `<div class="text-orange-700 pt-1">📝 ${o.customer_notes}</div>` : ""}
+            </div>
+            <div class="shrink-0">
+              ${o.status === "confirmed" ? `
+                <button onclick="cancelOrder('${o.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-red-100 text-red-700 hover:bg-red-200">
+                  Cancelar y devolver cupo
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function cancelOrder(id) {
+      const reactivate = confirm("¿Cancelar este pedido y devolver el cupo de masa?\nPulsa Aceptar para cancelar.");
+      if (!reactivate) return;
+      const reactivateToken = confirm("¿Quieres reactivar también el código QR del cliente para que pueda volver a pedir?");
+      await fetch("/api/order", {
+        method: "PATCH",
+        headers: apiHeaders(),
+        body: JSON.stringify({ id, action: "cancel", reactivate_token: reactivateToken })
+      });
+      loadOrders();
+      loadDates();
+      loadTokens();
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => alert("Enlace copiado al portapapeles."));
+    }
+
+    // Auto-login if session key exists
+    if (ADMIN_KEY) {
+      fetch("/api/admin/verify", { method: "POST", headers: apiHeaders() })
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) {
+            if (d.siteUrl) PUBLIC_SITE_URL = d.siteUrl;
+            enterDashboard();
+          } else {
+            sessionStorage.removeItem("ifj_admin_secret");
+          }
+        }).catch(() => {});
+    }
+  </script>
+</body>
+</html>

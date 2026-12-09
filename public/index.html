@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Il Forno di Jaume — Pizza Artesanal bajo Reserva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-apple: #F5F5F7;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --accent-tomato: #FF453A;
+      --accent-gold: #D4AF37;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-apple);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .apple-glass {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .apple-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      transition: transform 0.35s var(--spring), box-shadow 0.35s ease;
+    }
+
+    .apple-pill { transition: all 0.28s var(--spring); }
+    .apple-pill:active { transform: scale(0.95); }
+
+    .pizza-stage {
+      position: relative;
+      width: min(74vw, 360px);
+      height: min(74vw, 360px);
+      border-radius: 50%;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.4s var(--spring), filter 0.6s ease;
+    }
+    .pizza-stage.drag-over { transform: scale(1.035); }
+    .pizza-stage.baking { animation: ovenPulse 1.6s ease-in-out; }
+
+    @keyframes ovenPulse {
+      0% { transform: scale(1); filter: brightness(1) contrast(1); }
+      45% { transform: scale(1.04); filter: brightness(1.12) contrast(1.18) saturate(1.25) drop-shadow(0 0 32px rgba(255, 95, 31, 0.65)); }
+      100% { transform: scale(1); filter: brightness(0.97) contrast(1.12) saturate(1.15); }
+    }
+
+    .pizza-crust {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F3D19E 0%, #E2B370 62%, #C99149 88%, #A87130 100%);
+      box-shadow: 0 24px 48px rgba(29, 29, 31, 0.16), inset 0 4px 14px rgba(255, 255, 255, 0.55), inset 0 -10px 22px rgba(135, 84, 24, 0.45);
+      transition: background 0.5s ease;
+    }
+    .pizza-crust.baked { background: radial-gradient(circle at 35% 30%, #E7BA7A 0%, #CE944A 64%, #9B5E22 90%, #5B3310 100%); }
+    .pizza-crust.gluten-free { background: radial-gradient(circle at 35% 30%, #F6DFB6 0%, #E7C48B 65%, #D2A35E 92%, #B5833E 100%); }
+
+    .crust-blisters {
+      position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0.45;
+      background-image:
+        radial-gradient(circle at 14% 25%, #6B3E14 0 5px, transparent 6px),
+        radial-gradient(circle at 84% 22%, #5C330E 0 7px, transparent 8px),
+        radial-gradient(circle at 89% 68%, #6B3E14 0 6px, transparent 7px),
+        radial-gradient(circle at 22% 84%, #5C330E 0 8px, transparent 9px),
+        radial-gradient(circle at 52% 7%, #6B3E14 0 5px, transparent 6px),
+        radial-gradient(circle at 48% 93%, #5C330E 0 6px, transparent 7px);
+      transition: opacity 0.5s ease;
+    }
+    .pizza-crust.baked .crust-blisters { opacity: 0.9; }
+
+    .pizza-sauce {
+      position: absolute; inset: 10.5%; border-radius: 50%;
+      transition: all 0.45s var(--spring);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+    .pizza-sauce.tomato { background: radial-gradient(circle at 40% 35%, #E6392E 0%, #C8231B 68%, #9E1711 100%); }
+    .pizza-sauce.white { background: radial-gradient(circle at 40% 35%, #FFFDF8 0%, #F6EFE0 68%, #E7DBC3 100%); }
+
+    .pizza-cheese { position: absolute; inset: 12.5%; border-radius: 50%; pointer-events: none; }
+
+    .topping-piece {
+      position: absolute; transform: translate(-50%, -50%) scale(0); pointer-events: auto; cursor: grab;
+      animation: pieceDrop 0.48s var(--spring) forwards;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.22));
+    }
+    @keyframes pieceDrop {
+      0% { opacity: 0; transform: translate(-50%, -85%) scale(1.65) rotate(var(--rot)); }
+      70% { opacity: 1; transform: translate(-50%, -46%) scale(0.92) rotate(var(--rot)); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot)); }
+    }
+
+    .vip-gold-card {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.16);
+    }
+    .vip-piece-glow { filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85)) drop-shadow(0 4px 6px rgba(0,0,0,0.25)); }
+
+    .float-badge {
+      position: absolute; pointer-events: none; font-weight: 700; font-size: 13px;
+      padding: 4px 10px; border-radius: 999px; background: rgba(29, 29, 31, 0.9);
+      color: #fff; white-space: nowrap; z-index: 60; animation: floatUp 1s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+
+    .particle {
+      position: absolute; width: 6px; height: 6px; border-radius: 50%;
+      pointer-events: none; z-index: 55; animation: particleFly 0.65s ease-out forwards;
+    }
+    @keyframes particleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+
+    .stat-fill { transition: width 0.55s var(--spring); }
+  </style>
+</head>
+<body class="pb-28 md:pb-12">
+
+  <!-- Top Navigation -->
+  <header class="apple-glass sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-sm">IF</div>
+        <div>
+          <span class="font-semibold tracking-tight text-sm sm:text-lg">Il Forno di Jaume</span>
+          <span id="invite-pill-header" onclick="openInviteModal()" class="cursor-pointer ml-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            🎟️ Sin invitación
+          </span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center bg-black/[0.05] p-1 rounded-full">
+        <button id="nav-classics" onclick="switchMode('classics')" class="apple-pill px-4 py-1.5 rounded-full text-sm font-medium bg-white text-[#1D1D1F] shadow-sm">5 Clásicas</button>
+        <button id="nav-custom" onclick="switchMode('custom')" class="apple-pill px-4 py-1.5 rounded-full text-sm font-medium text-[#6E6E73]">Crea la tuya</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="user-btn" onclick="openAuthModal()" class="apple-pill px-3 py-1.5 rounded-full bg-black/[0.05] text-xs font-semibold text-[#1D1D1F] hover:bg-black/10">
+          Entrar
+        </button>
+        <button onclick="openCart()" class="apple-pill flex items-center gap-1.5 bg-[#1D1D1F] text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium">
+          <span>Bolsa</span>
+          <span id="cart-badge" class="bg-[#FF453A] text-white text-[11px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Switcher -->
+    <div class="md:hidden px-4 pb-2.5 flex justify-center">
+      <div class="grid grid-cols-2 w-full max-w-xs bg-black/[0.06] p-1 rounded-full">
+        <button id="mob-nav-classics" onclick="switchMode('classics')" class="apple-pill py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-sm">5 Clásicas</button>
+        <button id="mob-nav-custom" onclick="switchMode('custom')" class="apple-pill py-1.5 rounded-full text-xs font-semibold text-[#6E6E73]">Crea la tuya</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Invitation Status Banner -->
+  <div id="invite-banner" class="max-w-6xl mx-auto px-4 sm:px-6 pt-3">
+    <div class="rounded-2xl bg-white border border-black/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="invite-banner-text" class="text-[#6E6E73]">
+        🍕 Pedidos exclusivos bajo reserva con <strong>código QR de invitación</strong>. Puedes diseñar tu pizza y activar tu código al finalizar.
+      </div>
+      <button onclick="openInviteModal()" class="font-semibold text-[#FF453A] hover:underline">
+        Introducir código →
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3 text-center">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF453A] mb-1">Masa Madre 48h · Horneado bajo reserva</p>
+    <h1 id="hero-title" class="text-2xl sm:text-4xl font-bold tracking-tight">Nuestras 5 Clásicas de Autor</h1>
+    <p id="hero-subtitle" class="text-xs sm:text-sm text-[#6E6E73] max-w-xl mx-auto mt-1">
+      Elige una receta o diseña tu pizza en el estudio interactivo y reserva tu fecha disponible.
+    </p>
+  </section>
+
+  <!-- Main Studio -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT: Sticky Pizza Canvas -->
+      <div class="lg:col-span-6 sticky top-[96px] md:top-20 z-20">
+        <div class="apple-card p-4 sm:p-7 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span id="pizza-rank-badge" class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F5F5F7]">🍕 Margherita Verace</span>
+              <span id="oven-status-tag" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">🔥 450 °C</span>
+            </div>
+            <div id="custom-hud-counter" class="hidden items-center gap-1.5 bg-[#1D1D1F] text-white px-3 py-1 rounded-full text-xs font-semibold">
+              <span class="text-white/70">Extras:</span><span id="hud-count-val">0</span><span class="text-white/50">/ 5</span>
+            </div>
+          </div>
+
+          <div id="pizza-stage" class="pizza-stage my-2 sm:my-4"
+               ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <div id="pizza-crust" class="pizza-crust"></div>
+            <div class="crust-blisters"></div>
+            <div id="pizza-sauce" class="pizza-sauce tomato"></div>
+            <div id="pizza-cheese" class="pizza-cheese"></div>
+            <div id="pizza-toppings" class="absolute inset-[13%] rounded-full pointer-events-none"></div>
+            <div id="drop-hint" class="hidden absolute inset-0 rounded-full border-2 border-dashed border-[#FF453A]/60 bg-white/25 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+              <span class="bg-[#1D1D1F] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">Suelta aquí</span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="bakePizza()" class="apple-pill px-3 py-2 rounded-full bg-orange-500/10 text-orange-600 text-xs font-semibold">🔥 Horno 450 °C</button>
+              <button onclick="tidyToppings()" class="apple-pill px-3 py-2 rounded-full bg-[#F5F5F7] text-xs font-medium">✨ Ordenar</button>
+              <button id="btn-clear-custom" onclick="resetCustomPizza()" class="hidden apple-pill px-3 py-2 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-xs font-medium">Limpiar</button>
+            </div>
+            <div class="hidden sm:flex items-center gap-3">
+              <div class="text-right price-ui">
+                <div class="text-[11px] text-[#6E6E73]">Referencia</div>
+                <div id="desktop-price" class="text-lg font-bold">12,50 €</div>
+              </div>
+              <button onclick="addCurrentPizzaToCart()" class="apple-pill bg-[#FF453A] hover:bg-[#e0382e] text-white font-semibold text-sm px-5 py-2.5 rounded-full">Añadir</button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="mt-4 bg-[#F5F5F7] rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">Perfil Sensorial</span>
+              <span id="polemic-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-800">⚠️ Polémica Imperial 100%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-[11px]">
+              <div>
+                <div class="flex justify-between text-[#6E6E73] mb-1"><span>Umami</span><span id="stat-umami-val" class="font-semibold text-[#1D1D1F]">72%</span></div>
+                <div class="h-1.5 bg-black/10 rounded-full overflow-hidden"><div id="stat-umami" class="stat-fill h-full bg-[#1D1D1F] rounded-full" style="width:72%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[#6E6E73] mb-1"><span>Intensidad</span><span id="stat-intensity-val" class="font-semibold text-[#1D1D1F]">55%</span></div>
+                <div class="h-1.5 bg-black/10 rounded-full overflow-hidden"><div id="stat-intensity" class="stat-fill h-full bg-[#FF453A] rounded-full" style="width:55%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[#6E6E73] mb-1"><span>Crujiente</span><span id="stat-crunch-val" class="font-semibold text-[#1D1D1F]">80%</span></div>
+                <div class="h-1.5 bg-black/10 rounded-full overflow-hidden"><div id="stat-crunch" class="stat-fill h-full bg-amber-500 rounded-full" style="width:80%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Controls -->
+      <div class="lg:col-span-6 space-y-5">
+        <!-- 1. Dough (2 options: Con Gluten / Sin Gluten) -->
+        <div class="apple-card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold">1. Tipo de Masa</h2>
+            <span class="text-xs text-[#6E6E73]">Fermentación 48h</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="dough-gluten" onclick="setDough('gluten')" class="apple-pill text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03]">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-xs sm:text-sm">Con Gluten</span>
+                <span class="text-[11px] text-[#6E6E73] price-ui">Incluida</span>
+              </div>
+              <p class="text-[11px] text-[#6E6E73] mt-0.5">Harina Tipo 00 · Alveolada</p>
+            </button>
+            <button id="dough-nogluten" onclick="setDough('nogluten')" class="apple-pill text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-xs sm:text-sm">Sin Gluten</span>
+                <span class="text-[11px] font-semibold text-[#FF453A] price-ui">+2,00 €</span>
+              </div>
+              <p class="text-[11px] text-[#6E6E73] mt-0.5">Artesanal · Apta celíacos</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL A: 5 CLASSICS -->
+        <div id="panel-classics" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-semibold">2. Elige una de las 5 Clásicas</h2>
+            <button onclick="switchMode('custom')" class="text-xs font-semibold text-[#FF453A] hover:underline">Crea la tuya →</button>
+          </div>
+          <div id="classics-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- PANEL B: CUSTOM STUDIO -->
+        <div id="panel-custom" class="hidden space-y-4">
+          <div class="apple-card p-4 sm:p-5 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h2 class="text-sm font-semibold">2. Base de la Pizza</h2>
+                <span class="text-[11px] text-[#6E6E73]">Libre de cupo</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="base-tomato" onclick="setBase('tomato')" class="apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-[#FF453A] bg-[#FF453A]/[0.05]">
+                  <span class="w-5 h-5 rounded-full bg-[#D92B21] shrink-0"></span>
+                  <div class="text-left"><div class="text-xs sm:text-sm font-semibold">Base Tomate</div><div class="text-[10px] text-[#6E6E73]">San Marzano</div></div>
+                </button>
+                <button id="base-white" onclick="setBase('white')" class="apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]">
+                  <span class="w-5 h-5 rounded-full bg-[#F7F1E3] border border-black/15 shrink-0"></span>
+                  <div class="text-left"><div class="text-xs sm:text-sm font-semibold">Base Blanca</div><div class="text-[10px] text-[#6E6E73]">Crema Fior di Latte</div></div>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-black/[0.06] flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xl">🧀</div>
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold">Mozzarella Fior di Latte</div>
+                  <p class="text-[11px] text-[#6E6E73]">0 a 2 dosis · No consume extras</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-full">
+                <button onclick="changeCheese(-1)" class="apple-pill w-7 h-7 rounded-full bg-white font-bold text-sm shadow-sm">−</button>
+                <span id="cheese-dose-label" class="text-xs font-bold w-6 text-center">1x</span>
+                <button onclick="changeCheese(1)" class="apple-pill w-7 h-7 rounded-full bg-[#1D1D1F] text-white font-bold text-sm">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="apple-card p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-semibold">3. Arrastra o toca ingredientes</h2>
+              <span id="tray-limit-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F5F5F7]">0 / 5 dosis</span>
+            </div>
+            <p class="text-[11px] text-[#6E6E73] mb-3.5">Máx. <strong>2 dosis</strong> por ingrediente y <strong>5 dosis</strong> totales.</p>
+            <div id="ingredients-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6E6E73]">
+    <div>© 2026 <strong>Il Forno di Jaume</strong> · Pedidos bajo invitación QR</div>
+    <div>Hecho con masa madre 48h</div>
+  </footer>
+
+  <!-- Mobile Sticky Checkout Bar -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 py-3 flex items-center justify-between">
+    <div>
+      <div class="text-[10px] font-medium text-[#6E6E73]" id="mobile-bar-name">Margherita Verace</div>
+      <div class="text-lg font-bold leading-tight price-ui" id="mobile-price">12,50 €</div>
+    </div>
+    <button onclick="addCurrentPizzaToCart()" class="apple-pill bg-[#FF453A] text-white font-semibold text-sm px-6 py-2.5 rounded-full shadow-md">Añadir a bolsa</button>
+  </div>
+
+  <!-- CART & RESERVATION DRAWER -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="absolute inset-0 bg-black/35 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col justify-between p-5 sm:p-6 overflow-y-auto">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-black/[0.06]">
+          <div>
+            <h3 class="text-lg font-bold">Tu Reserva</h3>
+            <p class="text-xs text-[#6E6E73]">Confirmación directa por WhatsApp</p>
+          </div>
+          <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-sm font-semibold">✕</button>
+        </div>
+
+        <!-- Cart Pizzas -->
+        <div id="cart-items" class="space-y-2.5"></div>
+
+        <!-- Reservation Details -->
+        <div class="pt-3 border-t border-black/[0.06] space-y-3 text-xs">
+          <!-- Invite Code Status -->
+          <div class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6E6E73] font-semibold">Invitación QR</div>
+              <div id="checkout-token-status" class="font-bold text-[#1D1D1F] mt-0.5">Sin código activo</div>
+            </div>
+            <button onclick="openInviteModal()" class="text-xs font-semibold text-[#FF453A]">Cambiar</button>
+          </div>
+
+          <!-- User Account Status -->
+          <div class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[#6E6E73] font-semibold">Cuenta</div>
+              <div id="checkout-user-status" class="font-bold text-[#1D1D1F] mt-0.5">No has iniciado sesión</div>
+            </div>
+            <button onclick="openAuthModal()" class="text-xs font-semibold text-[#1D1D1F] underline">Entrar</button>
+          </div>
+
+          <!-- Date & Time Slot -->
+          <div>
+            <label class="block font-semibold text-[#1D1D1F] mb-1">Fecha disponible de horneado</label>
+            <select id="checkout-date" onchange="populateSlotsForDate()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm outline-none">
+              <option value="">Cargando fechas disponibles...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-[#1D1D1F] mb-1">Franja horaria</label>
+            <select id="checkout-slot" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm outline-none">
+              <option value="">Elige primero una fecha</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-[#1D1D1F] mb-1">Nombre para el pedido</label>
+            <input id="checkout-name" type="text" placeholder="Tu nombre" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] text-sm outline-none" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-[#1D1D1F] mb-1">Alergias o notas (opcional)</label>
+            <textarea id="checkout-notes" rows="2" placeholder="Ej: Sin cebolla, alergia a frutos secos..." class="w-full px-3.5 py-2 rounded-xl bg-[#F5F5F7] text-sm outline-none"></textarea>
+          </div>
+
+          <label class="flex items-start gap-2 text-[11px] text-[#6E6E73] cursor-pointer">
+            <input id="checkout-rgpd" type="checkbox" class="mt-0.5" />
+            <span>Acepto el uso de mis datos únicamente para gestionar esta reserva artesanal en Il Forno di Jaume.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-black/[0.06] space-y-3">
+        <div class="flex items-center justify-between price-ui">
+          <span class="text-sm text-[#6E6E73]">Referencia total</span>
+          <span id="cart-total" class="text-xl font-bold">0,00 €</span>
+        </div>
+        <button onclick="submitOrderToWhatsApp()" id="checkout-btn" class="apple-pill w-full py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
+          <span>💬 Enviar pedido por WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVITE CODE MODAL -->
+  <div id="invite-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeInviteModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Código de Invitación QR</h3>
+        <button onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-[#6E6E73]">Escanea el QR que te entregó Jaume o introduce tu código de un solo uso aquí:</p>
+      <input id="invite-code-input" type="text" placeholder="IFJ-XXXX-XXXX" class="w-full px-4 py-3 rounded-xl bg-[#F5F5F7] font-mono uppercase text-sm outline-none focus:ring-2 focus:ring-[#1D1D1F]" />
+      <p id="invite-modal-msg" class="text-xs hidden"></p>
+      <button onclick="validateInviteFromInput()" class="apple-pill w-full py-3 rounded-full bg-[#1D1D1F] text-white text-sm font-semibold">Validar invitación</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (Google / Apple / Email) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
+    <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Tu cuenta en Il Forno</h3>
+        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+      </div>
+
+      <div id="auth-logged-in-view" class="hidden space-y-3 text-center">
+        <div class="p-3 rounded-2xl bg-[#F5F5F7] text-xs">
+          Conectado como <strong id="auth-user-email-display"></strong>
+        </div>
+        <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-semibold">Cerrar sesión</button>
+      </div>
+
+      <div id="auth-logged-out-view" class="space-y-3">
+        <button onclick="signInOAuth('google')" class="apple-pill w-full py-2.5 rounded-xl border border-black/10 bg-white hover:bg-[#F5F5F7] text-sm font-semibold flex items-center justify-center gap-2">
+          <span>🔵</span> Continuar con Google
+        </button>
+        <button onclick="signInOAuth('apple')" class="apple-pill w-full py-2.5 rounded-xl bg-[#1D1D1F] text-white hover:bg-black text-sm font-semibold flex items-center justify-center gap-2">
+          <span></span> Continuar con Apple
+        </button>
+
+        <div class="flex items-center gap-2 text-[11px] text-[#6E6E73]">
+          <div class="h-px bg-black/10 flex-1"></div><span>o con tu correo</span><div class="h-px bg-black/10 flex-1"></div>
+        </div>
+
+        <form onsubmit="signInWithEmail(event)" class="space-y-2.5">
+          <input id="auth-email-input" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] text-sm outline-none" />
+          <button type="submit" class="apple-pill w-full py-2.5 rounded-xl bg-[#FF453A] text-white text-sm font-semibold">
+            Entrar con Correo Electrónico
+          </button>
+        </form>
+        <p id="auth-modal-msg" class="text-[11px] text-[#6E6E73] text-center"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="order-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1D1D1F] text-white px-5 py-3 rounded-full shadow-xl text-xs font-medium">
+    <span id="order-toast-text"></span>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIG & SUPABASE AUTH SETUP
+    // ==========================================
+    const CFG = window.IFJ_CONFIG || {};
+    let supabaseClient = null;
+    if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase) {
+      supabaseClient = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    }
+
+    if (CFG.SHOW_PRICES === false) {
+      document.querySelectorAll(".price-ui").forEach(el => el.classList.add("hidden"));
+    }
+
+    // ==========================================
+    // DATA
+    // ==========================================
+    const CLASSICS = [
+      { id: 'margherita', name: 'Margherita Verace', desc: 'Tomate San Marzano DOP, Fior di Latte, albahaca fresca y AOVE.', price: 12.50, base: 'tomato', cheese: 1, toppings: { basil: 1 }, stats: { umami: 72, intensity: 55, crunch: 80 } },
+      { id: 'diavola', name: 'Diavola Picante', desc: 'Tomate San Marzano, Fior di Latte, pepperoni curado y aceite de guindilla.', price: 14.90, base: 'tomato', cheese: 1, toppings: { pepperoni: 2, onion: 1 }, stats: { umami: 84, intensity: 92, crunch: 82 } },
+      { id: 'tartufata', name: 'Tartufata & Funghi', desc: 'Base blanca de crema trufada, Fior di Latte, champiñón portobello y rúcula.', price: 16.50, base: 'white', cheese: 1, toppings: { mushroom: 2, arugula: 1 }, stats: { umami: 96, intensity: 78, crunch: 76 } },
+      { id: 'quattro', name: 'Quattro Formaggi & Noci', desc: 'Base blanca, doble Fior di Latte, gorgonzola dulce y cebolla caramelizada.', price: 15.90, base: 'white', cheese: 2, toppings: { gorgonzola: 1, onion: 1 }, stats: { umami: 94, intensity: 85, crunch: 74 } },
+      { id: 'prosciutto', name: 'Prosciutto & Rúcula', desc: 'Tomate San Marzano, Fior di Latte, jamón de Parma 24 meses y oliva negra.', price: 16.90, base: 'tomato', cheese: 1, toppings: { prosciutto: 1, arugula: 1, olive: 1 }, stats: { umami: 90, intensity: 76, crunch: 84 } }
+    ];
+
+    const INGREDIENTS = [
+      { id: 'pepperoni', name: 'Pepperoni', price: 1.80, piecesPerDose: 6, emoji: '🍕', stats: { umami: 12, intensity: 18, crunch: 6 }, renderPiece: () => `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#C92A2A" stroke="#8C1818" stroke-width="1.5"/><circle cx="12" cy="13" r="2.2" fill="#F8D7DA" opacity="0.75"/><circle cx="23" cy="14" r="1.8" fill="#F8D7DA" opacity="0.75"/><circle cx="17" cy="23" r="2.4" fill="#F8D7DA" opacity="0.75"/></svg>` },
+      { id: 'prosciutto', name: 'Prosciutto', price: 2.40, piecesPerDose: 5, emoji: '🥓', stats: { umami: 16, intensity: 10, crunch: 4 }, renderPiece: () => `<svg width="42" height="28" viewBox="0 0 44 30"><path d="M4,15 Q12,3 24,8 T42,14 Q35,26 20,23 T4,15 Z" fill="#E57373" stroke="#C62828" stroke-width="1"/><path d="M9,14 Q20,10 34,15" stroke="#FFCDD2" stroke-width="2" fill="none"/></svg>` },
+      { id: 'mushroom', name: 'Champiñón', price: 1.50, piecesPerDose: 6, emoji: '🍄', stats: { umami: 15, intensity: 6, crunch: 3 }, renderPiece: () => `<svg width="32" height="32" viewBox="0 0 34 34"><path d="M6,17 C6,8 28,8 28,17 C28,20 22,20 21,20 L21,28 C21,30 13,30 13,28 L13,20 C12,20 6,20 6,17 Z" fill="#D7CCC8" stroke="#8D6E63" stroke-width="1.4"/></svg>` },
+      { id: 'basil', name: 'Albahaca', price: 1.20, piecesPerDose: 6, emoji: '🌿', stats: { umami: 5, intensity: 12, crunch: 2 }, renderPiece: () => `<svg width="30" height="26" viewBox="0 0 32 28"><path d="M4,14 C10,3 24,4 28,14 C23,23 10,24 4,14 Z" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.2"/></svg>` },
+      { id: 'olive', name: 'Oliva Negra', price: 1.40, piecesPerDose: 7, emoji: '🫒', stats: { umami: 10, intensity: 11, crunch: 4 }, renderPiece: () => `<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#212529"/><circle cx="12" cy="12" r="3.6" fill="#C8231B"/></svg>` },
+      { id: 'onion', name: 'Cebolla Roja', price: 1.30, piecesPerDose: 6, emoji: '🧅', stats: { umami: 7, intensity: 13, crunch: 9 }, renderPiece: () => `<svg width="34" height="22" viewBox="0 0 36 24"><path d="M4,18 Q18,2 32,18" stroke="#8E24AA" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+      { id: 'gorgonzola', name: 'Gorgonzola', price: 2.10, piecesPerDose: 5, emoji: '🧀', stats: { umami: 18, intensity: 16, crunch: 1 }, renderPiece: () => `<svg width="30" height="28" viewBox="0 0 32 30"><polygon points="6,22 14,6 27,18 18,26" fill="#FFF8E1" stroke="#E0C98D" stroke-width="1.2"/><circle cx="15" cy="15" r="1.8" fill="#546E7A"/></svg>` },
+      { id: 'arugula', name: 'Rúcula', price: 1.30, piecesPerDose: 6, emoji: '🥬', stats: { umami: 6, intensity: 11, crunch: 7 }, renderPiece: () => `<svg width="36" height="22" viewBox="0 0 38 24"><path d="M3,12 L10,7 L15,11 L22,6 L28,11 L35,9 L30,16 L22,14 L15,18 L9,14 Z" fill="#43A047" stroke="#2E7D32" stroke-width="1"/></svg>` },
+      { id: 'pineapple_vip', name: 'Piña Imperial Oro 24k', badge: 'EDICIÓN IMPERIAL · LÁMINA ORO', price: 500.00, piecesPerDose: 5, vip: true, emoji: '🍍👑', stats: { umami: 25, intensity: 30, crunch: 15 }, renderPiece: () => `<svg width="36" height="34" viewBox="0 0 38 36"><path d="M19,4 L33,29 L5,29 Z" fill="#FFD54F" stroke="#D4AF37" stroke-width="2"/><circle cx="19" cy="19" r="2.5" fill="#FFFFFF"/></svg>` }
+    ];
+
+    let state = {
+      mode: 'classics',
+      selectedClassicId: 'margherita',
+      dough: 'gluten',
+      base: 'tomato',
+      cheeseDoses: 1,
+      customToppings: {},
+      renderedPieces: [],
+      isBaked: false,
+      cart: [],
+      invite: { code: null, valid: false, maxPizzas: 4 },
+      user: null, // { email, name }
+      availableDates: []
+    };
+
+    // ==========================================
+    // AUDIO
+    // ==========================================
+    let audioCtx = null;
+    function playTone(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'pop') {
+          osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'vip') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.06);
+            g.gain.setValueAtTime(0.1, now + i * 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.4);
+            o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.41);
+          });
+        } else if (type === 'error') {
+          osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(130, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.14);
+        }
+      } catch {}
+    }
+
+    function formatEuro(v) { return v.toFixed(2).replace('.', ',') + ' €'; }
+    function getTotalExtraDoses() { return Object.values(state.customToppings).reduce((s, v) => s + v, 0); }
+
+    function calculateCurrentPrice() {
+      const doughExtra = state.dough === 'nogluten' ? 2.00 : 0;
+      if (state.mode === 'classics') {
+        return CLASSICS.find(x => x.id === state.selectedClassicId).price + doughExtra;
+      }
+      let total = 10.50 + doughExtra + (state.cheeseDoses === 2 ? 1.50 : 0);
+      for (const [id, d] of Object.entries(state.customToppings)) {
+        const ing = INGREDIENTS.find(i => i.id === id);
+        if (ing && d > 0) total += ing.price * d;
+      }
+      return total;
+    }
+
+    // ==========================================
+    // PIZZA VISUAL ENGINE
+    // ==========================================
+    function renderCheeseLayer() {
+      const c = document.getElementById('pizza-cheese');
+      if (state.cheeseDoses === 0) { c.innerHTML = ''; return; }
+      const blobs = state.cheeseDoses === 1
+        ? [{cx:34,cy:32,r:17},{cx:64,cy:30,r:18},{cx:50,cy:50,r:21},{cx:29,cy:60,r:16},{cx:68,cy:62,r:17},{cx:48,cy:74,r:15}]
+        : [{cx:32,cy:30,r:21},{cx:65,cy:29,r:22},{cx:50,cy:50,r:27},{cx:28,cy:62,r:20},{cx:70,cy:62,r:21},{cx:49,cy:75,r:20},{cx:22,cy:46,r:16},{cx:77,cy:46,r:16}];
+      const fill = state.isBaked ? '#FFF3D1' : '#FFFDF7';
+      c.innerHTML = `<svg viewBox="0 0 100 100" class="w-full h-full">${blobs.map(b => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}" fill="${fill}" opacity="0.94"/>`).join('')}</svg>`;
+    }
+
+    function generateWavePositions(count, existing) {
+      const pos = [];
+      for (let i = 0; i < count; i++) {
+        let best = null, bestD = -1;
+        for (let a = 0; a < 40; a++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 10 + Math.sqrt(Math.random()) * 34;
+          const x = 50 + Math.cos(ang) * rad, y = 50 + Math.sin(ang) * rad;
+          let minD = 999;
+          [...existing, ...pos].forEach(p => { minD = Math.min(minD, Math.hypot(p.x - x, p.y - y)); });
+          if (minD > bestD) { bestD = minD; best = { x, y, rot: Math.floor(Math.random() * 360) }; }
+          if (minD > 13) break;
+        }
+        pos.push(best);
+      }
+      return pos;
+    }
+
+    function renderToppingsDOM() {
+      const container = document.getElementById('pizza-toppings');
+      container.innerHTML = '';
+      state.renderedPieces.forEach((piece, idx) => {
+        const ing = INGREDIENTS.find(i => i.id === piece.id);
+        if (!ing) return;
+        const el = document.createElement('div');
+        el.className = 'topping-piece' + (ing.vip ? ' vip-piece-glow' : '');
+        el.style.left = piece.x + '%'; el.style.top = piece.y + '%';
+        el.style.setProperty('--rot', piece.rot + 'deg');
+        el.style.animationDelay = (idx % 6) * 24 + 'ms';
+        el.innerHTML = ing.renderPiece();
+        container.appendChild(el);
+      });
+    }
+
+    function showFloatBadge(text, isGold = false) {
+      const stage = document.getElementById('pizza-stage');
+      const b = document.createElement('div');
+      b.className = 'float-badge';
+      if (isGold) { b.style.background = 'linear-gradient(135deg,#D4AF37,#AA8018)'; b.style.color = '#1D1D1F'; }
+      b.textContent = text; b.style.left = '50%'; b.style.top = '38%';
+      stage.appendChild(b); setTimeout(() => b.remove(), 1000);
+    }
+
+    function spawnParticles(isGold = false) {
+      const stage = document.getElementById('pizza-stage');
+      const cols = isGold ? ['#FFD700','#FFF176','#D4AF37'] : ['#FF453A','#FF9F0A','#34C759'];
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle'; p.style.left = '50%'; p.style.top = '50%';
+        p.style.backgroundColor = cols[i % cols.length];
+        const a = (Math.PI * 2 * i) / 12, d = 55 + Math.random() * 75;
+        p.style.setProperty('--tx', Math.cos(a) * d + 'px');
+        p.style.setProperty('--ty', Math.sin(a) * d + 'px');
+        stage.appendChild(p); setTimeout(() => p.remove(), 680);
+      }
+    }
+
+    // ==========================================
+    // STUDIO CONTROLS
+    // ==========================================
+    function switchMode(mode) {
+      state.mode = mode; state.isBaked = false;
+      document.getElementById('pizza-crust').classList.remove('baked');
+      document.getElementById('oven-status-tag').classList.add('hidden');
+      const isC = mode === 'classics';
+      ['nav-classics','mob-nav-classics'].forEach(id => document.getElementById(id).className = isC ? 'apple-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#1D1D1F] shadow-sm' : 'apple-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73]');
+      ['nav-custom','mob-nav-custom'].forEach(id => document.getElementById(id).className = !isC ? 'apple-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-[#1D1D1F] shadow-sm' : 'apple-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73]');
+      document.getElementById('panel-classics').classList.toggle('hidden', !isC);
+      document.getElementById('panel-custom').classList.toggle('hidden', isC);
+      document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
+      document.getElementById('custom-hud-counter').classList.toggle('flex', !isC);
+      document.getElementById('btn-clear-custom').classList.toggle('hidden', isC);
+
+      if (isC) {
+        document.getElementById('hero-title').textContent = 'Nuestras 5 Clásicas de Autor';
+        selectClassic(state.selectedClassicId);
+      } else {
+        document.getElementById('hero-title').textContent = 'Estudio Crea tu Pizza';
+        syncCustomPizzaVisuals();
+      }
+    }
+
+    function setDough(t) {
+      state.dough = t;
+      document.getElementById('pizza-crust').classList.toggle('gluten-free', t === 'nogluten');
+      document.getElementById('dough-gluten').className = t === 'gluten' ? 'apple-pill text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03]' : 'apple-pill text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]';
+      document.getElementById('dough-nogluten').className = t === 'nogluten' ? 'apple-pill text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03]' : 'apple-pill text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]';
+      updatePricesAndStats(); playTone('pop');
+    }
+
+    function selectClassic(id) {
+      state.selectedClassicId = id;
+      const c = CLASSICS.find(x => x.id === id);
+      state.base = c.base; state.cheeseDoses = c.cheese;
+      document.getElementById('pizza-sauce').className = 'pizza-sauce ' + c.base;
+      renderCheeseLayer();
+      state.renderedPieces = [];
+      for (const [ingId, doses] of Object.entries(c.toppings)) {
+        const ing = INGREDIENTS.find(i => i.id === ingId);
+        for (let d = 1; d <= doses; d++) {
+          generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
+        }
+      }
+      renderToppingsDOM(); renderClassicsList(); updatePricesAndStats();
+    }
+
+    function setBase(b) {
+      state.base = b;
+      document.getElementById('pizza-sauce').className = 'pizza-sauce ' + b;
+      document.getElementById('base-tomato').className = b === 'tomato' ? 'apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-[#FF453A] bg-[#FF453A]/[0.05]' : 'apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]';
+      document.getElementById('base-white').className = b === 'white' ? 'apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.04]' : 'apple-pill flex items-center gap-2.5 p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7]';
+      playTone('pop');
+    }
+
+    function changeCheese(delta) {
+      const next = Math.max(0, Math.min(2, state.cheeseDoses + delta));
+      if (next === state.cheeseDoses) return playTone('error');
+      state.cheeseDoses = next;
+      document.getElementById('cheese-dose-label').textContent = next + 'x';
+      renderCheeseLayer(); updatePricesAndStats(); playTone('pop');
+    }
+
+    function addIngredientDose(ingId) {
+      if (state.mode !== 'custom') switchMode('custom');
+      const ing = INGREDIENTS.find(i => i.id === ingId);
+      const cur = state.customToppings[ingId] || 0;
+      if (cur >= 2) { showFloatBadge(`Máx. 2 dosis de ${ing.name}`); return playTone('error'); }
+      if (getTotalExtraDoses() >= 5) { showFloatBadge('Límite de 5 dosis alcanzado'); return playTone('error'); }
+
+      state.customToppings[ingId] = cur + 1;
+      generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: cur + 1, ...pt }));
+      renderToppingsDOM(); renderIngredientsGrid(); updatePricesAndStats();
+
+      if (ing.vip) { playTone('vip'); spawnParticles(true); showFloatBadge(`👑 Piña Imperial (${formatEuro(ing.price)})`, true); }
+      else { playTone('pop'); spawnParticles(false); showFloatBadge(`+${ing.piecesPerDose} ${ing.name}`); }
+    }
+
+    function removeIngredientDose(ingId, e) {
+      if (e) e.stopPropagation();
+      const cur = state.customToppings[ingId] || 0;
+      if (cur <= 0) return;
+      state.renderedPieces = state.renderedPieces.filter(p => !(p.id === ingId && p.doseIndex === cur));
+      if (cur === 1) delete state.customToppings[ingId]; else state.customToppings[ingId] = cur - 1;
+      renderToppingsDOM(); renderIngredientsGrid(); updatePricesAndStats(); playTone('pop');
+    }
+
+    function resetCustomPizza() {
+      state.customToppings = {}; state.renderedPieces = []; state.cheeseDoses = 1; state.base = 'tomato';
+      syncCustomPizzaVisuals();
+    }
+
+    function syncCustomPizzaVisuals() {
+      setBase(state.base);
+      document.getElementById('cheese-dose-label').textContent = state.cheeseDoses + 'x';
+      renderCheeseLayer();
+      state.renderedPieces = [];
+      for (const [ingId, doses] of Object.entries(state.customToppings)) {
+        const ing = INGREDIENTS.find(i => i.id === ingId);
+        for (let d = 1; d <= doses; d++) {
+          generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
+        }
+      }
+      renderToppingsDOM(); renderIngredientsGrid(); updatePricesAndStats();
+    }
+
+    let draggedIngId = null;
+    function handleDragStart(e, id) { draggedIngId = id; e.dataTransfer.setData('text/plain', id); document.getElementById('drop-hint').classList.remove('hidden'); }
+    function handleDragEnd() { draggedIngId = null; document.getElementById('drop-hint').classList.add('hidden'); document.getElementById('pizza-stage').classList.remove('drag-over'); }
+    function handleDragOver(e) { e.preventDefault(); document.getElementById('pizza-stage').classList.add('drag-over'); }
+    function handleDragLeave() { document.getElementById('pizza-stage').classList.remove('drag-over'); }
+    function handleDrop(e) { e.preventDefault(); handleDragEnd(); const id = e.dataTransfer.getData('text/plain') || draggedIngId; if (id) addIngredientDose(id); }
+
+    function bakePizza() {
+      const stage = document.getElementById('pizza-stage');
+      stage.classList.remove('baking'); void stage.offsetWidth; stage.classList.add('baking');
+      state.isBaked = true;
+      setTimeout(() => {
+        document.getElementById('pizza-crust').classList.add('baked');
+        document.getElementById('oven-status-tag').classList.remove('hidden');
+        renderCheeseLayer(); showFloatBadge('🔥 Horneada a 450 °C');
+      }, 600);
+    }
+
+    function tidyToppings() {
+      state.renderedPieces.forEach((p, idx) => {
+        const ring = idx < 6 ? 18 : idx < 18 ? 31 : 40;
+        const ang = idx * 2.39996;
+        p.x = 50 + Math.cos(ang) * ring; p.y = 50 + Math.sin(ang) * ring;
+      });
+      renderToppingsDOM(); playTone('pop');
+    }
+
+    function renderClassicsList() {
+      document.getElementById('classics-list').innerHTML = CLASSICS.map(c => `
+        <div onclick="selectClassic('${c.id}')" class="apple-card p-4 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[#1D1D1F]' : ''}">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-sm sm:text-base">${c.name}</h3>
+              <p class="text-xs text-[#6E6E73] mt-1">${c.desc}</p>
+            </div>
+            <div class="text-right shrink-0 price-ui">
+              <span class="font-bold text-sm">${formatEuro(c.price)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderIngredientsGrid() {
+      const totalDoses = getTotalExtraDoses();
+      document.getElementById('ingredients-grid').innerHTML = INGREDIENTS.map(ing => {
+        const d = state.customToppings[ing.id] || 0;
+        const maxed = d >= 2 || totalDoses >= 5;
+        return `
+          <div draggable="${!maxed}" ondragstart="handleDragStart(event,'${ing.id}')" ondragend="handleDragEnd()" onclick="addIngredientDose('${ing.id}')"
+               class="apple-pill p-3 rounded-2xl cursor-pointer select-none ${ing.vip ? 'vip-gold-card col-span-2 sm:col-span-3' : 'bg-[#F5F5F7]'} ${d > 0 ? 'ring-2 ring-[#1D1D1F]' : ''} ${maxed && d === 0 ? 'opacity-45' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">${ing.emoji}</span>
+                <div>
+                  <div class="text-xs sm:text-sm font-bold">${ing.name}</div>
+                  <div class="text-[11px] text-[#6E6E73] price-ui">+${formatEuro(ing.price)}</div>
+                </div>
+              </div>
+              ${d > 0 ? `<div class="flex items-center gap-1 bg-[#1D1D1F] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/20">✕</button></div>` : `<span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold">+</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePricesAndStats() {
+      const p = formatEuro(calculateCurrentPrice());
+      document.getElementById('desktop-price').textContent = p;
+      document.getElementById('mobile-price').textContent = p;
+      const tot = getTotalExtraDoses();
+      document.getElementById('hud-count-val').textContent = tot;
+      document.getElementById('tray-limit-pill').textContent = `${tot} / 5 dosis`;
+
+      let u = 55, inten = 45, cr = 75, title = '', hasPine = false;
+      if (state.mode === 'classics') {
+        const c = CLASSICS.find(x => x.id === state.selectedClassicId);
+        u = c.stats.umami; inten = c.stats.intensity; cr = c.stats.crunch; title = `🍕 ${c.name}`;
+      } else {
+        u += state.cheeseDoses * 12; inten += state.cheeseDoses * 8;
+        for (const [id, d] of Object.entries(state.customToppings)) {
+          const ing = INGREDIENTS.find(i => i.id === id);
+          if (ing && d > 0) { u += ing.stats.umami * d; inten += ing.stats.intensity * d; cr += ing.stats.crunch * d; if (id === 'pineapple_vip') hasPine = true; }
+        }
+        title = hasPine ? '👑 Pizza Imperial de Jaume' : (tot === 0 ? '🍅 Base Artesanal' : '🎨 Creación de Autor');
+      }
+      u = Math.min(100, u); inten = Math.min(100, inten); cr = Math.min(100, cr);
+      document.getElementById('pizza-rank-badge').textContent = title;
+      document.getElementById('mobile-bar-name').textContent = title.replace(/^[^\w]+/, '');
+      document.getElementById('stat-umami').style.width = u + '%'; document.getElementById('stat-umami-val').textContent = u + '%';
+      document.getElementById('stat-intensity').style.width = inten + '%'; document.getElementById('stat-intensity-val').textContent = inten + '%';
+      document.getElementById('stat-crunch').style.width = cr + '%'; document.getElementById('stat-crunch-val').textContent = cr + '%';
+      document.getElementById('polemic-badge').classList.toggle('hidden', !hasPine);
+    }
+
+    // ==========================================
+    // INVITATION QR CODE VALIDATION
+    // ==========================================
+    async function validateInviteCode(code) {
+      const clean = (code || "").trim().toUpperCase();
+      if (!clean) return false;
+      try {
+        const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed };
+          sessionStorage.setItem("ifj_invite_code", data.code);
+          updateInviteUI();
+          showToast(`🎟️ Invitación ${data.code} activada (máx. ${data.max_pizzas_allowed} pizzas)`);
+          return true;
+        } else {
+          state.invite = { code: null, valid: false, maxPizzas: 4 };
+          updateInviteUI(data.reason || "Código inválido.");
+          return false;
+        }
+      } catch {
+        updateInviteUI("No se pudo verificar el código (modo offline/local).");
+        return false;
+      }
+    }
+
+    function updateInviteUI(errorMsg = "") {
+      const pill = document.getElementById("invite-pill-header");
+      const bannerTxt = document.getElementById("invite-banner-text");
+      const chkStatus = document.getElementById("checkout-token-status");
+
+      if (state.invite.valid) {
+        pill.className = "cursor-pointer ml-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700";
+        pill.textContent = `🎟️ ${state.invite.code}`;
+        bannerTxt.innerHTML = `✅ Invitación <strong>${state.invite.code}</strong> activa · Puedes reservar hasta <strong>${state.invite.maxPizzas} pizzas</strong> en fechas disponibles.`;
+        chkStatus.textContent = `${state.invite.code} (máx. ${state.invite.maxPizzas} pizzas)`;
+      } else {
+        pill.className = "cursor-pointer ml-1.5 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+        pill.textContent = "🎟️ Sin invitación";
+        bannerTxt.innerHTML = errorMsg
+          ? `⚠️ <span class="text-red-600 font-medium">${errorMsg}</span>`
+          : `🍕 Pedidos exclusivos bajo reserva con <strong>código QR de invitación</strong>.`;
+        chkStatus.textContent = "Sin código activo";
+      }
+    }
+
+    function openInviteModal() {
+      document.getElementById("invite-code-input").value = state.invite.code || "";
+      document.getElementById("invite-modal-msg").classList.add("hidden");
+      document.getElementById("invite-modal").classList.remove("hidden");
+    }
+    function closeInviteModal() { document.getElementById("invite-modal").classList.add("hidden"); }
+
+    async function validateInviteFromInput() {
+      const val = document.getElementById("invite-code-input").value.trim();
+      const msg = document.getElementById("invite-modal-msg");
+      const ok = await validateInviteCode(val);
+      if (ok) { closeInviteModal(); }
+      else {
+        msg.textContent = "Código no válido, ya usado o revocado.";
+        msg.className = "text-xs text-red-600";
+      }
+    }
+
+    // ==========================================
+    // AUTH (Supabase Google / Apple / Email + Local fallback)
+    // ==========================================
+    function openAuthModal() {
+      const loggedIn = Boolean(state.user);
+      document.getElementById("auth-logged-in-view").classList.toggle("hidden", !loggedIn);
+      document.getElementById("auth-logged-out-view").classList.toggle("hidden", loggedIn);
+      if (loggedIn) document.getElementById("auth-user-email-display").textContent = state.user.email;
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+    function closeAuthModal() { document.getElementById("auth-modal").classList.add("hidden"); }
+
+    function updateUserUI() {
+      const btn = document.getElementById("user-btn");
+      const chk = document.getElementById("checkout-user-status");
+      const nameInput = document.getElementById("checkout-name");
+      if (state.user) {
+        btn.textContent = state.user.email.split("@")[0];
+        chk.textContent = state.user.email;
+        if (!nameInput.value && state.user.name) nameInput.value = state.user.name;
+      } else {
+        btn.textContent = "Entrar";
+        chk.textContent = "No has iniciado sesión";
+      }
+    }
+
+    async function signInOAuth(provider) {
+      if (!supabaseClient) {
+        document.getElementById("auth-modal-msg").textContent = "Configura SUPABASE_URL y SUPABASE_ANON_KEY en public/config.js para activar Google/Apple. Puedes entrar con tu correo mientras tanto.";
+        return;
+      }
+      await supabaseClient.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.href }
+      });
+    }
+
+    async function signInWithEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email-input").value.trim().toLowerCase();
+      if (!email) return;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: window.location.href }
+        });
+        document.getElementById("auth-modal-msg").textContent = error
+          ? "Error: " + error.message
+          : "✅ Revisa tu correo: te hemos enviado un enlace mágico para entrar.";
+      } else {
+        // Modo directo de pruebas si Supabase aún no está conectado
+        state.user = { email, name: email.split("@")[0] };
+        localStorage.setItem("ifj_user", JSON.stringify(state.user));
+        updateUserUI();
+        closeAuthModal();
+        showToast(`Sesión iniciada como ${email}`);
+      }
+    }
+
+    async function signOutUser() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      state.user = null;
+      localStorage.removeItem("ifj_user");
+      updateUserUI();
+      closeAuthModal();
+    }
+
+    async function initAuth() {
+      if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getUser();
+        if (data && data.user) {
+          state.user = {
+            email: data.user.email,
+            name: (data.user.user_metadata && data.user.user_metadata.full_name) || data.user.email.split("@")[0]
+          };
+        }
+      } else {
+        try {
+          const saved = JSON.parse(localStorage.getItem("ifj_user") || "null");
+          if (saved && saved.email) state.user = saved;
+        } catch {}
+      }
+      updateUserUI();
+    }
+
+    // ==========================================
+    // AVAILABLE DATES & CHECKOUT -> WHATSAPP
+    // ==========================================
+    async function loadAvailableDates() {
+      const sel = document.getElementById("checkout-date");
+      try {
+        const res = await fetch("/api/dates");
+        const data = await res.json();
+        if (!data.ok || !data.dates.length) {
+          sel.innerHTML = `<option value="">No hay fechas abiertas ahora mismo</option>`;
+          state.availableDates = [];
+          return;
+        }
+        state.availableDates = data.dates;
+        sel.innerHTML = `<option value="">Selecciona una fecha...</option>` +
+          data.dates.map(d => `<option value="${d.service_date}">${d.service_date} (quedan ${d.remaining_pizzas} pizzas)</option>`).join("");
+      } catch {
+        sel.innerHTML = `<option value="">Error cargando fechas</option>`;
+      }
+    }
+
+    function populateSlotsForDate() {
+      const dateVal = document.getElementById("checkout-date").value;
+      const slotSel = document.getElementById("checkout-slot");
+      const found = state.availableDates.find(d => d.service_date === dateVal);
+      if (!found || !found.slots.length) {
+        slotSel.innerHTML = `<option value="">Elige primero una fecha</option>`;
+        return;
+      }
+      slotSel.innerHTML = found.slots.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function addCurrentPizzaToCart() {
+      const price = calculateCurrentPrice();
+      const doughLabel = state.dough === 'gluten' ? 'Con Gluten' : 'Sin Gluten';
+      let name = '', details = '';
+      if (state.mode === 'classics') {
+        const c = CLASSICS.find(x => x.id === state.selectedClassicId);
+        name = c.name; details = `Masa ${doughLabel}`;
+      } else {
+        const extras = Object.entries(state.customToppings).filter(([,d]) => d > 0).map(([id,d]) => `${INGREDIENTS.find(i=>i.id===id).name} (${d}x)`);
+        name = state.customToppings['pineapple_vip'] ? 'Pizza Imperial Oro 24k' : 'Pizza a Medida';
+        details = `Masa ${doughLabel} · ${state.base === 'tomato' ? 'Base Tomate' : 'Base Blanca'} · Queso ${state.cheeseDoses}x` + (extras.length ? ` · ${extras.join(', ')}` : '');
+      }
+      state.cart.push({ id: Date.now(), name, details, price });
+      updateCartUI(); playTone('pop'); showToast(`Añadida: ${name}`);
+    }
+
+    function removeCartItem(id) {
+      state.cart = state.cart.filter(x => x.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cart-badge').textContent = state.cart.length;
+      const list = document.getElementById('cart-items');
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-[#6E6E73]">Tu bolsa está vacía.</div>`;
+        document.getElementById('cart-total').textContent = '0,00 €';
+        return;
+      }
+      let sum = 0;
+      list.innerHTML = state.cart.map(it => {
+        sum += it.price;
+        return `<div class="p-3 rounded-2xl bg-[#F5F5F7] flex justify-between gap-2 text-xs">
+          <div><div class="font-semibold">${it.name}</div><div class="text-[11px] text-[#6E6E73]">${it.details}</div></div>
+          <button onclick="removeCartItem(${it.id})" class="text-[#6E6E73] hover:text-red-600">✕</button>
+        </div>`;
+      }).join('');
+      document.getElementById('cart-total').textContent = formatEuro(sum);
+    }
+
+    function openCart() {
+      updateCartUI();
+      updateInviteUI();
+      updateUserUI();
+      loadAvailableDates();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    }
+    function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
+
+    async function submitOrderToWhatsApp() {
+      if (!state.cart.length) return alert("Añade al menos una pizza a tu bolsa.");
+      if (!state.invite.valid) { openInviteModal(); return; }
+      if (!state.user) { openAuthModal(); return; }
+      if (state.cart.length > state.invite.maxPizzas) {
+        return alert(`Tu invitación permite máximo ${state.invite.maxPizzas} pizzas.`);
+      }
+
+      const service_date = document.getElementById("checkout-date").value;
+      const pickup_slot = document.getElementById("checkout-slot").value;
+      const user_name = document.getElementById("checkout-name").value.trim();
+      const customer_notes = document.getElementById("checkout-notes").value.trim();
+      const rgpd = document.getElementById("checkout-rgpd").checked;
+
+      if (!service_date || !pickup_slot) return alert("Selecciona fecha y franja horaria.");
+      if (!user_name) return alert("Indica tu nombre para el pedido.");
+      if (!rgpd) return alert("Acepta el aviso de privacidad para continuar.");
+
+      const btn = document.getElementById("checkout-btn");
+      btn.disabled = true;
+      btn.textContent = "Confirmando reserva...";
+
+      try {
+        const res = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token_code: state.invite.code,
+            user_email: state.user.email,
+            user_name,
+            service_date,
+            pickup_slot,
+            customer_notes,
+            items: state.cart
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert(data.error || "No se pudo completar el pedido.");
+          return;
+        }
+
+        // Limpiar estado y abrir WhatsApp
+        state.cart = [];
+        state.invite = { code: null, valid: false, maxPizzas: 4 };
+        sessionStorage.removeItem("ifj_invite_code");
+        updateCartUI();
+        updateInviteUI();
+        closeCart();
+        bakePizza();
+        showToast(`🔥 Pedido ${data.order_id} confirmado. Abriendo WhatsApp...`);
+        window.open(data.whatsapp_url, "_blank");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💬 Enviar pedido por WhatsApp";
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('order-toast');
+      document.getElementById('order-toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    selectClassic('margherita');
+    renderIngredientsGrid();
+    initAuth();
+
+    // Detectar ?code= del QR automáticamente
+    const urlParams = new URLSearchParams(window.location.search);
+    const codeFromUrl = urlParams.get("code") || sessionStorage.getItem("ifj_invite_code");
+    if (codeFromUrl) validateInviteCode(codeFromUrl);
+  </script>
+</body>
+</html>
