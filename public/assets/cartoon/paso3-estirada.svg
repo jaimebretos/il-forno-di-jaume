@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none">
+  <!-- Nube de harina -->
+  <circle cx="52" cy="196" r="14" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="72" cy="206" r="9" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="206" cy="194" r="12" fill="#FFFFFF" opacity="0.7"/>
+  <!-- Masa estirada en el aire -->
+  <ellipse cx="130" cy="112" rx="92" ry="42" fill="#FFF4E0" stroke="#2B1B14" stroke-width="5"/>
+  <ellipse cx="130" cy="112" rx="72" ry="28" fill="#F6DFB5" stroke="#8A4B24" stroke-width="3" stroke-dasharray="10 8"/>
+  <!-- Líneas de movimiento giratorio -->
+  <path d="M46 66 Q130 34 214 66" stroke="#C8321E" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8"/>
+  <!-- Manos del pizzaiolo sujetando y estirando -->
+  <path d="M54 188 C54 160 66 136 86 132 C98 130 104 142 100 156 L92 188 Z" fill="#F5C094" stroke="#2B1B14" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M206 188 C206 160 194 136 174 132 C162 130 156 142 160 156 L168 188 Z" fill="#F5C094" stroke="#2B1B14" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Puños blancos del delantal -->
+  <rect x="46" y="184" width="54" height="24" rx="8" fill="#FFFFFF" stroke="#2B1B14" stroke-width="4.5"/>
+  <rect x="160" y="184" width="54" height="24" rx="8" fill="#FFFFFF" stroke="#2B1B14" stroke-width="4.5"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none">
+  <!-- Pizza en perspectiva inferior -->
+  <ellipse cx="130" cy="196" rx="96" ry="34" fill="#E8B064" stroke="#2B1B14" stroke-width="5"/>
+  <ellipse cx="130" cy="192" rx="76" ry="24" fill="#C8321E" stroke="#2B1B14" stroke-width="3.5"/>
+  <!-- Mozzarella sobre la base -->
+  <ellipse cx="102" cy="190" rx="16" ry="7" fill="#FFF4E0"/>
+  <ellipse cx="154" cy="194" rx="18" ry="7" fill="#FFF4E0"/>
+  <ellipse cx="128" cy="202" rx="15" ry="6" fill="#FFF4E0"/>
+
+  <!-- Ingredientes cayendo uno a uno desde arriba -->
+  <!-- Pepperoni -->
+  <circle cx="84" cy="86" r="18" fill="#C8321E" stroke="#2B1B14" stroke-width="4"/>
+  <circle cx="79" cy="82" r="3" fill="#FFF4E0"/>
+  <circle cx="90" cy="88" r="2.5" fill="#FFF4E0"/>
+  <path d="M84 54 V62" stroke="#8A4B24" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Hoja de albahaca -->
+  <path d="M122 66 C126 44 146 38 158 46 C156 64 142 74 122 66 Z" fill="#2F6B3A" stroke="#2B1B14" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M124 65 L146 50" stroke="#FFF4E0" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Bola de mozzarella cayendo -->
+  <circle cx="176" cy="108" r="16" fill="#FFF4E0" stroke="#2B1B14" stroke-width="4"/>
+  <path d="M170 102 Q175 98 181 100" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Champiñón -->
+  <path d="M110 128 C110 112 146 112 146 128 C146 133 137 133 135 133 V144 C135 147 121 147 121 144 V133 C119 133 110 133 110 128 Z" fill="#E3D5C5" stroke="#2B1B14" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Aceituna -->
+  <circle cx="158" cy="150" r="11" fill="#2B1B14"/>
+  <circle cx="158" cy="150" r="4.5" fill="#C8321E"/>
+</svg>

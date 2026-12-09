@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none">
+  <!-- Resplandor naranja del horno -->
+  <circle cx="130" cy="134" r="106" fill="#F29B26" opacity="0.22"/>
+  <circle cx="130" cy="134" r="78" fill="#FFC93C" opacity="0.18"/>
+  <!-- Cúpula del horno de piedra -->
+  <path d="M36 206 V126 C36 68 78 38 130 38 C182 38 224 68 224 126 V206 Z" fill="#8A4B24" stroke="#FFF4E0" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Boca del horno iluminada -->
+  <path d="M68 206 V136 C68 102 94 82 130 82 C166 82 192 102 192 136 V206 Z" fill="#1E110C" stroke="#FFF4E0" stroke-width="4"/>
+  <!-- Llamas vivas -->
+  <path d="M90 184 C84 156 104 140 106 116 C120 130 126 150 122 184 Z" fill="#C8321E" stroke="#2B1B14" stroke-width="3"/>
+  <path d="M114 184 C112 148 132 130 136 106 C152 126 160 148 152 184 Z" fill="#F29B26" stroke="#2B1B14" stroke-width="3"/>
+  <path d="M144 184 C146 160 162 146 164 128 C176 142 178 164 170 184 Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  <!-- Repisa -->
+  <rect x="24" y="200" width="212" height="16" rx="8" fill="#6D391A" stroke="#FFF4E0" stroke-width="4"/>
+  <!-- Pizza saliendo lista y dorada -->
+  <ellipse cx="130" cy="192" rx="64" ry="18" fill="#E8B064" stroke="#2B1B14" stroke-width="4.5"/>
+  <ellipse cx="130" cy="189" rx="50" ry="12" fill="#C8321E"/>
+  <ellipse cx="114" cy="188" rx="10" ry="4" fill="#FFF4E0"/>
+  <ellipse cx="144" cy="190" rx="11" ry="4" fill="#FFF4E0"/>
+  <circle cx="130" cy="186" r="4.5" fill="#2F6B3A"/>
+  <!-- Insignia 450°C -->
+  <rect x="170" y="34" width="72" height="32" rx="16" fill="#F29B26" stroke="#2B1B14" stroke-width="4"/>
+  <text x="206" y="55" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B1B14">450 °C</text>
+</svg>

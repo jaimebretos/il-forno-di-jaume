@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none">
+  <!-- Sombra base -->
+  <ellipse cx="130" cy="226" rx="76" ry="14" fill="#2B1B14" opacity="0.12"/>
+  <!-- Bote de cristal -->
+  <path d="M74 88 C74 78 82 72 92 72 H168 C178 72 186 78 186 88 V204 C186 218 174 226 160 226 H100 C86 226 74 218 74 204 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Masa madre viva interior -->
+  <path d="M80 132 C98 122 114 140 132 130 C150 120 166 136 180 128 V202 C180 213 171 220 160 220 H100 C89 220 80 213 80 202 Z" fill="#F6DFB5" stroke="#2B1B14" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Burbujas activas dentro y saliendo -->
+  <circle cx="104" cy="166" r="10" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="138" cy="182" r="13" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="158" cy="156" r="8" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="118" cy="196" r="6" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="116" cy="108" r="9" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  <circle cx="144" cy="96" r="7" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  <circle cx="130" cy="118" r="5" fill="#FFF4E0" stroke="#2B1B14" stroke-width="2.5"/>
+  <!-- Tapa de tela y goma elástica -->
+  <path d="M64 64 C64 46 86 38 130 38 C174 38 196 46 196 64 L190 78 H70 Z" fill="#C8321E" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="74" y="70" width="112" height="10" rx="5" fill="#FFC93C" stroke="#2B1B14" stroke-width="3.5"/>
+  <!-- Etiqueta artesanal -->
+  <rect x="94" y="148" width="72" height="36" rx="10" fill="#FFF4E0" stroke="#2B1B14" stroke-width="3.5"/>
+  <text x="130" y="164" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="11" font-weight="700" fill="#2B1B14">MASA</text>
+  <text x="130" y="177" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="11" font-weight="700" fill="#C8321E">VIVA</text>
+  <!-- Destellos -->
+  <path d="M46 94 L50 102 L58 106 L50 110 L46 118 L42 110 L34 106 L42 102 Z" fill="#F29B26" stroke="#2B1B14" stroke-width="2"/>
+  <path d="M214 134 L217 140 L223 143 L217 146 L214 152 L211 146 L205 143 L211 140 Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="2"/>
+</svg>

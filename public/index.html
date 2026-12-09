@@ -58,45 +58,231 @@
     }
   }
   </script>
+  <!-- Tipografía: Fredoka (títulos) y Nunito (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP + ScrollTrigger + Lenis (cdnjs.cloudflare.com) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
   <script src="/menu-config.js"></script>
   <style>
     :root {
-      --bg-apple: #F5F5F7;
-      --text-primary: #1D1D1F;
-      --text-secondary: #52525B;
-      --accent-tomato: #FF453A;
+      --crema: #FFF4E0;
+      --crema-horneada: #F6DFB5;
+      --tomate: #C8321E;
+      --brasa: #F29B26;
+      --mantequilla: #FFC93C;
+      --albahaca: #2F6B3A;
+      --carbon: #2B1B14;
+      --corteza: #8A4B24;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
     }
-    body {
-      background-color: var(--bg-apple);
-      color: var(--text-primary);
-      margin: 0;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
-      overscroll-behavior-y: none;
-    }
-    input, select, textarea { font-size: 16px !important; }
-    .apple-glass {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-    }
-    .apple-card {
-      background: #FFFFFF;
-      border-radius: 24px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      border: 1px solid rgba(0, 0, 0, 0.04);
-    }
-    .tap-btn { transition: transform 0.2s var(--spring), background-color 0.2s ease; user-select: none; min-height: 44px; }
-    .tap-btn:active { transform: scale(0.95); }
 
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--crema);
+      color: var(--carbon);
+      font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+    }
+
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Cabecera fija crema semitransparente con desenfoque y safe-area */
+    .forno-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(255, 244, 224, 0.88);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 2px solid rgba(43, 27, 20, 0.12);
+    }
+
+    .apple-glass {
+      background: rgba(255, 244, 224, 0.92);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+    }
+
+    .apple-card {
+      background: #FFFBF2;
+      border-radius: 24px;
+      box-shadow: 0 6px 22px rgba(43, 27, 20, 0.06);
+      border: 2px solid rgba(138, 75, 36, 0.22);
+    }
+
+    .tap-btn {
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      user-select: none;
+      min-height: 44px;
+    }
+    .tap-btn:active { transform: scale(0.96); }
+
+    /* Botón principal "Haz tu pedido" (píldora tomate, borde carbón 2px, brillo suave + rebote) */
+    .btn-haz-pedido {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      background-color: var(--tomate);
+      color: var(--crema);
+      border: 2px solid var(--carbon);
+      font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 0 var(--carbon);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-haz-pedido:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 5px 0 var(--carbon);
+    }
+    .btn-haz-pedido:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 0 var(--carbon);
+    }
+    .btn-haz-pedido::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 244, 224, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: ctaSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaSheen {
+      0%, 72% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+      78% { opacity: 1; }
+      94% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+      100% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+    }
+
+    /* Botón secundario (contorno carbón + fondo crema) */
+    .btn-secondary-forno {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      background-color: var(--crema);
+      color: var(--carbon);
+      border: 2px solid var(--carbon);
+      font-weight: 700;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-secondary-forno:hover { background-color: var(--crema-horneada); }
+    .btn-secondary-forno:active { transform: scale(0.96); }
+
+    /* Flecha rebote suave en scroll 0 */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+    .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
+
+    /* Scrollytelling Stage (100vh sticky/pinned) */
+    #scrolly-stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .scrolly-bg-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    .scrolly-bg-layer[data-bg="0"] { background: #FFF4E0; opacity: 1; }
+    .scrolly-bg-layer[data-bg="1"] { background: #F6DFB5; }
+    .scrolly-bg-layer[data-bg="2"] { background: #F9C98A; }
+    .scrolly-bg-layer[data-bg="3"] { background: #FFE9C2; }
+    .scrolly-bg-layer[data-bg="4"] {
+      background: radial-gradient(circle at 50% 48%, rgba(242, 155, 38, 0.38) 0%, #2B1B14 68%);
+    }
+
+    .scrolly-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1.25rem 2rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .scrolly-slide.is-active {
+      pointer-events: auto;
+    }
+
+    /* Fallback accesible para prefers-reduced-motion: tarjetas estáticas sin animaciones */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn-haz-pedido::after,
+      .bounce-arrow,
+      .pizza-stage.golden-aura { animation: none !important; }
+      .btn-haz-pedido, .tap-btn { transition: none !important; }
+      #scrolly-stage { height: auto !important; overflow: visible !important; }
+      .scrolly-bg-layer, #scrolly-progress-rail, #scrolly-scroll-hint { display: none !important; }
+      .scrolly-slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        min-height: auto;
+        padding: 2.5rem 1.25rem;
+        border-bottom: 2px solid rgba(43, 27, 20, 0.12);
+      }
+      .scrolly-slide[data-step="0"] { background: #FFF4E0; }
+      .scrolly-slide[data-step="1"] { background: #F6DFB5; }
+      .scrolly-slide[data-step="2"] { background: #F9C98A; }
+      .scrolly-slide[data-step="3"] { background: #FFE9C2; }
+      .scrolly-slide[data-step="4"] { background: #2B1B14; color: #FFF4E0; }
+    }
+
+    /* Configurador de Pizza (intacto) */
     .pizza-stage {
       position: relative; width: 210px; height: 210px; border-radius: 50%; margin: 0 auto;
       user-select: none; transition: transform 0.35s var(--spring), filter 0.5s ease;
@@ -105,14 +291,14 @@
     .pizza-stage.baking { animation: ovenPulse 1.4s ease-in-out; }
     @keyframes ovenPulse {
       0% { transform: scale(1); filter: brightness(1); }
-      45% { transform: scale(1.05); filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 26px rgba(255, 95, 31, 0.65)); }
+      45% { transform: scale(1.05); filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 26px rgba(242, 155, 38, 0.75)); }
       100% { transform: scale(1); filter: brightness(0.97) saturate(1.12); }
     }
 
     .pizza-crust {
       position: absolute; inset: 0; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #F3D19E 0%, #E2B370 62%, #C99149 88%, #A87130 100%);
-      box-shadow: 0 14px 32px rgba(29, 29, 31, 0.16), inset 0 3px 10px rgba(255, 255, 255, 0.55), inset 0 -8px 18px rgba(135, 84, 24, 0.42);
+      box-shadow: 0 14px 32px rgba(43, 27, 20, 0.18), inset 0 3px 10px rgba(255, 255, 255, 0.55), inset 0 -8px 18px rgba(138, 75, 36, 0.45);
       transition: background 0.5s ease;
     }
     .pizza-crust.baked { background: radial-gradient(circle at 35% 30%, #E7BA7A 0%, #CE944A 64%, #9B5E22 90%, #5B3310 100%); }
@@ -138,7 +324,7 @@
     .topping-piece {
       position: absolute; transform: translate(-50%, -50%) scale(0); pointer-events: none;
       animation: pieceDrop 0.42s var(--spring) forwards;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 2px 3px rgba(43, 27, 20, 0.25));
     }
     @keyframes pieceDrop {
       0% { opacity: 0; transform: translate(-50%, -85%) scale(1.5) rotate(var(--rot)); }
@@ -146,11 +332,19 @@
       100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot)); }
     }
 
-    .vip-gold-card { background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%); border: 1.5px solid rgba(212, 175, 55, 0.6); }
+    .vip-gold-card { background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%); border: 2px solid var(--brasa); }
+    .pizza-stage.golden-aura {
+      box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 38px 12px rgba(242, 155, 38, 0.72), 0 0 70px 20px rgba(255, 201, 60, 0.35);
+      animation: goldenPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes goldenPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 34px 10px rgba(242, 155, 38, 0.65); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 201, 60, 0.55), 0 0 54px 18px rgba(242, 155, 38, 0.9); }
+    }
     .float-badge {
       position: absolute; pointer-events: none; font-weight: 700; font-size: 12px;
-      padding: 4px 10px; border-radius: 999px; background: rgba(29, 29, 31, 0.92);
-      color: #fff; white-space: nowrap; z-index: 60; animation: floatUp 0.95s ease-out forwards;
+      padding: 4px 10px; border-radius: 999px; background: var(--carbon);
+      color: var(--crema); white-space: nowrap; z-index: 60; animation: floatUp 0.95s ease-out forwards;
     }
     @keyframes floatUp {
       0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
@@ -162,74 +356,188 @@
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="apple-glass sticky top-0 z-40 border-b border-black/[0.06]">
-    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-xs shrink-0">IF</div>
-        <div class="truncate">
-          <div class="font-bold text-sm sm:text-base leading-tight truncate">Il Forno di Jaume</div>
-          <button id="invite-pill-header" onclick="openInviteModal()" class="text-[11px] font-semibold text-amber-700 leading-none">
-            🎟️ Activar código QR
+  <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
+  <header class="forno-header">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-[60px] py-2 flex items-center justify-between gap-2">
+      <!-- Izquierda: Logo circular IF + Nombre -->
+      <a href="#portada" class="flex items-center gap-2 min-w-0">
+        <span class="w-10 h-10 rounded-full bg-[var(--carbon)] text-[var(--crema)] border-2 border-[var(--carbon)] flex items-center justify-center font-display font-bold text-sm shrink-0">IF</span>
+        <div class="min-w-0">
+          <div class="font-display font-bold text-sm sm:text-base leading-tight text-[var(--carbon)] truncate">Il Forno di Jaume</div>
+          <button type="button" id="invite-pill-header" onclick="event.preventDefault(); openInviteModal();" class="text-[11px] font-bold text-[var(--corteza)] leading-none text-left">
+            Activar código QR
           </button>
         </div>
-      </div>
+      </a>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="user-btn" onclick="openAuthModal()" class="tap-btn px-3 py-1.5 rounded-full bg-black/[0.06] text-xs font-semibold">Entrar</button>
-        <button onclick="openCart()" class="tap-btn flex items-center gap-1.5 bg-[#1D1D1F] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold">
-          <span>Tu pedido</span>
-          <span id="cart-badge" class="bg-[#FF453A] text-white text-[11px] font-bold px-1.5 rounded-full">0</span>
+      <!-- Derecha: Entrar, Tu pedido (N) y botón "Haz tu pedido" -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Entrar (icono en móvil, texto en escritorio) -->
+        <button id="user-btn" onclick="openAuthModal()" aria-label="Entrar con tu cuenta"
+                class="btn-secondary-forno px-2.5 sm:px-3.5 text-xs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="user-btn-label" class="hidden sm:inline">Entrar</span>
         </button>
-      </div>
-    </div>
 
-    <!-- Segmented Control -->
-    <div class="max-w-md mx-auto px-4 pb-2.5">
-      <div class="grid grid-cols-2 bg-black/[0.06] p-1 rounded-full">
-        <button id="seg-classics" onclick="switchMode('classics')" class="tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs">5 Clásicas + Dulce</button>
-        <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]">Crea la tuya</button>
+        <!-- Tu pedido (N) (icono en móvil, texto en escritorio) -->
+        <button onclick="openCart()" aria-label="Abrir tu pedido"
+                class="btn-secondary-forno px-2.5 sm:px-3.5 text-xs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="hidden md:inline">Tu pedido</span>
+          <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--carbon)] text-[var(--crema)] text-[11px] font-bold" id="cart-badge">0</span>
+        </button>
+
+        <!-- Botón principal "Haz tu pedido" (siempre visible a la derecha) -->
+        <button id="header-cta-btn" onclick="handleHeaderCtaClick()" class="btn-haz-pedido text-xs sm:text-sm px-3.5 sm:px-5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0"><path d="M12 3L21 19C15.5 21.5 8.5 21.5 3 19L12 3Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 17.5C8.5 19.8 15.5 19.8 20.5 17.5" stroke="#8A4B24" stroke-width="2.5" stroke-linecap="round"/><circle cx="11" cy="11" r="1.6" fill="#C8321E"/><circle cx="14.5" cy="14" r="1.6" fill="#C8321E"/><circle cx="9.5" cy="15" r="1.4" fill="#2F6B3A"/></svg>
+          <span id="header-cta-label">Haz tu pedido</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Cartoon + Cupo diario de masas -->
-  <section class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
-    <div class="apple-card p-3.5 sm:p-5 flex items-center justify-between gap-3 sm:gap-6">
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-          <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#E6392E] bg-[#E6392E]/10 px-2.5 py-1 rounded-full">
-            Horno a 450 °C
-          </span>
-          <span id="daily-quota-pill" class="text-[10px] sm:text-xs font-bold text-[#1D1D1F] bg-[#F5F5F7] px-2.5 py-1 rounded-full">
-            Masas disponibles hoy: cargando...
-          </span>
+  <!-- PORTADA = SCROLLYTELLING (5 pasos, 100vh cada uno, GSAP + ScrollTrigger) -->
+  <section id="portada" aria-label="Cómo nace tu pizza artesanal" class="relative w-full">
+    <div id="scrolly-stage">
+      <!-- Capas de fondo por paso (animadas solo con opacity) -->
+      <div class="scrolly-bg-layer" data-bg="0"></div>
+      <div class="scrolly-bg-layer" data-bg="1"></div>
+      <div class="scrolly-bg-layer" data-bg="2"></div>
+      <div class="scrolly-bg-layer" data-bg="3"></div>
+      <div class="scrolly-bg-layer" data-bg="4"></div>
+
+      <!-- Barra de progreso lateral derecha (01 - 05) -->
+      <aside id="scrolly-progress-rail" aria-hidden="true" class="fixed sm:absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
+        <span id="scrolly-step-num" class="font-display text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--carbon)] text-[var(--crema)]">01</span>
+        <div class="w-1.5 h-32 sm:h-40 rounded-full bg-[var(--carbon)]/20 overflow-hidden">
+          <div id="scrolly-progress-fill" class="w-full h-full bg-[var(--brasa)] origin-top" style="transform: scaleY(0.2);"></div>
         </div>
-        <h1 class="text-base sm:text-2xl font-extrabold tracking-tight leading-snug text-[#1D1D1F]">
-          Pizza artesanal · masa madre 48h
-        </h1>
-        <p class="text-[11px] sm:text-sm text-[#52525B] mt-0.5">
-          Hecha por encargo. Elige una clásica o crea la tuya.
-        </p>
+        <span class="font-display text-[11px] font-bold text-[var(--corteza)]" id="scrolly-step-max">05</span>
+      </aside>
+
+      <!-- PASO 01: Estado inicial (scroll 0) — Masa madre viva -->
+      <div class="scrolly-slide is-active" data-step="0" style="opacity: 1;">
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
+          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
+            01 · Masa madre viva
+          </span>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--carbon)] leading-tight">
+            Il Forno di Jaume
+          </h1>
+          <p class="text-sm sm:text-lg font-bold text-[var(--corteza)]">
+            Pizza artesanal · masa madre 48 h
+          </p>
+          <img src="/assets/cartoon/paso1-masa-madre.svg" alt="Ilustración cartoon de un bote de masa madre viva burbujeando" width="220" height="220" fetchpriority="high" class="w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
+          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
+            Todo empieza con nuestro fermento natural vivo, alimentado a diario para lograr una masa ligera y llena de sabor.
+          </p>
+          <!-- Aviso inicial de scroll con flecha que rebota suavemente -->
+          <div id="scrolly-scroll-hint" class="mt-2 flex flex-col items-center gap-1 text-xs font-bold text-[var(--corteza)]">
+            <span>Desliza para ver cómo nace tu pizza</span>
+            <svg class="bounce-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </div>
+        </div>
       </div>
-      <img src="/assets/cartoon/hero-pizzaiolo.svg"
-           alt="Pizzaiolo cartoon sacando una pizza artesanal del horno de piedra"
-           width="160" height="85" fetchpriority="high"
-           class="w-32 sm:w-48 h-auto shrink-0 rounded-2xl" />
+
+      <!-- PASO 02: 48 horas de reposo -->
+      <div class="scrolly-slide" data-step="1">
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
+          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
+            02 · 48 horas de reposo
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
+            Paciencia en frío de 0 a 48 h
+          </h2>
+          <img src="/assets/cartoon/paso2-reposo-48h.svg" alt="Bola de masa madre creciendo junto a un reloj de 48 horas" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
+          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
+            Dos días enteros de fermentación lenta para que la bola crezca aireada, aromática y súper digestiva.
+          </p>
+        </div>
+      </div>
+
+      <!-- PASO 03: Estirada a mano -->
+      <div class="scrolly-slide" data-step="2">
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
+          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--crema)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
+            03 · Estirada a mano
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
+            Sin rodillo, solo manos
+          </h2>
+          <img src="/assets/cartoon/paso3-estirada.svg" alt="Manos del pizzaiolo estirando la masa artesanal a mano" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
+          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
+            Empujamos el aire hacia el borde para formar ese <em>cornicione</em> crujiente por fuera y tierno por dentro.
+          </p>
+        </div>
+      </div>
+
+      <!-- PASO 04: Tus ingredientes -->
+      <div class="scrolly-slide" data-step="3">
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
+          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
+            04 · Tus ingredientes
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
+            Elige cada detalle uno a uno
+          </h2>
+          <img src="/assets/cartoon/paso4-ingredientes.svg" alt="Ingredientes frescos cayendo sobre la base de pizza artesanal" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
+          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
+            Tomate San Marzano, fior di latte y tus ingredientes favoritos — algunos horneados y otros recién puestos al salir.
+          </p>
+        </div>
+      </div>
+
+      <!-- PASO 05: 450° y a la mesa -->
+      <div class="scrolly-slide" data-step="4">
+        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4 text-[var(--crema)]">
+          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--brasa)] text-[var(--carbon)] border-2 border-[var(--crema)]">
+            05 · 450 °C y a la mesa
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--crema)]">
+            90 segundos de fuego y lista
+          </h2>
+          <img src="/assets/cartoon/paso5-horno-450.svg" alt="Pizza entrando y saliendo dorada del horno de piedra a 450 grados" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
+          <p class="text-xs sm:text-base text-[var(--crema-horneada)] max-w-md leading-relaxed">
+            Sale burbujeante, aromática y hecha solo para ti en tu franja horaria reservada.
+          </p>
+          <a href="#pedido" onclick="scrollToOrder(event)" class="btn-haz-pedido text-base sm:text-lg px-7 py-3 mt-1">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0"><path d="M12 3L21 19C15.5 21.5 8.5 21.5 3 19L12 3Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 17.5C8.5 19.8 15.5 19.8 20.5 17.5" stroke="#8A4B24" stroke-width="2.5" stroke-linecap="round"/><circle cx="11" cy="11" r="1.6" fill="#C8321E"/><circle cx="14.5" cy="14" r="1.6" fill="#C8321E"/><circle cx="9.5" cy="15" r="1.4" fill="#2F6B3A"/></svg>
+            <span>Haz tu pedido</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Tutorial breve cerrable -->
-  <section id="quick-tutorial" class="max-w-6xl mx-auto px-3 sm:px-6 pt-3">
-    <div class="apple-card px-4 py-3 flex items-center justify-between gap-3 bg-[#FFFDF8] border border-amber-200/60">
-      <div class="flex items-center gap-2.5 text-xs text-[#1D1D1F] leading-snug">
-        <span class="w-6 h-6 rounded-full bg-[#FF7A2F]/15 text-[#FF7A2F] font-bold flex items-center justify-center shrink-0">i</span>
-        <div>
-          <strong class="font-bold">Cómo pedir:</strong>
-          Elige masa → añade ingredientes (máx. 2 dosis por ingrediente, 5 en total) → reserva tu franja.
+  <!-- ZONA DEL CONFIGURADOR (#pedido) -->
+  <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Arma tu pizza</h2>
+          <span id="daily-quota-pill" class="text-xs font-bold text-[var(--carbon)] bg-[var(--crema-horneada)] border border-[var(--corteza)]/30 px-3 py-1 rounded-full">
+            Masas disponibles hoy: cargando...
+          </span>
+        </div>
+
+        <!-- Selector 5 Clásicas + Dulce / Crea la tuya -->
+        <div class="w-full sm:w-auto sm:min-w-[290px] grid grid-cols-2 bg-[var(--crema-horneada)] p-1 rounded-full border-2 border-[var(--carbon)]">
+          <button id="seg-classics" onclick="switchMode('classics')" class="tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]">5 Clásicas + Dulce</button>
+          <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]">Crea la tuya</button>
         </div>
       </div>
-      <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-7 h-7 rounded-full bg-black/[0.05] text-xs font-bold text-[#52525B] shrink-0">✕</button>
+
+      <!-- Tutorial breve cerrable -->
+      <div id="quick-tutorial" class="apple-card px-4 py-3 flex items-center justify-between gap-3 bg-[var(--crema-horneada)]/60">
+        <div class="flex items-center gap-2.5 text-xs text-[var(--carbon)] leading-snug">
+          <span class="w-6 h-6 rounded-full bg-[var(--brasa)] text-[var(--carbon)] font-bold flex items-center justify-center shrink-0">i</span>
+          <div>
+            <strong class="font-bold">Cómo pedir:</strong>
+            Elige masa → añade ingredientes (máx. 2 dosis por ingrediente, 5 en total) → reserva tu franja.
+          </div>
+        </div>
+        <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-8 h-8 rounded-full bg-[var(--crema)] border border-[var(--carbon)]/20 text-xs font-bold text-[var(--carbon)] shrink-0">✕</button>
+      </div>
     </div>
   </section>
 
@@ -241,9 +549,9 @@
       <div class="lg:col-span-5 sticky top-[102px] lg:top-28 z-30">
         <div class="apple-card px-4 py-3.5 sm:p-6">
           <div class="flex items-center justify-between mb-2">
-            <span id="pizza-rank-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F5F5F7] truncate max-w-[65%]">Margherita Verace</span>
+            <span id="pizza-rank-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--crema-horneada)] truncate max-w-[65%]">Margherita Verace</span>
             <div class="flex items-center gap-1.5">
-              <span id="custom-hud-counter" class="hidden text-xs font-bold bg-[#1D1D1F] text-white px-2.5 py-1 rounded-full">
+              <span id="custom-hud-counter" class="hidden text-xs font-bold bg-[var(--carbon)] text-white px-2.5 py-1 rounded-full">
                 <span id="hud-count-val">0</span>/5
               </span>
               <button onclick="bakePizza()" class="tap-btn text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-600">🔥 450°</button>
@@ -260,9 +568,9 @@
           </div>
 
           <!-- Resumen automático de alérgenos de la pizza armada -->
-          <div class="mt-3 p-2.5 rounded-2xl bg-[#F5F5F7] text-[11px]">
+          <div class="mt-3 p-2.5 rounded-2xl bg-[var(--crema-horneada)] text-[11px]">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-[#1D1D1F]">Alérgenos de esta pizza:</span>
+              <span class="font-bold text-[var(--carbon)]">Alérgenos de esta pizza:</span>
               <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Pendiente de verificar por Jaume</span>
             </div>
             <div id="pizza-allergens-summary" class="mt-1 flex flex-wrap gap-1 text-[10px]"></div>
@@ -272,16 +580,16 @@
           <div id="polemic-badge" class="hidden mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-300/70 text-center space-y-2">
             <div class="text-xs font-extrabold text-amber-900">👑 Polémica Imperial 100%</div>
             <p class="text-[11px] text-amber-800 leading-snug">¿Piña en la pizza? Has desbloqueado el nivel máximo de debate italiano. ¡Atrévete a presumir!</p>
-            <button onclick="shareMyPizza()" class="tap-btn inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-white text-xs font-bold">Compartir mi pizza</button>
+            <button onclick="shareMyPizza()" class="tap-btn inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--carbon)] text-white text-xs font-bold">Compartir mi pizza</button>
           </div>
 
           <!-- Añadir a tu pedido -->
           <div class="mt-3 pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div id="stage-pizza-name" class="text-[11px] font-medium text-[#52525B] truncate">Margherita Verace</div>
-              <div id="stage-pizza-price" class="text-base font-extrabold text-[#1D1D1F] leading-tight price-ui">12,50 €</div>
+              <div id="stage-pizza-name" class="text-[11px] font-medium text-[var(--corteza)] truncate">Margherita Verace</div>
+              <div id="stage-pizza-price" class="text-base font-extrabold text-[var(--carbon)] leading-tight price-ui">12,50 €</div>
             </div>
-            <button onclick="addCurrentPizzaToCart()" class="tap-btn bg-[#FF453A] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-sm shrink-0">
+            <button onclick="addCurrentPizzaToCart()" class="btn-secondary-forno text-xs sm:text-sm px-4 py-2 shrink-0">
               + Añadir a tu pedido
             </button>
           </div>
@@ -297,28 +605,28 @@
             <div class="text-xs font-bold text-green-900">¿Lo mismo de siempre?</div>
             <div id="repeat-order-desc" class="text-[11px] text-green-800 truncate">Carga tu última reserva</div>
           </div>
-          <button onclick="repeatLastOrder()" class="tap-btn px-3.5 py-2 rounded-full bg-[#1D1D1F] text-white text-xs font-bold shrink-0">Repetir mi último pedido</button>
+          <button onclick="repeatLastOrder()" class="tap-btn px-3.5 py-2 rounded-full bg-[var(--carbon)] text-white text-xs font-bold shrink-0">Repetir mi último pedido</button>
         </div>
 
         <!-- 1. DOUGH + Aviso legal trazas Sin Gluten -->
         <div class="apple-card p-4 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#52525B]">1. Tipo de Masa</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">1. Tipo de Masa</div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03] flex items-center gap-2.5">
+            <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5">
               <img src="/assets/cartoon/masa-madre.svg" alt="Icono cartoon de masa madre con gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
               <div class="min-w-0">
                 <div class="font-bold text-sm leading-tight">Con Gluten</div>
-                <div class="text-[11px] text-[#52525B]">Masa madre 48h</div>
+                <div class="text-[11px] text-[var(--corteza)]">Masa madre 48h</div>
               </div>
             </button>
-            <button id="dough-nogluten" onclick="setDough('nogluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7] flex items-center gap-2.5">
+            <button id="dough-nogluten" onclick="setDough('nogluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[var(--crema-horneada)] flex items-center gap-2.5">
               <img src="/assets/cartoon/masa-sin-gluten.svg" alt="Icono cartoon de masa sin gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-bold text-sm leading-tight">Sin Gluten</span>
-                  <span id="gf-price-tag" class="text-[11px] font-bold text-[#52525B] price-ui">+0 €</span>
+                  <span id="gf-price-tag" class="text-[11px] font-bold text-[var(--corteza)] price-ui">+0 €</span>
                 </div>
-                <div class="text-[11px] text-[#52525B]">Ver aviso trazas</div>
+                <div class="text-[11px] text-[var(--corteza)]">Ver aviso trazas</div>
               </div>
             </button>
           </div>
@@ -329,7 +637,7 @@
 
         <!-- PANEL A: 5 CLÁSICAS + PIZZA DULCE -->
         <div id="panel-classics" class="space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] px-1">2. Elige una Clásica o la Dulce</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">2. Elige una Clásica o la Dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
         </div>
 
@@ -338,14 +646,14 @@
 
           <!-- 3 Sugerencias de Jaume -->
           <div class="apple-card p-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2">Sugerencias de Jaume (cargar y editar)</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] mb-2">Sugerencias de Jaume (cargar y editar)</div>
             <div id="jaume-presets-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           </div>
 
           <!-- Bases ampliadas + Mozzarella Fior di Latte -->
           <div class="apple-card p-4 space-y-3.5">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2">2. Elige tu Base (no consume cupo)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] mb-2">2. Elige tu Base (no consume cupo)</div>
               <div id="bases-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
 
@@ -354,13 +662,13 @@
                 <img src="/assets/cartoon/ing-mozzarella.svg" alt="Icono cartoon de mozzarella fior di latte" width="34" height="34" loading="lazy" class="w-8 h-8 shrink-0" />
                 <div>
                   <div class="text-sm font-bold">Mozzarella Fior di Latte</div>
-                  <div class="text-[11px] text-[#52525B]">0 a 2 dosis · Libre de cupo · Alérgeno: Lácteos</div>
+                  <div class="text-[11px] text-[var(--corteza)]">0 a 2 dosis · Libre de cupo · Alérgeno: Lácteos</div>
                 </div>
               </div>
-              <div class="flex items-center gap-2 bg-[#F5F5F7] p-1 rounded-full">
+              <div class="flex items-center gap-2 bg-[var(--crema-horneada)] p-1 rounded-full">
                 <button onclick="changeCheese(-1)" class="tap-btn w-8 h-8 rounded-full bg-white font-bold text-base shadow-xs">−</button>
                 <span id="cheese-dose-label" class="text-sm font-bold w-6 text-center">1x</span>
-                <button onclick="changeCheese(1)" class="tap-btn w-8 h-8 rounded-full bg-[#1D1D1F] text-white font-bold text-base">+</button>
+                <button onclick="changeCheese(1)" class="tap-btn w-8 h-8 rounded-full bg-[var(--carbon)] text-white font-bold text-base">+</button>
               </div>
             </div>
           </div>
@@ -368,16 +676,16 @@
           <!-- Ingredientes con filtros (Vegetariano / Vegano / Picante), categoría, momento y alérgenos -->
           <div class="apple-card p-4">
             <div class="flex items-center justify-between mb-1.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-[#52525B]">3. Toca para añadir ingredientes</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">3. Toca para añadir ingredientes</div>
               <div class="flex items-center gap-2">
-                <span id="dose-counter-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#1D1D1F] text-white">0/5 dosis</span>
-                <button onclick="resetCustomPizza()" class="text-xs font-semibold text-[#FF453A]">Limpiar</button>
+                <span id="dose-counter-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--carbon)] text-white">0/5 dosis</span>
+                <button onclick="resetCustomPizza()" class="text-xs font-semibold text-[var(--tomate)]">Limpiar</button>
               </div>
             </div>
 
             <!-- Barra de progreso -->
             <div class="w-full h-2 bg-black/[0.07] rounded-full overflow-hidden mb-2">
-              <div id="dose-progress-bar" class="h-full bg-[#FF453A] rounded-full transition-all duration-300" style="width:0%"></div>
+              <div id="dose-progress-bar" class="h-full bg-[var(--tomate)] rounded-full transition-all duration-300" style="width:0%"></div>
             </div>
 
             <div id="dose-limit-banner" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold">
@@ -386,13 +694,13 @@
 
             <!-- Filtros dietéticos -->
             <div class="flex flex-wrap gap-1.5 mb-3">
-              <button onclick="toggleDietFilter('all')" id="flt-all" class="tap-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1D1D1F] text-white">Todos</button>
-              <button onclick="toggleDietFilter('Vegetariano')" id="flt-Vegetariano" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">Vegetariano</button>
-              <button onclick="toggleDietFilter('Vegano')" id="flt-Vegano" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">Vegano</button>
-              <button onclick="toggleDietFilter('Picante')" id="flt-Picante" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">Picante</button>
+              <button onclick="toggleDietFilter('all')" id="flt-all" class="tap-btn px-3 py-1 rounded-full text-xs font-bold bg-[var(--carbon)] text-white">Todos</button>
+              <button onclick="toggleDietFilter('Vegetariano')" id="flt-Vegetariano" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--crema-horneada)] text-[var(--carbon)]">Vegetariano</button>
+              <button onclick="toggleDietFilter('Vegano')" id="flt-Vegano" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--crema-horneada)] text-[var(--carbon)]">Vegano</button>
+              <button onclick="toggleDietFilter('Picante')" id="flt-Picante" class="tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--crema-horneada)] text-[var(--carbon)]">Picante</button>
             </div>
 
-            <p class="text-[11px] text-[#52525B] mb-3">Toca el icono <strong>ⓘ</strong> de cualquier ingrediente para ver sus 14 alérgenos UE.</p>
+            <p class="text-[11px] text-[var(--corteza)] mb-3">Toca el icono <strong>ⓘ</strong> de cualquier ingrediente para ver sus 14 alérgenos UE.</p>
             <div id="ingredients-categories-container" class="space-y-4"></div>
           </div>
         </div>
@@ -402,14 +710,14 @@
   </main>
 
   <!-- SECCIONES DE CONFIANZA E INFORMACIÓN (HTML estático real indexable para SEO) -->
-  <section aria-label="Información sobre Il Forno di Jaume" class="max-w-6xl mx-auto px-3 sm:px-6 mt-10 space-y-5">
+  <div class="bg-[var(--crema-horneada)]/65 py-10 mt-10 border-t-2 border-[var(--corteza)]/20"><section aria-label="Información sobre Il Forno di Jaume" class="max-w-6xl mx-auto px-3 sm:px-6 space-y-5">
 
     <!-- 1. Quiénes somos -->
     <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
       <img src="/assets/cartoon/sec-historia.svg" alt="Ilustración cartoon del horno de piedra a 450 grados de Il Forno di Jaume" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
       <div class="space-y-1.5 text-center sm:text-left">
-        <h2 class="text-lg font-extrabold text-[#1D1D1F]">Quiénes somos</h2>
-        <p class="text-xs sm:text-sm text-[#52525B] leading-relaxed">
+        <h2 class="text-lg font-extrabold text-[var(--carbon)]">Quiénes somos</h2>
+        <p class="text-xs sm:text-sm text-[var(--corteza)] leading-relaxed">
           <strong>Il Forno di Jaume</strong> nace de la obsesión de Jaume por la masa madre viva de 48 horas de fermentación en frío y la cocción rápida en piedra refractaria a <strong>450 °C</strong>. Trabajamos en lotes pequeños y solo por encargo para que cada pizza salga aireada, ligera y en su punto exacto.
         </p>
       </div>
@@ -419,19 +727,19 @@
     <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
       <img src="/assets/cartoon/sec-pasos.svg" alt="Ilustración cartoon de los tres pasos para reservar tu pizza" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
       <div class="flex-1 w-full">
-        <h2 class="text-lg font-extrabold text-[#1D1D1F] text-center sm:text-left mb-3">Cómo funciona</h2>
+        <h2 class="text-lg font-extrabold text-[var(--carbon)] text-center sm:text-left mb-3">Cómo funciona</h2>
         <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
-            <strong class="block text-[#1D1D1F] mb-0.5">1. Elige o crea tu pizza</strong>
-            <span class="text-[#52525B]">Escoge entre las 5 clásicas, la pizza dulce o diseña la tuya (máx. 5 dosis).</span>
+          <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
+            <strong class="block text-[var(--carbon)] mb-0.5">1. Elige o crea tu pizza</strong>
+            <span class="text-[var(--corteza)]">Escoge entre las 5 clásicas, la pizza dulce o diseña la tuya (máx. 5 dosis).</span>
           </li>
-          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
-            <strong class="block text-[#1D1D1F] mb-0.5">2. Reserva tu franja</strong>
-            <span class="text-[#52525B]">Introduce tu código QR de invitación, elige día disponible y franja horaria.</span>
+          <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
+            <strong class="block text-[var(--carbon)] mb-0.5">2. Reserva tu franja</strong>
+            <span class="text-[var(--corteza)]">Introduce tu código QR de invitación, elige día disponible y franja horaria.</span>
           </li>
-          <li class="p-3 rounded-2xl bg-[#F5F5F7]">
-            <strong class="block text-[#1D1D1F] mb-0.5">3. Confirmación por WhatsApp</strong>
-            <span class="text-[#52525B]">Jaume valida tu encargo y te llega la confirmación automática a tu WhatsApp.</span>
+          <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
+            <strong class="block text-[var(--carbon)] mb-0.5">3. Confirmación por WhatsApp</strong>
+            <span class="text-[var(--corteza)]">Jaume valida tu encargo y te llega la confirmación automática a tu WhatsApp.</span>
           </li>
         </ol>
       </div>
@@ -441,46 +749,46 @@
     <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
       <img src="/assets/cartoon/sec-recogida.svg" alt="Ilustración cartoon del punto de recogida de pizzas" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
       <div class="space-y-1.5 text-center sm:text-left flex-1">
-        <h2 class="text-lg font-extrabold text-[#1D1D1F]">Dónde recoger tu pedido</h2>
-        <p class="text-xs sm:text-sm text-[#52525B]">
+        <h2 class="text-lg font-extrabold text-[var(--carbon)]">Dónde recoger tu pedido</h2>
+        <p class="text-xs sm:text-sm text-[var(--corteza)]">
           <strong>Dirección:</strong> [COMPLETAR: Calle, número y ciudad]<br/>
           <strong>Horarios de horneado:</strong> [COMPLETAR: Ej. Viernes y sábados de 20:00 a 22:00, según fechas habilitadas]
         </p>
-        <p class="text-[11px] text-[#52525B]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
+        <p class="text-[11px] text-[var(--corteza)]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
       </div>
     </article>
 
     <!-- 4. Preguntas frecuentes (HTML nativo accesible e indexable) -->
     <article class="apple-card p-5 sm:p-6">
-      <h2 class="text-lg font-extrabold text-[#1D1D1F] mb-3">Preguntas frecuentes</h2>
+      <h2 class="text-lg font-extrabold text-[var(--carbon)] mb-3">Preguntas frecuentes</h2>
       <div class="divide-y divide-black/10 text-xs sm:text-sm">
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿Con cuánta antelación debo reservar?</span>
-            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+            <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Nuestra masa madre fermenta 48 horas en frío, por lo que los pedidos suelen cerrarse 48 horas antes de cada fecha de horneado.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Nuestra masa madre fermenta 48 horas en frío, por lo que los pedidos suelen cerrarse 48 horas antes de cada fecha de horneado.</p>
         </details>
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿Cómo consigo un código QR de invitación?</span>
-            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+            <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. Si necesitas uno, escríbenos por WhatsApp desde el botón inferior.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. Si necesitas uno, escríbenos por WhatsApp desde el botón inferior.</p>
         </details>
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿La masa sin gluten es apta para celíacos?</span>
-            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+            <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.</p>
         </details>
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿Puedo cambiar la franja o cancelar mi reserva?</span>
-            <span class="text-[#52525B] group-open:rotate-45 transition-transform">+</span>
+            <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[#52525B] pt-1 pb-2 leading-relaxed">Sí, tras confirmar tu pedido recibirás un enlace directo para cambiar de franja horaria o cancelar (y recuperar tu código QR) siempre que estés dentro del plazo de cierre.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Sí, tras confirmar tu pedido recibirás un enlace directo para cambiar de franja horaria o cancelar (y recuperar tu código QR) siempre que estés dentro del plazo de cierre.</p>
         </details>
       </div>
     </article>
@@ -494,37 +802,39 @@
     </noscript>
   </section>
 
+  </div>
+
   <!-- PIE DE PÁGINA LEGAL + BOTÓN WHATSAPP -->
-  <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 pt-6 pb-8 border-t border-black/10 text-xs text-[#52525B] space-y-4">
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 pt-6 pb-8 border-t border-black/10 text-xs text-[var(--corteza)] space-y-4">
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-center sm:text-left">
-        <div class="font-bold text-[#1D1D1F]">© 2026 Il Forno di Jaume</div>
+        <div class="font-bold text-[var(--carbon)]">© 2026 Il Forno di Jaume</div>
         <div>Pizza artesanal por encargo · Masa madre 48h · Horno a 450 °C</div>
       </div>
       <a id="footer-whatsapp-link" href="https://wa.me/34600000000" target="_blank" rel="noopener noreferrer"
-         class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] text-[#1D1D1F] font-bold shadow-xs">
+         class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[var(--albahaca)] text-[var(--crema)] border-2 border-[var(--carbon)] font-bold shadow-xs">
         <span>Hablar por WhatsApp</span>
       </a>
     </div>
     <nav aria-label="Enlaces legales" class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 pt-2">
-      <a href="/legal/privacidad.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Política de privacidad</a>
-      <a href="/legal/aviso-legal.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Aviso legal</a>
-      <a href="/legal/cookies.html" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Política de cookies</a>
-      <button onclick="openCookieSettings()" class="inline-flex items-center min-h-[44px] hover:text-[#1D1D1F] underline">Configurar cookies</button>
+      <a href="/legal/privacidad.html" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Política de privacidad</a>
+      <a href="/legal/aviso-legal.html" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Aviso legal</a>
+      <a href="/legal/cookies.html" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Política de cookies</a>
+      <button onclick="openCookieSettings()" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Configurar cookies</button>
     </nav>
   </footer>
 
   <!-- BANNER DE COOKIES (Normativa Española AEPD / LSSI-CE) -->
   <div id="cookie-banner" role="dialog" aria-label="Aviso de cookies" class="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 hidden">
     <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-black/10 space-y-3 text-xs">
-      <div class="font-bold text-sm text-[#1D1D1F]">Uso de cookies</div>
-      <p class="text-[#52525B] leading-relaxed">
-        Usamos cookies técnicas necesarias para tu reserva y cookies analíticas opcionales para medir el uso del configurador. Consulta nuestra <a href="/legal/cookies.html" class="underline font-semibold text-[#1D1D1F]">Política de cookies</a>.
+      <div class="font-bold text-sm text-[var(--carbon)]">Uso de cookies</div>
+      <p class="text-[var(--corteza)] leading-relaxed">
+        Usamos cookies técnicas necesarias para tu reserva y cookies analíticas opcionales para medir el uso del configurador. Consulta nuestra <a href="/legal/cookies.html" class="underline font-semibold text-[var(--carbon)]">Política de cookies</a>.
       </p>
       <div class="flex flex-wrap gap-2">
-        <button onclick="setCookieConsent(true)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[#1D1D1F] text-white font-bold">Aceptar todas</button>
-        <button onclick="setCookieConsent(false)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-bold">Rechazar</button>
-        <button onclick="openCookieSettings()" class="tap-btn w-full sm:w-auto px-3 py-2 rounded-full border border-black/15 text-[#1D1D1F] font-semibold">Configurar</button>
+        <button onclick="setCookieConsent(true)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[var(--carbon)] text-white font-bold">Aceptar todas</button>
+        <button onclick="setCookieConsent(false)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[var(--crema-horneada)] text-[var(--carbon)] font-bold">Rechazar</button>
+        <button onclick="openCookieSettings()" class="tap-btn w-full sm:w-auto px-3 py-2 rounded-full border border-black/15 text-[var(--carbon)] font-semibold">Configurar</button>
       </div>
     </div>
   </div>
@@ -535,23 +845,23 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4 text-xs">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Configurar cookies</h3>
-        <button onclick="closeCookieSettings()" aria-label="Cerrar" class="w-11 h-11 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+        <button onclick="closeCookieSettings()" aria-label="Cerrar" class="w-11 h-11 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
-      <div class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between gap-3">
+      <div class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex items-center justify-between gap-3">
         <div>
-          <div class="font-bold text-[#1D1D1F]">Cookies técnicas (necesarias)</div>
-          <div class="text-[11px] text-[#52525B]">Reserva, código QR y sesión.</div>
+          <div class="font-bold text-[var(--carbon)]">Cookies técnicas (necesarias)</div>
+          <div class="text-[11px] text-[var(--corteza)]">Reserva, código QR y sesión.</div>
         </div>
         <span class="text-[11px] font-bold text-green-700">Siempre activas</span>
       </div>
-      <label class="p-3 rounded-2xl bg-[#F5F5F7] flex items-center justify-between gap-3 cursor-pointer">
+      <label class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex items-center justify-between gap-3 cursor-pointer">
         <div>
-          <div class="font-bold text-[#1D1D1F]">Cookies analíticas de embudo</div>
-          <div class="text-[11px] text-[#52525B]">Nos ayudan a mejorar el proceso de pedido.</div>
+          <div class="font-bold text-[var(--carbon)]">Cookies analíticas de embudo</div>
+          <div class="text-[11px] text-[var(--corteza)]">Nos ayudan a mejorar el proceso de pedido.</div>
         </div>
         <input id="cookie-analytics-toggle" type="checkbox" class="w-5 h-5" />
       </label>
-      <button onclick="saveCookieSettings()" class="tap-btn w-full py-3 rounded-full bg-[#1D1D1F] text-white font-bold text-sm">Guardar preferencias</button>
+      <button onclick="saveCookieSettings()" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white font-bold text-sm">Guardar preferencias</button>
     </div>
   </div>
 
@@ -559,10 +869,10 @@
   <div class="fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <div id="bottom-bar-count" class="text-xs font-semibold text-[#52525B]">0 pizzas en tu pedido</div>
-        <div id="bottom-bar-total" class="text-lg font-extrabold leading-tight text-[#1D1D1F] price-ui">0,00 €</div>
+        <div id="bottom-bar-count" class="text-xs font-semibold text-[var(--corteza)]">0 pizzas en tu pedido</div>
+        <div id="bottom-bar-total" class="text-lg font-extrabold leading-tight text-[var(--carbon)] price-ui">0,00 €</div>
       </div>
-      <button onclick="openCart()" class="tap-btn bg-[#1D1D1F] text-white font-bold text-sm px-6 py-3 rounded-full shadow-md shrink-0">Ver pedido</button>
+      <button onclick="openCart()" class="tap-btn bg-[var(--carbon)] text-white font-bold text-sm px-6 py-3 rounded-full shadow-md shrink-0">Ver pedido</button>
     </div>
   </div>
 
@@ -575,22 +885,22 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold">Tu pedido y reserva</h3>
-          <p class="text-xs text-[#52525B]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
+          <p class="text-xs text-[var(--corteza)]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
         </div>
-        <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-sm font-bold">✕</button>
+        <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
       </div>
 
       <div id="cart-items" class="space-y-2"></div>
 
       <!-- Status Pills -->
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <button onclick="openInviteModal()" class="p-3 rounded-2xl bg-[#F5F5F7] text-left">
-          <div class="text-[10px] font-bold uppercase text-[#52525B]">Invitación QR</div>
+        <button onclick="openInviteModal()" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-left">
+          <div class="text-[10px] font-bold uppercase text-[var(--corteza)]">Invitación QR</div>
           <div id="checkout-token-status" class="font-bold truncate mt-0.5 text-amber-700">Sin código</div>
         </button>
-        <button onclick="openAuthModal()" class="p-3 rounded-2xl bg-[#F5F5F7] text-left">
-          <div class="text-[10px] font-bold uppercase text-[#52525B]">Cuenta (opcional)</div>
-          <div id="checkout-user-status" class="font-bold truncate mt-0.5 text-[#1D1D1F]">Pedir como invitado</div>
+        <button onclick="openAuthModal()" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-left">
+          <div class="text-[10px] font-bold uppercase text-[var(--corteza)]">Cuenta (opcional)</div>
+          <div id="checkout-user-status" class="font-bold truncate mt-0.5 text-[var(--carbon)]">Pedir como invitado</div>
         </button>
       </div>
 
@@ -598,14 +908,14 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold mb-1">Fecha disponible</label>
-          <select id="checkout-date" onchange="populateSlotsForDate()" class="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] outline-none">
+          <select id="checkout-date" onchange="populateSlotsForDate()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none">
             <option value="">Cargando fechas...</option>
           </select>
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1">Franja horaria (capacidad por nº de pizzas)</label>
-          <select id="checkout-slot" onchange="checkSelectedSlotCapacity()" class="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] outline-none">
+          <select id="checkout-slot" onchange="checkSelectedSlotCapacity()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none">
             <option value="">Elige primero una fecha</option>
           </select>
           <div id="slot-capacity-warning" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold"></div>
@@ -613,20 +923,20 @@
 
         <div>
           <label class="block text-xs font-bold mb-1">Tu Nombre *</label>
-          <input id="checkout-name" type="text" placeholder="Ej: Carlos" class="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] outline-none" />
+          <input id="checkout-name" type="text" placeholder="Ej: Carlos" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1">Tu Teléfono (WhatsApp) *</label>
-          <input id="checkout-phone" type="tel" required placeholder="Ej: 612 345 678" class="w-full px-3.5 py-3 rounded-xl bg-[#F5F5F7] outline-none" />
+          <input id="checkout-phone" type="tel" required placeholder="Ej: 612 345 678" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-bold mb-1">Alergias o notas (opcional)</label>
-          <textarea id="checkout-notes" rows="2" placeholder="Sin cebolla, alergias..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7] outline-none"></textarea>
+          <textarea id="checkout-notes" rows="2" placeholder="Sin cebolla, alergias..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
         </div>
 
-        <label class="flex items-start gap-2.5 text-xs text-[#52525B]">
+        <label class="flex items-start gap-2.5 text-xs text-[var(--corteza)]">
           <input id="checkout-rgpd" type="checkbox" class="mt-0.5 w-4 h-4" />
           <span>Acepto el uso de mis datos para gestionar esta reserva en Il Forno di Jaume.</span>
         </label>
@@ -634,10 +944,10 @@
 
       <div class="pt-3 border-t border-black/10 space-y-3">
         <div class="flex items-center justify-between price-ui">
-          <span class="text-sm font-semibold text-[#52525B]">Total</span>
+          <span class="text-sm font-semibold text-[var(--corteza)]">Total</span>
           <span id="cart-total" class="text-xl font-extrabold">0,00 €</span>
         </div>
-        <button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[#1D1D1F] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
+        <button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
       </div>
     </div>
   </div>
@@ -649,9 +959,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 id="alg-modal-title" class="text-base font-bold">Ficha de alérgenos</h3>
-          <p id="alg-modal-moment" class="text-[11px] text-[#52525B]"></p>
+          <p id="alg-modal-moment" class="text-[11px] text-[var(--corteza)]"></p>
         </div>
-        <button onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+        <button onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
         ⚠️ Datos de los 14 alérgenos UE pendientes de verificar por Jaume.
@@ -666,13 +976,13 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
       <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="88" height="88" loading="lazy" class="w-22 h-22 mx-auto" />
       <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
-      <p class="text-xs text-[#52525B]">Pedido <strong id="success-order-id" class="text-[#1D1D1F]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
-      <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] text-xs space-y-1.5"></div>
+      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
+      <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1.5"></div>
       <div class="space-y-2 pt-1">
         <button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
           Cambiar franja o cancelar reserva
         </button>
-        <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="tap-btn w-full py-3 rounded-full bg-[#1D1D1F] text-white text-sm font-bold">
+        <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white text-sm font-bold">
           Entendido
         </button>
       </div>
@@ -685,15 +995,15 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Gestionar tu reserva</h3>
-        <button onclick="document.getElementById('manage-modal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+        <button onclick="document.getElementById('manage-modal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
-      <div id="manage-order-details" class="p-3 rounded-2xl bg-[#F5F5F7] text-xs space-y-1"></div>
+      <div id="manage-order-details" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1"></div>
       <div id="manage-actions-box" class="space-y-3">
         <div>
           <label class="block text-xs font-bold mb-1">Cambiar a otra franja disponible</label>
-          <select id="manage-new-slot" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7] text-sm"></select>
+          <select id="manage-new-slot" class="w-full px-3 py-2.5 rounded-xl bg-[var(--crema-horneada)] text-sm"></select>
         </div>
-        <button onclick="submitSlotChange()" class="tap-btn w-full py-2.5 rounded-full bg-[#1D1D1F] text-white text-xs font-bold">Guardar nueva franja</button>
+        <button onclick="submitSlotChange()" class="tap-btn w-full py-2.5 rounded-full bg-[var(--carbon)] text-white text-xs font-bold">Guardar nueva franja</button>
         <button onclick="submitOrderCancel()" class="tap-btn w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">Cancelar pedido y recuperar código QR</button>
       </div>
     </div>
@@ -705,11 +1015,11 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Código de Invitación QR</h3>
-        <button onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold">✕</button>
+        <button onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
-      <input id="invite-code-input" type="text" placeholder="IFJ-XXXX-XXXX" class="w-full px-4 py-3 rounded-xl bg-[#F5F5F7] font-mono uppercase outline-none" />
+      <input id="invite-code-input" type="text" placeholder="IFJ-XXXX-XXXX" class="w-full px-4 py-3 rounded-xl bg-[var(--crema-horneada)] font-mono uppercase outline-none" />
       <p id="invite-modal-msg" class="text-xs hidden"></p>
-      <button onclick="validateInviteFromInput()" class="tap-btn w-full py-3 rounded-full bg-[#1D1D1F] text-white text-sm font-bold">Validar código</button>
+      <button onclick="validateInviteFromInput()" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white text-sm font-bold">Validar código</button>
     </div>
   </div>
 
@@ -719,28 +1029,28 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold">Tu cuenta</h3>
-          <p class="text-[11px] text-[#52525B]">Guarda tu historial entrando con tu cuenta (opcional)</p>
+          <p class="text-[11px] text-[var(--corteza)]">Guarda tu historial entrando con tu cuenta (opcional)</p>
         </div>
-        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[#F5F5F7] text-xs font-bold shrink-0">✕</button>
+        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold shrink-0">✕</button>
       </div>
       <div id="auth-logged-in-view" class="hidden space-y-3 text-center">
-        <div class="p-3 rounded-2xl bg-[#F5F5F7] text-xs">Conectado como <strong id="auth-user-email-display"></strong></div>
+        <div class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-xs">Conectado como <strong id="auth-user-email-display"></strong></div>
         <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">Cerrar sesión</button>
       </div>
       <div id="auth-logged-out-view" class="space-y-3">
         <button onclick="signInOAuth('google')" class="tap-btn w-full py-2.5 rounded-xl border border-black/10 bg-white text-sm font-semibold">🔵 Continuar con Google</button>
-        <button onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold"> Continuar con Apple</button>
+        <button onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--carbon)] text-white text-sm font-semibold"> Continuar con Apple</button>
         <form onsubmit="signInWithEmail(event)" class="space-y-2.5 pt-2 border-t border-black/10">
-          <input id="auth-email-input" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[#F5F5F7] outline-none" />
-          <button type="submit" class="tap-btn w-full py-2.5 rounded-xl bg-[#FF453A] text-white text-sm font-bold">Entrar con Correo</button>
+          <input id="auth-email-input" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none" />
+          <button type="submit" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--tomate)] text-white text-sm font-bold">Entrar con Correo</button>
         </form>
-        <p id="auth-modal-msg" class="text-[11px] text-[#52525B] text-center"></p>
+        <p id="auth-modal-msg" class="text-[11px] text-[var(--corteza)] text-center"></p>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="order-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1D1D1F] text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold whitespace-nowrap">
+  <div id="order-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-[var(--carbon)] text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold whitespace-nowrap">
     <span id="order-toast-text"></span>
   </div>
 
@@ -794,6 +1104,9 @@
     }
 
     function generateWavePositions(count, existing) {
+      if (count === 1) {
+        return [{ x: 50, y: 50, rot: 0 }];
+      }
       const pos = [];
       for (let i = 0; i < count; i++) {
         let best = null, bestD = -1;
@@ -820,8 +1133,10 @@
         el.className = 'topping-piece';
         el.style.left = piece.x + '%'; el.style.top = piece.y + '%';
         el.style.setProperty('--rot', piece.rot + 'deg');
-        el.style.animationDelay = (idx % 6) * 20 + 'ms';
-        el.innerHTML = `<div style="width:18px;height:18px;border-radius:50%;background:${ing.color};border:2px solid #231815;"></div>`;
+        el.style.animationDelay = (idx % 7) * 22 + 'ms';
+        // Tamaño proporcional según ración: 1 grande (burrata), 11 pequeños (aceitunas/guanciale), 7 estándar
+        const sizePx = ing.piecesPerDose === 1 ? 64 : (ing.piecesPerDose >= 11 ? 18 : (ing.vip ? 28 : 25));
+        el.innerHTML = `<img src="${ing.icon}" alt="" width="${sizePx}" height="${sizePx}" style="width:${sizePx}px;height:${sizePx}px;display:block;pointer-events:none;${ing.vip ? 'filter:drop-shadow(0 0 6px rgba(255,215,0,0.95));' : ''}" />`;
         container.appendChild(el);
       });
     }
@@ -830,7 +1145,7 @@
       const stage = document.getElementById('pizza-stage');
       const b = document.createElement('div');
       b.className = 'float-badge';
-      if (isGold) { b.style.background = 'linear-gradient(135deg,#D4AF37,#AA8018)'; b.style.color = '#1D1D1F'; }
+      if (isGold) { b.style.background = 'linear-gradient(135deg,#D4AF37,#AA8018)'; b.style.color = 'var(--carbon)'; }
       b.textContent = text; b.style.left = '50%'; b.style.top = '36%';
       stage.appendChild(b); setTimeout(() => b.remove(), 950);
     }
@@ -865,7 +1180,7 @@
       } else {
         el.innerHTML = [...set].map(aid => {
           const meta = MENU.EU_ALLERGENS.find(x => x.id === aid);
-          return `<span class="px-2 py-0.5 rounded-full bg-white border border-black/10 font-semibold text-[#1D1D1F]">${meta ? meta.short : aid}</span>`;
+          return `<span class="px-2 py-0.5 rounded-full bg-white border border-black/10 font-semibold text-[var(--carbon)]">${meta ? meta.short : aid}</span>`;
         }).join('');
       }
     }
@@ -882,7 +1197,7 @@
       const present = new Set(ing.allergens || []);
       document.getElementById('alg-modal-grid').innerHTML = MENU.EU_ALLERGENS.map(a => {
         const has = present.has(a.id);
-        return `<div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between ${has ? 'bg-red-100 text-red-900 font-bold' : 'bg-[#F5F5F7] text-[#52525B]'}">
+        return `<div class="px-2.5 py-1.5 rounded-xl flex items-center justify-between ${has ? 'bg-red-100 text-red-900 font-bold' : 'bg-[var(--crema-horneada)] text-[var(--corteza)]'}">
           <span>${a.short}</span><span>${has ? 'Sí' : 'No'}</span>
         </div>`;
       }).join('');
@@ -895,8 +1210,8 @@
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
-      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]';
-      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-semibold bg-white text-[#1D1D1F] shadow-xs' : 'tap-btn py-1.5 rounded-full text-xs font-semibold text-[#52525B]';
+      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
+      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
       document.getElementById('panel-classics').classList.toggle('hidden', !isC);
       document.getElementById('panel-custom').classList.toggle('hidden', isC);
       document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
@@ -907,8 +1222,8 @@
       state.dough = t;
       document.getElementById('pizza-crust').classList.toggle('gluten-free', t === 'nogluten');
       document.getElementById('gluten-free-warning').classList.toggle('hidden', t !== 'nogluten');
-      document.getElementById('dough-gluten').className = t === 'gluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7] flex items-center gap-2.5';
-      document.getElementById('dough-nogluten').className = t === 'nogluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[#1D1D1F] bg-[#1D1D1F]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[#F5F5F7] flex items-center gap-2.5';
+      document.getElementById('dough-gluten').className = t === 'gluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[var(--crema-horneada)] flex items-center gap-2.5';
+      document.getElementById('dough-nogluten').className = t === 'nogluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[var(--crema-horneada)] flex items-center gap-2.5';
       updateSummaryUI();
     }
 
@@ -946,8 +1261,8 @@
       ['all', 'Vegetariano', 'Vegano', 'Picante'].forEach(k => {
         const btn = document.getElementById(`flt-${k}`);
         if (btn) btn.className = k === tag
-          ? 'tap-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1D1D1F] text-white'
-          : 'tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]';
+          ? 'tap-btn px-3 py-1 rounded-full text-xs font-bold bg-[var(--carbon)] text-white'
+          : 'tap-btn px-3 py-1 rounded-full text-xs font-semibold bg-[var(--crema-horneada)] text-[var(--carbon)]';
       });
       renderIngredientsByCategory();
     }
@@ -1014,7 +1329,7 @@
 
     function renderClassicsList() {
       document.getElementById('classics-list').innerHTML = MENU.CLASSICS.map(c => `
-        <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[#1D1D1F]' : ''}">
+        <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
           <div class="flex items-center justify-between gap-3">
             <img src="${c.img}" alt="Ilustración cenital de pizza ${c.name}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -1023,7 +1338,7 @@
                 ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${c.badge}</span>` : ''}
                 ${renderDietTags(c.tags)}
               </div>
-              <div class="text-xs text-[#52525B] mt-0.5 leading-snug">${c.desc}</div>
+              <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${c.desc}</div>
             </div>
             <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
           </div>
@@ -1033,14 +1348,14 @@
 
     function renderBasesGrid() {
       document.getElementById('bases-grid').innerHTML = MENU.BASES.map(b => `
-        <button onclick="setBase('${b.id}')" class="tap-btn text-left p-2.5 rounded-2xl border-2 ${state.base === b.id ? 'border-[#1D1D1F] bg-[#1D1D1F]/[0.04]' : 'border-transparent bg-[#F5F5F7]'}">
+        <button onclick="setBase('${b.id}')" class="tap-btn text-left p-2.5 rounded-2xl border-2 ${state.base === b.id ? 'border-[var(--carbon)] bg-[var(--carbon)]/[0.04]' : 'border-transparent bg-[var(--crema-horneada)]'}">
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full border border-black/15 shrink-0" style="background:${b.color};"></span>
             <span class="text-xs font-bold leading-tight truncate">${b.name}</span>
           </div>
           <div class="flex items-center justify-between mt-1">
             <div class="flex gap-1">${renderDietTags(b.tags)}</div>
-            <span class="text-[10px] font-semibold text-[#52525B] price-ui">${b.price > 0 ? '+' + formatEuro(b.price) : 'Incluida'}</span>
+            <span class="text-[10px] font-semibold text-[var(--corteza)] price-ui">${b.price > 0 ? '+' + formatEuro(b.price) : 'Incluida'}</span>
           </div>
         </button>
       `).join('');
@@ -1055,7 +1370,7 @@
       const categories = [...new Set(filtered.map(i => i.category))];
       const container = document.getElementById('ingredients-categories-container');
       if (!categories.length) {
-        container.innerHTML = `<p class="text-xs text-[#52525B]">No hay ingredientes con este filtro.</p>`;
+        container.innerHTML = `<p class="text-xs text-[var(--corteza)]">No hay ingredientes con este filtro.</p>`;
         return;
       }
 
@@ -1063,14 +1378,14 @@
         const items = filtered.filter(i => i.category === cat);
         return `
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#52525B] mb-2">${cat}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--corteza)] mb-2">${cat}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${items.map(ing => {
                 const d = state.customToppings[ing.id] || 0;
                 const maxed = d >= MENU.PRICES.maxDosesPerIngredient || tot >= MENU.PRICES.maxTotalExtraDoses;
                 return `
                   <div draggable="${!maxed}" ondragstart="handleDragStart(event,'${ing.id}')" onclick="addIngredientDose('${ing.id}')"
-                       class="tap-btn p-2.5 rounded-2xl cursor-pointer ${ing.vip ? 'vip-gold-card sm:col-span-2' : 'bg-[#F5F5F7]'} ${d > 0 ? 'ring-2 ring-[#1D1D1F]' : ''} ${maxed && d === 0 ? 'opacity-45' : ''}">
+                       class="tap-btn p-2.5 rounded-2xl cursor-pointer ${ing.vip ? 'vip-gold-card sm:col-span-2' : 'bg-[var(--crema-horneada)]'} ${d > 0 ? 'ring-2 ring-[var(--carbon)]' : ''} ${maxed && d === 0 ? 'opacity-45' : ''}">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2 min-w-0">
                         <img src="${ing.icon}" alt="Icono cartoon de ${ing.name}" width="30" height="30" loading="lazy" class="w-7 h-7 shrink-0" />
@@ -1080,15 +1395,15 @@
                             ${ing.momento === 'post-horno' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">Al salir del horno</span>` : ''}
                           </div>
                           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span class="text-[11px] font-semibold text-[#52525B] price-ui">+${formatEuro(ing.price)}</span>
+                            <span class="text-[11px] font-semibold text-[var(--corteza)] price-ui">+${formatEuro(ing.price)}</span>
                             ${renderDietTags(ing.tags)}
                           </div>
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[#52525B] text-[11px] font-bold">ⓘ</button>
+                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[var(--corteza)] text-[11px] font-bold">ⓘ</button>
                         ${d > 0
-                          ? `<div class="flex items-center gap-1 bg-[#1D1D1F] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
+                          ? `<div class="flex items-center gap-1 bg-[var(--carbon)] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
                           : `<span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold">+</span>`}
                       </div>
                     </div>
@@ -1110,11 +1425,12 @@
       document.getElementById('dose-counter-badge').textContent = `${tot}/5 dosis`;
       const bar = document.getElementById('dose-progress-bar');
       bar.style.width = `${(tot / 5) * 100}%`;
-      bar.className = tot >= 5 ? 'h-full bg-amber-500 rounded-full transition-all duration-300' : 'h-full bg-[#FF453A] rounded-full transition-all duration-300';
+      bar.className = tot >= 5 ? 'h-full bg-amber-500 rounded-full transition-all duration-300' : 'h-full bg-[var(--tomate)] rounded-full transition-all duration-300';
       document.getElementById('dose-limit-banner').classList.toggle('hidden', tot < 5);
 
       const hasPine = Boolean(state.customToppings['pineapple_vip']);
       document.getElementById('polemic-badge').classList.toggle('hidden', !hasPine);
+      document.getElementById('pizza-stage').classList.toggle('golden-aura', hasPine);
       const title = state.mode === 'classics'
         ? MENU.CLASSICS.find(x => x.id === state.selectedClassicId).name
         : (hasPine ? 'Pizza Imperial Oro 24k' : (tot === 0 ? 'Base Artesanal' : 'Pizza a Medida'));
@@ -1125,9 +1441,9 @@
 
     function renderJaumePresets() {
       document.getElementById('jaume-presets-grid').innerHTML = MENU.JAUME_PRESETS.map(p => `
-        <button onclick="loadJaumePreset('${p.id}')" class="tap-btn text-left p-2.5 rounded-2xl bg-[#F5F5F7]">
+        <button onclick="loadJaumePreset('${p.id}')" class="tap-btn text-left p-2.5 rounded-2xl bg-[var(--crema-horneada)]">
           <div class="text-xs font-bold">${p.name}</div>
-          <div class="text-[11px] text-[#52525B] leading-snug mt-0.5">${p.desc}</div>
+          <div class="text-[11px] text-[var(--corteza)] leading-snug mt-0.5">${p.desc}</div>
         </button>
       `).join('');
     }
@@ -1209,14 +1525,14 @@
       const btn = document.getElementById("user-btn"), chk = document.getElementById("checkout-user-status");
       const repeatBox = document.getElementById("repeat-order-box"), repeatDesc = document.getElementById("repeat-order-desc");
       if (state.user) {
-        btn.textContent = state.user.email.split("@")[0]; chk.textContent = state.user.email;
+        const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = state.user.email.split("@")[0]; chk.textContent = state.user.email;
         const nameEl = document.getElementById("checkout-name");
         if (!nameEl.value && state.user.name) nameEl.value = state.user.name;
         repeatBox.classList.remove("hidden");
         const saved = getSavedLastOrder(state.user.email);
         repeatDesc.textContent = saved.isExample ? "Ejemplo: 1x Margherita Verace" : `${saved.items.length} pizza(s): ${saved.items.map(i => i.name).join(', ')}`;
       } else {
-        btn.textContent = "Entrar"; chk.textContent = "Pedir como invitado";
+        const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = "Entrar"; chk.textContent = "Pedir como invitado";
         repeatBox.classList.add("hidden");
       }
     }
@@ -1286,13 +1602,13 @@
       const list = document.getElementById('cart-items');
       let sum = 0;
       if (!count) {
-        list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[#52525B]">Tu pedido está vacío</div></div>`;
+        list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[var(--corteza)]">Tu pedido está vacío</div></div>`;
       } else {
         list.innerHTML = state.cart.map(it => {
           sum += it.price;
-          return `<div class="p-3 rounded-2xl bg-[#F5F5F7] flex justify-between gap-2 text-xs">
-            <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[#52525B]">${it.details}</div></div>
-            <button onclick="removeCartItem(${it.id})" class="text-[#52525B] px-1">✕</button>
+          return `<div class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex justify-between gap-2 text-xs">
+            <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[var(--corteza)]">${it.details}</div></div>
+            <button onclick="removeCartItem(${it.id})" class="text-[var(--corteza)] px-1">✕</button>
           </div>`;
         }).join('');
       }
@@ -1300,6 +1616,7 @@
       document.getElementById('cart-total').textContent = fSum;
       document.getElementById('bottom-bar-count').textContent = count === 1 ? '1 pizza en tu pedido' : `${count} pizzas en tu pedido`;
       document.getElementById('bottom-bar-total').textContent = fSum;
+      updateHeaderCta();
     }
 
     async function loadAvailableDates() {
@@ -1483,6 +1800,7 @@
       document.getElementById("manage-modal").classList.add("hidden");
       loadAvailableDates();
     initCookieBanner();
+    window.addEventListener('DOMContentLoaded', initScrollytelling);
     }
 
     async function submitOrderCancel() {
@@ -1563,6 +1881,116 @@
       showToast('Preferencias de cookies guardadas');
     }
 
+
+    // ---- SCROLLYTELLING (GSAP + ScrollTrigger + Lenis) & CTA DINÁMICO ----
+    // Ajusta aquí la duración de cada paso (en porcentaje de altura de pantalla, 100 = 100vh por paso)
+    const STEP_SCROLL_VH = 100;
+    let isConfiguratorInView = false;
+
+    function scrollToOrder(e) {
+      if (e) e.preventDefault();
+      const target = document.getElementById('pedido');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function updateHeaderCta() {
+      const labelEl = document.getElementById('header-cta-label');
+      if (!labelEl) return;
+      if (isConfiguratorInView && state.cart.length > 0) {
+        const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+        labelEl.textContent = `Tu pedido · ${formatEuro(sum)}`;
+      } else {
+        labelEl.textContent = 'Haz tu pedido';
+      }
+    }
+
+    function handleHeaderCtaClick() {
+      if (isConfiguratorInView && state.cart.length > 0) {
+        openCart();
+      } else {
+        scrollToOrder();
+      }
+    }
+
+    function initScrollytelling() {
+      // Observar cuándo el configurador está visible para actualizar el botón de cabecera
+      const pedidoEl = document.getElementById('pedido');
+      if (pedidoEl && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          isConfiguratorInView = entries.some(en => en.isIntersecting);
+          updateHeaderCta();
+        }, { threshold: 0.12 });
+        io.observe(pedidoEl);
+      }
+
+      // Respetar prefers-reduced-motion: sin pinning ni animaciones
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Scroll suave opcional con Lenis sincronizado con ScrollTrigger
+      if (typeof Lenis !== 'undefined') {
+        const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(time => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      const stage = document.getElementById('scrolly-stage');
+      const slides = Array.from(document.querySelectorAll('.scrolly-slide'));
+      const bgs = Array.from(document.querySelectorAll('.scrolly-bg-layer'));
+      const stepNumEl = document.getElementById('scrolly-step-num');
+      const progressFill = document.getElementById('scrolly-progress-fill');
+      const scrollHint = document.getElementById('scrolly-scroll-hint');
+      const totalSteps = slides.length;
+
+      // Posición inicial: solo paso 0 visible (solo transform y opacity)
+      slides.forEach((s, i) => {
+        gsap.set(s, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 40 });
+      });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top top',
+          end: () => `+=${totalSteps * STEP_SCROLL_VH}%`,
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          onUpdate: self => {
+            const p = self.progress;
+            const idx = Math.min(totalSteps - 1, Math.floor(p * totalSteps));
+            if (stepNumEl) stepNumEl.textContent = String(idx + 1).padStart(2, '0');
+            if (progressFill) progressFill.style.transform = `scaleY(${Math.max(0.18, p)})`;
+            slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+            if (scrollHint) scrollHint.style.opacity = p > 0.04 ? '0' : '1';
+          }
+        }
+      });
+
+      for (let i = 0; i < totalSteps - 1; i++) {
+        const current = slides[i];
+        const next = slides[i + 1];
+        const nextBg = bgs[i + 1];
+        const nextImg = next.querySelector('.scrolly-visual');
+
+        // Salida del paso actual (transform + opacity)
+        tl.to(current, { opacity: 0, y: -36, duration: 0.45, ease: 'power1.in' });
+        // Transición de fondo del siguiente paso (solo opacity)
+        if (nextBg) tl.to(nextBg, { opacity: 1, duration: 0.45, ease: 'none' }, '<');
+        // Entrada del siguiente paso (transform + opacity)
+        tl.fromTo(next, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, '<0.15');
+        if (nextImg) {
+          tl.fromTo(nextImg, { scale: 0.88 }, { scale: 1, duration: 0.55, ease: 'back.out(1.4)' }, '<');
+        }
+        // Pequeña pausa de lectura en cada paso
+        tl.to({}, { duration: 0.35 });
+      }
+    }
+
     // INIT
     selectClassic('margherita');
     renderBasesGrid();
@@ -1571,6 +1999,8 @@
     updateCartUI();
     initAuth();
     loadAvailableDates();
+    initCookieBanner();
+    window.addEventListener('load', initScrollytelling);
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
     const params = new URLSearchParams(window.location.search);

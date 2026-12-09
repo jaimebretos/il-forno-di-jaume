@@ -1,5 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <path d="M24 10 L40 38 H8 Z" fill="#F4C430" stroke="#231815" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M16 14 L20 6 L24 12 L28 6 L32 14 Z" fill="#FF7A2F" stroke="#231815" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="24" cy="28" r="3" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none">
+  <defs>
+    <linearGradient id="goldPine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF3A1"/>
+      <stop offset="50%" stop-color="#FFD43B"/>
+      <stop offset="100%" stop-color="#E6A100"/>
+    </linearGradient>
+  </defs>
+  <!-- Cuña jugosa de piña dorada -->
+  <path d="M12 38 C16 18 32 10 46 16 L40 42 C28 46 16 44 12 38 Z" fill="url(#goldPine)" stroke="#231815" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Líneas de fibra y marcas caramelizadas de parrilla -->
+  <path d="M20 34 L34 20 M27 38 L40 25" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+  <path d="M18 26 L26 34 M26 19 L35 28" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+  <!-- Destello de oro 24k -->
+  <path d="M44 8 L46 13 L51 15 L46 17 L44 22 L42 17 L37 15 L42 13 Z" fill="#FFFBEB" stroke="#B45309" stroke-width="1.4"/>
 </svg>
