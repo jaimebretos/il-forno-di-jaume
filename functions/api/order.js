@@ -1,7 +1,6 @@
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
 // Helper: Enviar mensaje por WhatsApp Cloud API (Meta)
-// Soporta texto libre (ventana 24h / pruebas) o plantillas aprobadas por Meta (producción)
 async function sendWhatsAppCloud(env, toPhone, { text, templateName, templateParams = [] }) {
   if (!env.WHATSAPP_CLOUD_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
     return { sent: false, reason: "Faltan WHATSAPP_CLOUD_TOKEN o WHATSAPP_PHONE_NUMBER_ID" };
@@ -63,13 +62,14 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, orders: results });
 }
 
-// POST /api/order -> Guarda pedido 'pending', quema token, resta cupo y envía WhatsApp a JAUME
+// POST /api/order -> Permite invitado (sin correo) o usuario con cuenta. Guarda pedido 'pending' y avisa a Jaume por WhatsApp
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => null);
   if (!body) return errorJson("Cuerpo JSON inválido.");
 
   const code = String(body.token_code || "").trim().toUpperCase();
-  const userEmail = String(body.user_email || "").trim().toLowerCase();
+  const rawEmail = String(body.user_email || "").trim().toLowerCase();
+  const userEmail = rawEmail && rawEmail.includes("@") ? rawEmail : "invitado";
   const userName = String(body.user_name || "").trim();
   const userPhoneClean = String(body.user_phone || "").replace(/[^0-9]/g, "");
   const serviceDate = String(body.service_date || "").trim();
@@ -78,11 +78,10 @@ export async function onRequestPost({ request, env }) {
   const items = Array.isArray(body.items) ? body.items : [];
 
   if (!code) return errorJson("Necesitas un código de invitación válido.");
-  if (!userEmail || !userEmail.includes("@")) return errorJson("Debes iniciar sesión con un correo válido.");
   if (!userName) return errorJson("Indica tu nombre para el pedido.");
   if (userPhoneClean.length < 9) return errorJson("Indica un teléfono válido para recibir la confirmación por WhatsApp.");
   if (!serviceDate || !pickupSlot) return errorJson("Selecciona una fecha y franja horaria.");
-  if (items.length === 0) return errorJson("Tu bolsa de pizzas está vacía.");
+  if (items.length === 0) return errorJson("Tu pedido está vacío.");
 
   const normalizedPhone = userPhoneClean.length === 9 ? `34${userPhoneClean}` : userPhoneClean;
   const totalPizzas = items.length;
