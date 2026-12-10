@@ -70,6 +70,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
+  <script src="/auth-client.js"></script>
   <script src="/menu-config.js?v=20261210"></script>
   <style>
     :root {
@@ -1068,8 +1069,7 @@
   <script>
     const CFG = window.IFJ_CONFIG || {};
     const MENU = window.IFJ_MENU;
-    let supabaseClient = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+    let supabaseClient;
 
     if (CFG.SHOW_PRICES === false) document.querySelectorAll(".price-ui").forEach(el => el.classList.add("hidden"));
 
@@ -1657,34 +1657,48 @@
       updateCartUI(); openCart(); showToast('Último pedido cargado');
     }
 
-    async function signInOAuth(provider) {
-      if (!supabaseClient) return (document.getElementById("auth-modal-msg").textContent = "Conecta Supabase en config.js para Google/Apple, o entra con tu correo.");
-      await supabaseClient.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } });
-    }
-    async function signInWithEmail(e) {
-      e.preventDefault();
-      const email = document.getElementById("auth-email-input").value.trim().toLowerCase();
-      if (supabaseClient) {
-        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
-        document.getElementById("auth-modal-msg").textContent = error ? error.message : "✅ Enlace enviado a tu correo.";
-      } else {
-        state.user = { email, name: email.split("@")[0] };
-        localStorage.setItem("ifj_user", JSON.stringify(state.user));
-        updateUserUI(); closeAuthModal(); showToast(`Conectado: ${email}`);
+    const authMessage = text => document.getElementById("auth-modal-msg").textContent = text;
+    const authReturn = location.origin + "/auth/callback/";
+    async function startLogin(method) {
+      const client = await window.ifjAuthReady;
+      if (!client) return authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
+      try {
+        const {error} = await method(client.auth);
+        if (error) throw error;
+      } catch {
+        authMessage("No se pudo iniciar el acceso. Inténtalo de nuevo.");
       }
+    }
+    function signInOAuth(provider) {
+      return startLogin(auth => auth.signInWithOAuth({provider, options:{redirectTo:authReturn}}));
+    }
+    function signInWithEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email-input").value.trim();
+      return startLogin(async auth => {
+        const result = await auth.signInWithOtp({email, options:{emailRedirectTo:authReturn}});
+        if (!result.error) authMessage("Revisa tu correo y abre el enlace en este navegador.");
+        return result;
+      });
     }
     async function signOutUser() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      state.user = null; localStorage.removeItem("ifj_user"); updateUserUI(); closeAuthModal();
+      const {error} = await supabaseClient.auth.signOut();
+      if (error) return showToast("No se ha podido cerrar la sesión.");
+      closeAuthModal();
     }
     async function initAuth() {
-      if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getUser();
-        if (data?.user) state.user = { email: data.user.email, name: data.user.user_metadata?.full_name || data.user.email.split("@")[0] };
-      } else {
-        try { const s = JSON.parse(localStorage.getItem("ifj_user") || "null"); if (s?.email) state.user = s; } catch {}
+      localStorage.removeItem("ifj_user");
+      supabaseClient = await window.ifjAuthReady;
+      if (!supabaseClient) {
+        authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
+        return updateUserUI();
       }
-      updateUserUI();
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        const user = session?.user;
+        state.user = user?.email ? {id:user.id, email:user.email, name:user.user_metadata?.full_name || user.email.split("@")[0]} : null;
+        updateUserUI();
+        if (!document.getElementById("auth-modal").classList.contains("hidden")) openAuthModal();
+      });
     }
 
     // ---- CART, DATES & SLOT CAPACITY ----

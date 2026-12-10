@@ -1,6 +1,5 @@
 const el = id => document.getElementById(id);
-const cfg = window.IFJ_CONFIG;
-const auth = cfg?.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+const auth = await window.ifjAuthReady;
 let state, offset=0, busy=false;
 const names={tomato:'Tomate',wheat:'Trigo'};
 const countdown = ms => Math.ceil(ms/1000)+' s';
