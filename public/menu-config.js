@@ -71,7 +71,9 @@ window.IFJ_MENU = {
     { id: "mushroom", name: "Champiñón", category: "Otros", tier: "basico", price: 0.90, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-mushroom.svg", color: "#D7CCC8" },
     { id: "pimiento_verde", name: "Pimiento verde", category: "Otros", tier: "basico", price: 0.80, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pimiento-verde.svg", color: "#2F6B3A" },
     { id: "olive", name: "Aceitunas negras", category: "Otros", tier: "basico", price: 0.80, piecesPerDose: 11, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-olive.svg", color: "#212529" },
-    { id: "pina", name: "Piña", category: "Otros", tier: "basico", price: 1.00, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pina.svg", color: "#FFC93C" },
+    { id: "fresas", name: "Fresas", category: "Fruta", tier: "basico", price: 1.00, piecesPerDose: 7, momento: "post-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-fresas.svg", color: "#E63946" },
+    { id: "pera", name: "Pera", category: "Fruta", tier: "basico", price: 1.00, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pera.svg", color: "#B5C952" },
+    { id: "pina", name: "Piña", category: "Fruta", tier: "basico", price: 1.00, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pina.svg", color: "#FFC93C" },
     { id: "tomate_natural", name: "Tomate natural", category: "Otros", tier: "basico", price: 0.80, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-tomate-natural.svg", color: "#C8321E" },
     { id: "cebolla_caramelizada", name: "Cebolla caramelizada", category: "Otros", tier: "basico", price: 1.00, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-cebolla-caramelizada.svg", color: "#92400E" },
     { id: "onion", name: "Cebolla roja", category: "Otros", tier: "basico", price: 0.80, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-onion.svg", color: "#8E24AA" },
@@ -98,7 +100,7 @@ window.IFJ_MENU = {
     { id: "ralladura_limon", name: "Ralladura de limón", category: "Otros", tier: "basico", price: 0.50, piecesPerDose: 11, momento: "post-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-ralladura-limon.svg", color: "#FACC15" },
     { id: "queso_vegetal", name: "Queso vegetal", category: "Otros", tier: "premium", price: 1.80, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: ["soja", "frutos_cascara"], icon: "/assets/cartoon/ing-queso-vegetal.svg", color: "#FEF9C3" },
     { id: "crema_anacardo", name: "Crema de anacardo", category: "Otros", tier: "premium", price: 1.80, piecesPerDose: 7, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: ["frutos_cascara"], icon: "/assets/cartoon/ing-crema-anacardo.svg", color: "#FFFBEB" },
-    { id: "pineapple_vip", name: "Piña Imperial Oro 24k", category: "Otros", tier: "premium", price: 500.00, piecesPerDose: 7, vip: true, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pineapple-vip.svg", color: "#FFD54F" }
+    { id: "pineapple_vip", name: "Piña Imperial Oro 24k", category: "Fruta", tier: "premium", price: 500.00, piecesPerDose: 7, vip: true, momento: "pre-horno", tags: ["Vegetariano", "Vegano"], allergens: [], icon: "/assets/cartoon/ing-pineapple-vip.svg", color: "#FFD54F" }
   ],
 
   // Pizzas destacadas por defecto (desde /patata puedes editar y tener hasta 10)
@@ -172,7 +174,7 @@ window.IFJ_MENU = {
       price: 13.50,
       base: "pistachio_cream",
       cheese: 0,
-      toppings: { pistacho_picado: 1 },
+      toppings: { fresas: 1, pistacho_picado: 1 },
       extraAllergens: ["frutos_cascara", "lacteos"],
       tags: ["Vegetariano"],
       active: true

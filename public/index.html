@@ -70,7 +70,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
-  <script src="/menu-config.js"></script>
+  <script src="/menu-config.js?v=20261210"></script>
   <style>
     :root {
       --crema: #FFF4E0;
@@ -1111,11 +1111,26 @@
     function renderCheeseLayer() {
       const c = document.getElementById('pizza-cheese');
       if (state.cheeseDoses === 0) { c.innerHTML = ''; return; }
-      const blobs = state.cheeseDoses === 1
-        ? [{cx:34,cy:32,r:17},{cx:64,cy:30,r:18},{cx:50,cy:50,r:21},{cx:29,cy:60,r:16},{cx:68,cy:62,r:17},{cx:48,cy:74,r:15}]
-        : [{cx:32,cy:30,r:21},{cx:65,cy:29,r:22},{cx:50,cy:50,r:27},{cx:28,cy:62,r:20},{cx:70,cy:62,r:21},{cx:49,cy:75,r:20},{cx:22,cy:46,r:16},{cx:77,cy:46,r:16}];
-      const fill = state.isBaked ? '#FFF3D1' : '#FFFDF7';
-      c.innerHTML = `<svg viewBox="0 0 100 100" class="w-full h-full">${blobs.map(b => `<circle cx="${b.cx}" cy="${b.cy}" r="${b.r}" fill="${fill}" opacity="0.94"/>`).join('')}</svg>`;
+      // Mozzarella Fior di Latte en tiras (no lonchas redondas)
+      const baseStrips = [
+        {x:22,y:28,w:18,h:4.2,r:-28},{x:46,y:20,w:20,h:4.2,r:18},{x:66,y:32,w:17,h:4.0,r:52},
+        {x:18,y:50,w:19,h:4.2,r:15},{x:42,y:44,w:21,h:4.4,r:-16},{x:64,y:54,w:18,h:4.2,r:-34},
+        {x:28,y:68,w:19,h:4.2,r:26},{x:50,y:74,w:20,h:4.2,r:-12},{x:34,y:34,w:16,h:3.8,r:48},
+        {x:58,y:40,w:17,h:4.0,r:-42},{x:38,y:60,w:18,h:4.0,r:62},{x:66,y:68,w:16,h:3.8,r:22},
+        {x:24,y:40,w:15,h:3.8,r:-55},{x:54,y:62,w:17,h:4.0,r:-24}
+      ];
+      const extraStrips = [
+        {x:30,y:20,w:18,h:4.2,r:32},{x:58,y:24,w:17,h:4.0,r:-22},{x:72,y:44,w:17,h:4.2,r:75},
+        {x:16,y:60,w:16,h:4.0,r:-38},{x:48,y:34,w:19,h:4.2,r:8},{x:32,y:52,w:18,h:4.2,r:-48},
+        {x:60,y:74,w:17,h:4.0,r:40},{x:40,y:78,w:18,h:4.0,r:-20},{x:22,y:74,w:15,h:3.8,r:-15},
+        {x:46,y:52,w:19,h:4.2,r:36},{x:68,y:24,w:15,h:3.8,r:-60},{x:26,y:30,w:16,h:4.0,r:68}
+      ];
+      const strips = state.cheeseDoses === 1 ? baseStrips : [...baseStrips, ...extraStrips];
+      const fill = state.isBaked ? '#FFEFC2' : '#FFFDF7';
+      const stroke = state.isBaked ? '#E5C687' : '#EFE6D5';
+      c.innerHTML = `<svg viewBox="0 0 100 100" class="w-full h-full">${strips.map(s =>
+        `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.h/2}" fill="${fill}" stroke="${stroke}" stroke-width="0.6" opacity="0.95" transform="rotate(${s.r} ${s.x + s.w/2} ${s.y + s.h/2})"/>`
+      ).join('')}</svg>`;
     }
 
     function generateWavePositions(count, existing) {
@@ -1461,8 +1476,9 @@
         (state.dietFilter === 'all' || (ing.tags || []).includes(state.dietFilter))
       );
 
-      const categoryOrder = ['Proteínas', 'Otros'];
-      const categories = categoryOrder.filter(cat => filtered.some(i => i.category === cat));
+      const categoryOrder = ['Proteínas', 'Fruta', 'Otros'];
+      const extraCats = [...new Set(filtered.map(i => i.category))].filter(c => !categoryOrder.includes(c));
+      const categories = [...categoryOrder, ...extraCats].filter(cat => filtered.some(i => i.category === cat));
       const container = document.getElementById('ingredients-categories-container');
       if (!categories.length) {
         container.innerHTML = `<p class="text-xs text-[var(--corteza)]">No hay ingredientes con este filtro.</p>`;
@@ -1895,7 +1911,6 @@
       showToast(`Franja cambiada a ${new_slot}`);
       document.getElementById("manage-modal").classList.add("hidden");
       loadAvailableDates();
-    loadMenuSettings();
     }
 
     async function submitOrderCancel() {
@@ -2092,6 +2107,11 @@
         const res = await fetch('/api/menu-settings');
         const data = await res.json();
         if (!data.ok) return;
+        if (Array.isArray(data.custom_ingredients) && data.custom_ingredients.length > 0) {
+          data.custom_ingredients.forEach(ci => {
+            if (!MENU.INGREDIENTS.some(x => x.id === ci.id)) MENU.INGREDIENTS.push(ci);
+          });
+        }
         if (Array.isArray(data.disabled_ingredients)) {
           state.disabledIngredients = new Set(data.disabled_ingredients);
         }
@@ -2120,6 +2140,7 @@
     updateCartUI();
     initAuth();
     loadAvailableDates();
+    loadMenuSettings();
     initCookieBanner();
     window.addEventListener('load', initScrollytelling);
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
