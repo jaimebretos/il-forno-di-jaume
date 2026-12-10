@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /patata
+Disallow: /api/
+
+Sitemap: https://fornodijaume.com/sitemap.xml
