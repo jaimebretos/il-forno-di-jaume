@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Gajo/lámina de pera cartoon -->
+  <path d="M24 9 C28 9 30 14 31 19 C35 23 37 29 34 35 C31 40 17 40 14 35 C11 29 13 23 17 19 C18 14 20 9 24 9 Z" fill="#B5C952" stroke="#2B1B14" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Pulpa interior clara -->
+  <path d="M24 14 C27 14 28 18 29 21 C32 24 33 28 31 32 C29 36 19 36 17 32 C15 28 16 24 19 21 C20 18 21 14 24 14 Z" fill="#FFF8DC"/>
+  <!-- Pepitas -->
+  <ellipse cx="22" cy="29" rx="1.4" ry="2.2" transform="rotate(-15 22 29)" fill="#2B1B14"/>
+  <ellipse cx="26" cy="29" rx="1.4" ry="2.2" transform="rotate(15 26 29)" fill="#2B1B14"/>
+  <!-- Rabito -->
+  <path d="M24 9 C24 6 26 5 28 4" stroke="#2B1B14" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
