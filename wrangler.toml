@@ -18,3 +18,20 @@ database_id = "b40cee49-9259-4189-9807-cf93985eac19"
 # SECRETOS (NO los pongas en este archivo; configúralos en Cloudflare Dashboard o .dev.vars):
 # - ADMIN_SECRET: Clave maestra para entrar a /patata
 # - SUPABASE_JWT_SECRET (opcional): Para verificar criptográficamente el JWT de Supabase
+
+# Isolated Pages previews. The game uses FATTORIA_DB explicitly.
+[env.preview.vars]
+SUPABASE_URL = "https://gibnujlngtjeosumazdj.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_5I8xFvHFjgM4Y8eK8uufTg_EXzc4U9s"
+SITE_URL = "https://feature-la-fattoria.il-forno-di-jaume.pages.dev"
+FATTORIA_GUEST = "preview"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "il-forno-fattoria-preview"
+database_id = "2fd059db-2729-475c-b385-7d8f79103c92"
+
+[[env.preview.d1_databases]]
+binding = "FATTORIA_DB"
+database_name = "il-forno-fattoria-preview"
+database_id = "2fd059db-2729-475c-b385-7d8f79103c92"

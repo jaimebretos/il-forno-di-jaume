@@ -64,12 +64,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- GSAP + ScrollTrigger + Lenis (cdnjs.cloudflare.com) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.14/lenis.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
+  <script src="/auth-client.js"></script>
   <script src="/menu-config.js?v=20261210"></script>
   <style>
     :root {
@@ -217,70 +214,7 @@
     }
     .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
 
-    /* Scrollytelling Stage (100vh sticky/pinned) */
-    #scrolly-stage {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    .scrolly-bg-layer {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity;
-    }
-    .scrolly-bg-layer[data-bg="0"] { background: #FFF4E0; opacity: 1; }
-    .scrolly-bg-layer[data-bg="1"] { background: #F6DFB5; }
-    .scrolly-bg-layer[data-bg="2"] { background: #F9C98A; }
-    .scrolly-bg-layer[data-bg="3"] { background: #FFE9C2; }
-    .scrolly-bg-layer[data-bg="4"] {
-      background: radial-gradient(circle at 50% 48%, rgba(242, 155, 38, 0.38) 0%, #2B1B14 68%);
-    }
-
-    .scrolly-slide {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4.5rem 1.25rem 2rem;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-    .scrolly-slide.is-active {
-      pointer-events: auto;
-    }
-
-    /* Fallback accesible para prefers-reduced-motion: tarjetas estáticas sin animaciones */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .btn-haz-pedido::after,
-      .bounce-arrow,
-      .pizza-stage.golden-aura { animation: none !important; }
-      .btn-haz-pedido, .tap-btn { transition: none !important; }
-      #scrolly-stage { height: auto !important; overflow: visible !important; }
-      .scrolly-bg-layer, #scrolly-progress-rail, #scrolly-scroll-hint { display: none !important; }
-      .scrolly-slide {
-        position: relative !important;
-        opacity: 1 !important;
-        transform: none !important;
-        pointer-events: auto !important;
-        min-height: auto;
-        padding: 2.5rem 1.25rem;
-        border-bottom: 2px solid rgba(43, 27, 20, 0.12);
-      }
-      .scrolly-slide[data-step="0"] { background: #FFF4E0; }
-      .scrolly-slide[data-step="1"] { background: #F6DFB5; }
-      .scrolly-slide[data-step="2"] { background: #F9C98A; }
-      .scrolly-slide[data-step="3"] { background: #FFE9C2; }
-      .scrolly-slide[data-step="4"] { background: #2B1B14; color: #FFF4E0; }
-    }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
 
     /* Configurador de Pizza (intacto) */
     .pizza-stage {
@@ -355,8 +289,8 @@
     }
     .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   </style>
-</head>
-<body>
+<link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js"></script></head>
+<body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
   <header class="forno-header">
@@ -398,120 +332,8 @@
     </div>
   </header>
 
-  <!-- PORTADA = SCROLLYTELLING (5 pasos, 100vh cada uno, GSAP + ScrollTrigger) -->
-  <section id="portada" aria-label="Cómo nace tu pizza artesanal" class="relative w-full">
-    <div id="scrolly-stage">
-      <!-- Capas de fondo por paso (animadas solo con opacity) -->
-      <div class="scrolly-bg-layer" data-bg="0"></div>
-      <div class="scrolly-bg-layer" data-bg="1"></div>
-      <div class="scrolly-bg-layer" data-bg="2"></div>
-      <div class="scrolly-bg-layer" data-bg="3"></div>
-      <div class="scrolly-bg-layer" data-bg="4"></div>
-
-      <!-- Barra de progreso lateral derecha (01 - 05) -->
-      <aside id="scrolly-progress-rail" aria-hidden="true" class="fixed sm:absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
-        <span id="scrolly-step-num" class="font-display text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--carbon)] text-[var(--crema)]">01</span>
-        <div class="w-1.5 h-32 sm:h-40 rounded-full bg-[var(--carbon)]/20 overflow-hidden">
-          <div id="scrolly-progress-fill" class="w-full h-full bg-[var(--brasa)] origin-top" style="transform: scaleY(0.2);"></div>
-        </div>
-        <span class="font-display text-[11px] font-bold text-[var(--corteza)]" id="scrolly-step-max">05</span>
-      </aside>
-
-      <!-- PASO 01: Estado inicial (scroll 0) — Masa madre viva -->
-      <div class="scrolly-slide is-active" data-step="0" style="opacity: 1;">
-        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
-          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
-            01 · Masa madre viva
-          </span>
-          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--carbon)] leading-tight">
-            Il Forno di Jaume
-          </h1>
-          <p class="text-sm sm:text-lg font-bold text-[var(--corteza)]">
-            Pizza artesanal · masa madre 48 h
-          </p>
-          <img src="/assets/cartoon/paso1-masa-madre.svg" alt="Ilustración cartoon de un bote de masa madre viva burbujeando" width="220" height="220" fetchpriority="high" class="w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
-          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
-            Todo empieza con nuestro fermento natural vivo, alimentado a diario para lograr una masa ligera y llena de sabor.
-          </p>
-          <!-- Aviso inicial de scroll con flecha que rebota suavemente -->
-          <div id="scrolly-scroll-hint" class="mt-2 flex flex-col items-center gap-1 text-xs font-bold text-[var(--corteza)]">
-            <span>Desliza para ver cómo nace tu pizza</span>
-            <svg class="bounce-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- PASO 02: 48 horas de reposo -->
-      <div class="scrolly-slide" data-step="1">
-        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
-          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
-            02 · 48 horas de reposo
-          </span>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
-            Paciencia en frío de 0 a 48 h
-          </h2>
-          <img src="/assets/cartoon/paso2-reposo-48h.svg" alt="Bola de masa madre creciendo junto a un reloj de 48 horas" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
-          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
-            Dos días enteros de fermentación lenta para que la bola crezca aireada, aromática y súper digestiva.
-          </p>
-        </div>
-      </div>
-
-      <!-- PASO 03: Estirada a mano -->
-      <div class="scrolly-slide" data-step="2">
-        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
-          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--crema)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
-            03 · Estirada a mano
-          </span>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
-            Sin rodillo, solo manos
-          </h2>
-          <img src="/assets/cartoon/paso3-estirada.svg" alt="Manos del pizzaiolo estirando la masa artesanal a mano" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
-          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
-            Empujamos el aire hacia el borde para formar ese <em>cornicione</em> crujiente por fuera y tierno por dentro.
-          </p>
-        </div>
-      </div>
-
-      <!-- PASO 04: Tus ingredientes -->
-      <div class="scrolly-slide" data-step="3">
-        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4">
-          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--mantequilla)] text-[var(--carbon)] border-2 border-[var(--carbon)]">
-            04 · Tus ingredientes
-          </span>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--carbon)]">
-            Elige cada detalle uno a uno
-          </h2>
-          <img src="/assets/cartoon/paso4-ingredientes.svg" alt="Ingredientes frescos cayendo sobre la base de pizza artesanal" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
-          <p class="text-xs sm:text-base text-[var(--carbon)] max-w-md leading-relaxed">
-            Tomate San Marzano, fior di latte y tus ingredientes favoritos — algunos horneados y otros recién puestos al salir.
-          </p>
-        </div>
-      </div>
-
-      <!-- PASO 05: 450° y a la mesa -->
-      <div class="scrolly-slide" data-step="4">
-        <div class="max-w-xl mx-auto flex flex-col items-center gap-3 sm:gap-4 text-[var(--crema)]">
-          <span class="inline-block font-display text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--brasa)] text-[var(--carbon)] border-2 border-[var(--crema)]">
-            05 · 450 °C y a la mesa
-          </span>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold text-[var(--crema)]">
-            90 segundos de fuego y lista
-          </h2>
-          <img src="/assets/cartoon/paso5-horno-450.svg" alt="Pizza entrando y saliendo dorada del horno de piedra a 450 grados" width="220" height="220" loading="lazy" class="scrolly-visual w-44 h-44 sm:w-56 sm:h-56 mx-auto my-1" />
-          <p class="text-xs sm:text-base text-[var(--crema-horneada)] max-w-md leading-relaxed">
-            Sale burbujeante, aromática y hecha solo para ti en tu franja horaria reservada.
-          </p>
-          <a href="#pedido" onclick="scrollToOrder(event)" class="btn-haz-pedido text-base sm:text-lg px-7 py-3 mt-1">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0"><path d="M12 3L21 19C15.5 21.5 8.5 21.5 3 19L12 3Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 17.5C8.5 19.8 15.5 19.8 20.5 17.5" stroke="#8A4B24" stroke-width="2.5" stroke-linecap="round"/><circle cx="11" cy="11" r="1.6" fill="#C8321E"/><circle cx="14.5" cy="14" r="1.6" fill="#C8321E"/><circle cx="9.5" cy="15" r="1.4" fill="#2F6B3A"/></svg>
-            <span>Haz tu pedido</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ZONA DEL CONFIGURADOR (#pedido) -->
+  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
+<!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -522,11 +344,6 @@
           </span>
         </div>
 
-        <!-- Selector 5 Clásicas + Dulce / Crea la tuya -->
-        <div class="w-full sm:w-auto sm:min-w-[290px] grid grid-cols-2 bg-[var(--crema-horneada)] p-1 rounded-full border-2 border-[var(--carbon)]">
-          <button id="seg-classics" onclick="switchMode('classics')" class="tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]">5 Clásicas + Dulce</button>
-          <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]">Crea la tuya</button>
-        </div>
       </div>
 
       <!-- Tutorial breve cerrable -->
@@ -638,10 +455,12 @@
         <div id="panel-classics" class="space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">2. Elige una Clásica o la Dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
+          <button type="button" id="seg-custom" class="tap-btn min-h-[44px] w-full rounded-2xl bg-[var(--carbon)] text-[var(--crema)] font-bold" onclick="openPizzaPanel('custom')">Crea la tuya</button>
         </div>
 
         <!-- PANEL B: CREA LA TUYA (Base primero replegable → Mozzarella → Proteínas y Otros) -->
         <div id="panel-custom" class="hidden space-y-3.5">
+          <button type="button" class="tap-btn min-h-[44px] px-3 font-bold" onclick="openPizzaPanel('classics')">← Volver a las pizzas destacadas</button>
 
           <!-- 1. BASE DE LA PIZZA (replegable tras elegir; pulsa encima para cambiar) -->
           <div class="apple-card p-3.5 sm:p-4">
@@ -1044,6 +863,7 @@
         <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold shrink-0">✕</button>
       </div>
       <div id="auth-logged-in-view" class="hidden space-y-3 text-center">
+        <a href="/fattoria/" class="inline-block rounded-full bg-green-800 px-5 py-2 font-bold text-white">🌾 Mi granja</a>
         <div class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-xs">Conectado como <strong id="auth-user-email-display"></strong></div>
         <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">Cerrar sesión</button>
       </div>
@@ -1067,8 +887,7 @@
   <script>
     const CFG = window.IFJ_CONFIG || {};
     const MENU = window.IFJ_MENU;
-    let supabaseClient = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase)
-      ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+    let supabaseClient;
 
     if (CFG.SHOW_PRICES === false) document.querySelectorAll(".price-ui").forEach(el => el.classList.add("hidden"));
 
@@ -1237,12 +1056,19 @@
     function closeAllergenModal() { document.getElementById('allergen-modal').classList.add('hidden'); }
 
     // ---- CONTROLS ----
+    function openPizzaPanel(mode) {
+      switchMode(mode);
+      const panel = document.getElementById('panel-' + mode);
+      panel.tabIndex = -1;
+      panel.focus({preventScroll:true});
+      panel.style.scrollMarginTop = (document.querySelector('.forno-header').offsetHeight + 10) + 'px';
+      panel.scrollIntoView({block:'start', behavior:'instant'});
+    }
+
     function switchMode(mode) {
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
-      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
-      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
       document.getElementById('panel-classics').classList.toggle('hidden', !isC);
       document.getElementById('panel-custom').classList.toggle('hidden', isC);
       document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
@@ -1656,34 +1482,48 @@
       updateCartUI(); openCart(); showToast('Último pedido cargado');
     }
 
-    async function signInOAuth(provider) {
-      if (!supabaseClient) return (document.getElementById("auth-modal-msg").textContent = "Conecta Supabase en config.js para Google/Apple, o entra con tu correo.");
-      await supabaseClient.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } });
-    }
-    async function signInWithEmail(e) {
-      e.preventDefault();
-      const email = document.getElementById("auth-email-input").value.trim().toLowerCase();
-      if (supabaseClient) {
-        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
-        document.getElementById("auth-modal-msg").textContent = error ? error.message : "✅ Enlace enviado a tu correo.";
-      } else {
-        state.user = { email, name: email.split("@")[0] };
-        localStorage.setItem("ifj_user", JSON.stringify(state.user));
-        updateUserUI(); closeAuthModal(); showToast(`Conectado: ${email}`);
+    const authMessage = text => document.getElementById("auth-modal-msg").textContent = text;
+    const authReturn = location.origin + "/auth/callback/";
+    async function startLogin(method) {
+      const client = await window.ifjAuthReady;
+      if (!client) return authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
+      try {
+        const {error} = await method(client.auth);
+        if (error) throw error;
+      } catch {
+        authMessage("No se pudo iniciar el acceso. Inténtalo de nuevo.");
       }
+    }
+    function signInOAuth(provider) {
+      return startLogin(auth => auth.signInWithOAuth({provider, options:{redirectTo:authReturn}}));
+    }
+    function signInWithEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email-input").value.trim();
+      return startLogin(async auth => {
+        const result = await auth.signInWithOtp({email, options:{emailRedirectTo:authReturn}});
+        if (!result.error) authMessage("Revisa tu correo y abre el enlace en este navegador.");
+        return result;
+      });
     }
     async function signOutUser() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      state.user = null; localStorage.removeItem("ifj_user"); updateUserUI(); closeAuthModal();
+      const {error} = await supabaseClient.auth.signOut();
+      if (error) return showToast("No se ha podido cerrar la sesión.");
+      closeAuthModal();
     }
     async function initAuth() {
-      if (supabaseClient) {
-        const { data } = await supabaseClient.auth.getUser();
-        if (data?.user) state.user = { email: data.user.email, name: data.user.user_metadata?.full_name || data.user.email.split("@")[0] };
-      } else {
-        try { const s = JSON.parse(localStorage.getItem("ifj_user") || "null"); if (s?.email) state.user = s; } catch {}
+      localStorage.removeItem("ifj_user");
+      supabaseClient = await window.ifjAuthReady;
+      if (!supabaseClient) {
+        authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
+        return updateUserUI();
       }
-      updateUserUI();
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        const user = session?.user;
+        state.user = user?.email ? {id:user.id, email:user.email, name:user.user_metadata?.full_name || user.email.split("@")[0]} : null;
+        updateUserUI();
+        if (!document.getElementById("auth-modal").classList.contains("hidden")) openAuthModal();
+      });
     }
 
     // ---- CART, DATES & SLOT CAPACITY ----
@@ -1994,13 +1834,12 @@
 
     // ---- SCROLLYTELLING (GSAP + ScrollTrigger + Lenis) & CTA DINÁMICO ----
     // Ajusta aquí la duración de cada paso (en porcentaje de altura de pantalla, 100 = 100vh por paso)
-    const STEP_SCROLL_VH = 100;
     let isConfiguratorInView = false;
 
     function scrollToOrder(e) {
       if (e) e.preventDefault();
       const target = document.getElementById('pedido');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 
     function updateHeaderCta() {
@@ -2022,7 +1861,7 @@
       }
     }
 
-    function initScrollytelling() {
+    function observeConfigurator() {
       // Observar cuándo el configurador está visible para actualizar el botón de cabecera
       const pedidoEl = document.getElementById('pedido');
       if (pedidoEl && 'IntersectionObserver' in window) {
@@ -2033,74 +1872,7 @@
         io.observe(pedidoEl);
       }
 
-      // Respetar prefers-reduced-motion: sin pinning ni animaciones
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return;
-      }
-
-      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-      gsap.registerPlugin(ScrollTrigger);
-
-      // Scroll suave opcional con Lenis sincronizado con ScrollTrigger
-      if (typeof Lenis !== 'undefined') {
-        const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-        lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add(time => lenis.raf(time * 1000));
-        gsap.ticker.lagSmoothing(0);
-      }
-
-      const stage = document.getElementById('scrolly-stage');
-      const slides = Array.from(document.querySelectorAll('.scrolly-slide'));
-      const bgs = Array.from(document.querySelectorAll('.scrolly-bg-layer'));
-      const stepNumEl = document.getElementById('scrolly-step-num');
-      const progressFill = document.getElementById('scrolly-progress-fill');
-      const scrollHint = document.getElementById('scrolly-scroll-hint');
-      const totalSteps = slides.length;
-
-      // Posición inicial: solo paso 0 visible (solo transform y opacity)
-      slides.forEach((s, i) => {
-        gsap.set(s, { opacity: i === 0 ? 1 : 0, y: i === 0 ? 0 : 40 });
-      });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stage,
-          start: 'top top',
-          end: () => `+=${totalSteps * STEP_SCROLL_VH}%`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
-          onUpdate: self => {
-            const p = self.progress;
-            const idx = Math.min(totalSteps - 1, Math.floor(p * totalSteps));
-            if (stepNumEl) stepNumEl.textContent = String(idx + 1).padStart(2, '0');
-            if (progressFill) progressFill.style.transform = `scaleY(${Math.max(0.18, p)})`;
-            slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
-            if (scrollHint) scrollHint.style.opacity = p > 0.04 ? '0' : '1';
-          }
-        }
-      });
-
-      for (let i = 0; i < totalSteps - 1; i++) {
-        const current = slides[i];
-        const next = slides[i + 1];
-        const nextBg = bgs[i + 1];
-        const nextImg = next.querySelector('.scrolly-visual');
-
-        // Salida del paso actual (transform + opacity)
-        tl.to(current, { opacity: 0, y: -36, duration: 0.45, ease: 'power1.in' });
-        // Transición de fondo del siguiente paso (solo opacity)
-        if (nextBg) tl.to(nextBg, { opacity: 1, duration: 0.45, ease: 'none' }, '<');
-        // Entrada del siguiente paso (transform + opacity)
-        tl.fromTo(next, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, '<0.15');
-        if (nextImg) {
-          tl.fromTo(nextImg, { scale: 0.88 }, { scale: 1, duration: 0.55, ease: 'back.out(1.4)' }, '<');
-        }
-        // Pequeña pausa de lectura en cada paso
-        tl.to({}, { duration: 0.35 });
-      }
     }
-
 
     async function loadMenuSettings() {
       try {
@@ -2119,8 +1891,6 @@
           state.featuredPizzas = data.featured_pizzas;
         }
         const activeList = getActiveFeatured();
-        const segBtn = document.getElementById('seg-classics');
-        if (segBtn) segBtn.textContent = `Destacadas (${activeList.length})`;
         if (activeList.length > 0 && !activeList.some(p => p.id === state.selectedClassicId)) {
           state.selectedClassicId = activeList[0].id;
         }
@@ -2142,7 +1912,7 @@
     loadAvailableDates();
     loadMenuSettings();
     initCookieBanner();
-    window.addEventListener('load', initScrollytelling);
+    observeConfigurator();
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
     const params = new URLSearchParams(window.location.search);

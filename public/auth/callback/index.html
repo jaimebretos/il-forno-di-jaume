@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Acceso · Il Forno di Jaume</title><main><h1>Tu cuenta de Il Forno</h1><p role="status">Comprobando tu acceso…</p><a href="/">Volver a la pizzería</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/auth-client.js"></script><script type="module">
+const code=new URLSearchParams(location.search).get('code');
+history.replaceState(null,'',location.pathname);
+try {
+  const client=await window.ifjAuthReady;
+  if (!client || !code) throw Error();
+  const {error,data}=await client.auth.exchangeCodeForSession(code);
+  if (error || !data.session) throw Error();
+  location.replace('/');
+} catch {
+  document.querySelector('[role=status]').textContent='El acceso no se ha completado. Vuelve a la pizzería e inténtalo en este mismo navegador.';
+}
+</script></html>

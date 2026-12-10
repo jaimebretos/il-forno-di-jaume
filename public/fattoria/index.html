@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Fattoria · Il Forno di Jaume</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff4e0;color:#2b1b14;font:1rem Nunito,system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:1.25rem}a{color:#2f6b3a;font-weight:800}h1,h2,h3{font-family:Fredoka,system-ui;margin:.45em 0}h1{font-size:clamp(2rem,7vw,3.8rem);color:#ab3022}h2{font-size:1.5rem}button,select{font:inherit;font-weight:800;border:2px solid #553222;border-radius:.9rem;padding:.65rem;background:#fff9eb;color:#40281c;cursor:pointer}button:enabled:hover{background:#ffdf8d}button:disabled{cursor:default;color:#664836}.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}.plots button{background:#f3ddb0;padding:.4rem;min-height:6rem}.plots svg{display:block;width:100%;height:4rem}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem}.tools article,aside{background:#f6dfb5;border-radius:1rem;padding:.85rem}aside{margin:.8rem 0}#stock{font-weight:800;line-height:1.9}#msg{color:#922b1e}section{margin:1rem 0}label{display:block;margin:.7rem 0}@media(max-width:370px){.plots{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}}button:focus-visible,select:focus-visible{outline:3px solid #2f6b3a;outline-offset:2px}
+</style>
+<main><a href="/">← Il Forno di Jaume</a><h1>La Fattoria di Jaume</h1><p id="mode"></p><p id="msg" role="status">Abriendo tu granja…</p><button id="retry" hidden>Volver a cargar</button>
+<div id="game" hidden><aside><strong id="tip"></strong></aside>
+<h2>Mi despensa</h2><div id="stock"></div><section><h2>Mi huerto</h2>
+<label>Semilla para plantar <select id="seed"><option value="tomato">Tomate · 1 min</option><option value="wheat">Trigo · 1 min 30 s</option></select></label>
+<div class="plots" id="plots"></div></section><div class="tools">
+<article><h2>🌾 Molino</h2><p>1 trigo → 1 harina</p><button id="mill"></button></article>
+<article><h2>🍕 Horno</h2><p>1 harina + 1 tomate → 1 pizza</p><button id="oven"></button></article></div></div></main>
+<script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/auth-client.js"></script><script type="module" src="./app.js"></script></html>
