@@ -10,33 +10,37 @@ async function ensureTable(env) {
   ).run();
 }
 
-// GET /api/menu-settings -> Público: devuelve ingredientes desactivados y pizzas destacadas (hasta 10)
+// GET /api/menu-settings -> Público: ingredientes desactivados, ingredientes personalizados y pizzas destacadas (hasta 10)
 export async function onRequestGet({ env }) {
   try {
     await ensureTable(env);
     const { results } = await env.DB.prepare(
-      "SELECT key, value_json FROM app_settings WHERE key IN ('disabled_ingredients', 'featured_pizzas')"
+      "SELECT key, value_json FROM app_settings WHERE key IN ('disabled_ingredients', 'custom_ingredients', 'featured_pizzas')"
     ).all();
 
     let disabled_ingredients = [];
+    let custom_ingredients = [];
     let featured_pizzas = null;
 
     for (const row of results || []) {
       if (row.key === "disabled_ingredients") {
         try { disabled_ingredients = JSON.parse(row.value_json); } catch {}
       }
+      if (row.key === "custom_ingredients") {
+        try { custom_ingredients = JSON.parse(row.value_json); } catch {}
+      }
       if (row.key === "featured_pizzas") {
         try { featured_pizzas = JSON.parse(row.value_json); } catch {}
       }
     }
 
-    return json({ ok: true, disabled_ingredients, featured_pizzas });
+    return json({ ok: true, disabled_ingredients, custom_ingredients, featured_pizzas });
   } catch (err) {
-    return json({ ok: true, disabled_ingredients: [], featured_pizzas: null, note: err.message });
+    return json({ ok: true, disabled_ingredients: [], custom_ingredients: [], featured_pizzas: null, note: err.message });
   }
 }
 
-// PUT /api/menu-settings (Admin) -> Guarda ingredientes desactivados y/o hasta 10 pizzas destacadas
+// PUT /api/menu-settings (Admin) -> Guarda ingredientes desactivados, personalizados y hasta 10 pizzas destacadas
 export async function onRequestPut({ request, env }) {
   if (!isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
@@ -53,6 +57,27 @@ export async function onRequestPut({ request, env }) {
        VALUES ('disabled_ingredients', ?, CURRENT_TIMESTAMP)
        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = CURRENT_TIMESTAMP`
     ).bind(JSON.stringify(cleanIds)).run();
+  }
+
+  if (Array.isArray(body.custom_ingredients)) {
+    const cleanCustom = body.custom_ingredients.slice(0, 40).map((ing, idx) => ({
+      id: String(ing.id || `custom_${Date.now()}_${idx}`).trim(),
+      name: String(ing.name || "Ingrediente").trim().slice(0, 50),
+      category: ["Proteínas", "Fruta", "Otros"].includes(ing.category) ? ing.category : "Otros",
+      tier: Number(ing.price) >= 1.5 ? "premium" : "basico",
+      price: Math.max(0, Number(ing.price) || 1.00),
+      piecesPerDose: [1, 7, 11].includes(Number(ing.piecesPerDose)) ? Number(ing.piecesPerDose) : 7,
+      momento: ing.momento === "post-horno" ? "post-horno" : "pre-horno",
+      tags: Array.isArray(ing.tags) ? ing.tags : [],
+      allergens: Array.isArray(ing.allergens) ? ing.allergens : [],
+      icon: String(ing.icon || "/assets/cartoon/ing-basil.svg").trim(),
+      color: String(ing.color || "#F29B26").trim()
+    }));
+    await env.DB.prepare(
+      `INSERT INTO app_settings (key, value_json, updated_at)
+       VALUES ('custom_ingredients', ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = CURRENT_TIMESTAMP`
+    ).bind(JSON.stringify(cleanCustom)).run();
   }
 
   if (Array.isArray(body.featured_pizzas)) {
