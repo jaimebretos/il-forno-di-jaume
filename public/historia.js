@@ -97,11 +97,18 @@ function resetFlight(){
   art.style.removeProperty('opacity');
   target?.style.removeProperty('opacity');
 }
+let editing=false;
+const editor=document.getElementById('pedido');
+function finishLanding(){editing=true;resetFlight();art.style.opacity='0'}
+editor.addEventListener('pointerdown',finishLanding,{capture:true,passive:true});
+editor.addEventListener('focusin',finishLanding);
 function flight(){
   if(!target||reduce.matches){resetFlight();return}
   const section=root.getBoundingClientRect();
   const released=scene.offsetHeight-section.bottom;
   header.classList.toggle('story-final',root.dataset.act==='6'&&released<innerHeight*.05);
+  if(released<=0)editing=false;
+  if(editing){resetFlight();art.style.opacity='0';return}
   if(released<=0 || section.bottom < -innerHeight){resetFlight();return}
   const dest=target.getBoundingClientRect();
   const endY=dest.top+dest.height/2;
@@ -114,11 +121,11 @@ function flight(){
   const x=mix(startX,dest.left+dest.width/2,ease);
   const y=mix(startY,endY,ease)-Math.sin(Math.PI*t)*Math.min(42,innerHeight*.045);
   const size=mix(from.width,dest.width,ease);
-  const dissolve=clip((t-.85)/.15);
+
   art.style.opacity='0';
-  target.style.opacity=String(dissolve);
+  target.style.opacity='0';
   courier.style.display='block';
-  courier.style.opacity=String(1-dissolve);
+  courier.style.opacity='1';
   courier.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0) scale('+size/202+')';
 }
 function native(){const r=root.getBoundingClientRect();render(100*clip(-r.top/(r.height-scene.offsetHeight)))}

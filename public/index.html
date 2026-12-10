@@ -344,11 +344,6 @@
           </span>
         </div>
 
-        <!-- Selector 5 Clásicas + Dulce / Crea la tuya -->
-        <div class="w-full sm:w-auto sm:min-w-[290px] grid grid-cols-2 bg-[var(--crema-horneada)] p-1 rounded-full border-2 border-[var(--carbon)]">
-          <button id="seg-classics" onclick="switchMode('classics')" class="tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]">5 Clásicas + Dulce</button>
-          <button id="seg-custom" onclick="switchMode('custom')" class="tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]">Crea la tuya</button>
-        </div>
       </div>
 
       <!-- Tutorial breve cerrable -->
@@ -460,10 +455,12 @@
         <div id="panel-classics" class="space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">2. Elige una Clásica o la Dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
+          <button type="button" id="seg-custom" class="tap-btn min-h-[44px] w-full rounded-2xl bg-[var(--carbon)] text-[var(--crema)] font-bold" onclick="openPizzaPanel('custom')">Crea la tuya</button>
         </div>
 
         <!-- PANEL B: CREA LA TUYA (Base primero replegable → Mozzarella → Proteínas y Otros) -->
         <div id="panel-custom" class="hidden space-y-3.5">
+          <button type="button" class="tap-btn min-h-[44px] px-3 font-bold" onclick="openPizzaPanel('classics')">← Volver a las pizzas destacadas</button>
 
           <!-- 1. BASE DE LA PIZZA (replegable tras elegir; pulsa encima para cambiar) -->
           <div class="apple-card p-3.5 sm:p-4">
@@ -1059,12 +1056,19 @@
     function closeAllergenModal() { document.getElementById('allergen-modal').classList.add('hidden'); }
 
     // ---- CONTROLS ----
+    function openPizzaPanel(mode) {
+      switchMode(mode);
+      const panel = document.getElementById('panel-' + mode);
+      panel.tabIndex = -1;
+      panel.focus({preventScroll:true});
+      panel.style.scrollMarginTop = (document.querySelector('.forno-header').offsetHeight + 10) + 'px';
+      panel.scrollIntoView({block:'start', behavior:'instant'});
+    }
+
     function switchMode(mode) {
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
-      document.getElementById('seg-classics').className = isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
-      document.getElementById('seg-custom').className = !isC ? 'tap-btn py-1.5 rounded-full text-xs font-bold bg-[var(--carbon)] text-[var(--crema)]' : 'tap-btn py-1.5 rounded-full text-xs font-bold text-[var(--carbon)]';
       document.getElementById('panel-classics').classList.toggle('hidden', !isC);
       document.getElementById('panel-custom').classList.toggle('hidden', isC);
       document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
@@ -1887,8 +1891,6 @@
           state.featuredPizzas = data.featured_pizzas;
         }
         const activeList = getActiveFeatured();
-        const segBtn = document.getElementById('seg-classics');
-        if (segBtn) segBtn.textContent = `Destacadas (${activeList.length})`;
         if (activeList.length > 0 && !activeList.some(p => p.id === state.selectedClassicId)) {
           state.selectedClassicId = activeList[0].id;
         }
