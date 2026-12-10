@@ -214,30 +214,14 @@
     }
     .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
 
-    /* Portada en viñetas con desplazamiento nativo. */
-    #portada {background:var(--crema);color:var(--carbon);padding:clamp(.65rem,2vw,2rem);scroll-margin-top:5rem}
-    .forno-cover,.forno-strip {max-width:70rem;margin:auto}
-    .forno-cover {position:relative;isolation:isolate;display:grid;grid-template-columns:1.13fr 1fr;align-items:center;overflow:hidden;border:3px solid var(--carbon);border-radius:1.6rem;background:#ffe8b6;box-shadow:0 5px var(--carbon)}
-    .forno-lead {padding:clamp(1.2rem,4vw,3.8rem);z-index:1}
-    .forno-sign,.forno-cover h1,.forno-strip h2,.forno-fire figcaption {font-family:Fredoka,system-ui,sans-serif;font-weight:700}
-    .forno-sign {color:var(--corteza);font-size:1.1rem}
-    .forno-cover h1 {font-size:clamp(2.4rem,5.3vw,4.7rem);line-height:.98;letter-spacing:-.04em;margin:.55rem 0 .85rem}
-    .forno-cover h1 em {color:#a52c1a;font-style:normal}
-    .forno-lead>p:not(.forno-sign) {max-width:34ch;line-height:1.4;font-weight:700}
-    .forno-lead>a {display:inline-flex;margin-top:1rem;min-height:44px;padding:.7rem 1.25rem}
-    .forno-fire {position:relative;isolation:isolate;margin:0;align-self:stretch;min-height:15rem;display:grid;place-items:center;overflow:hidden;background:repeating-conic-gradient(from 6deg at 50% 62%,#fab649 0deg 12deg,#ffd273 12deg 24deg)}
-    .forno-fire img {width:min(76%,20rem);height:auto;filter:drop-shadow(0 6px 0 #803f242e);z-index:1}
-    .forno-fire figcaption {position:absolute;right:5%;top:9%;z-index:2;transform:rotate(8deg);background:#fff4e0;color:#a52c1a;border:2px solid var(--carbon);padding:.15em .55em;border-radius:30%;font-size:clamp(1.3rem,3vw,2.1rem);box-shadow:2px 3px var(--carbon)}
-    .forno-fire i {position:absolute;bottom:15%;left:18%;width:7px;height:7px;border-radius:50%;background:#c8321e;box-shadow:-1rem -1rem #fff4e0,1.2rem .2rem #f29b26,8rem -4rem #fff4e0,9rem -3rem #c8321e,6rem -7rem #fff4e0}
-    @media(prefers-reduced-motion:no-preference){.forno-fire i{animation:forno-embers 1.3s ease-out 2}@keyframes forno-embers{to{transform:translateY(-28px);opacity:0}}}
-    .forno-strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1.1rem auto .5rem}
-    .forno-strip article {background:#fff8e9;border:2px solid var(--carbon);border-radius:1rem;padding:1rem;box-shadow:0 3px var(--carbon)}
-    .forno-strip article:nth-child(2){background:#f4dfb9}.forno-strip article:last-child{background:#e5edcf}
-    .forno-strip img {display:block;width:6rem;height:auto}.forno-duo{display:flex;align-items:center}.forno-duo img{width:4rem}
-    .forno-strip h2 {font-size:1.35rem;line-height:1.1;margin:.35rem 0}.forno-strip p{font-size:.95rem;line-height:1.4}
-    .forno-strip a{color:#285831;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:800}
-    @media(max-width:640px){.forno-cover{grid-template-columns:1fr}.forno-fire{min-height:0;height:clamp(7.5rem,32vw,12rem)}.forno-fire img{height:100%;width:auto}.forno-fire figcaption{right:12%}.forno-strip{grid-template-columns:1fr;gap:.55rem}.forno-strip article{display:grid;grid-template-columns:4.2rem 1fr;align-items:center;gap:.65rem;padding:.7rem}.forno-strip img{width:100%}.forno-duo{display:grid}.forno-duo img{width:65%}.forno-duo img+img{justify-self:end;margin-top:-.6rem}.forno-strip h2{font-size:1.15rem}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
+    #portada{--header:64px;background:#fff4e0;color:#2b1b14}.story-pin{padding:.7rem;max-width:76rem;margin:auto}.story-paper{position:relative;border:3px solid #2b1b14;border-radius:1.5rem;overflow:hidden;box-shadow:0 5px #2b1b14}
+.pizza-scene{background:var(--wash);padding:clamp(1rem,4vw,4rem);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:1rem;scroll-margin-top:var(--header)}
+.scene-copy{max-width:32rem}.scene-kicker{font:700 1rem Fredoka,system-ui;color:#804323}.scene-copy h1,.scene-copy h2{font:700 clamp(2.4rem,5.6vw,5.6rem)/.98 Fredoka,system-ui;letter-spacing:-.04em;margin:.45rem 0 1rem}.scene-copy>p:last-child{font-size:clamp(1rem,1.4vw,1.22rem);max-width:38ch;line-height:1.4}
+.scene-art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:0;height:100%}.scene-art::before{content:"";position:absolute;z-index:-1;width:min(95%,38vh);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 6deg,#fff5d6 0 10deg,#ffc969 10deg 20deg);box-shadow:0 0 0 3px #553222}.scene-art svg{width:min(90%,40vh);height:100%;max-height:43vh;overflow:visible}
+.story-controls{display:flex;align-items:center;justify-content:space-between;margin-top:.7rem;gap:.3rem}.story-controls nav{display:flex}.story-controls nav a{min-width:32px;min-height:44px;display:grid;place-items:center;font-weight:800;text-decoration:underline;text-underline-offset:.25em}.story-controls nav a[aria-current]{background:#2b1b14;color:#fff4e0;border-radius:1rem}.story-controls>.btn-haz-pedido{padding:.55rem .9rem;min-height:44px}
+.story-live{height:calc(235svh + 64px)}.story-live .story-pin{position:sticky;top:var(--header);height:calc(100svh - var(--header) - 4.5rem);display:flex;flex-direction:column;justify-content:center}.story-live .story-paper{height:min(100%,36rem);min-height:0}.story-live .pizza-scene{position:absolute;inset:0;pointer-events:none}.story-live .scene-art g{transform-box:fill-box;transform-origin:center}
+@media(max-width:640px){.pizza-scene{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-content:center;gap:.4rem;padding:1.1rem}.scene-copy h1,.scene-copy h2{font-size:clamp(2rem,8vw,3rem);margin:.3rem 0 .45rem}.scene-art svg{max-height:28svh}.scene-art::before{width:min(65%,23svh)}.story-live .story-paper{max-height:31rem}.story-controls>.btn-haz-pedido{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
 
     /* Configurador de Pizza (intacto) */
     .pizza-stage {
@@ -355,23 +339,118 @@
     </div>
   </header>
 
-  <section id="portada" aria-labelledby="forno-title">
-    <div class="forno-cover">
-      <div class="forno-lead">
-        <p class="forno-sign">Il Forno di Jaume</p>
-        <h1 id="forno-title">48 horas de calma.<br><em>90 segundos de fuego.</em></h1>
-        <p>La masa lleva dos días esperando. Tú eliges qué entra con ella al horno.</p>
-        <a href="#pedido" class="btn-haz-pedido">Crear mi pizza <span aria-hidden="true">→</span></a>
-      </div>
-      <figure class="forno-fire"><img src="/assets/cartoon/paso5-horno-450.svg" alt="Pizza en el horno de piedra" width="220" height="220" fetchpriority="high"><figcaption>450 °C</figcaption><i aria-hidden="true"></i></figure>
-    </div>
-    <div class="forno-strip">
-      <article><div class="forno-duo"><img src="/assets/cartoon/paso1-masa-madre.svg" alt="Bote de masa madre" width="220" height="220" loading="lazy" decoding="async"><img src="/assets/cartoon/paso2-reposo-48h.svg" alt="Masa en reposo" width="220" height="220" loading="lazy" decoding="async"></div><div><h2>Todo empieza en un tarro.</h2><p>Alimentamos la masa madre. En el frío, las burbujas hacen su trabajo durante 48 horas.</p></div></article>
-      <article><img src="/assets/cartoon/paso3-estirada.svg" alt="Manos estirando la masa" width="220" height="220" loading="lazy" decoding="async"><div><h2>El aire se queda en el borde.</h2><p>Jaume estira la masa con las yemas. Ese anillo de aire será la corteza que cruje al primer bocado.</p></div></article>
-      <article><img src="/assets/cartoon/paso4-ingredientes.svg" alt="Ingredientes cayendo sobre la pizza" width="220" height="220" loading="lazy" decoding="async"><div><h2>Ahora mandas tú.</h2><p>Tomate, fior di latte y lo que se te antoje. La siguiente pizza que entra al horno lleva tu firma.</p><a href="#pedido">Elegir ingredientes <span aria-hidden="true">↓</span></a></div></article>
-    </div>
-  </section>
+  <section id="portada" aria-label="Cómo nace tu pizza"><div class="story-pin"><div class="story-paper"><article class="pizza-scene" style="--wash:#ffe8b6" id="story-1"><div class="scene-copy"><p class="scene-kicker">Masa madre</p><h1>El fuego empieza en un tarro.</h1><p>Harina, agua y un puñado de burbujas. Aquí despierta la masa de Il Forno.</p></div><div class="scene-art"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none"><g>
+  <ellipse cx="130" cy="226" rx="76" ry="14" fill="#2B1B14" opacity="0.12"/>
+  </g><g>
+  <path d="M74 88 C74 78 82 72 92 72 H168 C178 72 186 78 186 88 V204 C186 218 174 226 160 226 H100 C86 226 74 218 74 204 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/>
+  </g><g>
+  <path d="M80 132 C98 122 114 140 132 130 C150 120 166 136 180 128 V202 C180 213 171 220 160 220 H100 C89 220 80 213 80 202 Z" fill="#F6DFB5" stroke="#2B1B14" stroke-width="3.5" stroke-linejoin="round"/>
+  </g><g class="ink-bubble">
+  <circle cx="104" cy="166" r="10" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="138" cy="182" r="13" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="158" cy="156" r="8" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="118" cy="196" r="6" fill="#FFF4E0" stroke="#8A4B24" stroke-width="2.5"/>
+  <circle cx="116" cy="108" r="9" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  <circle cx="144" cy="96" r="7" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  <circle cx="130" cy="118" r="5" fill="#FFF4E0" stroke="#2B1B14" stroke-width="2.5"/>
+  </g><g>
+  <path d="M64 64 C64 46 86 38 130 38 C174 38 196 46 196 64 L190 78 H70 Z" fill="#C8321E" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="74" y="70" width="112" height="10" rx="5" fill="#FFC93C" stroke="#2B1B14" stroke-width="3.5"/>
+  </g><g>
+  <rect x="94" y="148" width="72" height="36" rx="10" fill="#FFF4E0" stroke="#2B1B14" stroke-width="3.5"/>
+  <text x="130" y="164" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="11" font-weight="700" fill="#2B1B14">MASA</text>
+  <text x="130" y="177" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="11" font-weight="700" fill="#C8321E">VIVA</text>
+  </g><g>
+  <path d="M46 94 L50 102 L58 106 L50 110 L46 118 L42 110 L34 106 L42 102 Z" fill="#F29B26" stroke="#2B1B14" stroke-width="2"/>
+  <path d="M214 134 L217 140 L223 143 L217 146 L214 152 L211 146 L205 143 L211 140 Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="2"/>
+</g></svg></div></article>
+<article class="pizza-scene" style="--wash:#f1deb2" id="story-2"><div class="scene-copy"><p class="scene-kicker">48 horas</p><h2>La masa toma aire.</h2><p>Dos días en frío. Bajo la superficie se forman las burbujas que luego levantarán el borde.</p></div><div class="scene-art"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none"><g>
+  <ellipse cx="122" cy="212" rx="88" ry="16" fill="#2B1B14" opacity="0.14"/>
+  </g><g>
+  <rect x="34" y="192" width="176" height="18" rx="9" fill="#8A4B24" stroke="#2B1B14" stroke-width="4.5"/>
+  </g><g class="ink-rise">
+  <path d="M48 192 C48 126 84 96 122 96 C160 96 196 126 196 192 Z" fill="#FFF4E0" stroke="#2B1B14" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M72 154 C84 128 110 114 136 116" stroke="#F6DFB5" stroke-width="8" stroke-linecap="round"/>
+  </g><g>
+  <circle cx="192" cy="76" r="44" fill="#FFF4E0" stroke="#2B1B14" stroke-width="5"/>
+  <circle cx="192" cy="76" r="35" fill="#FFC93C" opacity="0.35"/>
+  <path d="M192 50 V76 L210 86" stroke="#C8321E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="192" cy="76" r="5" fill="#2B1B14"/>
+  </g><g>
+  <rect x="158" y="112" width="68" height="28" rx="14" fill="#F29B26" stroke="#2B1B14" stroke-width="3.5"/>
+  <text x="192" y="131" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B1B14">48 h</text>
+  </g><g>
+  <path d="M36 134 L46 118 L56 134 M46 118 V148" stroke="#2F6B3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></div></article>
+<article class="pizza-scene" style="--wash:#ffd398" id="story-3"><div class="scene-copy"><p class="scene-kicker">A mano</p><h2>El borde se queda con el aire.</h2><p>Jaume gira la masa y la abre con las yemas. El centro se afina. El borde guarda su fuerza.</p></div><div class="scene-art"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none"><g>
+  <circle cx="52" cy="196" r="14" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="72" cy="206" r="9" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="206" cy="194" r="12" fill="#FFFFFF" opacity="0.7"/>
+  </g><g class="ink-stretch">
+  <ellipse cx="130" cy="112" rx="92" ry="42" fill="#FFF4E0" stroke="#2B1B14" stroke-width="5"/>
+  <ellipse cx="130" cy="112" rx="72" ry="28" fill="#F6DFB5" stroke="#8A4B24" stroke-width="3" stroke-dasharray="10 8"/>
+  </g><g>
+  <path d="M46 66 Q130 34 214 66" stroke="#C8321E" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8"/>
+  </g><g>
+  <path d="M54 188 C54 160 66 136 86 132 C98 130 104 142 100 156 L92 188 Z" fill="#F5C094" stroke="#2B1B14" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M206 188 C206 160 194 136 174 132 C162 130 156 142 160 156 L168 188 Z" fill="#F5C094" stroke="#2B1B14" stroke-width="4.5" stroke-linejoin="round"/>
+  </g><g>
+  <rect x="46" y="184" width="54" height="24" rx="8" fill="#FFFFFF" stroke="#2B1B14" stroke-width="4.5"/>
+  <rect x="160" y="184" width="54" height="24" rx="8" fill="#FFFFFF" stroke="#2B1B14" stroke-width="4.5"/>
+</g></svg></div></article>
+<article class="pizza-scene" style="--wash:#e3ecc8" id="story-4"><div class="scene-copy"><p class="scene-kicker">Ingredientes</p><h2>Tú decides qué cae.</h2><p>Tomate, mozzarella, una hoja de albahaca. Cada ingrediente encuentra su sitio.</p></div><div class="scene-art"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none"><g>
+  <ellipse cx="130" cy="196" rx="96" ry="34" fill="#E8B064" stroke="#2B1B14" stroke-width="5"/>
+  <ellipse cx="130" cy="192" rx="76" ry="24" fill="#C8321E" stroke="#2B1B14" stroke-width="3.5"/>
+  </g><g>
+  <ellipse cx="102" cy="190" rx="16" ry="7" fill="#FFF4E0"/>
+  <ellipse cx="154" cy="194" rx="18" ry="7" fill="#FFF4E0"/>
+  <ellipse cx="128" cy="202" rx="15" ry="6" fill="#FFF4E0"/>
 
+  </g><g>
+  </g><g class="ink-drop">
+  <circle cx="84" cy="86" r="18" fill="#C8321E" stroke="#2B1B14" stroke-width="4"/>
+  <circle cx="79" cy="82" r="3" fill="#FFF4E0"/>
+  <circle cx="90" cy="88" r="2.5" fill="#FFF4E0"/>
+  <path d="M84 54 V62" stroke="#8A4B24" stroke-width="3.5" stroke-linecap="round"/>
+
+  </g><g class="ink-drop">
+  <path d="M122 66 C126 44 146 38 158 46 C156 64 142 74 122 66 Z" fill="#2F6B3A" stroke="#2B1B14" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M124 65 L146 50" stroke="#FFF4E0" stroke-width="2.5" stroke-linecap="round"/>
+
+  </g><g class="ink-drop">
+  <circle cx="176" cy="108" r="16" fill="#FFF4E0" stroke="#2B1B14" stroke-width="4"/>
+  <path d="M170 102 Q175 98 181 100" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+  </g><g class="ink-drop">
+  <path d="M110 128 C110 112 146 112 146 128 C146 133 137 133 135 133 V144 C135 147 121 147 121 144 V133 C119 133 110 133 110 128 Z" fill="#E3D5C5" stroke="#2B1B14" stroke-width="4" stroke-linejoin="round"/>
+
+  </g><g class="ink-drop">
+  <circle cx="158" cy="150" r="11" fill="#2B1B14"/>
+  <circle cx="158" cy="150" r="4.5" fill="#C8321E"/>
+</g></svg></div></article>
+<article class="pizza-scene" style="--wash:#ffc27a" id="story-5"><div class="scene-copy"><p class="scene-kicker">450 °C</p><h2>Noventa segundos de fuego.</h2><p>La piedra tuesta la base, el borde se infla y la pizza sale moteada del horno.</p></div><div class="scene-art"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" fill="none"><g>
+  <circle cx="130" cy="134" r="106" fill="#F29B26" opacity="0.22"/>
+  <circle cx="130" cy="134" r="78" fill="#FFC93C" opacity="0.18"/>
+  </g><g>
+  <path d="M36 206 V126 C36 68 78 38 130 38 C182 38 224 68 224 126 V206 Z" fill="#8A4B24" stroke="#FFF4E0" stroke-width="4.5" stroke-linejoin="round"/>
+  </g><g>
+  <path d="M68 206 V136 C68 102 94 82 130 82 C166 82 192 102 192 136 V206 Z" fill="#1E110C" stroke="#FFF4E0" stroke-width="4"/>
+  </g><g class="ink-fire">
+  <path d="M90 184 C84 156 104 140 106 116 C120 130 126 150 122 184 Z" fill="#C8321E" stroke="#2B1B14" stroke-width="3"/>
+  <path d="M114 184 C112 148 132 130 136 106 C152 126 160 148 152 184 Z" fill="#F29B26" stroke="#2B1B14" stroke-width="3"/>
+  <path d="M144 184 C146 160 162 146 164 128 C176 142 178 164 170 184 Z" fill="#FFC93C" stroke="#2B1B14" stroke-width="3"/>
+  </g><g>
+  <rect x="24" y="200" width="212" height="16" rx="8" fill="#6D391A" stroke="#FFF4E0" stroke-width="4"/>
+  </g><g class="ink-serve">
+  <ellipse cx="130" cy="192" rx="64" ry="18" fill="#E8B064" stroke="#2B1B14" stroke-width="4.5"/>
+  <ellipse cx="130" cy="189" rx="50" ry="12" fill="#C8321E"/>
+  <ellipse cx="114" cy="188" rx="10" ry="4" fill="#FFF4E0"/>
+  <ellipse cx="144" cy="190" rx="11" ry="4" fill="#FFF4E0"/>
+  <circle cx="130" cy="186" r="4.5" fill="#2F6B3A"/>
+  </g><g>
+  <rect x="170" y="34" width="72" height="32" rx="16" fill="#F29B26" stroke="#2B1B14" stroke-width="4"/>
+  <text x="206" y="55" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B1B14">450 °C</text>
+</g></svg></div></article></div><div class="story-controls"><nav aria-label="Etapas de la pizza"><a href="#story-1" aria-label="Masa madre">1</a><a href="#story-2" aria-label="48 horas">2</a><a href="#story-3" aria-label="A mano">3</a><a href="#story-4" aria-label="Ingredientes">4</a><a href="#story-5" aria-label="450 °C">5</a></nav><a class="btn-haz-pedido" href="#pedido">Crear mi pizza →</a></div></div></section>
   <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
@@ -1949,6 +2028,72 @@
     loadAvailableDates();
     loadMenuSettings();
     initCookieBanner();
+    function initPizzaStory() {
+      const root = document.getElementById('portada');
+      const pin = root.querySelector('.story-pin');
+      const header = document.querySelector('.forno-header');
+      const scenes = [...root.querySelectorAll('.pizza-scene')];
+      const links = [...root.querySelectorAll('nav a')];
+      const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 520px)');
+      let frame = 0;
+      const clamp = value => Math.max(0, Math.min(1, value));
+      const distance = () => root.offsetHeight - pin.offsetHeight;
+      function paint() {
+        frame = 0;
+        if (!motion.matches) return;
+        const progress = clamp((header.offsetHeight-root.getBoundingClientRect().top)/distance())*4.5;
+        const active = Math.min(4, Math.floor(progress+.25));
+        scenes.forEach((scene,i) => {
+          const t = progress-i;
+          const enter = i===0 ? 1 : clamp((t+.5)*2);
+          const leave = i===4 ? 0 : clamp((t-.5)*2);
+          const visible = enter*(1-leave);
+          scene.style.visibility = visible ? 'visible':'hidden';
+          scene.style.opacity = i===0 || leave>0 ? '1' : String(enter);
+          scene.setAttribute('aria-hidden',String(i!==active));
+          if(i===active) links[i].setAttribute('aria-current','step'); else links[i].removeAttribute('aria-current');
+          if (!visible) return;
+          scene.querySelector('.scene-copy').style.transform='translateY('+((1-enter)*25-leave*18)+'px)';
+          scene.querySelector('svg').style.transform='rotate('+((1-enter)*-9+leave*5)+'deg) scale('+(0.84+enter*.16)+')';
+          const p=clamp(t+.45);
+          scene.querySelectorAll('g[class]').forEach((g,k)=>{
+            const transforms = {
+              'ink-bubble':'translateY('+(-18*p)+'px)',
+              'ink-rise':'scale('+(0.82+.2*p)+','+(.72+.3*p)+')',
+              'ink-stretch':'scale('+(0.8+.28*p)+','+(1.15-.2*p)+') rotate('+(-12+22*p)+'deg)',
+              'ink-drop':'translateY('+(-26+clamp(p*1.6-k*.12)*55)+'px)',
+              'ink-fire':'scaleY('+(.82+.24*Math.abs(Math.sin(p*8)))+')',
+              'ink-serve':'translateY('+(-8+18*p)+'px) scale('+(.8+.24*p)+')'
+            };
+            g.style.transform=transforms[g.className.baseVal];
+          });
+        });
+      }
+      function schedule(){if(!frame && motion.matches)frame=requestAnimationFrame(paint)}
+      function layout(){
+        root.style.setProperty('--header',header.offsetHeight+'px');
+        root.classList.toggle('story-live',motion.matches);
+        if(motion.matches)paint();
+        else {
+          scenes.forEach(scene=>{
+            scene.style.removeProperty('opacity');scene.style.removeProperty('visibility');scene.removeAttribute('aria-hidden');
+            scene.querySelectorAll('.scene-copy,svg,g[class]').forEach(el=>el.style.removeProperty('transform'));
+          });
+          links.forEach(a=>a.removeAttribute('aria-current'));
+        }
+      }
+      links.forEach((a,i)=>a.addEventListener('click',event=>{
+        if(!motion.matches)return;
+        event.preventDefault();
+        window.scrollTo({top:window.scrollY+root.getBoundingClientRect().top-header.offsetHeight+distance()*i/4.5,behavior:'instant'});
+      }));
+      window.addEventListener('scroll',schedule,{passive:true});
+      window.addEventListener('resize',layout);
+      motion.addEventListener('change',layout);
+      if(window.ResizeObserver)new ResizeObserver(layout).observe(header);
+      layout();
+    }
+    initPizzaStory();
     observeConfigurator();
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
