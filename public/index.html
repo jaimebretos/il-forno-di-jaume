@@ -280,6 +280,12 @@
       100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
     }
     .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .invite-notice {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.85rem;font-weight:700}
+    .invite-notice a,.underlined-order {text-decoration:underline;text-underline-offset:.2em}
+    .invite-notice a:not([hidden]),.underlined-order {display:inline-flex;align-items:center;min-height:44px}
+    .historia:not([data-act="0"]) .intro-actions {display:none}
+    .historia .invite-notice {justify-content:center}
+    @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
   </style>
 <link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js"></script></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
@@ -293,7 +299,7 @@
         <div class="min-w-0">
           <div class="font-display font-bold text-sm sm:text-base leading-tight text-[var(--carbon)] truncate">Il Forno di Jaume</div>
           <button type="button" id="invite-pill-header" onclick="event.preventDefault(); openInviteModal();" class="text-[11px] font-bold text-[var(--corteza)] leading-none text-left">
-            Activar código QR
+            Tengo invitación
           </button>
         </div>
       </a>
@@ -324,7 +330,7 @@
     </div>
   </header>
 
-  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
+  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong><div class="intro-actions"><a href="#pedido" class="underlined-order">Haz tu pedido</a><div class="invite-notice"><span>Reservas solo con invitación</span> <a data-invite-whatsapp hidden>Pedir invitación por WhatsApp</a></div></div></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
 <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
@@ -338,6 +344,7 @@
 
       </div>
 
+<div class="invite-notice"><span>Reservas solo con invitación</span> <a data-invite-whatsapp hidden>Pedir invitación por WhatsApp</a></div>
       <!-- Tutorial breve cerrable -->
       <div id="quick-tutorial" class="apple-card px-4 py-3 flex items-center justify-between gap-3 bg-[var(--crema-horneada)]/60">
         <div class="flex items-center gap-2.5 text-xs text-[var(--carbon)] leading-snug">
@@ -1419,11 +1426,12 @@
 
     function updateInviteUI() {
       const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
+      chk.closest("button").disabled = state.invite.valid;
       if (state.invite.valid) {
-        pill.textContent = `🎟️ ${state.invite.code}`; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
-        chk.textContent = state.invite.code; chk.className = "font-bold truncate mt-0.5 text-green-700";
+        pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
+        chk.textContent = "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
       } else {
-        pill.textContent = "🎟️ Activar código QR"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
+        pill.textContent = "Tengo invitación"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
         chk.textContent = "Sin código"; chk.className = "font-bold truncate mt-0.5 text-amber-700";
       }
     }
@@ -1455,6 +1463,7 @@
     }
 
     function updateUserUI() {
+      updateHeaderCta();
       const btn = document.getElementById("user-btn"), chk = document.getElementById("checkout-user-status");
       const repeatBox = document.getElementById("repeat-order-box"), repeatDesc = document.getElementById("repeat-order-desc");
       if (state.user) {
@@ -1814,6 +1823,12 @@
       } else if (hasAnalyticsConsent()) {
         trackFunnelStep('view_pizzas');
       }
+      document.querySelectorAll('[data-invite-whatsapp]').forEach(link => {
+        if (/^[1-9]\d{7,14}$/.test(CFG.whatsapp)) {
+          link.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hola Jaume, me gustaría pedir una invitación para reservar pizza.');
+          link.hidden = false;
+        }
+      });
       // Actualizar enlace WhatsApp del pie con config.js
       if (CFG.WHATSAPP_PHONE) {
         const clean = String(CFG.WHATSAPP_PHONE).replace(/[^0-9]/g, '');
@@ -1854,7 +1869,7 @@
     function updateHeaderCta() {
       const labelEl = document.getElementById('header-cta-label');
       if (!labelEl) return;
-      if (isConfiguratorInView && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
         const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
         labelEl.textContent = `Tu pedido · ${formatEuro(sum)}`;
       } else {
@@ -1863,7 +1878,7 @@
     }
 
     function handleHeaderCtaClick() {
-      if (isConfiguratorInView && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
         openCart();
       } else {
         scrollToOrder();
@@ -1925,7 +1940,7 @@
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
     const params = new URLSearchParams(window.location.search);
-    const urlCode = params.get("code") || sessionStorage.getItem("ifj_invite_code");
+    const urlCode = params.get("codigo") || params.get("code") || sessionStorage.getItem("ifj_invite_code");
     if (urlCode) validateInviteCode(urlCode);
     if (params.get("manage") && params.get("token")) {
       openManageModalByParams(params.get("manage"), params.get("token"));
