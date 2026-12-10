@@ -21,6 +21,8 @@ database_id = "b40cee49-9259-4189-9807-cf93985eac19"
 
 # Isolated Pages previews. The game uses FATTORIA_DB explicitly.
 [env.preview.vars]
+SUPABASE_URL = "https://gibnujlngtjeosumazdj.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_5I8xFvHFjgM4Y8eK8uufTg_EXzc4U9s"
 SITE_URL = "https://feature-la-fattoria.il-forno-di-jaume.pages.dev"
 FATTORIA_GUEST = "preview"
 
