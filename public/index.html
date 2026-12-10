@@ -219,7 +219,7 @@
 .scene-copy{max-width:32rem}.scene-kicker{font:700 1rem Fredoka,system-ui;color:#804323}.scene-copy h1,.scene-copy h2{font:700 clamp(2.4rem,5.6vw,5.6rem)/.98 Fredoka,system-ui;letter-spacing:-.04em;margin:.45rem 0 1rem}.scene-copy>p:last-child{font-size:clamp(1rem,1.4vw,1.22rem);max-width:38ch;line-height:1.4}
 .scene-art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:0;height:100%}.scene-art::before{content:"";position:absolute;z-index:-1;width:min(95%,38vh);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 6deg,#fff5d6 0 10deg,#ffc969 10deg 20deg);box-shadow:0 0 0 3px #553222}.scene-art svg{width:min(90%,40vh);height:100%;max-height:43vh;overflow:visible}
 .story-controls{display:flex;align-items:center;justify-content:space-between;margin-top:.7rem;gap:.3rem}.story-controls nav{display:flex}.story-controls nav a{min-width:32px;min-height:44px;display:grid;place-items:center;font-weight:800;text-decoration:underline;text-underline-offset:.25em}.story-controls nav a[aria-current]{background:#2b1b14;color:#fff4e0;border-radius:1rem}.story-controls>.btn-haz-pedido{padding:.55rem .9rem;min-height:44px}
-.story-live{height:calc(235svh + 64px)}.story-live .story-pin{position:sticky;top:var(--header);height:calc(100svh - var(--header) - 4.5rem);display:flex;flex-direction:column;justify-content:center}.story-live .story-paper{height:min(100%,36rem);min-height:0}.story-live .pizza-scene{position:absolute;inset:0;pointer-events:none}.story-live .scene-art g{transform-box:fill-box;transform-origin:center}
+.story-live{height:calc(235svh + 64px)}.story-live .story-pin{position:sticky;top:var(--header);height:calc(100svh - var(--header) - 4.5rem);display:flex;flex-direction:column;justify-content:center}.story-live .story-paper{height:min(100%,36rem);min-height:0}.story-live .pizza-scene{position:absolute;inset:0;pointer-events:none}.story-live .pizza-scene{overflow:hidden}.story-live .pizza-scene+.pizza-scene{box-shadow:0 -2px #553222}.story-live .scene-art g{transform-box:fill-box;transform-origin:center}
 @media(max-width:640px){.pizza-scene{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-content:center;gap:.4rem;padding:1.1rem}.scene-copy h1,.scene-copy h2{font-size:clamp(2rem,8vw,3rem);margin:.3rem 0 .45rem}.scene-art svg{max-height:28svh}.scene-art::before{width:min(65%,23svh)}.story-live .story-paper{max-height:31rem}.story-controls>.btn-haz-pedido{font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
 
@@ -2042,19 +2042,23 @@
         frame = 0;
         if (!motion.matches) return;
         const progress = clamp((header.offsetHeight-root.getBoundingClientRect().top)/distance())*4.5;
-        const active = Math.min(4, Math.floor(progress+.25));
+        // Hold each composition briefly, then move both panels along one continuous strip.
+        const chapter = Math.floor(progress);
+        const travel = clamp((progress - chapter - .14) / .76);
+        const track = Math.min(scenes.length - 1, chapter + travel);
+        const active = Math.round(track);
         scenes.forEach((scene,i) => {
           const t = progress-i;
-          const enter = i===0 ? 1 : clamp((t+.5)*2);
-          const leave = i===4 ? 0 : clamp((t-.5)*2);
-          const visible = enter*(1-leave);
-          scene.style.visibility = visible ? 'visible':'hidden';
-          scene.style.opacity = i===0 || leave>0 ? '1' : String(enter);
-          scene.setAttribute('aria-hidden',String(i!==active));
-          if(i===active) links[i].setAttribute('aria-current','step'); else links[i].removeAttribute('aria-current');
+          const offset = i - track;
+          const visible = Math.abs(offset) < 1;
+          scene.style.visibility = visible ? 'visible' : 'hidden';
+          scene.setAttribute('aria-hidden', String(i !== active));
+          if (i === active) links[i].setAttribute('aria-current','step');
+          else links[i].removeAttribute('aria-current');
           if (!visible) return;
-          scene.querySelector('.scene-copy').style.transform='translateY('+((1-enter)*25-leave*18)+'px)';
-          scene.querySelector('svg').style.transform='rotate('+((1-enter)*-9+leave*5)+'deg) scale('+(0.84+enter*.16)+')';
+          scene.style.transform = 'translate3d(0,' + (offset * 100) + '%,0)';
+          // A slight difference in depth keeps the artwork connected to the scroll.
+          scene.querySelector('svg').style.transform = 'translateY(' + (-offset * 8) + '%) rotate(' + (offset * -4) + 'deg)';
           const p=clamp(t+.45);
           scene.querySelectorAll('g[class]').forEach((g,k)=>{
             const transforms = {
@@ -2076,7 +2080,7 @@
         if(motion.matches)paint();
         else {
           scenes.forEach(scene=>{
-            scene.style.removeProperty('opacity');scene.style.removeProperty('visibility');scene.removeAttribute('aria-hidden');
+            scene.style.removeProperty('transform');scene.style.removeProperty('visibility');scene.removeAttribute('aria-hidden');
             scene.querySelectorAll('.scene-copy,svg,g[class]').forEach(el=>el.style.removeProperty('transform'));
           });
           links.forEach(a=>a.removeAttribute('aria-current'));
@@ -2085,7 +2089,7 @@
       links.forEach((a,i)=>a.addEventListener('click',event=>{
         if(!motion.matches)return;
         event.preventDefault();
-        window.scrollTo({top:window.scrollY+root.getBoundingClientRect().top-header.offsetHeight+distance()*i/4.5,behavior:'instant'});
+        window.scrollTo({top:window.scrollY+root.getBoundingClientRect().top-header.offsetHeight+distance()*i/4.5,behavior:'smooth'});
       }));
       window.addEventListener('scroll',schedule,{passive:true});
       window.addEventListener('resize',layout);
