@@ -30,14 +30,6 @@
     "image": "https://fornodijaume.com/assets/cartoon/og-forno.png",
     "servesCuisine": ["Italiana", "Pizza artesanal"],
     "priceRange": "€€",
-    "telephone": "+34600000000",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "[COMPLETAR: Calle y número]",
-      "addressLocality": "[COMPLETAR: Ciudad]",
-      "postalCode": "[COMPLETAR: CP]",
-      "addressCountry": "ES"
-    },
     "hasMenu": {
       "@type": "Menu",
       "name": "Carta de Pizzas Artesanales",
@@ -567,8 +559,8 @@
             <span class="text-[var(--corteza)]">Introduce tu código QR de invitación, elige día disponible y franja horaria.</span>
           </li>
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
-            <strong class="block text-[var(--carbon)] mb-0.5">3. Confirmación por WhatsApp</strong>
-            <span class="text-[var(--corteza)]">Jaume valida tu encargo y te llega la confirmación automática a tu WhatsApp.</span>
+            <strong class="block text-[var(--carbon)] mb-0.5">3. Confirmación de la reserva</strong>
+            <span class="text-[var(--corteza)]"><span data-confirmacion></span></span>
           </li>
         </ol>
       </div>
@@ -580,8 +572,7 @@
       <div class="space-y-1.5 text-center sm:text-left flex-1">
         <h2 class="text-lg font-extrabold text-[var(--carbon)]">Dónde recoger tu pedido</h2>
         <p class="text-xs sm:text-sm text-[var(--corteza)]">
-          <strong>Dirección:</strong> [COMPLETAR: Calle, número y ciudad]<br/>
-          <strong>Horarios de horneado:</strong> [COMPLETAR: Ej. Viernes y sábados de 20:00 a 22:00, según fechas habilitadas]
+          <span data-field="direccion"></span> <span data-field="horarios"></span>
         </p>
         <p class="text-[11px] text-[var(--corteza)]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
       </div>
@@ -603,14 +594,14 @@
             <span>¿Cómo consigo un código QR de invitación?</span>
             <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. Si necesitas uno, escríbenos por WhatsApp desde el botón inferior.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. </p>
         </details>
-        <details class="py-3 group">
+        <details class="py-3 group" id="faq-celiacos" hidden>
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿La masa sin gluten es apta para celíacos?</span>
             <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed"><span data-field="respuestaCeliacos"></span></p>
         </details>
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
@@ -640,7 +631,7 @@
         <div class="font-bold text-[var(--carbon)]">© 2026 Il Forno di Jaume</div>
         <div>Pizza artesanal por encargo · Masa madre 48h · Horno a 450 °C</div>
       </div>
-      <a id="footer-whatsapp-link" href="https://wa.me/34600000000" target="_blank" rel="noopener noreferrer"
+      <a id="footer-whatsapp-link" hidden style="display:none" target="_blank" rel="noopener noreferrer"
          class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[var(--albahaca)] text-[var(--crema)] border-2 border-[var(--carbon)] font-bold shadow-xs">
         <span>Hablar por WhatsApp</span>
       </a>
@@ -714,7 +705,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold">Tu pedido y reserva</h3>
-          <p class="text-xs text-[var(--corteza)]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
+          <p class="text-xs text-[var(--corteza)]"><span data-confirmacion></span></p>
         </div>
         <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
       </div>
@@ -761,8 +752,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">Alergias o notas (opcional)</label>
-          <textarea id="checkout-notes" rows="2" placeholder="Sin cebolla, alergias..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
+          <label class="block text-xs font-bold mb-1">Notas de preparación (opcional)</label>
+          <textarea id="checkout-notes" rows="2" placeholder="Por ejemplo, sin cebolla" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
+          <label for="checkout-allergies" class="block text-xs font-bold mt-3">Alergias (opcional)</label>
+          <textarea id="checkout-allergies" maxlength="300" rows="2" class="w-full rounded-xl p-3 bg-[var(--crema-horneada)]"></textarea>
+          <label class="flex items-start gap-2 text-xs"><input type="checkbox" id="allergy-consent">Acepto que se traten las alergias que indico para preparar mi pedido con seguridad.</label>
         </div>
 
         <label class="flex items-start gap-2.5 text-xs text-[var(--corteza)]">
@@ -793,7 +787,7 @@
         <button onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
-        ⚠️ Datos de los 14 alérgenos UE pendientes de verificar por Jaume.
+        Información de alérgenos del ingrediente.
       </div>
       <div id="alg-modal-grid" class="grid grid-cols-2 gap-1.5 text-xs"></div>
     </div>
@@ -805,7 +799,7 @@
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
       <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="88" height="88" loading="lazy" class="w-22 h-22 mx-auto" />
       <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
-      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
+      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> recibido. <span data-confirmacion></span></p>
       <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1.5"></div>
       <div class="space-y-2 pt-1">
         <button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
@@ -1026,7 +1020,7 @@
       const el = document.getElementById('pizza-allergens-summary');
       if (!el) return;
       if (set.size === 0) {
-        el.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">Sin alérgenos principales detectados (posibles trazas de trigo)</span>`;
+        el.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">Consulta con Jaume si tienes alguna alergia.</span>`;
       } else {
         el.innerHTML = [...set].map(aid => {
           const meta = MENU.EU_ALLERGENS.find(x => x.id === aid);
@@ -1037,6 +1031,7 @@
 
     function openAllergenModal(ingId, e) {
       if (e) e.stopPropagation();
+      if (!CFG.alergenosVerificados) return;
       const ing = getIngObj(ingId);
       if (!ing) return;
       document.getElementById('alg-modal-title').textContent = ing.name;
@@ -1338,7 +1333,7 @@
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[var(--corteza)] text-[11px] font-bold">ⓘ</button>
+                        ${CFG.alergenosVerificados ? `<button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[var(--corteza)] text-[11px] font-bold">ⓘ</button>` : ''}
                         ${d > 0
                           ? `<div class="flex items-center gap-1 bg-[var(--carbon)] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
                           : `<span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold">+</span>`}
@@ -1666,6 +1661,9 @@
       const user_name = document.getElementById("checkout-name").value.trim();
       const user_phone = document.getElementById("checkout-phone").value.trim();
       const customer_notes = document.getElementById("checkout-notes").value.trim();
+      const allergies = document.getElementById("checkout-allergies").value.trim();
+      const allergy_consent = document.getElementById("allergy-consent").checked;
+      if (allergies && !allergy_consent) return alert("Para incluir tus alergias, marca la casilla de consentimiento.");
       const rgpd = document.getElementById("checkout-rgpd").checked;
 
       if (!service_date || !pickup_slot) return alert("Elige fecha y franja horaria.");
@@ -1684,7 +1682,7 @@
           body: JSON.stringify({
             token_code: state.invite.code,
             user_email: state.user ? state.user.email : '',
-            user_name, user_phone, service_date, pickup_slot, customer_notes,
+            user_name, user_phone, service_date, pickup_slot, customer_notes, allergies, allergy_consent,
             items: itemsSnapshot
           })
         });
@@ -1694,6 +1692,9 @@
         if (state.user?.email) localStorage.setItem(`ifj_last_order_${state.user.email}`, JSON.stringify(itemsSnapshot));
         state.lastCreatedOrder = { id: data.order_id, token: data.token_code, service_date, pickup_slot, items: itemsSnapshot, total: data.total_price };
 
+        document.getElementById("checkout-allergies").value = "";
+        document.getElementById("allergy-consent").checked = false;
+        document.getElementById("checkout-notes").value = "";
         state.cart = [];
         state.invite = { code: null, valid: false, maxPizzas: 4 };
         sessionStorage.removeItem("ifj_invite_code");
@@ -1799,6 +1800,14 @@
     }
 
     function initCookieBanner() {
+      document.querySelectorAll('[data-field]').forEach(node => {
+        node.textContent = CFG[node.dataset.field] || '';
+        node.hidden = !node.textContent;
+      });
+      document.getElementById('faq-celiacos').hidden = !CFG.respuestaCeliacos;
+      document.querySelectorAll('[data-confirmacion]').forEach(node => {
+        node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
+      });
       const saved = localStorage.getItem('ifj_cookie_consent');
       if (!saved) {
         document.getElementById('cookie-banner').classList.remove('hidden');
@@ -1809,7 +1818,7 @@
       if (CFG.WHATSAPP_PHONE) {
         const clean = String(CFG.WHATSAPP_PHONE).replace(/[^0-9]/g, '');
         const waLink = document.getElementById('footer-whatsapp-link');
-        if (waLink && clean) waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`;
+        if (waLink && /^[1-9]\d{7,14}$/.test(clean)) { waLink.hidden=false; waLink.style.removeProperty("display"); waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`; }
       }
     }
 

@@ -30,7 +30,7 @@ window.IFJ_MENU = {
     { id: "moluscos", name: "Moluscos", short: "Moluscos" }
   ],
 
-  ALLERGEN_DISCLAIMER: "Información orientativa de los 14 alérgenos UE — pendiente de verificar por Jaume.",
+  ALLERGEN_DISCLAIMER: "Información orientativa de los 14 alérgenos UE.",
   GLUTEN_FREE_NOTE: "Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.",
 
   // BASES (paso 1 en Crea la tuya; no consumen cupo de las 5 dosis)
