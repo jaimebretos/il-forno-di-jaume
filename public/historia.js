@@ -39,8 +39,8 @@ const blend=(a,b,t)=>'rgb('+[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2
 const transform=(n,x=0,y=0,sx=1,sy=sx,rot=0)=>n.setAttribute('transform','translate('+x+' '+y+') rotate('+rot+') scale('+sx+' '+sy+')');
 const opacity=(id,v)=>el(id).style.opacity=clip(v);
 const names=CONFIG.ingredients.map(([id])=>menu.find(m=>m.id===id)?.name||id);
-foot.innerHTML='<span class="story-hint"></span><span class="chips"></span><a class="btn-haz-pedido" href="#pedido">🍕 '+CONFIG.order+'</a>';
-foot.querySelector('.chips').innerHTML=CONFIG.ingredients.map(([,icon],i)=>'<span title="'+names[i]+'">'+icon+'</span>').join('');
+foot.innerHTML='<span class="story-hint"></span><span class="chips"></span><a class="btn-haz-pedido" href="#pedido">'+CONFIG.order+'</a>';
+foot.querySelector('.chips').innerHTML=CONFIG.ingredients.map(([id],i)=>'<span title="'+names[i]+'"><img width="22" height="22" alt="'+names[i]+'" src="'+menu.find(item=>item.id===id).icon+'"></span>').join('');
 const hint=foot.querySelector('.story-hint'), chips=foot.querySelector('.chips'), title=copy.querySelector('h1'), metric=copy.querySelector('strong');
 header.insertAdjacentHTML('beforeend','<i class="story-progress" aria-hidden="true"></i>');
 const B=A.map(a=>a[0]).concat(100);let active=-1;
@@ -73,7 +73,7 @@ function render(value,staticView=false){
  metric.textContent=index===2?String(Math.round(48*phase(2))).padStart(2,'0')+' h':index===4?count+'/5 dosis':index===5?Math.round(20+430*phase(5))+' °C':'';
  hint.textContent=index===0?CONFIG.hint:'';chips.hidden=index!==4;
 }
-function cards(){const list=root.querySelector('.story-cards');list.replaceChildren();A.slice(1).forEach((a,i)=>{render(B[i+2]-.01,true);let clone=S.cloneNode(true);clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.setAttribute('aria-label',a[1]);let card=document.createElement('article');card.append(clone);let h=document.createElement('h2');h.textContent=a[1];card.append(h,document.createTextNode(a[2]));list.append(card)});active=-1;render(0)}
+function cards(){const list=root.querySelector('.story-cards');list.replaceChildren();A.slice(1,6).forEach((a,i)=>{render(B[i+2]-.01,true);let clone=S.cloneNode(true);clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.setAttribute('aria-label',a[1]);let card=document.createElement('article');card.append(clone);let h=document.createElement('h2');h.textContent=a[1];card.append(h,document.createTextNode(a[2]));list.append(card)});active=-1;render(0)}
 cards();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'), desk=matchMedia('(min-width: 720px)');
 root.style.setProperty('--desktop',CONFIG.desktop+'svh');root.style.setProperty('--mobile',CONFIG.mobile+'svh');

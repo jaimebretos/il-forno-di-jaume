@@ -1,5 +1,8 @@
+import { guestTurn } from './guest.js';
+const guest = new URLSearchParams(location.search).get('modo') === 'juego';
 const el = id => document.getElementById(id);
-const auth = await window.ifjAuthReady;
+const auth = guest ? null : await window.ifjAuthReady;
+el('reward').textContent = guest ? 'Un juego para pasar el rato.' : (window.IFJ_CONFIG.recompensaFattoria || 'Un juego para pasar el rato.');
 let state, offset=0, busy=false;
 const names={tomato:'Tomate',wheat:'Trigo'};
 const countdown = ms => Math.ceil(ms/1000)+' s';
@@ -11,6 +14,11 @@ function art(crop, ready) {
   return '<svg aria-hidden="true" viewBox="0 0 80 58">'+soil+(crop?stem:'')+(ready?(crop==='tomato'?fruit:grain):'')+'</svg>';
 }
 async function request(cmd) {
+  if (guest) {
+    state = await guestTurn(cmd);
+    offset = 0;
+    return;
+  }
   const token=auth && (await auth.auth.getSession()).data.session?.access_token;
   const headers=token?{Authorization:'Bearer '+token}:{};
   if(cmd) headers['Content-Type']='application/json';
@@ -35,9 +43,9 @@ function render(){
   if(!state)return;
   const f=state.farm, now=Date.now()+offset;
   el('game').hidden=false;
-  el('mode').textContent=state.mode==='preview'?'Granja de prueba · guardada en este navegador':'Mi granja de cuenta';
-  el('stock').textContent='🍅 Tomates '+f.tomato+'/50 · 🌾 Trigo '+f.wheat+'/50 · 🌿 Harina '+f.flour+'/50 · 🍕 Pizzas '+f.pizza;
-  el('tip').textContent=f.pizza?'Pizzas horneadas: '+f.pizza+'. Planta para la próxima tanda.':f.oven!==null?'Tu primera pizza está en el horno. Recógela cuando esté lista.':f.flour&&f.tomato?'Ya tienes los ingredientes. Enciende el horno.':f.mill!==null?'Recoge la harina cuando termine el molino.':f.wheat?'Lleva el trigo al molino para hacer harina.':'Para tu primera pizza, toca el trigo y el tomate maduros.';
+  el('mode').textContent=guest ? 'Partida de invitado · guardada en este navegador' : state.mode==='preview'?'Granja de prueba · guardada en este navegador':'Mi granja de cuenta';
+  el('stock').textContent='Tomates '+f.tomato+'/50 · Trigo '+f.wheat+'/50 · Harina '+f.flour+'/50 · Pizzas de la granja '+f.pizza;
+  el('tip').textContent=f.plots.every(p=>!p) && !f.pizza && !f.mill && !f.oven && !f.wheat && !f.flour ? 'Elige una semilla y toca una parcela vacía para plantar.' : f.pizza?'Pizzas horneadas: '+f.pizza+'. Planta para la próxima tanda.':f.oven!==null?'Tu primera pizza está en el horno. Recógela cuando esté lista.':f.flour&&f.tomato?'Ya tienes los ingredientes. Enciende el horno.':f.mill!==null?'Recoge la harina cuando termine el molino.':f.wheat?'Lleva el trigo al molino para hacer harina.':'Para tu primera pizza, toca el trigo y el tomate maduros.';
   f.plots.forEach((p,i)=>{
     const b=el('plots').children[i], ready=p && p.ready<=now;
     const label=!p?'Plantar':ready?'Recoger '+names[p.crop]:names[p.crop]+' · '+countdown(p.ready-now);
@@ -53,4 +61,13 @@ function render(){
     b.onclick=()=>send(key+(active?'_collect':'_start'));
   }
 }
-el('retry').onclick=()=>run();run();setInterval(render,500);
+el('retry').onclick=()=>run();run();
+let clock;
+function syncClock() {
+  clearInterval(clock);
+  if (!document.hidden) { render(); clock = setInterval(render, 500); }
+}
+document.addEventListener('visibilitychange', syncClock);
+window.addEventListener('storage', event => { if (guest && event.key === 'ifj_fattoria_invitado_v1') run(); });
+syncClock();
+
