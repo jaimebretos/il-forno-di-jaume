@@ -1,3 +1,4 @@
+import { inviteDiscount } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, generateInviteCode } from "./_utils.js";
 
 // GET /api/tokens?code=IFJ-XXXX-XXXX -> Público: validar un token
@@ -28,6 +29,7 @@ export async function onRequestGet({ request, env }) {
       ok: true,
       valid: true,
       code: token.code,
+      discount_percent: await inviteDiscount(env.DB,token.code),
       max_pizzas_allowed: token.max_pizzas_allowed
     });
   }
@@ -41,7 +43,7 @@ export async function onRequestGet({ request, env }) {
     "SELECT * FROM invite_tokens ORDER BY created_at DESC LIMIT 200"
   ).all();
 
-  return json({ ok: true, tokens: results });
+  return json({ ok: true, tokens: await Promise.all(results.map(async token=>({...token,discount_percent:await inviteDiscount(env.DB,token.code)}))) });
 }
 
 // POST /api/tokens (Admin) -> Generar lote de 1..50 códigos de un solo uso
@@ -54,6 +56,8 @@ export async function onRequestPost({ request, env }) {
   const maxPizzas = Math.min(20, Math.max(1, parseInt(body.max_pizzas_allowed || 4, 10)));
   const label = String(body.label || "").trim().slice(0, 80);
 
+  const percent=Number(body.discount_percent ?? 0);
+  if(![0,50,100].includes(percent))return errorJson('Elige tarifa normal, 50 % o gratis.');
   const created = [];
   const stmt = env.DB.prepare(
     "INSERT INTO invite_tokens (code, status, max_pizzas_allowed, label) VALUES (?, 'active', ?, ?)"
@@ -61,8 +65,11 @@ export async function onRequestPost({ request, env }) {
 
   for (let i = 0; i < count; i++) {
     const code = generateInviteCode();
-    await stmt.bind(code, maxPizzas, label).run();
-    created.push({ code, max_pizzas_allowed: maxPizzas, label, status: "active" });
+    await env.DB.batch([
+      stmt.bind(code,maxPizzas,label),
+      env.DB.prepare("INSERT INTO app_settings(key,value_json) VALUES(?,?)").bind('invite_discount:'+code,JSON.stringify(percent))
+    ]);
+    created.push({ discount_percent:percent, code, max_pizzas_allowed: maxPizzas, label, status: "active" });
   }
 
   return json({ ok: true, created });
@@ -90,3 +97,4 @@ export async function onRequestPatch({ request, env }) {
 
   return json({ ok: true });
 }
+

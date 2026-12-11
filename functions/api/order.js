@@ -1,3 +1,4 @@
+import { priceItems, inviteDiscount, discountTotal } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
 function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
@@ -71,7 +72,7 @@ export async function onRequestPost({ request, env }) {
   const allergies = String(body.allergies || "").trim().slice(0, 300);
   if (allergies && body.allergy_consent !== true) return errorJson("Falta el consentimiento para incluir las alergias.");
   const customerNotes = [notes, allergies && ("Alergias (consentimiento expreso): " + allergies)].filter(Boolean).join("\n");
-  const items = Array.isArray(body.items) ? body.items : [];
+  let items = Array.isArray(body.items) ? body.items : [];
 
   if (!code) return errorJson("Necesitas un código de invitación válido.");
   if (!userName) return errorJson("Indica tu nombre para el pedido.");
@@ -81,7 +82,7 @@ export async function onRequestPost({ request, env }) {
 
   const normalizedPhone = userPhoneClean.length === 9 ? `34${userPhoneClean}` : userPhoneClean;
   const totalPizzas = items.length;
-  const totalPrice = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+
 
   // 1. Validar token
   const tokenRow = await env.DB.prepare("SELECT * FROM invite_tokens WHERE code = ?").bind(code).first();
@@ -90,6 +91,13 @@ export async function onRequestPost({ request, env }) {
   if (totalPizzas > tokenRow.max_pizzas_allowed) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
+
+  try { items=await priceItems(env.DB,items); }
+  catch(e) { return errorJson(e.message,400); }
+  const discountPercent=await inviteDiscount(env.DB,code);
+  const subtotalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100),0);
+  const totalPrice=discountTotal(subtotalCents/100,discountPercent);
+  items=items.map(item=>({...item,discount_percent:discountPercent}));
 
   // 2. Validar fecha, cupo diario y cupo de la franja horaria (por número de pizzas)
   const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(serviceDate).first();
@@ -186,6 +194,8 @@ export async function onRequestPost({ request, env }) {
     service_date: serviceDate,
     pickup_slot: pickupSlot,
     total_pizzas: totalPizzas,
+    subtotal:subtotalCents/100,
+    discount_percent:discountPercent,
     total_price: totalPrice,
     manage_url: manageUrl,
     admin_notified: waAdmin.sent
@@ -261,3 +271,4 @@ export async function onRequestPatch({ request, env }) {
   }
   return json({ ok: true, status: "cancelled" });
 }
+
