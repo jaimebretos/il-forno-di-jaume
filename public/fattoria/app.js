@@ -88,7 +88,7 @@ function render(){
   el('buy-oven').textContent=f.ovens.length>=3?'Tres hornos construidos':'Otro horno · '+(f.ovens.length*30)+' monedas';
   el('buy-oven').disabled=busy || f.ovens.length>=3 || f.coins<f.ovens.length*30 || playerLevel(f)<2;
   updateTicket(f.lastBox);
-  el('prizes').textContent=f.prizes.map(p=>p.code+(p.demo?' · demostración':p.redeemed?' · canjeado':' · pendiente de canje')).join(' / ');
+  el('prizes').textContent=f.prizes.filter(p=>!pendingTicket() || p.code!==f.lastBox?.code).map(p=>p.code+(p.demo?' · demostración':p.redeemed?' · canjeado':' · pendiente de canje')).join(' / ');
   el('game').hidden=false;
   el('mode').textContent=guest ? 'Partida de invitado · guardada en este navegador' : state.mode==='preview'?'Granja de prueba · guardada en este navegador':'Mi granja de cuenta';
   el('stock').textContent='Tomates '+f.tomato+'/50 · Trigo '+f.wheat+'/50 · Harina '+f.flour+'/50 · Pizzas de la granja '+f.pizza;
@@ -99,7 +99,10 @@ function render(){
     const html=art(p?.crop,ready)+label+' · N'+f.levels[i]+(p?.super?' · Súper ×2':'');
     card.classList.toggle('super-plant',Boolean(p?.super));
     const level=f.levels[i];
-    upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('');
+    if(upgrade.dataset.level!==String(level)) {
+      upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('');
+      upgrade.dataset.level=level;
+    }
     const upgradeLabel='Parcela '+(i+1)+' · nivel '+level+(level===3?' · nivel máximo':' · mejorar por '+(level*10)+' monedas');
     upgrade.setAttribute('aria-label',upgradeLabel);upgrade.title=upgradeLabel;
     card.classList.add('plot-card');b.className='plot-action';upgrade.className='plot-upgrade';

@@ -10,6 +10,7 @@ function known(id){try{return sessionStorage.getItem('ifj_ticket_'+id)==='reveal
 function reveal() {
   if(!current)return;
   ticket.classList.add('revealed');
+  ticket.querySelector('.ticket-symbols')?.removeAttribute('aria-hidden');
   ticket.classList.toggle('winner',current.won);
   revealButton.hidden=true;
   if(canvas)canvas.hidden=true;
@@ -22,7 +23,7 @@ function cover() {
   ctx.fillStyle='#D7B97A';ctx.fillRect(0,0,720,260);
   ctx.strokeStyle='#B18B4D';ctx.lineWidth=2;
   for(let x=-260;x<720;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+260,260);ctx.stroke()}
-  ctx.fillStyle='#FFF4E0';ctx.font='bold 34px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RASCA TU COSECHA',360,126);
+  ctx.fillStyle='#2B1B14';ctx.font='bold 34px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RASCA TU COSECHA',360,126);
   ctx.font='20px Nunito, sans-serif';ctx.fillText('Desliza el dedo para descubrirla',360,163);
 }
 function point(event){
@@ -46,7 +47,7 @@ export function updateTicket(result) {
   if(!result || current?.id===result.id)return;
   current=result;filled.clear();last=null;dragging=false;cancelAnimationFrame(scheduled);
   ticket.replaceChildren();ticket.classList.remove('revealed','winner');resultText.textContent='';
-  const symbols=document.createElement('div');symbols.className='ticket-symbols';
+  const symbols=document.createElement('div');symbols.className='ticket-symbols';symbols.setAttribute('aria-hidden','true');
   const ingredients=window.IFJ_MENU.INGREDIENTS.filter(i=>i.icon);
   for(let i=0;i<3;i++){
     const cell=document.createElement('div');cell.className='ticket-symbol';
