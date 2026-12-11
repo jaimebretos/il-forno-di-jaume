@@ -4,6 +4,8 @@ pages_build_output_dir = "public"
 
 # Variables públicas (puedes sobrescribirlas en el panel de Cloudflare Pages > Settings > Environment variables)
 [vars]
+SUPABASE_URL = "https://gibnujlngtjeosumazdj.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_5I8xFvHFjgM4Y8eK8uufTg_EXzc4U9s"
 WHATSAPP_PHONE = "34711295901"          # CAMBIA ESTO por tu teléfono con prefijo de país sin '+' (ej: 34612345678)
 SITE_URL = "https://fornodijaume.com" # Tu dominio definitivo
 
