@@ -1,0 +1,73 @@
+import {star} from './buildings.js';
+const ticket=document.getElementById('machine');
+const resultText=document.getElementById('box-result');
+const revealButton=document.getElementById('reveal-ticket');
+let current, canvas, ctx, dragging=false, last, filled=new Set(), scheduled;
+const COLS=24, ROWS=10;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function remember(id){try{sessionStorage.setItem('ifj_ticket_'+id,'revealed')}catch{}}
+function known(id){try{return sessionStorage.getItem('ifj_ticket_'+id)==='revealed'}catch{return false}}
+function reveal() {
+  if(!current)return;
+  ticket.classList.add('revealed');
+  ticket.classList.toggle('winner',current.won);
+  revealButton.hidden=true;
+  if(canvas)canvas.hidden=true;
+  resultText.textContent=current.won?'¡Tres estrellas! '+(current.code?.startsWith('DEMO-')?'Premio de demostración · ':'Tu código · ')+(current.code||''):'Esta cosecha trae ingredientes. ¡Sigue cultivando!';
+  remember(current.id);
+
+}
+function cover() {
+  canvas.width=720;canvas.height=260;ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#D7B97A';ctx.fillRect(0,0,720,260);
+  ctx.strokeStyle='#B18B4D';ctx.lineWidth=2;
+  for(let x=-260;x<720;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+260,260);ctx.stroke()}
+  ctx.fillStyle='#FFF4E0';ctx.font='bold 34px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RASCA TU COSECHA',360,126);
+  ctx.font='20px Nunito, sans-serif';ctx.fillText('Desliza el dedo para descubrirla',360,163);
+}
+function point(event){
+  const r=canvas.getBoundingClientRect();
+  return {x:(event.clientX-r.left)/r.width*720,y:(event.clientY-r.top)/r.height*260};
+}
+function scratch(p) {
+  ctx.globalCompositeOperation='destination-out';ctx.lineWidth=68;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(last?.x??p.x,last?.y??p.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+  const start=last||p,steps=Math.max(1,Math.ceil(Math.hypot(p.x-start.x,p.y-start.y)/10));
+  for(let step=0;step<=steps;step++){
+    const x=start.x+(p.x-start.x)*step/steps,y=start.y+(p.y-start.y)*step/steps;
+    for(let cy=0;cy<ROWS;cy++)for(let cx=0;cx<COLS;cx++){
+      if(Math.hypot((cx+.5)*720/COLS-x,(cy+.5)*260/ROWS-y)<34)filled.add(cy*COLS+cx);
+    }
+  }
+  last=p;
+  if(filled.size>COLS*ROWS*.45)reveal();
+}
+export function updateTicket(result) {
+  if(!result || current?.id===result.id)return;
+  current=result;filled.clear();last=null;dragging=false;cancelAnimationFrame(scheduled);
+  ticket.replaceChildren();ticket.classList.remove('revealed','winner');resultText.textContent='';
+  const symbols=document.createElement('div');symbols.className='ticket-symbols';
+  const ingredients=window.IFJ_MENU.INGREDIENTS.filter(i=>i.icon);
+  for(let i=0;i<3;i++){
+    const cell=document.createElement('div');cell.className='ticket-symbol';
+    if(result.won){cell.innerHTML=star;cell.setAttribute('aria-label','Estrella')}
+    else {
+      // All of the menu ingredients can appear. A losing result never displays three stars.
+      const offset=[...result.id].reduce((n,c)=>n+c.charCodeAt(0),0);
+      const ing=ingredients[(offset+i*7)%ingredients.length];
+      const img=document.createElement('img');img.src=ing.icon;img.alt=ing.name;cell.append(img);
+    }
+    symbols.append(cell);
+  }
+  ticket.append(symbols);
+  canvas=document.createElement('canvas');canvas.className='scratch-cover';canvas.setAttribute('aria-hidden','true');ticket.append(canvas);cover();
+  canvas.addEventListener('pointerdown',event=>{dragging=true;last=null;canvas.setPointerCapture(event.pointerId);scratch(point(event))});
+  canvas.addEventListener('pointermove',event=>{if(dragging)scratch(point(event))});
+  const stop=()=>{dragging=false;last=null};
+  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+  revealButton.hidden=false;
+  if(known(result.id))reveal();
+  else if(!reduced.matches)ticket.classList.add('ticket-arrives');
+}
+export const pendingTicket=()=>Boolean(current && !ticket.classList.contains('revealed'));
+revealButton.onclick=reveal;

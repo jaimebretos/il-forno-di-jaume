@@ -6,7 +6,7 @@ export const crops = {tomato: true, wheat: true};
 export function normalize(farm) {
   farm.xp ??= 0; farm.coins ??= 0; farm.sent ??= 0;
   farm.misses ??= 0; farm.levels ??= Array(12).fill(1);
-  farm.mills ??= [farm.mill]; farm.prizes ??= [];
+  farm.mills ??= [farm.mill]; farm.ovens ??= [farm.oven]; farm.prizes ??= [];
   return farm;
 }
 export function newFarm() {
@@ -56,11 +56,21 @@ export function act(farm, cmd, now, config=DEFAULTS, roll=random) {
   }
   switch(kind) {
     case 'oven_start':
-      if (farm.oven!==null || farm.flour<1 || farm.tomato<1) return false;
-      farm.flour--;farm.tomato--;farm.oven=now+duration;break;
-    case 'oven_collect':
-      if (farm.oven===null || farm.oven>now) return false;
-      farm.oven=null;farm.pizza++;farm.xp+=3;farm.coins+=5;break;
+    case 'oven_collect': {
+      const index=cmd.building??0;
+      if (!Number.isInteger(index) || index<0 || index>=farm.ovens.length) return false;
+      if(kind==='oven_start') {
+        if(farm.ovens[index]!==null || farm.flour<1 || farm.tomato<1)return false;
+        farm.flour--;farm.tomato--;farm.ovens[index]=now+duration;
+      } else {
+        if(farm.ovens[index]===null || farm.ovens[index]>now)return false;
+        farm.ovens[index]=null;farm.pizza++;farm.xp+=3;farm.coins+=5;
+      }
+      farm.oven=farm.ovens[0];break;
+    }
+    case 'buy_oven':
+      if(farm.ovens.length>=3 || farm.coins<farm.ovens.length*30 || playerLevel(farm)<2)return false;
+      farm.coins-=farm.ovens.length*30;farm.ovens.push(null);break;
     case 'unlock_plot': {
       const cost=(farm.plots.length-5)*10;
       if (farm.plots.length>=12 || farm.coins<cost || playerLevel(farm)<2) return false;

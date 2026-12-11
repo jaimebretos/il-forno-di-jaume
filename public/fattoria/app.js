@@ -1,3 +1,5 @@
+import { buildingArt, star } from './buildings.js';
+import { updateTicket, pendingTicket } from './ticket.js';
 import { DEFAULTS, normalize, playerLevel } from './game-rules.js';
 import { guestTurn } from './guest.js';
 const guest = new URLSearchParams(location.search).get('modo') === 'juego';
@@ -45,11 +47,15 @@ function render(){
   if(!state)return;
   const f=normalize(state.farm), now=Date.now()+offset;
   config=state.config || config;
-  el('level').textContent='Nivel '+playerLevel(f)+' · '+f.xp+' XP · '+f.coins+' monedas';
+  el('player-level').textContent=playerLevel(f);
+  el('player-xp').textContent=f.xp+' XP';
+  el('player-coins').textContent=f.coins;
+  el('xp-progress').value=f.xp%20;
+  el('xp-progress').setAttribute('aria-label',(f.xp%20)+' de 20 XP para el próximo nivel');
   el('rules').textContent='Cada caja cuesta 3 pizzas virtuales. Probabilidad: '+(config.prizeChance*100)+' %. Tras '+config.guaranteePizzas+' pizzas entregadas sin premio, la siguiente caja que alcanza ese umbral da premio. Las partidas de invitado reciben códigos de demostración. Máximo un premio real por cuenta cada 7 días.';
   el('seed').options[0].textContent='Tomate · '+config.seconds+' s';
   el('seed').options[1].textContent='Trigo · '+config.seconds+' s';
-  el('box').disabled=busy || f.pizza<3;
+  el('box').disabled=busy || f.pizza<3 || pendingTicket();
   el('unlock').disabled=busy || f.plots.length>=12 || f.coins<(f.plots.length-5)*10 || playerLevel(f)<2;
   el('unlock').textContent=f.plots.length>=12?'12 parcelas abiertas':'Abrir parcela · '+((f.plots.length-5)*10)+' monedas';
   el('buy-mill').disabled=busy || f.mills.length>=3 || f.coins<f.mills.length*25 || playerLevel(f)<2;
@@ -61,23 +67,27 @@ function render(){
     upgrade.onclick=()=>send('upgrade_plot',{slot:i});
     card.append(plot,upgrade);el('plots').append(card);
   }
-  while(el('extra-mills').children.length<f.mills.length-1) {
-    const index=el('extra-mills').children.length+1,b=document.createElement('button');
-    b.onclick=()=>send(state.farm.mills[index]===null?'mill_start':'mill_collect',{building:index});
-    el('extra-mills').append(b);
+  for(const kind of ['mill','oven']) {
+    const list=kind==='mill'?f.mills:f.ovens,container=el(kind+'-buildings');
+    while(container.children.length<list.length) {
+      const index=container.children.length,card=document.createElement('article');
+      const art=document.createElement('div'),label=document.createElement('h3'),button=document.createElement('button');
+      art.className='building-art';label.textContent=(kind==='mill'?'Molino ':'Horno ')+(index+1);
+      button.onclick=()=>send(kind+( (kind==='mill'?state.farm.mills:state.farm.ovens)[index]===null?'_start':'_collect'),{building:index});
+      card.append(art,label,button);container.append(card);
+    }
+    [...container.children].forEach((card,index)=>{
+      const end=list[index],running=end!==null&&end>now;
+      const image=card.children[0];
+      if(image.dataset.running!==String(running)){image.innerHTML=buildingArt(kind,running);image.dataset.running=running}
+      const button=card.children[2];
+      button.textContent=end===null?(kind==='mill'?'Moler trigo':'Hornear pizza'):running?countdown(end-now):'Recoger '+(kind==='mill'?'harina':'pizza');
+      button.disabled=busy || (end===null?(kind==='mill'?!f.wheat:!f.tomato||!f.flour):end>now || (kind==='mill'&&f.flour>=50));
+    });
   }
-  [...el('extra-mills').children].forEach((b,i)=>{
-    const end=f.mills[i+1];
-    b.textContent='Molino '+(i+2)+' · '+(end===null?'Moler trigo':end<=now?'Recoger harina':countdown(end-now));
-    b.disabled=busy || (end===null?!f.wheat:end>now || f.flour>=50);
-  });
-  const result=f.lastBox;
-  if(result && el('machine').dataset.result!==result.id) {
-    el('machine').dataset.result=result.id;
-    el('machine').classList.remove('spinning');void el('machine').offsetWidth;
-    el('machine').classList.add('spinning');
-    el('box-result').textContent=result.won?'¡Premio! '+result.code:'Esta vez toca seguir cultivando.';
-  }
+  el('buy-oven').textContent=f.ovens.length>=3?'Tres hornos construidos':'Otro horno · '+(f.ovens.length*30)+' monedas';
+  el('buy-oven').disabled=busy || f.ovens.length>=3 || f.coins<f.ovens.length*30 || playerLevel(f)<2;
+  updateTicket(f.lastBox);
   el('prizes').textContent=f.prizes.map(p=>p.code+(p.demo?' · demostración':p.redeemed?' · canjeado':' · pendiente de canje')).join(' / ');
   el('game').hidden=false;
   el('mode').textContent=guest ? 'Partida de invitado · guardada en este navegador' : state.mode==='preview'?'Granja de prueba · guardada en este navegador':'Mi granja de cuenta';
@@ -88,22 +98,22 @@ function render(){
     const label=!p?'Plantar':ready?'Recoger '+names[p.crop]:names[p.crop]+' · '+countdown(p.ready-now);
     const html=art(p?.crop,ready)+label+' · N'+f.levels[i]+(p?.super?' · Súper ×2':'');
     card.classList.toggle('super-plant',Boolean(p?.super));
-    upgrade.textContent=f.levels[i]>=3?'Nivel máximo':'Mejorar · '+(f.levels[i]*10)+' monedas';
+    const level=f.levels[i];
+    upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('');
+    const upgradeLabel='Parcela '+(i+1)+' · nivel '+level+(level===3?' · nivel máximo':' · mejorar por '+(level*10)+' monedas');
+    upgrade.setAttribute('aria-label',upgradeLabel);upgrade.title=upgradeLabel;
+    card.classList.add('plot-card');b.className='plot-action';upgrade.className='plot-upgrade';
     upgrade.disabled=busy || Boolean(p) || f.levels[i]>=3 || f.coins<f.levels[i]*10;
     if(b.dataset.view!==html){b.innerHTML=html;b.dataset.view=html}
     b.setAttribute('aria-label','Parcela '+(i+1)+': '+label);
     b.disabled=busy || Boolean(p && (!ready || f[p.crop]>=50));
   });
-  for(const key of ['mill','oven']){
-    const b=el(key), end=f[key], active=end!==null;
-    b.textContent=active?(end>now?countdown(end-now):'Recoger '+(key==='mill'?'harina':'pizza')):(key==='mill'?'Moler trigo':'Hornear pizza');
-    b.disabled=busy || (active?(end>now || (key==='mill' && f.flour>=50)):(key==='mill'?!f.wheat:!f.tomato||!f.flour));
-    b.onclick=()=>send(key+(active?'_collect':'_start'));
-  }
+
 }
 el('box').onclick=()=>send('box');
 el('unlock').onclick=()=>send('unlock_plot');
 el('buy-mill').onclick=()=>send('buy_mill');
+el('buy-oven').onclick=()=>send('buy_oven');
 el('retry').onclick=()=>run();run();
 let clock;
 function syncClock() {
