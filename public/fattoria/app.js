@@ -2,10 +2,14 @@ import { buildingArt, star } from './buildings.js';
 import { updateTicket, pendingTicket } from './ticket.js';
 import { normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js';
 import { ECONOMY, duration } from './economy.js';
-import { legacyBackup, welcomeFlag } from './guest.js';
+import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 
-const guest = new URLSearchParams(location.search).get('modo') === 'juego';
-const auth = guest ? null : await window.ifjAuthReady;
+const guestRequested = new URLSearchParams(location.search).get('modo') === 'juego';
+const auth = guestRequested ? null : await window.ifjAuthReady;
+const session = auth ? await auth.auth.getSession().catch(() => null) : null;
+const guest = guestRequested || !session?.data.session;
+const isProduction = ['fornodijaume.com', 'www.fornodijaume.com'].includes(location.hostname);
+if (isProduction) clearLegacySave();
 const el = id => document.getElementById(id);
 let config = ECONOMY;
 let state;
@@ -77,7 +81,7 @@ async function request(command) {
 }
 
 async function sessionToken() {
-  return auth && (await auth.auth.getSession()).data.session?.access_token;
+  return !guest && auth && (await auth.auth.getSession()).data.session?.access_token;
 }
 
 async function run(command) {

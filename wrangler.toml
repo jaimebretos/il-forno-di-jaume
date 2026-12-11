@@ -17,6 +17,11 @@ binding = "DB"
 database_name = "il-forno-db"
 database_id = "b40cee49-9259-4189-9807-cf93985eac19"
 
+[[d1_databases]]
+binding = "FATTORIA_DB"
+database_name = "il-forno-fattoria-production"
+database_id = "ec3085c4-8890-4024-9985-bd496d5bf733"
+
 # SECRETOS (NO los pongas en este archivo; configúralos en Cloudflare Dashboard o .dev.vars):
 # - ADMIN_SECRET: Clave maestra para entrar a /patata
 # - SUPABASE_JWT_SECRET (opcional): Para verificar criptográficamente el JWT de Supabase
