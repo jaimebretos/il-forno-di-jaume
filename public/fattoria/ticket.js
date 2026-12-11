@@ -2,13 +2,17 @@ import {star} from './buildings.js';
 const ticket=document.getElementById('machine');
 const resultText=document.getElementById('box-result');
 const revealButton=document.getElementById('reveal-ticket');
-let current, canvas, ctx, dragging=false, last, filled=new Set(), scheduled;
+let current, canvas, ctx, dragging=false, last, filled=new Set(), pointerId;
 const COLS=24, ROWS=10;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function remember(id){try{sessionStorage.setItem('ifj_ticket_'+id,'revealed')}catch{}}
 function known(id){try{return sessionStorage.getItem('ifj_ticket_'+id)==='revealed'}catch{return false}}
 function reveal() {
   if(!current)return;
+  dragging=false;
+  last=null;
+  if (pointerId!==undefined && canvas?.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
+  pointerId=undefined;
   ticket.classList.add('revealed');
   ticket.querySelector('.ticket-symbols')?.removeAttribute('aria-hidden');
   ticket.classList.toggle('winner',current.won);
@@ -27,13 +31,18 @@ function cover() {
   ctx.font='20px Nunito, sans-serif';ctx.fillText('Desliza el dedo para descubrirla',360,163);
 }
 function point(event){
+  if (!canvas || canvas.hidden) return null;
   const r=canvas.getBoundingClientRect();
-  return {x:(event.clientX-r.left)/r.width*720,y:(event.clientY-r.top)/r.height*260};
+  if (r.width<=0 || r.height<=0) return null;
+  const x=(event.clientX-r.left)/r.width*720,y=(event.clientY-r.top)/r.height*260;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return {x:Math.max(0,Math.min(720,x)),y:Math.max(0,Math.min(260,y))};
 }
 function scratch(p) {
+  if (!p || !dragging || canvas.hidden || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
   ctx.globalCompositeOperation='destination-out';ctx.lineWidth=68;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(last?.x??p.x,last?.y??p.y);ctx.lineTo(p.x,p.y);ctx.stroke();
-  const start=last||p,steps=Math.max(1,Math.ceil(Math.hypot(p.x-start.x,p.y-start.y)/10));
+  const start=last||p,steps=Math.min(80,Math.max(1,Math.ceil(Math.hypot(p.x-start.x,p.y-start.y)/10)));
   for(let step=0;step<=steps;step++){
     const x=start.x+(p.x-start.x)*step/steps,y=start.y+(p.y-start.y)*step/steps;
     for(let cy=0;cy<ROWS;cy++)for(let cx=0;cx<COLS;cx++){
@@ -45,7 +54,7 @@ function scratch(p) {
 }
 export function updateTicket(result) {
   if(!result || current?.id===result.id)return;
-  current=result;filled.clear();last=null;dragging=false;cancelAnimationFrame(scheduled);
+  current=result;filled.clear();last=null;dragging=false;pointerId=undefined;
   ticket.replaceChildren();ticket.classList.remove('revealed','winner');resultText.textContent='';
   const symbols=document.createElement('div');symbols.className='ticket-symbols';symbols.setAttribute('aria-hidden','true');
   const ingredients=window.IFJ_MENU.INGREDIENTS.filter(i=>i.icon);
@@ -62,10 +71,10 @@ export function updateTicket(result) {
   }
   ticket.append(symbols);
   canvas=document.createElement('canvas');canvas.className='scratch-cover';canvas.setAttribute('aria-hidden','true');ticket.append(canvas);cover();
-  canvas.addEventListener('pointerdown',event=>{dragging=true;last=null;canvas.setPointerCapture(event.pointerId);scratch(point(event))});
+  canvas.addEventListener('pointerdown',event=>{if(canvas.hidden)return;dragging=true;last=null;pointerId=event.pointerId;canvas.setPointerCapture(event.pointerId);scratch(point(event))});
   canvas.addEventListener('pointermove',event=>{if(dragging)scratch(point(event))});
   const stop=()=>{dragging=false;last=null};
-  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
   revealButton.hidden=false;
   if(known(result.id))reveal();
   else if(!reduced.matches)ticket.classList.add('ticket-arrives');

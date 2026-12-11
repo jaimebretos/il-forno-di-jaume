@@ -2,11 +2,15 @@ export const DEFAULTS = {
   seconds: 5, prizeChance: 0.01, guaranteePizzas: 10,
   superChance: [0.02, 0.05, 0.10], realPrizes: false
 };
+export function times(config, kind) {
+  return config[kind+'Seconds'] || [config.seconds,config.seconds*0.85,config.seconds*0.7];
+}
 export const crops = {tomato: true, wheat: true};
 export function normalize(farm) {
   farm.xp ??= 0; farm.coins ??= 0; farm.sent ??= 0;
   farm.misses ??= 0; farm.levels ??= Array(12).fill(1);
   farm.mills ??= [farm.mill]; farm.ovens ??= [farm.oven]; farm.prizes ??= [];
+  farm.millLevels ??= [1,1,1]; farm.ovenLevels ??= [1,1,1];
   return farm;
 }
 export function newFarm() {
@@ -15,7 +19,7 @@ export function newFarm() {
 }
 export const playerLevel = farm => 1 + Math.floor(farm.xp / 20);
 export function random() {
-  // Rejection sampling for a uniform cryptographic draw.
+  // Uniform cryptographic draw in [0,1).
   const values = new Uint32Array(1);
   crypto.getRandomValues(values);
   return values[0] / 4294967296;
@@ -23,7 +27,14 @@ export function random() {
 export function act(farm, cmd, now, config=DEFAULTS, roll=random) {
   normalize(farm);
   const {kind,slot,crop} = cmd;
-  const duration = config.seconds * 1000;
+  if(kind==='upgrade_mill' || kind==='upgrade_oven') {
+    const mill=kind==='upgrade_mill', list=mill?farm.mills:farm.ovens;
+    const levels=mill?farm.millLevels:farm.ovenLevels,index=cmd.building;
+    if(!Number.isInteger(index) || index<0 || index>=list.length)return false;
+    const level=levels[index],cost=level*(mill?15:20);
+    if(list[index]!==null || level>=3 || farm.coins<cost)return false;
+    farm.coins-=cost;levels[index]++;return true;
+  }
   if (kind === 'plant' || kind === 'harvest' || kind === 'upgrade_plot') {
     if (!Number.isInteger(slot) || slot<0 || slot>=farm.plots.length) return false;
     const plot=farm.plots[slot], level=farm.levels[slot];
@@ -34,7 +45,7 @@ export function act(farm, cmd, now, config=DEFAULTS, roll=random) {
     }
     if (kind==='plant') {
       if (plot || !Object.hasOwn(crops,crop)) return false;
-      farm.plots[slot]={crop,ready:now+duration*(1-(level-1)*0.15),super:roll()<config.superChance[level-1]};
+      farm.plots[slot]={crop,ready:now+times(config,'plot')[level-1]*1000,super:roll()<config.superChance[level-1]};
     } else {
       const amount=plot?.super?2:1;
       if (!plot || plot.ready>now || farm[plot.crop]+amount>50) return false;
@@ -47,7 +58,7 @@ export function act(farm, cmd, now, config=DEFAULTS, roll=random) {
     if (!Number.isInteger(index) || index<0 || index>=farm.mills.length) return false;
     if (kind==='mill_start') {
       if (farm.mills[index]!==null || farm.wheat<1) return false;
-      farm.wheat--; farm.mills[index]=now+duration;
+      farm.wheat--; farm.mills[index]=now+times(config,'mill')[farm.millLevels[index]-1]*1000;
     } else if (kind==='mill_collect') {
       if (farm.mills[index]===null || farm.mills[index]>now || farm.flour>=50) return false;
       farm.mills[index]=null; farm.flour++; farm.xp++;
@@ -61,7 +72,7 @@ export function act(farm, cmd, now, config=DEFAULTS, roll=random) {
       if (!Number.isInteger(index) || index<0 || index>=farm.ovens.length) return false;
       if(kind==='oven_start') {
         if(farm.ovens[index]!==null || farm.flour<1 || farm.tomato<1)return false;
-        farm.flour--;farm.tomato--;farm.ovens[index]=now+duration;
+        farm.flour--;farm.tomato--;farm.ovens[index]=now+times(config,'oven')[farm.ovenLevels[index]-1]*1000;
       } else {
         if(farm.ovens[index]===null || farm.ovens[index]>now)return false;
         farm.ovens[index]=null;farm.pizza++;farm.xp+=3;farm.coins+=5;

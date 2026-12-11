@@ -1,6 +1,6 @@
 import { buildingArt, star } from './buildings.js';
 import { updateTicket, pendingTicket } from './ticket.js';
-import { DEFAULTS, normalize, playerLevel } from './game-rules.js';
+import { DEFAULTS, normalize, playerLevel, times } from './game-rules.js';
 import { guestTurn } from './guest.js';
 const guest = new URLSearchParams(location.search).get('modo') === 'juego';
 const el = id => document.getElementById(id);
@@ -53,8 +53,8 @@ function render(){
   el('xp-progress').value=f.xp%20;
   el('xp-progress').setAttribute('aria-label',(f.xp%20)+' de 20 XP para el próximo nivel');
   el('rules').textContent='Cada caja cuesta 3 pizzas virtuales. Probabilidad: '+(config.prizeChance*100)+' %. Tras '+config.guaranteePizzas+' pizzas entregadas sin premio, la siguiente caja que alcanza ese umbral da premio. Las partidas de invitado reciben códigos de demostración. Máximo un premio real por cuenta cada 7 días.';
-  el('seed').options[0].textContent='Tomate · '+config.seconds+' s';
-  el('seed').options[1].textContent='Trigo · '+config.seconds+' s';
+  el('seed').options[0].textContent='Tomate · '+times(config,'plot')[0]+' s';
+  el('seed').options[1].textContent='Trigo · '+times(config,'plot')[0]+' s';
   el('box').disabled=busy || f.pizza<3 || pendingTicket();
   el('unlock').disabled=busy || f.plots.length>=12 || f.coins<(f.plots.length-5)*10 || playerLevel(f)<2;
   el('unlock').textContent=f.plots.length>=12?'12 parcelas abiertas':'Abrir parcela · '+((f.plots.length-5)*10)+' monedas';
@@ -71,15 +71,28 @@ function render(){
     const list=kind==='mill'?f.mills:f.ovens,container=el(kind+'-buildings');
     while(container.children.length<list.length) {
       const index=container.children.length,card=document.createElement('article');
-      const art=document.createElement('div'),label=document.createElement('h3'),button=document.createElement('button');
+      const art=document.createElement('div'),label=document.createElement('h3'),button=document.createElement('button'),upgrade=document.createElement('button'),speed=document.createElement('small');
       art.className='building-art';label.textContent=(kind==='mill'?'Molino ':'Horno ')+(index+1);
       button.onclick=()=>send(kind+( (kind==='mill'?state.farm.mills:state.farm.ovens)[index]===null?'_start':'_collect'),{building:index});
-      card.append(art,label,button);container.append(card);
+      upgrade.className='building-upgrade';
+      upgrade.onclick=()=>send('upgrade_'+kind,{building:index});
+      speed.className='building-speed';
+      card.append(art,label,button,upgrade,speed);container.append(card);
     }
     [...container.children].forEach((card,index)=>{
+      const level=(kind==='mill'?f.millLevels:f.ovenLevels)[index];
       const end=list[index],running=end!==null&&end>now;
       const image=card.children[0];
       if(image.dataset.running!==String(running)){image.innerHTML=buildingArt(kind,running);image.dataset.running=running}
+      const upgrade=card.children[3], cost=level*(kind==='mill'?15:20);
+      if(upgrade.dataset.level!==String(level)) {
+        upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('')+(level<3?'<b aria-hidden="true">+</b>':'');
+        upgrade.dataset.level=level;
+      }
+      upgrade.disabled=busy || end!==null || level>=3 || f.coins<cost;
+      const upgradeLabel=(kind==='mill'?'Molino ':'Horno ')+(index+1)+' · '+level+' estrellas'+(level<3?' · mejorar por '+cost+' monedas':' · nivel máximo');
+      upgrade.setAttribute('aria-label',upgradeLabel);upgrade.title=upgradeLabel;
+      card.children[4].textContent=times(config,kind)[level-1]+' s'+(level<3?' · mejora '+cost+' monedas':' · máximo');
       const button=card.children[2];
       button.textContent=end===null?(kind==='mill'?'Moler trigo':'Hornear pizza'):running?countdown(end-now):'Recoger '+(kind==='mill'?'harina':'pizza');
       button.disabled=busy || (end===null?(kind==='mill'?!f.wheat:!f.tomato||!f.flour):end>now || (kind==='mill'&&f.flour>=50));
@@ -100,7 +113,7 @@ function render(){
     card.classList.toggle('super-plant',Boolean(p?.super));
     const level=f.levels[i];
     if(upgrade.dataset.level!==String(level)) {
-      upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('');
+      upgrade.innerHTML=Array.from({length:3},(_,n)=>'<span class="'+(n<level?'earned':'locked')+'">'+star+'</span>').join('')+(level<3?'<b aria-hidden="true">+</b>':'');
       upgrade.dataset.level=level;
     }
     const upgradeLabel='Parcela '+(i+1)+' · nivel '+level+(level===3?' · nivel máximo':' · mejorar por '+(level*10)+' monedas');
