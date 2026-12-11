@@ -868,8 +868,8 @@
         <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">Cerrar sesión</button>
       </div>
       <div id="auth-logged-out-view" class="space-y-3">
-        <button onclick="signInOAuth('google')" class="tap-btn w-full py-2.5 rounded-xl border border-black/10 bg-white text-sm font-semibold"><img width="20" height="20" alt="" src="https://developers.google.com/identity/images/g-logo.png" style="display:inline-block;margin-right:8px">Continuar con Google</button>
-        <button onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--carbon)] text-white text-sm font-semibold"><img width="240" height="44" alt="Continuar con Apple" style="margin:auto;max-width:100%" loading="lazy" src="https://appleid.cdn-apple.com/appleid/button?color=black&amp;border_radius=8&amp;height=44&amp;width=240&amp;type=continue&amp;locale=es_ES"></button>
+        <button id="auth-google" onclick="signInOAuth('google')" class="tap-btn w-full py-2.5 rounded-xl border border-black/10 bg-white text-sm font-semibold"><img width="20" height="20" alt="" src="https://developers.google.com/identity/images/g-logo.png" style="display:inline-block;margin-right:8px">Continuar con Google</button>
+        <button id="auth-apple" onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--carbon)] text-white text-sm font-semibold"><img width="240" height="44" alt="Continuar con Apple" style="margin:auto;max-width:100%" loading="lazy" src="https://appleid.cdn-apple.com/appleid/button?color=black&amp;border_radius=8&amp;height=44&amp;width=240&amp;type=continue&amp;locale=es_ES"></button>
         <form novalidate onsubmit="signInWithEmail(event)" class="space-y-2.5 pt-2 border-t border-black/10">
           <input id="auth-email-input" aria-label="Correo electrónico" autocomplete="email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none" />
           <button type="submit" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--tomate)] text-white text-sm font-bold">Entrar con Correo</button>
@@ -1551,6 +1551,15 @@
         authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
         return updateUserUI();
       }
+      const providers=window.IFJ_AUTH_PROVIDERS || {};
+      const unavailable=[];
+      for(const [provider,name] of [['google','Google'],['apple','Apple']]) {
+        const button=document.getElementById('auth-'+provider);
+        button.disabled=providers[provider]===false;
+        button.classList.toggle('opacity-50',button.disabled);
+        if(button.disabled)unavailable.push(name);
+      }
+      if(unavailable.length)authMessage('Accede con tu correo. '+unavailable.join(' y ')+' no están disponibles en este momento.');
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         const user = session?.user;
         state.user = user?.email ? {id:user.id, email:user.email, name:user.user_metadata?.full_name || user.email.split("@")[0]} : null;
