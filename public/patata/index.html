@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/config.js"></script>
-  <script src="/menu-config.js?v=20261210"></script>
+  <script src="/menu-config.js?v=20261211-precios"></script>
   <style>
     * { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
     body { background: #F5F5F7; color: #1D1D1F; }
@@ -121,7 +121,7 @@
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta</label>
               <input id="tk-label" type="text" placeholder="Ej: Cena viernes" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
-            <div class="flex items-end">
+            <div><label for="tk-discount" class="block text-[11px] font-semibold mb-1">Ventaja de la invitación</label><select id="tk-discount" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]"><option value="0">Precio de carta</option><option value="50">50 % de descuento</option><option value="100">Pedido gratis</option></select><p class="text-[11px] mt-1">Se aplica al pedido completo. La imagen compartida muestra solo la invitación.</p></div><div class="flex items-end">
               <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">+ Generar QR</button>
             </div>
           </form>
@@ -220,7 +220,7 @@
               <option value="Fruta">Fruta</option>
               <option value="Otros">Otros</option>
             </select>
-            <input id="new-ing-price" type="number" step="0.10" min="0" value="1.20" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
+            <input id="new-ing-price" type="number" step="0.10" min="0" value="0.96" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
             <button type="submit" class="py-2 px-3 rounded-xl bg-[#1D1D1F] text-white font-bold">+ Añadir</button>
           </form>
 
@@ -460,6 +460,7 @@
         body: JSON.stringify({
           count: parseInt(document.getElementById("tk-count").value, 10) || 1,
           max_pizzas_allowed: parseInt(document.getElementById("tk-max").value, 10) || 4,
+          discount_percent: Number(document.getElementById("tk-discount").value),
           label: document.getElementById("tk-label").value.trim()
         })
       });
@@ -470,21 +471,26 @@
 
     function renderQRCards(tokens) {
       document.getElementById("qr-preview-box").classList.remove("hidden");
-      const grid = document.getElementById("qr-grid");
-      grid.innerHTML = "";
-      tokens.forEach((t, idx) => {
-        const inviteUrl = `${PUBLIC_SITE_URL.replace(/\/$/, "")}/?code=${encodeURIComponent(t.code)}`;
-        const card = document.createElement("div");
-        card.className = "p-4 rounded-2xl border border-black/10 bg-[#FAFAFC] flex flex-col items-center text-center";
-        card.innerHTML = `
-          <div class="text-[11px] font-bold uppercase text-[#FF453A]">Il Forno di Jaume</div>
-          <div class="text-xs font-semibold mb-2">${t.label || "Invitación Privada"}</div>
-          <div id="qr-canvas-${idx}" class="bg-white p-2 rounded-xl mb-2"></div>
-          <div class="font-mono text-xs font-bold">${t.code}</div>
-          <button onclick="copyText('${inviteUrl}')" class="no-print mt-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-black/10">Copiar enlace</button>
-        `;
-        grid.appendChild(card);
-        new QRCode(document.getElementById(`qr-canvas-${idx}`), { text: inviteUrl, width: 140, height: 140 });
+      const grid=document.getElementById("qr-grid");grid.replaceChildren();
+      tokens.forEach(t=>{
+        const url=PUBLIC_SITE_URL.replace(/\/$/,"")+"/?codigo="+encodeURIComponent(t.code);
+        const card=document.createElement("article");
+        card.className="p-3 rounded-2xl border border-black/10 flex flex-col gap-2";
+        const preview=document.createElement("canvas");preview.style.width="100%";preview.style.height="auto";
+        preview.setAttribute("aria-label","Invitación QR "+t.code);
+        const note=document.createElement("p");note.className="no-print text-xs";
+        note.textContent="Solo administración · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
+        card.append(preview,note);grid.append(card);
+        const task=window.paintInvite(preview,url,t.code);
+        for(const [text,handler] of [
+          ["Copiar enlace",()=>copyText(url)],
+          ["Descargar imagen",async()=>{await task;await window.saveInvite(preview,t.code,false)}],
+          ["Compartir imagen",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
+        ]) {
+          const button=document.createElement("button");button.textContent=text;button.className="no-print min-h-[44px] rounded-full border border-black/20 text-xs";
+          button.onclick=async()=>{button.disabled=true;try{await handler()}catch(e){alert(e.message||"No se pudo preparar la imagen.")}finally{button.disabled=false}};
+          card.append(button);
+        }
       });
     }
 
@@ -500,10 +506,10 @@
         return `<tr>
           <td class="py-2 font-mono font-bold">${t.code}</td>
           <td class="py-2">${badge}</td>
-          <td class="py-2">${t.max_pizzas_allowed}</td>
+          <td class="py-2">${t.max_pizzas_allowed}<br><small>${t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Carta"}</small></td>
           <td class="py-2 text-[#6E6E73]">${t.label || ""} ${t.used_by_email ? `(${t.used_by_email})` : ""}</td>
           <td class="py-2 text-right space-x-1 whitespace-nowrap">
-            <button onclick="renderQRCards([{code:'${t.code}',max_pizzas_allowed:${t.max_pizzas_allowed},label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">QR</button>
+            <button onclick="renderQRCards([{code:'${t.code}',max_pizzas_allowed:${t.max_pizzas_allowed},discount_percent:${t.discount_percent||0},label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">QR</button>
             <button onclick="copyText('${url}')" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Link</button>
             ${t.status === "active"
               ? `<button onclick="setTokenStatus('${t.code}','revoked')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600">Revocar</button>`
@@ -649,7 +655,7 @@
       e.preventDefault();
       const name = document.getElementById("new-ing-name").value.trim();
       const category = document.getElementById("new-ing-cat").value;
-      const price = parseFloat(document.getElementById("new-ing-price").value) || 1.00;
+      const price = parseFloat(document.getElementById("new-ing-price").value) || 0.80;
       if (!name) return;
       const slug = "custom_" + name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_");
       ADMIN_CUSTOM_INGS.push({
@@ -712,7 +718,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" onchange="updateFeaturedField(${idx}, 'name', this.value)" placeholder="Nombre pizza" class="px-3 py-2 rounded-xl bg-white font-semibold" />
-              <input type="number" step="0.10" value="${Number(p.price || 12.5).toFixed(2)}" onchange="updateFeaturedField(${idx}, 'price', parseFloat(this.value))" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
+              <input type="number" step="0.10" value="${Number(p.price || 10.00).toFixed(2)}" onchange="updateFeaturedField(${idx}, 'price', parseFloat(this.value))" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
               <select onchange="updateFeaturedField(${idx}, 'base', this.value)" class="px-3 py-2 rounded-xl bg-white">
                 ${MENU.BASES.map(b => `<option value="${b.id}" ${p.base === b.id ? 'selected' : ''}>${b.name}</option>`).join("")}
               </select>
@@ -751,7 +757,7 @@
         name: "Nueva Pizza Destacada",
         desc: "Describe los ingredientes principales.",
         img: "/assets/cartoon/pizza-margherita.svg",
-        price: 14.50,
+        price: 11.60,
         base: "tomato",
         cheese: 1,
         toppings: { basil: 1 },
@@ -782,7 +788,8 @@
       alert("✅ Carta y pizzas destacadas guardadas. Ya están activas en la web.");
     }
   </script>
-<script type="module" src="/patata/fattoria-admin.js"></script></body>
+<script type="module" src="/patata/fattoria-admin.js"></script><script src="/patata/qr-share.js"></script></body>
 </html>
+
 
 

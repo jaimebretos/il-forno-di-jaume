@@ -39,12 +39,12 @@
           "@type": "MenuSection",
           "name": "5 Clásicas y Pizza Dulce",
           "hasMenuItem": [
-            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.", "offers": { "@type": "Offer", "price": "12.50", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja.", "offers": { "@type": "Offer", "price": "14.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.", "offers": { "@type": "Offer", "price": "16.50", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.", "offers": { "@type": "Offer", "price": "15.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.", "offers": { "@type": "Offer", "price": "16.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado.", "offers": { "@type": "Offer", "price": "13.50", "priceCurrency": "EUR" } }
+            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.", "offers": { "@type": "Offer", "price": "10.00", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja.", "offers": { "@type": "Offer", "price": "11.92", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.", "offers": { "@type": "Offer", "price": "13.20", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.", "offers": { "@type": "Offer", "price": "12.72", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.", "offers": { "@type": "Offer", "price": "13.52", "priceCurrency": "EUR" } },
+            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado.", "offers": { "@type": "Offer", "price": "10.80", "priceCurrency": "EUR" } }
           ]
         }
       ]
@@ -60,7 +60,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
   <script src="/auth-client.js"></script>
-  <script src="/menu-config.js?v=20261210"></script>
+  <script src="/menu-config.js?v=20261211-precios"></script>
   <style>
     :root {
       --crema: #FFF4E0;
@@ -407,7 +407,7 @@
           <div class="mt-3 pt-2.5 border-t border-black/[0.06]">
             <button onclick="addCurrentPizzaToCart()" class="btn-secondary-forno w-full text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-1.5">
               <span id="pizza-action-label">+ Añadir a tu pedido</span>
-              <span class="price-ui">· <strong id="stage-pizza-price">12,50 €</strong></span>
+              <span class="price-ui">· <strong id="stage-pizza-price">10,00 €</strong></span>
             </button>
             <button type="button" id="cancel-edit" hidden onclick="cancelCartEdit();openCart()">Cancelar edición</button>
           </div>
@@ -716,7 +716,7 @@
         <button aria-label="Cerrar" onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
       </div>
 
-      <div id="cart-items" class="space-y-2"></div>
+      <p id="invitation-saving" hidden class="rounded-xl bg-green-100 p-3 text-sm font-bold text-green-900"></p><div id="cart-items" class="space-y-2"></div>
 
       <!-- Status Pills -->
       <div class="grid grid-cols-2 gap-2 text-xs">
@@ -904,6 +904,7 @@
 
     const getActiveFeatured = () => state.featuredPizzas.filter(p => p.active !== false);
 
+    const invitationTotal = sum => Math.round(Math.round(sum*100)*(100-(state.invite.discountPercent||0))/100)/100;
     const formatEuro = v => Number(v).toFixed(2).replace('.', ',') + ' €';
     const getTotalExtraDoses = () => Object.values(state.customToppings).reduce((s, v) => s + v, 0);
     const getBaseObj = id => MENU.BASES.find(b => b.id === id) || MENU.BASES[0];
@@ -1431,7 +1432,7 @@
         const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
         const data = await res.json();
         if (res.ok && data.valid) {
-          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed };
+          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed, discountPercent: data.discount_percent || 0 };
           sessionStorage.setItem("ifj_invite_code", data.code);
           updateInviteUI(); showToast(`🎟️ Invitación ${data.code} activa`);
           return true;
@@ -1444,6 +1445,7 @@
     function updateInviteUI() {
       const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
       chk.closest("button").disabled = state.invite.valid;
+      updateCartUI();
       if (state.invite.valid) {
         pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
         chk.textContent = "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
@@ -1476,7 +1478,7 @@
         const raw = localStorage.getItem(`ifj_last_order_${email}`);
         if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return { items: p, isExample: false }; }
       } catch {}
-      return { isExample: true, items: [{ id: Date.now(), name: 'Margherita Verace', details: 'Masa Con Gluten', price: 12.50, meta: { dough: 'gluten', base: 'tomato', cheese: 1, toppings: { basil: 1 } } }] };
+      return { isExample: true, items: [{ id: Date.now(), name: 'Margherita Verace', details: 'Masa Con Gluten', price: 10.00, meta: { dough: 'gluten', base: 'tomato', cheese: 1, toppings: { basil: 1 } } }] };
     }
 
     function updateUserUI() {
@@ -1501,7 +1503,13 @@
       if (!state.user) return openAuthModal();
       const saved = getSavedLastOrder(state.user.email);
       if (saved.isExample) return;
-      state.cart = saved.items.map((it, idx) => ({ ...it, id: Date.now() + idx }));
+      state.cart = saved.items.map((it, idx) => {
+        const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || c.name===it.name);
+        const m=it.meta;
+        if(!m)return null;
+        const price=(c?c.price:MENU.PRICES.customBasePizza+(getBaseObj(m.base).price||0)+(m.cheese===2?MENU.PRICES.extraCheeseDose:0)+Object.entries(m.toppings||{}).reduce((sum,[id,doses])=>sum+(getIngObj(id)?.price||0)*doses,0))+(m.dough==='nogluten'?MENU.PRICES.glutenFreeExtra:0);
+        return {...it,price,id:Date.now()+idx};
+      }).filter(Boolean);
       updateCartUI(); openCart(); showToast('Último pedido cargado');
     }
 
@@ -1612,7 +1620,10 @@
           </div>`;
         }).join('');
       }
-      const fSum = formatEuro(sum);
+      const fSum = formatEuro(invitationTotal(sum));
+      const discount=document.getElementById('invitation-saving');
+      discount.hidden=!state.invite.valid || !state.invite.discountPercent;
+      discount.textContent=state.invite.discountPercent===100?'Tu invitación cubre este pedido. Total: 0,00 €':('Tu invitación aplica un 50 % · Ahorras '+formatEuro(sum-invitationTotal(sum)));
       document.getElementById('cart-total').textContent = fSum;
       document.getElementById('bottom-bar-count').textContent = count === 1 ? '1 pizza en tu pedido' : `${count} pizzas en tu pedido`;
       document.getElementById('bottom-bar-total').textContent = fSum;
@@ -1953,7 +1964,7 @@
       if (!labelEl) return;
       if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
         const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
-        labelEl.textContent = `Tu pedido · ${formatEuro(sum)}`;
+        labelEl.textContent = `Tu pedido · ${formatEuro(invitationTotal(sum))}`;
       } else {
         labelEl.textContent = 'Haz tu pedido';
       }
@@ -2000,6 +2011,11 @@
         if (activeList.length > 0 && !activeList.some(p => p.id === state.selectedClassicId)) {
           state.selectedClassicId = activeList[0].id;
         }
+        state.cart.forEach(item => {
+          const c=getActiveFeatured().find(c=>c.id===item.meta?.classicId || c.name===item.name), m=item.meta;
+          if(m)item.price=(c?c.price:MENU.PRICES.customBasePizza+(getBaseObj(m.base).price||0)+(m.cheese===2?MENU.PRICES.extraCheeseDose:0)+Object.entries(m.toppings||{}).reduce((sum,[id,n])=>sum+(getIngObj(id)?.price||0)*n,0))+(m.dough==='nogluten'?MENU.PRICES.glutenFreeExtra:0);
+        });
+        updateCartUI();
         renderClassicsList();
         renderIngredientsByCategory();
         if (state.mode === 'classics' && activeList.length > 0) {
@@ -2031,4 +2047,5 @@
   <script src="/dialogos.js"></script>
 </body>
 </html>
+
 

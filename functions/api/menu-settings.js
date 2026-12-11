@@ -1,3 +1,4 @@
+import { ensurePriceRevision } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized } from "./_utils.js";
 
 async function ensureTable(env) {
@@ -8,6 +9,7 @@ async function ensureTable(env) {
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     )`
   ).run();
+  await ensurePriceRevision(env.DB);
 }
 
 // GET /api/menu-settings -> Público: ingredientes desactivados, ingredientes personalizados y pizzas destacadas (hasta 10)
@@ -65,7 +67,7 @@ export async function onRequestPut({ request, env }) {
       name: String(ing.name || "Ingrediente").trim().slice(0, 50),
       category: ["Proteínas", "Fruta", "Otros"].includes(ing.category) ? ing.category : "Otros",
       tier: Number(ing.price) >= 1.5 ? "premium" : "basico",
-      price: Math.max(0, Number(ing.price) || 1.00),
+      price: Math.max(0, Number(ing.price) || 0.80),
       piecesPerDose: [1, 7, 11].includes(Number(ing.piecesPerDose)) ? Number(ing.piecesPerDose) : 7,
       momento: ing.momento === "post-horno" ? "post-horno" : "pre-horno",
       tags: Array.isArray(ing.tags) ? ing.tags : [],
@@ -90,7 +92,7 @@ export async function onRequestPut({ request, env }) {
       desc: String(p.desc || "").trim().slice(0, 180),
       badge: p.badge ? String(p.badge).trim().slice(0, 24) : "",
       img: String(p.img || "/assets/cartoon/pizza-margherita.svg").trim(),
-      price: Math.max(0, Number(p.price) || 12.50),
+      price: Math.max(0, Number(p.price) || 10.00),
       base: String(p.base || "tomato").trim(),
       cheese: Math.max(0, Math.min(2, parseInt(p.cheese ?? 1, 10))),
       toppings: p.toppings && typeof p.toppings === "object" ? p.toppings : {},
@@ -107,3 +109,4 @@ export async function onRequestPut({ request, env }) {
 
   return json({ ok: true });
 }
+
