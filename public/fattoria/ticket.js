@@ -2,6 +2,7 @@ import {star} from './buildings.js';
 const ticket=document.getElementById('machine');
 const resultText=document.getElementById('box-result');
 const revealButton=document.getElementById('reveal-ticket');
+const continueButton=document.getElementById('continue-farm');
 let current, canvas, ctx, dragging=false, last, filled=new Set(), pointerId;
 const COLS=24, ROWS=10;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,6 +21,8 @@ function reveal() {
   if(canvas)canvas.hidden=true;
   resultText.textContent=current.won?'¡Tres estrellas! '+(current.code?.startsWith('DEMO-')?'Premio de demostración · ':'Tu código · ')+(current.code||''):'Esta cosecha trae ingredientes. ¡Sigue cultivando!';
   remember(current.id);
+  continueButton.hidden=false;
+  ticket.dispatchEvent(new Event('ticket-revealed'));
 
 }
 function cover() {
@@ -55,15 +58,16 @@ function scratch(p) {
 export function updateTicket(result) {
   if(!result || current?.id===result.id)return;
   current=result;filled.clear();last=null;dragging=false;pointerId=undefined;
-  ticket.replaceChildren();ticket.classList.remove('revealed','winner');resultText.textContent='';
+  ticket.replaceChildren();ticket.classList.remove('revealed','winner');resultText.textContent='';continueButton.hidden=true;
   const symbols=document.createElement('div');symbols.className='ticket-symbols';symbols.setAttribute('aria-hidden','true');
   const ingredients=window.IFJ_MENU.INGREDIENTS.filter(i=>i.icon);
+  const offset=[...result.id].reduce((n,c)=>n+c.charCodeAt(0),0);
+  const starCount=result.won?3:offset%3;
   for(let i=0;i<3;i++){
     const cell=document.createElement('div');cell.className='ticket-symbol';
-    if(result.won){cell.innerHTML=star;cell.setAttribute('aria-label','Estrella')}
+    if((i+offset)%3<starCount){cell.innerHTML=star;cell.setAttribute('aria-label','Estrella')}
     else {
-      // All of the menu ingredients can appear. A losing result never displays three stars.
-      const offset=[...result.id].reduce((n,c)=>n+c.charCodeAt(0),0);
+      // A losing ticket combines zero, one or two stars with menu ingredients.
       const ing=ingredients[(offset+i*7)%ingredients.length];
       const img=document.createElement('img');img.src=ing.icon;img.alt=ing.name;cell.append(img);
     }
@@ -81,3 +85,7 @@ export function updateTicket(result) {
 }
 export const pendingTicket=()=>Boolean(current && !ticket.classList.contains('revealed'));
 revealButton.onclick=reveal;
+continueButton.onclick=()=>{
+  const plot=document.querySelector('#plots .plot-action:not(:disabled)');
+  if(plot) { plot.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});plot.focus({preventScroll:true}); }
+};

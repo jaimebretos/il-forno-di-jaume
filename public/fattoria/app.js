@@ -50,6 +50,7 @@ function render(){
   el('player-level').textContent=playerLevel(f);
   el('player-xp').textContent=f.xp+' XP';
   el('player-coins').textContent=f.coins;
+  for(const key of ['tomato','wheat','flour','pizza'])el('resource-'+key).textContent=f[key];
   el('xp-progress').value=f.xp%20;
   el('xp-progress').setAttribute('aria-label',(f.xp%20)+' de 20 XP para el próximo nivel');
   el('rules').textContent='Cada caja cuesta 3 pizzas virtuales. Probabilidad: '+(config.prizeChance*100)+' %. Tras '+config.guaranteePizzas+' pizzas entregadas sin premio, la siguiente caja que alcanza ese umbral da premio. Las partidas de invitado reciben códigos de demostración. Máximo un premio real por cuenta cada 7 días.';
@@ -104,7 +105,7 @@ function render(){
   el('prizes').textContent=f.prizes.filter(p=>!pendingTicket() || p.code!==f.lastBox?.code).map(p=>p.code+(p.demo?' · demostración':p.redeemed?' · canjeado':' · pendiente de canje')).join(' / ');
   el('game').hidden=false;
   el('mode').textContent=guest ? 'Partida de invitado · guardada en este navegador' : state.mode==='preview'?'Granja de prueba · guardada en este navegador':'Mi granja de cuenta';
-  el('stock').textContent='Tomates '+f.tomato+'/50 · Trigo '+f.wheat+'/50 · Harina '+f.flour+'/50 · Pizzas de la granja '+f.pizza;
+
   el('tip').textContent=f.plots.every(p=>!p) && !f.pizza && !f.mill && !f.oven && !f.wheat && !f.flour ? 'Elige una semilla y toca una parcela vacía para plantar.' : f.pizza?'Pizzas horneadas: '+f.pizza+'. Planta para la próxima tanda.':f.oven!==null?'Tu primera pizza está en el horno. Recógela cuando esté lista.':f.flour&&f.tomato?'Ya tienes los ingredientes. Enciende el horno.':f.mill!==null?'Recoge la harina cuando termine el molino.':f.wheat?'Lleva el trigo al molino para hacer harina.':'Para tu primera pizza, toca el trigo y el tomate maduros.';
   f.plots.forEach((p,i)=>{
     const card=el('plots').children[i],b=card.children[0],upgrade=card.children[1],ready=p && p.ready<=now;
@@ -126,6 +127,7 @@ function render(){
   });
 
 }
+el('machine').addEventListener('ticket-revealed',()=>render());
 el('box').onclick=()=>send('box');
 el('unlock').onclick=()=>send('unlock_plot');
 el('buy-mill').onclick=()=>send('buy_mill');
