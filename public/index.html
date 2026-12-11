@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
   <title>Il Forno di Jaume — Pizza Artesanal por Encargo | Masa Madre 48h</title>
   <meta name="description" content="Reserva pizzas artesanales de masa madre 48h horneadas a 450 °C en Il Forno di Jaume. Elige entre nuestras 5 clásicas, pizza dulce o crea la tuya por encargo." />
   <link rel="canonical" href="https://fornodijaume.com/" />
@@ -30,14 +31,6 @@
     "image": "https://fornodijaume.com/assets/cartoon/og-forno.png",
     "servesCuisine": ["Italiana", "Pizza artesanal"],
     "priceRange": "€€",
-    "telephone": "+34600000000",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "[COMPLETAR: Calle y número]",
-      "addressLocality": "[COMPLETAR: Ciudad]",
-      "postalCode": "[COMPLETAR: CP]",
-      "addressCountry": "ES"
-    },
     "hasMenu": {
       "@type": "Menu",
       "name": "Carta de Pizzas Artesanales",
@@ -288,6 +281,13 @@
       100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
     }
     .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .invite-notice {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.85rem;font-weight:700}
+    .invite-notice a,.underlined-order {text-decoration:underline;text-underline-offset:.2em}
+    .invite-notice a:not([hidden]),.underlined-order {display:inline-flex;align-items:center;min-height:44px}
+    .historia:not([data-act="0"]) .intro-actions {display:none}
+    .historia .invite-notice {justify-content:center}
+    @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
+    #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
 <link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js"></script></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
@@ -296,15 +296,15 @@
   <header class="forno-header">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 min-h-[60px] py-2 flex items-center justify-between gap-2">
       <!-- Izquierda: Logo circular IF + Nombre -->
-      <a href="#portada" class="flex items-center gap-2 min-w-0">
-        <span class="w-10 h-10 rounded-full bg-[var(--carbon)] text-[var(--crema)] border-2 border-[var(--carbon)] flex items-center justify-center font-display font-bold text-sm shrink-0">IF</span>
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#portada" aria-label="Volver a la portada" class="w-10 h-10 rounded-full bg-[var(--carbon)] text-[var(--crema)] border-2 border-[var(--carbon)] flex items-center justify-center font-display font-bold text-sm shrink-0">IF</a>
         <div class="min-w-0">
           <div class="font-display font-bold text-sm sm:text-base leading-tight text-[var(--carbon)] truncate">Il Forno di Jaume</div>
           <button type="button" id="invite-pill-header" onclick="event.preventDefault(); openInviteModal();" class="text-[11px] font-bold text-[var(--corteza)] leading-none text-left">
-            Activar código QR
+            Tengo invitación
           </button>
         </div>
-      </a>
+      </div>
 
       <!-- Derecha: Entrar, Tu pedido (N) y botón "Haz tu pedido" -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -332,27 +332,28 @@
     </div>
   </header>
 
-  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
+  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong><div class="intro-actions"><a href="#pedido" class="underlined-order">Haz tu pedido</a><div class="invite-notice"><span>Reservas solo con invitación</span> <a data-invite-whatsapp hidden>Pedir invitación por WhatsApp</a></div></div></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
 <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Arma tu pizza</h2>
-          <span id="daily-quota-pill" class="text-xs font-bold text-[var(--carbon)] bg-[var(--crema-horneada)] border border-[var(--corteza)]/30 px-3 py-1 rounded-full">
-            Masas disponibles hoy: cargando...
+          <span id="daily-quota-pill" role="status" class="text-xs font-bold text-[var(--carbon)] bg-[var(--crema-horneada)] border border-[var(--corteza)]/30 px-3 py-1 rounded-full">
+            Consultando disponibilidad…
           </span>
         </div>
 
       </div>
 
+<div class="invite-notice"><span>Reservas solo con invitación</span> <a data-invite-whatsapp hidden>Pedir invitación por WhatsApp</a></div>
       <!-- Tutorial breve cerrable -->
       <div id="quick-tutorial" class="apple-card px-4 py-3 flex items-center justify-between gap-3 bg-[var(--crema-horneada)]/60">
         <div class="flex items-center gap-2.5 text-xs text-[var(--carbon)] leading-snug">
           <span class="w-6 h-6 rounded-full bg-[var(--brasa)] text-[var(--carbon)] font-bold flex items-center justify-center shrink-0">i</span>
           <div>
             <strong class="font-bold">Cómo pedir:</strong>
-            Elige masa → añade ingredientes (máx. 2 dosis por ingrediente, 5 en total) → reserva tu franja.
+            Masa → Base → Ingredientes → Reserva
           </div>
         </div>
         <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-8 h-8 rounded-full bg-[var(--crema)] border border-[var(--carbon)]/20 text-xs font-bold text-[var(--carbon)] shrink-0">✕</button>
@@ -397,7 +398,7 @@
 
           <!-- Polémica Imperial -->
           <div id="polemic-badge" class="hidden mt-2.5 p-2.5 rounded-2xl bg-amber-50 border border-amber-300/70 text-center space-y-1.5">
-            <div class="text-xs font-extrabold text-amber-900">👑 Polémica Imperial 100%</div>
+            <div class="text-xs font-extrabold text-amber-900"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" style="display:inline"><path fill="var(--mantequilla)" stroke="var(--carbon)" stroke-width="2" stroke-linejoin="round" d="M2 5l5 4 5-6 5 6 5-4-3 14H5Z"/></svg> Polémica Imperial 100%</div>
             <p class="text-[11px] text-amber-800 leading-snug">¿Piña Oro en la pizza? ¡Has activado el aura dorada!</p>
             <button onclick="shareMyPizza()" class="tap-btn inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--carbon)] text-white text-xs font-bold">Compartir mi pizza</button>
           </div>
@@ -405,9 +406,10 @@
           <!-- Botón de pedido con precio integrado -->
           <div class="mt-3 pt-2.5 border-t border-black/[0.06]">
             <button onclick="addCurrentPizzaToCart()" class="btn-secondary-forno w-full text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-1.5">
-              <span>+ Añadir a tu pedido</span>
+              <span id="pizza-action-label">+ Añadir a tu pedido</span>
               <span class="price-ui">· <strong id="stage-pizza-price">12,50 €</strong></span>
             </button>
+            <button type="button" id="cancel-edit" hidden onclick="cancelCartEdit();openCart()">Cancelar edición</button>
           </div>
         </div>
       </div>
@@ -426,7 +428,7 @@
 
         <!-- 1. DOUGH + Aviso legal trazas Sin Gluten -->
         <div class="apple-card p-4 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">1. Tipo de Masa</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">Tipo de masa</div>
           <div class="grid grid-cols-2 gap-2.5">
             <button id="dough-gluten" onclick="setDough('gluten')" class="tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5">
               <img src="/assets/cartoon/masa-madre.svg" alt="Icono cartoon de masa madre con gluten" width="38" height="38" loading="lazy" class="w-9 h-9 shrink-0" />
@@ -453,7 +455,7 @@
 
         <!-- PANEL A: 5 CLÁSICAS + PIZZA DULCE -->
         <div id="panel-classics" class="space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">2. Elige una Clásica o la Dulce</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">Elige una clásica o la dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
           <button type="button" id="seg-custom" class="tap-btn min-h-[44px] w-full rounded-2xl bg-[var(--carbon)] text-[var(--crema)] font-bold" onclick="openPizzaPanel('custom')">Crea la tuya</button>
         </div>
@@ -469,7 +471,7 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <span id="base-selected-dot" class="w-5 h-5 rounded-full border-2 border-[var(--carbon)] shrink-0" style="background:#C8321E;"></span>
                 <div class="min-w-0">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--corteza)]">Paso 1 · Base de la pizza</div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--corteza)]">Base de la pizza</div>
                   <div id="base-selected-label" class="text-sm font-extrabold text-[var(--carbon)] truncate">Tomate San Marzano</div>
                 </div>
               </div>
@@ -487,7 +489,7 @@
               <img src="/assets/cartoon/ing-mozzarella.svg" alt="Icono cartoon de mozzarella fior di latte" width="34" height="34" loading="lazy" class="w-8 h-8 shrink-0" />
               <div class="min-w-0">
                 <div class="text-sm font-bold leading-tight">Mozzarella Fior di Latte</div>
-                <div class="text-[11px] text-[var(--corteza)]">0 a 2 dosis · No consume cupo</div>
+                <div class="text-[11px] text-[var(--corteza)]">Incluida · puedes pedir doble</div>
               </div>
             </div>
             <div class="flex items-center gap-2 bg-[var(--crema-horneada)] p-1 rounded-full shrink-0">
@@ -500,7 +502,7 @@
           <!-- 3. TOPPINGS SEPARADOS EN PROTEÍNAS Y OTROS -->
           <div class="apple-card p-3.5 sm:p-4">
             <div class="flex items-center justify-between mb-1.5">
-              <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">Paso 2 · Elige tus Toppings</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)]">Ingredientes</div>
               <div class="flex items-center gap-2">
                 <span id="dose-counter-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--carbon)] text-white">0/5 dosis</span>
                 <button onclick="resetCustomPizza()" class="text-xs font-semibold text-[var(--tomate)]">Limpiar</button>
@@ -567,8 +569,8 @@
             <span class="text-[var(--corteza)]">Introduce tu código QR de invitación, elige día disponible y franja horaria.</span>
           </li>
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
-            <strong class="block text-[var(--carbon)] mb-0.5">3. Confirmación por WhatsApp</strong>
-            <span class="text-[var(--corteza)]">Jaume valida tu encargo y te llega la confirmación automática a tu WhatsApp.</span>
+            <strong class="block text-[var(--carbon)] mb-0.5">3. Confirmación de la reserva</strong>
+            <span class="text-[var(--corteza)]"><span data-confirmacion></span></span>
           </li>
         </ol>
       </div>
@@ -580,8 +582,7 @@
       <div class="space-y-1.5 text-center sm:text-left flex-1">
         <h2 class="text-lg font-extrabold text-[var(--carbon)]">Dónde recoger tu pedido</h2>
         <p class="text-xs sm:text-sm text-[var(--corteza)]">
-          <strong>Dirección:</strong> [COMPLETAR: Calle, número y ciudad]<br/>
-          <strong>Horarios de horneado:</strong> [COMPLETAR: Ej. Viernes y sábados de 20:00 a 22:00, según fechas habilitadas]
+          <span data-field="direccion"></span> <span data-field="horarios"></span>
         </p>
         <p class="text-[11px] text-[var(--corteza)]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
       </div>
@@ -603,14 +604,14 @@
             <span>¿Cómo consigo un código QR de invitación?</span>
             <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. Si necesitas uno, escríbenos por WhatsApp desde el botón inferior.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Cada código es de un solo uso y lo entrega Jaume directamente a amigos e invitados. </p>
         </details>
-        <details class="py-3 group">
+        <details class="py-3 group" id="faq-celiacos" hidden>
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
             <span>¿La masa sin gluten es apta para celíacos?</span>
             <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
-          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.</p>
+          <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed"><span data-field="respuestaCeliacos"></span></p>
         </details>
         <details class="py-3 group">
           <summary class="font-bold cursor-pointer list-none flex items-center justify-between min-h-[44px]">
@@ -618,17 +619,12 @@
             <span class="text-[var(--corteza)] group-open:rotate-45 transition-transform">+</span>
           </summary>
           <p class="text-[var(--corteza)] pt-1 pb-2 leading-relaxed">Sí, tras confirmar tu pedido recibirás un enlace directo para cambiar de franja horaria o cancelar (y recuperar tu código QR) siempre que estés dentro del plazo de cierre.</p>
-        </details>
+        </details><details data-available="formaPago" hidden class="py-3"><summary class="font-bold cursor-pointer">¿Cómo puedo pagar?</summary><p data-field="formaPago"></p></details><details  class="py-3"><summary class="font-bold cursor-pointer">¿Cómo recibo mi pizza?</summary><p >Recógela en tu franja reservada.</p></details><details data-available="plazoConfirmacion" hidden class="py-3"><summary class="font-bold cursor-pointer">¿Cuándo recibiré la confirmación?</summary><p data-field="plazoConfirmacion"></p></details><details  class="py-3"><summary class="font-bold cursor-pointer">¿Se admiten pedidos de grupo?</summary><p >Añade las pizzas y elige una franja con capacidad para todas.</p></details>
       </div>
     </article>
 
     <!-- Carta resumida indexable para buscadores (sin depender de JS) -->
-    <noscript>
-      <div class="apple-card p-5 text-xs space-y-1">
-        <h2 class="font-bold text-sm">Carta de Il Forno di Jaume</h2>
-        <p>Margherita Verace (12,50 €), Diavola Picante (14,90 €), Tartufata &amp; Funghi (16,50 €), Quattro Formaggi (15,90 €), Prosciutto &amp; Rúcula (16,90 €), Dolce al Pistacchio &amp; Fresas (13,50 €).</p>
-      </div>
-    </noscript>
+    <article><h2 class="font-display text-xl font-bold">Carta de Il Forno di Jaume</h2><div id="menu-cards" class="grid sm:grid-cols-2 gap-3"></div></article>
   </section>
 
   </div>
@@ -640,11 +636,12 @@
         <div class="font-bold text-[var(--carbon)]">© 2026 Il Forno di Jaume</div>
         <div>Pizza artesanal por encargo · Masa madre 48h · Horno a 450 °C</div>
       </div>
-      <a id="footer-whatsapp-link" href="https://wa.me/34600000000" target="_blank" rel="noopener noreferrer"
+      <a id="footer-whatsapp-link" hidden style="display:none" target="_blank" rel="noopener noreferrer"
          class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[var(--albahaca)] text-[var(--crema)] border-2 border-[var(--carbon)] font-bold shadow-xs">
         <span>Hablar por WhatsApp</span>
       </a>
     </div>
+    <a class="inline-flex items-center min-h-[44px] underline" href="/fattoria/">La Fattoria di Jaume</a>
     <nav aria-label="Enlaces legales" class="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 pt-2">
       <a href="/legal/privacidad.html" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Política de privacidad</a>
       <a href="/legal/aviso-legal.html" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Aviso legal</a>
@@ -654,7 +651,7 @@
   </footer>
 
   <!-- BANNER DE COOKIES (Normativa Española AEPD / LSSI-CE) -->
-  <div id="cookie-banner" role="dialog" aria-label="Aviso de cookies" class="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 hidden">
+  <div id="cookie-banner" tabindex="-1" aria-modal="true" role="dialog" aria-label="Aviso de cookies" class="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 hidden">
     <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-black/10 space-y-3 text-xs">
       <div class="font-bold text-sm text-[var(--carbon)]">Uso de cookies</div>
       <p class="text-[var(--corteza)] leading-relaxed">
@@ -669,7 +666,7 @@
   </div>
 
   <!-- MODAL CONFIGURACIÓN DE COOKIES -->
-  <div id="cookie-settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="cookie-settings-modal" role="dialog" aria-modal="true" aria-label="Preferencias de cookies" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeCookieSettings()" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4 text-xs">
       <div class="flex items-center justify-between">
@@ -706,7 +703,7 @@
   </div>
 
   <!-- CHECKOUT BOTTOM SHEET -->
-  <div id="cart-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
+  <div id="cart-modal" role="dialog" aria-modal="true" aria-label="Tu pedido y reserva" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
     <div onclick="closeCart()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative bg-white w-full sm:max-w-md max-h-[92vh] overflow-y-auto bottom-sheet sm:rounded-3xl p-5 shadow-2xl space-y-4">
       <div class="w-10 h-1 bg-black/15 rounded-full mx-auto sm:hidden"></div>
@@ -714,9 +711,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold">Tu pedido y reserva</h3>
-          <p class="text-xs text-[var(--corteza)]">Jaume validará tu pedido y te confirmará por WhatsApp</p>
+          <p class="text-xs text-[var(--corteza)]"><span data-confirmacion></span></p>
         </div>
-        <button onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
+        <button aria-label="Cerrar" onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
       </div>
 
       <div id="cart-items" class="space-y-2"></div>
@@ -739,7 +736,7 @@
           <label class="block text-xs font-bold mb-1">Fecha disponible</label>
           <select id="checkout-date" onchange="populateSlotsForDate()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none">
             <option value="">Cargando fechas...</option>
-          </select>
+          </select><small id="cutoff-date"></small><button type="button" id="retry-dates" hidden onclick="loadAvailableDates()">Reintentar</button>
         </div>
 
         <div>
@@ -757,12 +754,15 @@
 
         <div>
           <label class="block text-xs font-bold mb-1">Tu Teléfono (WhatsApp) *</label>
-          <input id="checkout-phone" type="tel" required placeholder="Ej: 612 345 678" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" />
+          <input id="checkout-phone" type="tel" required value="+34 " autocomplete="tel" aria-describedby="phone-error" oninput="validatePhone()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" /><small id="phone-error" role="status"></small>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">Alergias o notas (opcional)</label>
-          <textarea id="checkout-notes" rows="2" placeholder="Sin cebolla, alergias..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
+          <label class="block text-xs font-bold mb-1">Notas de preparación (opcional)</label>
+          <textarea id="checkout-notes" rows="2" placeholder="Por ejemplo, sin cebolla" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
+          <label for="checkout-allergies" class="block text-xs font-bold mt-3">Alergias (opcional)</label>
+          <textarea id="checkout-allergies" maxlength="300" rows="2" class="w-full rounded-xl p-3 bg-[var(--crema-horneada)]"></textarea>
+          <label class="flex items-start gap-2 text-xs"><input type="checkbox" id="allergy-consent">Acepto que se traten las alergias que indico para preparar mi pedido con seguridad.</label>
         </div>
 
         <label class="flex items-start gap-2.5 text-xs text-[var(--corteza)]">
@@ -776,13 +776,13 @@
           <span class="text-sm font-semibold text-[var(--corteza)]">Total</span>
           <span id="cart-total" class="text-xl font-extrabold">0,00 €</span>
         </div>
-        <button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
+        <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p><p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p><button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL FICHA DE 14 ALÉRGENOS DE UN INGREDIENTE -->
-  <div id="allergen-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="allergen-modal" role="dialog" aria-modal="true" aria-label="Ficha de alérgenos" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div onclick="closeAllergenModal()" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
     <div class="relative bg-white w-full sm:max-w-sm bottom-sheet sm:rounded-3xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -790,25 +790,25 @@
           <h3 id="alg-modal-title" class="text-base font-bold">Ficha de alérgenos</h3>
           <p id="alg-modal-moment" class="text-[11px] text-[var(--corteza)]"></p>
         </div>
-        <button onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
+        <button aria-label="Cerrar" onclick="closeAllergenModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
-        ⚠️ Datos de los 14 alérgenos UE pendientes de verificar por Jaume.
+        Información de alérgenos del ingrediente.
       </div>
       <div id="alg-modal-grid" class="grid grid-cols-2 gap-1.5 text-xs"></div>
     </div>
   </div>
 
   <!-- MODAL CONFIRMACIÓN CON RESUMEN COMPLETO + ENLACE CAMBIAR/CANCELAR -->
-  <div id="success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="success-modal" role="dialog" aria-modal="true" aria-label="Reserva recibida" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
       <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="88" height="88" loading="lazy" class="w-22 h-22 mx-auto" />
       <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
-      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> enviado a Jaume. Recibirás confirmación por WhatsApp.</p>
+      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> recibido. <span data-confirmacion></span></p>
       <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1.5"></div>
       <div class="space-y-2 pt-1">
-        <button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+        <p data-field="plazoConfirmacion"></p><button onclick="downloadPickup()">Añadir al calendario</button> <a id="success-wa" hidden>Abrir WhatsApp</a><a class="block underline text-xs" href="/fattoria/">Visitar La Fattoria</a><button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
           Cambiar franja o cancelar reserva
         </button>
         <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white text-sm font-bold">
@@ -819,12 +819,12 @@
   </div>
 
   <!-- MODAL AUTOGESTIÓN DEL CLIENTE (CAMBIAR FRANJA O CANCELAR) -->
-  <div id="manage-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="manage-modal" role="dialog" aria-modal="true" aria-label="Gestionar reserva" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="document.getElementById('manage-modal').classList.add('hidden')" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Gestionar tu reserva</h3>
-        <button onclick="document.getElementById('manage-modal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
+        <button aria-label="Cerrar" onclick="document.getElementById('manage-modal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <div id="manage-order-details" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1"></div>
       <div id="manage-actions-box" class="space-y-3">
@@ -839,12 +839,12 @@
   </div>
 
   <!-- INVITE & AUTH MODALS -->
-  <div id="invite-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="invite-modal" role="dialog" aria-modal="true" aria-label="Tengo invitación" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeInviteModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold">Código de Invitación QR</h3>
-        <button onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
+        <button aria-label="Cerrar" onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <input id="invite-code-input" type="text" placeholder="IFJ-XXXX-XXXX" class="w-full px-4 py-3 rounded-xl bg-[var(--crema-horneada)] font-mono uppercase outline-none" />
       <p id="invite-modal-msg" class="text-xs hidden"></p>
@@ -852,7 +852,7 @@
     </div>
   </div>
 
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-label="Tu cuenta" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -860,18 +860,18 @@
           <h3 class="text-base font-bold">Tu cuenta</h3>
           <p class="text-[11px] text-[var(--corteza)]">Guarda tu historial entrando con tu cuenta (opcional)</p>
         </div>
-        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold shrink-0">✕</button>
+        <button aria-label="Cerrar" onclick="closeAuthModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold shrink-0">✕</button>
       </div>
       <div id="auth-logged-in-view" class="hidden space-y-3 text-center">
-        <a href="/fattoria/" class="inline-block rounded-full bg-green-800 px-5 py-2 font-bold text-white">🌾 Mi granja</a>
+        <a href="/fattoria/" class="inline-block rounded-full bg-green-800 px-5 py-2 font-bold text-white">Mi granja</a>
         <div class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-xs">Conectado como <strong id="auth-user-email-display"></strong></div>
         <button onclick="signOutUser()" class="w-full py-2.5 rounded-full bg-red-50 text-red-600 text-xs font-bold">Cerrar sesión</button>
       </div>
       <div id="auth-logged-out-view" class="space-y-3">
-        <button onclick="signInOAuth('google')" class="tap-btn w-full py-2.5 rounded-xl border border-black/10 bg-white text-sm font-semibold">🔵 Continuar con Google</button>
-        <button onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--carbon)] text-white text-sm font-semibold"> Continuar con Apple</button>
-        <form onsubmit="signInWithEmail(event)" class="space-y-2.5 pt-2 border-t border-black/10">
-          <input id="auth-email-input" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none" />
+        <button onclick="signInOAuth('google')" class="tap-btn w-full py-2.5 rounded-xl border border-black/10 bg-white text-sm font-semibold"><img width="20" height="20" alt="" src="https://developers.google.com/identity/images/g-logo.png" style="display:inline-block;margin-right:8px">Continuar con Google</button>
+        <button onclick="signInOAuth('apple')" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--carbon)] text-white text-sm font-semibold"><img width="240" height="44" alt="Continuar con Apple" style="margin:auto;max-width:100%" loading="lazy" src="https://appleid.cdn-apple.com/appleid/button?color=black&amp;border_radius=8&amp;height=44&amp;width=240&amp;type=continue&amp;locale=es_ES"></button>
+        <form novalidate onsubmit="signInWithEmail(event)" class="space-y-2.5 pt-2 border-t border-black/10">
+          <input id="auth-email-input" aria-label="Correo electrónico" autocomplete="email" type="email" required placeholder="tu@correo.com" class="w-full px-4 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none" />
           <button type="submit" class="tap-btn w-full py-2.5 rounded-xl bg-[var(--tomate)] text-white text-sm font-bold">Entrar con Correo</button>
         </form>
         <p id="auth-modal-msg" class="text-[11px] text-[var(--corteza)] text-center"></p>
@@ -1026,7 +1026,7 @@
       const el = document.getElementById('pizza-allergens-summary');
       if (!el) return;
       if (set.size === 0) {
-        el.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">Sin alérgenos principales detectados (posibles trazas de trigo)</span>`;
+        el.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">Consulta con Jaume si tienes alguna alergia.</span>`;
       } else {
         el.innerHTML = [...set].map(aid => {
           const meta = MENU.EU_ALLERGENS.find(x => x.id === aid);
@@ -1037,6 +1037,7 @@
 
     function openAllergenModal(ingId, e) {
       if (e) e.stopPropagation();
+      if (!CFG.alergenosVerificados) return;
       const ing = getIngObj(ingId);
       if (!ing) return;
       document.getElementById('alg-modal-title').textContent = ing.name;
@@ -1057,6 +1058,7 @@
 
     // ---- CONTROLS ----
     function openPizzaPanel(mode) {
+      cancelCartEdit();
       switchMode(mode);
       const panel = document.getElementById('panel-' + mode);
       panel.tabIndex = -1;
@@ -1086,7 +1088,8 @@
 
     function selectClassic(id) {
       state.selectedClassicId = id;
-      const c = MENU.CLASSICS.find(x => x.id === id);
+      const c = getActiveFeatured().find(x => x.id === id) || MENU.CLASSICS.find(x => x.id === id);
+      if (!c) return;
       state.base = c.base; state.cheeseDoses = c.cheese;
       document.getElementById('pizza-sauce').style.backgroundColor = getBaseObj(c.base).color;
       renderCheeseLayer();
@@ -1205,7 +1208,7 @@
       trackFunnelStep('add_ingredient', { ingredient: ingId });
       generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: cur + 1, ...pt }));
       renderToppingsDOM(); renderIngredientsByCategory(); updateSummaryUI();
-      showFloatBadge(ing.vip ? `👑 Piña Oro (${formatEuro(ing.price)})` : `+${ing.name}`, ing.vip);
+      showFloatBadge(ing.vip ? `Piña Oro (${formatEuro(ing.price)})` : `+${ing.name}`, ing.vip);
     }
 
     function removeIngredientDose(ingId, e) {
@@ -1261,6 +1264,12 @@
       return (tags || []).map(t => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${colors[t] || 'bg-gray-100'}">${t}</span>`).join('');
     }
 
+    function addClassicDirect(id) {
+      cancelCartEdit();
+      switchMode('classics');
+      selectClassic(id);
+      addCurrentPizzaToCart();
+    }
     function renderClassicsList() {
       document.getElementById('classics-list').innerHTML = getActiveFeatured().map(c => `
         <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
@@ -1272,12 +1281,22 @@
                 ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${c.badge}</span>` : ''}
                 ${renderDietTags(c.tags)}
               </div>
-              <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${c.desc}</div>
+              <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${c.desc}</div><button type="button" class="min-h-[44px] underline font-bold" onclick="event.stopPropagation();addClassicDirect('${c.id}')">Añadir al pedido</button>
             </div>
             <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
           </div>
         </div>
       `).join('');
+      document.getElementById('menu-cards').innerHTML = document.getElementById('classics-list').innerHTML;
+      const schema = document.querySelector('script[type="application/ld+json"]');
+      const restaurant = JSON.parse(schema.textContent);
+      if (CFG.direccion) restaurant.address = CFG.direccion;
+      if (CFG.horarios) restaurant.openingHours = CFG.horarios;
+      restaurant.hasMenu.hasMenuSection[0].hasMenuItem = getActiveFeatured().map(pizza => ({
+        '@type':'MenuItem', name:pizza.name, description:pizza.desc,
+        ...(CFG.SHOW_PRICES !== false && {offers:{'@type':'Offer',price:pizza.price,priceCurrency:'EUR'}})
+      }));
+      schema.textContent = JSON.stringify(restaurant);
     }
 
     function renderBasesGrid() {
@@ -1338,9 +1357,9 @@
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[var(--corteza)] text-[11px] font-bold">ⓘ</button>
+                        ${CFG.alergenosVerificados ? `<button onclick="openAllergenModal('${ing.id}', event)" title="Ver 14 alérgenos" class="w-6 h-6 rounded-full bg-white text-[var(--corteza)] text-[11px] font-bold">ⓘ</button>` : ''}
                         ${d > 0
-                          ? `<div class="flex items-center gap-1 bg-[var(--carbon)] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
+                          ? `<div class="flex items-center gap-1 bg-[var(--carbon)] text-white px-2 py-1 rounded-full text-[11px] font-bold"><span>${d}/2</span><button aria-label="Cerrar" onclick="removeIngredientDose('${ing.id}',event)" class="w-4 h-4 rounded-full bg-white/25">✕</button></div>`
                           : `<span class="w-6 h-6 rounded-full bg-white flex items-center justify-center text-xs font-bold">+</span>`}
                       </div>
                     </div>
@@ -1424,11 +1443,12 @@
 
     function updateInviteUI() {
       const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
+      chk.closest("button").disabled = state.invite.valid;
       if (state.invite.valid) {
-        pill.textContent = `🎟️ ${state.invite.code}`; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
-        chk.textContent = state.invite.code; chk.className = "font-bold truncate mt-0.5 text-green-700";
+        pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
+        chk.textContent = "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
       } else {
-        pill.textContent = "🎟️ Activar código QR"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
+        pill.textContent = "Tengo invitación"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
         chk.textContent = "Sin código"; chk.className = "font-bold truncate mt-0.5 text-amber-700";
       }
     }
@@ -1460,6 +1480,7 @@
     }
 
     function updateUserUI() {
+      updateHeaderCta();
       const btn = document.getElementById("user-btn"), chk = document.getElementById("checkout-user-status");
       const repeatBox = document.getElementById("repeat-order-box"), repeatDesc = document.getElementById("repeat-order-desc");
       if (state.user) {
@@ -1468,6 +1489,7 @@
         if (!nameEl.value && state.user.name) nameEl.value = state.user.name;
         repeatBox.classList.remove("hidden");
         const saved = getSavedLastOrder(state.user.email);
+        repeatBox.classList.toggle("hidden",saved.isExample);
         repeatDesc.textContent = saved.isExample ? "Ejemplo: 1x Margherita Verace" : `${saved.items.length} pizza(s): ${saved.items.map(i => i.name).join(', ')}`;
       } else {
         const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = "Entrar"; chk.textContent = "Pedir como invitado";
@@ -1478,6 +1500,7 @@
     function repeatLastOrder() {
       if (!state.user) return openAuthModal();
       const saved = getSavedLastOrder(state.user.email);
+      if (saved.isExample) return;
       state.cart = saved.items.map((it, idx) => ({ ...it, id: Date.now() + idx }));
       updateCartUI(); openCart(); showToast('Último pedido cargado');
     }
@@ -1500,6 +1523,8 @@
     function signInWithEmail(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email-input").value.trim();
+      if (email.toLowerCase() === 'juego') { location.assign('/fattoria/?modo=juego'); return; }
+      if (!document.getElementById('auth-email-input').reportValidity()) return;
       return startLogin(async auth => {
         const result = await auth.signInWithOtp({email, options:{emailRedirectTo:authReturn}});
         if (!result.error) authMessage("Revisa tu correo y abre el enlace en este navegador.");
@@ -1527,14 +1552,31 @@
     }
 
     // ---- CART, DATES & SLOT CAPACITY ----
+    let editingItem=null;
+    function cancelCartEdit() {
+      editingItem = null;
+      document.getElementById('pizza-action-label').textContent = '+ Añadir a tu pedido';
+      document.getElementById('cancel-edit').hidden = true;
+    }
+    function editPizza(id) {
+      const item=state.cart.find(it=>it.id===id);
+      if(!item?.meta)return;
+      const classic=getActiveFeatured().find(c=>c.id===item.meta.classicId || c.name===item.name);
+      closeCart(); openPizzaPanel(classic?'classics':'custom'); setDough(item.meta.dough);
+      if(classic)selectClassic(classic.id);
+      else {state.base=item.meta.base;state.cheeseDoses=item.meta.cheese;state.customToppings={...item.meta.toppings};syncCustomPizzaVisuals()}
+      editingItem=id;
+      document.getElementById('pizza-action-label').textContent = 'Guardar cambios';
+      document.getElementById('cancel-edit').hidden = false;
+    }
     function addCurrentPizzaToCart() {
       const price = calculateCurrentPrice();
       const doughLabel = state.dough === 'gluten' ? 'Con Gluten' : 'Sin Gluten';
       let name = '', details = '', meta = {};
       if (state.mode === 'classics') {
         const list = getActiveFeatured(); const c = list.find(x => x.id === state.selectedClassicId) || list[0] || MENU.CLASSICS[0];
-        name = c.name; details = `Masa ${doughLabel}`;
-        meta = { dough: state.dough, base: c.base, cheese: c.cheese, toppings: c.toppings || {} };
+        name = c.name; details = `Masa ${doughLabel} · ${getBaseObj(c.base).name} · ${c.desc}`;
+        meta = { classicId: c.id, dough: state.dough, base: c.base, cheese: c.cheese, toppings: c.toppings || {} };
       } else {
         const bObj = getBaseObj(state.base);
         const extras = Object.entries(state.customToppings).filter(([,d]) => d > 0).map(([id,d]) => `${getIngObj(id).name} (${d}x)`);
@@ -1542,7 +1584,13 @@
         details = `Masa ${doughLabel} · ${bObj.name} · Queso ${state.cheeseDoses}x` + (extras.length ? ` · ${extras.join(', ')}` : '');
         meta = { dough: state.dough, base: state.base, cheese: state.cheeseDoses, toppings: { ...state.customToppings } };
       }
-      state.cart.push({ id: Date.now(), name, details, price, meta });
+      const index=state.cart.findIndex(it=>it.id===editingItem);
+      if(index<0)state.cart.push({id:Date.now(),name,details,price,meta});
+      else {
+        state.cart[index] = {id:editingItem, name, details, price, meta};
+        cancelCartEdit();
+        openCart();
+      }
       updateCartUI(); showToast(`Añadida: ${name}`);
     }
 
@@ -1560,7 +1608,7 @@
           sum += it.price;
           return `<div class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex justify-between gap-2 text-xs">
             <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[var(--corteza)]">${it.details}</div></div>
-            <button onclick="removeCartItem(${it.id})" class="text-[var(--corteza)] px-1">✕</button>
+            <span>${formatEuro(it.price)}</span>${it.meta ? `<button onclick="editPizza(${it.id})">Editar</button>` : ""}<button aria-label="Quitar pizza" onclick="removeCartItem(${it.id})" class="text-[var(--corteza)] px-1">✕</button>
           </div>`;
         }).join('');
       }
@@ -1571,27 +1619,33 @@
       updateHeaderCta();
     }
 
+    let dateRequest = 0;
     async function loadAvailableDates() {
+      const attempt = ++dateRequest;
       const sel = document.getElementById("checkout-date");
       const pill = document.getElementById("daily-quota-pill");
+      pill.setAttribute('aria-busy','true');
+      pill.textContent = 'Consultando disponibilidad…';
+      const previousDate = sel.value;
+      const previousSlot = document.getElementById('checkout-slot').value;
+      document.getElementById('retry-dates').hidden = true;
+      sel.disabled = true;
       try {
         const res = await fetch("/api/dates");
         const data = await res.json();
-        if (!data.ok || !data.dates.length) {
+        if (attempt !== dateRequest) return;
+        if (!res.ok || !data.ok) throw Error();
+        if (!data.dates.length) {
           sel.innerHTML = `<option value="">No hay fechas abiertas ahora</option>`;
-          pill.textContent = "Masas disponibles hoy: 0";
+          pill.textContent = "Próxima horneada: " + (CFG.diasHorneado || "fecha por anunciar");
+          if (CFG.whatsapp) { const a=document.createElement("a"); a.href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Avísame de la próxima horneada."); a.textContent=" · Avísame por WhatsApp"; pill.append(a); }
           state.availableDates = [];
+          populateSlotsForDate();
           return;
         }
         state.availableDates = data.dates;
-        if (data.today_remaining > 0) {
-          pill.textContent = `Masas disponibles hoy: ${data.today_remaining}`;
-        } else if (data.next_service) {
-          pill.textContent = `Próximo horno (${data.next_service.date}): ${data.next_service.remaining} masas`;
-        } else {
-          pill.textContent = "Masas disponibles hoy: 0 (agotadas)";
-        }
-
+        const next = data.dates.find(d => !d.sold_out) || data.dates[0];
+        pill.textContent = 'Masas para ' + next.service_date + ': quedan ' + next.remaining_pizzas;
         sel.innerHTML = `<option value="">Selecciona una fecha...</option>` +
           data.dates.map(d => {
             const label = d.sold_out
@@ -1599,9 +1653,22 @@
               : `${d.service_date} (quedan ${d.remaining_pizzas} masas)`;
             return `<option value="${d.service_date}" ${d.sold_out ? 'disabled' : ''}>${label}</option>`;
           }).join("");
+        sel.value = data.dates.some(d => d.service_date === previousDate && !d.sold_out) ? previousDate : '';
+        populateSlotsForDate();
+        if (previousSlot && Array.from(document.getElementById('checkout-slot').options).some(o => o.value === previousSlot && !o.disabled))
+          document.getElementById('checkout-slot').value = previousSlot;
       } catch {
+        if (attempt !== dateRequest) return;
+        state.availableDates = [];
         sel.innerHTML = `<option value="">Error cargando fechas</option>`;
-        pill.textContent = "Masas disponibles hoy: —";
+        populateSlotsForDate();
+        document.getElementById('retry-dates').hidden = false;
+        pill.innerHTML = '<button type="button" onclick="loadAvailableDates()">Error al cargar · Reintentar</button>';
+      } finally {
+        if (attempt === dateRequest) {
+          sel.disabled = false;
+          pill.removeAttribute('aria-busy');
+        }
       }
     }
 
@@ -1612,6 +1679,7 @@
       warn.classList.add("hidden");
 
       const found = state.availableDates.find(d => d.service_date === dateVal);
+      document.getElementById("cutoff-date").textContent=found ? "Cierre: "+new Date(Date.parse(found.service_date+"T20:00:00Z")-(found.cutoff_hours??CFG.cierrePedidos)*3600000).toLocaleString("es-ES",{timeZone:"Europe/Madrid"}) : "";
       if (!found || !found.slots.length) {
         slotSel.innerHTML = `<option value="">Elige primero una fecha</option>`;
         return;
@@ -1655,6 +1723,12 @@
     }
     function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
 
+    function validatePhone() {
+      const field=document.getElementById('checkout-phone'), digits=field.value.replace(/[\s()-]/g,'');
+      const valid=/^(?:\+34[6789]\d{8}|[6789]\d{8}|\+(?!34)[1-9]\d{7,14})$/.test(digits);
+      document.getElementById('phone-error').textContent=valid?'':'Revisa el prefijo y el número.';
+      return valid;
+    }
     async function submitOrder() {
       if (!state.cart.length) return alert("Añade al menos una pizza.");
       if (!state.invite.valid) return openInviteModal();
@@ -1666,11 +1740,14 @@
       const user_name = document.getElementById("checkout-name").value.trim();
       const user_phone = document.getElementById("checkout-phone").value.trim();
       const customer_notes = document.getElementById("checkout-notes").value.trim();
+      const allergies = document.getElementById("checkout-allergies").value.trim();
+      const allergy_consent = document.getElementById("allergy-consent").checked;
+      if (allergies && !allergy_consent) return alert("Para incluir tus alergias, marca la casilla de consentimiento.");
       const rgpd = document.getElementById("checkout-rgpd").checked;
 
       if (!service_date || !pickup_slot) return alert("Elige fecha y franja horaria.");
       if (!user_name) return alert("Indica tu nombre.");
-      if (user_phone.replace(/[^0-9]/g, "").length < 9) return alert("Introduce un teléfono válido para recibir el WhatsApp.");
+      if (!validatePhone()) return alert("Introduce un teléfono válido para recibir el WhatsApp.");
       if (!rgpd) return alert("Acepta la casilla de privacidad.");
 
       const btn = document.getElementById("checkout-btn");
@@ -1684,7 +1761,7 @@
           body: JSON.stringify({
             token_code: state.invite.code,
             user_email: state.user ? state.user.email : '',
-            user_name, user_phone, service_date, pickup_slot, customer_notes,
+            user_name, user_phone, service_date, pickup_slot, customer_notes, allergies, allergy_consent,
             items: itemsSnapshot
           })
         });
@@ -1694,6 +1771,11 @@
         if (state.user?.email) localStorage.setItem(`ifj_last_order_${state.user.email}`, JSON.stringify(itemsSnapshot));
         state.lastCreatedOrder = { id: data.order_id, token: data.token_code, service_date, pickup_slot, items: itemsSnapshot, total: data.total_price };
 
+        document.getElementById("checkout-allergies").value = "";
+        document.getElementById("allergy-consent").checked = false;
+        document.getElementById("checkout-notes").value = "";
+        const wa=document.getElementById('success-wa');
+        if(CFG.whatsapp){wa.hidden=false;wa.href='https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent('Pedido '+data.order_id+' · '+service_date+' · '+pickup_slot+' · '+itemsSnapshot.map(i=>i.name).join(', '))}
         state.cart = [];
         state.invite = { code: null, valid: false, maxPizzas: 4 };
         sessionStorage.removeItem("ifj_invite_code");
@@ -1714,6 +1796,15 @@
     }
 
     // ---- SELF-SERVICE MANAGE ORDER (CHANGE SLOT / CANCEL) ----
+    function downloadPickup(){
+      const o=state.lastCreatedOrder;if(!o)return;
+      const time=o.pickup_slot.match(/\d{1,2}:\d{2}/)?.[0];
+      const day=o.service_date.replaceAll('-','');
+      const when=time?'DTSTART;TZID=Europe/Madrid:'+day+'T'+time.replace(':','').padStart(4,'0')+'00':'DTSTART;VALUE=DATE:'+day;
+      const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+      const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Il Forno//Recogida//ES','BEGIN:VEVENT','UID:'+o.id+'@fornodijaume.com','DTSTAMP:'+stamp,when,'SUMMARY:Recogida Il Forno '+o.id,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));a.download='recogida.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
     async function openManageCurrentOrder() {
       if (!state.lastCreatedOrder) return;
       document.getElementById("success-modal").classList.add("hidden");
@@ -1799,17 +1890,32 @@
     }
 
     function initCookieBanner() {
+      document.querySelectorAll('[data-available]').forEach(node=>node.hidden=!CFG[node.dataset.available]);
+      document.querySelectorAll('[data-field]').forEach(node => {
+        node.textContent = CFG[node.dataset.field] || '';
+        node.hidden = !node.textContent;
+      });
+      document.getElementById('faq-celiacos').hidden = !CFG.respuestaCeliacos;
+      document.querySelectorAll('[data-confirmacion]').forEach(node => {
+        node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
+      });
       const saved = localStorage.getItem('ifj_cookie_consent');
       if (!saved) {
         document.getElementById('cookie-banner').classList.remove('hidden');
       } else if (hasAnalyticsConsent()) {
         trackFunnelStep('view_pizzas');
       }
+      document.querySelectorAll('[data-invite-whatsapp]').forEach(link => {
+        if (/^[1-9]\d{7,14}$/.test(CFG.whatsapp)) {
+          link.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hola Jaume, me gustaría pedir una invitación para reservar pizza.');
+          link.hidden = false;
+        }
+      });
       // Actualizar enlace WhatsApp del pie con config.js
       if (CFG.WHATSAPP_PHONE) {
         const clean = String(CFG.WHATSAPP_PHONE).replace(/[^0-9]/g, '');
         const waLink = document.getElementById('footer-whatsapp-link');
-        if (waLink && clean) waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`;
+        if (waLink && /^[1-9]\d{7,14}$/.test(clean)) { waLink.hidden=false; waLink.style.removeProperty("display"); waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`; }
       }
     }
 
@@ -1845,7 +1951,7 @@
     function updateHeaderCta() {
       const labelEl = document.getElementById('header-cta-label');
       if (!labelEl) return;
-      if (isConfiguratorInView && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
         const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
         labelEl.textContent = `Tu pedido · ${formatEuro(sum)}`;
       } else {
@@ -1854,7 +1960,7 @@
     }
 
     function handleHeaderCtaClick() {
-      if (isConfiguratorInView && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
         openCart();
       } else {
         scrollToOrder();
@@ -1916,11 +2022,13 @@
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
     const params = new URLSearchParams(window.location.search);
-    const urlCode = params.get("code") || sessionStorage.getItem("ifj_invite_code");
+    const urlCode = params.get("codigo") || params.get("code") || sessionStorage.getItem("ifj_invite_code");
     if (urlCode) validateInviteCode(urlCode);
     if (params.get("manage") && params.get("token")) {
       openManageModalByParams(params.get("manage"), params.get("token"));
     }
   </script>
+  <script src="/dialogos.js"></script>
 </body>
 </html>
+

@@ -1,15 +1,37 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
+<meta name="description" content="Cultiva trigo y tomates, muele harina y hornea pizzas virtuales en La Fattoria di Jaume.">
 <title>La Fattoria · Il Forno di Jaume</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff4e0;color:#2b1b14;font:1rem Nunito,system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:1.25rem}a{color:#2f6b3a;font-weight:800}h1,h2,h3{font-family:Fredoka,system-ui;margin:.45em 0}h1{font-size:clamp(2rem,7vw,3.8rem);color:#ab3022}h2{font-size:1.5rem}button,select{font:inherit;font-weight:800;border:2px solid #553222;border-radius:.9rem;padding:.65rem;background:#fff9eb;color:#40281c;cursor:pointer}button:enabled:hover{background:#ffdf8d}button:disabled{cursor:default;color:#664836}.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}.plots button{background:#f3ddb0;padding:.4rem;min-height:6rem}.plots svg{display:block;width:100%;height:4rem}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem}.tools article,aside{background:#f6dfb5;border-radius:1rem;padding:.85rem}aside{margin:.8rem 0}#stock{font-weight:800;line-height:1.9}#msg{color:#922b1e}section{margin:1rem 0}label{display:block;margin:.7rem 0}@media(max-width:370px){.plots{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}}button:focus-visible,select:focus-visible{outline:3px solid #2f6b3a;outline-offset:2px}
-</style>
-<main><a href="/">← Il Forno di Jaume</a><h1>La Fattoria di Jaume</h1><p id="mode"></p><p id="msg" role="status">Abriendo tu granja…</p><button id="retry" hidden>Volver a cargar</button>
+nav{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) max(1rem,calc((100% - 46rem)/2));background:#fff4e0;border-bottom:1px solid #8a4b24}nav a{min-height:44px;display:inline-flex;align-items:center}nav a:last-child{padding:0 1rem;border-radius:2rem;color:#fff4e0;background:#c8321e;border:2px solid #2b1b14;text-decoration:none}button,select{min-height:44px}#game[hidden],button[hidden]{display:none}
+
+.plots article{min-width:0;border-radius:1rem}.plots article button{width:100%}.plots article button+button{font-size:.75rem;margin:.3rem 0}.super-plant{background:#ffc93c;box-shadow:0 0 0 3px #ffc93c,0 0 24px #f29b26;position:relative}.super-plant svg{filter:drop-shadow(0 0 6px #ffc93c)}.prize-machine{background:#2b1b14;color:#fff4e0;border:4px solid #ffc93c;border-radius:1.6rem;padding:1.25rem;text-align:center}.prize-machine button{background:#ffc93c}#machine{display:flex;justify-content:center;gap:.5rem;padding:1rem}#machine span{display:block;background:#fff4e0;color:#8a4b24;border-radius:.75rem;font-size:3rem;padding:.1rem 1rem}#machine.spinning span{animation:reel .9s ease-out}#machine.spinning span:nth-child(2){animation-duration:1.2s}#machine.spinning span:nth-child(3){animation-duration:1.5s}#prizes{overflow-wrap:anywhere}#extra-mills{display:grid;gap:.5rem;margin:.5rem 0}@keyframes reel{0%{transform:translateY(-15px) rotateX(0)}100%{transform:translateY(0) rotateX(1080deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><link rel="stylesheet" href="./farm.css">
+<nav aria-label="Navegación de la granja"><a href="/">← Volver a Il Forno</a><a href="/#pedido">Haz tu pedido</a></nav><div class="player-bar" aria-label="Tus recursos">
+<div class="player-level"><span>Nivel</span><strong id="player-level">1</strong></div>
+<div class="player-experience"><strong id="player-xp">0 XP</strong><progress id="xp-progress" max="20" value="0"></progress></div>
+<div class="player-wallet"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#FFC93C" stroke="#8A4B24" stroke-width="2"/><circle cx="16" cy="16" r="9" fill="none" stroke="#8A4B24"/><path d="M18 10h-5v12h5m-8-6h10" stroke="#8A4B24" stroke-width="2"/></svg><strong id="player-coins">0</strong><span>monedas</span></div><div id="stock" class="resource-strip" aria-label="Despensa de la granja"><div class="resource-chip" title="Tomates"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><circle cx="16" cy="19" r="10" fill="#C8321E"/><path d="m16 5 1 7 6-2-4 5-6-2-5 1 6-5Z" fill="#2F6B3A"/></svg><strong id="resource-tomato">0</strong><span>Tomates</span></div><div class="resource-chip" title="Trigo"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M12 29 20 4" stroke="#FFC93C" stroke-width="2"/><g fill="#FFC93C"><ellipse cx="14" cy="19" rx="3" ry="5" transform="rotate(-35 14 19)"/><ellipse cx="21" cy="15" rx="3" ry="5" transform="rotate(35 21 15)"/><ellipse cx="18" cy="8" rx="3" ry="5"/></g></svg><strong id="resource-wheat">0</strong><span>Trigo</span></div><div class="resource-chip" title="Harina"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="m9 5 14 0-2 7 6 14q-10 5-22 0l6-14Z" fill="#F6DFB5" stroke="#8A4B24" stroke-width="2"/><path d="M12 14h8v9h-8Z" fill="#FFF4E0"/><path d="M15 16v5m-2-2 4-2" stroke="#8A4B24"/></svg><strong id="resource-flour">0</strong><span>Harina</span></div><div class="resource-chip" title="Pizzas"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#F6DFB5" stroke="#8A4B24" stroke-width="2"/><circle cx="16" cy="16" r="10" fill="#C8321E"/><path d="m10 11 8 3m-6 7 8-2" stroke="#FFF4E0" stroke-width="3"/><g fill="#FFC93C"><circle cx="11" cy="16" r="2"/><circle cx="21" cy="12" r="2"/><circle cx="19" cy="23" r="2"/></g></svg><strong id="resource-pizza">0</strong><span>Pizzas</span></div></div></div><main><h1>La Fattoria di Jaume</h1><p>Cultiva el huerto y hornea tu pizza de la granja. Cada pizza del juego es virtual.</p><p id="reward">Un juego para pasar el rato.</p><p id="mode"></p><p id="msg" role="status">Abriendo tu granja…</p><button id="retry" hidden>Volver a cargar</button>
 <div id="game" hidden><aside><strong id="tip"></strong></aside>
-<h2>Mi despensa</h2><div id="stock"></div><section><h2>Mi huerto</h2>
+<section><h2>Mi huerto</h2>
 <label>Semilla para plantar <select id="seed"><option value="tomato">Tomate · 1 min</option><option value="wheat">Trigo · 1 min 30 s</option></select></label>
-<div class="plots" id="plots"></div></section><div class="tools">
-<article><h2>🌾 Molino</h2><p>1 trigo → 1 harina</p><button id="mill"></button></article>
-<article><h2>🍕 Horno</h2><p>1 harina + 1 tomate → 1 pizza</p><button id="oven"></button></article></div></div></main>
-<script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/auth-client.js"></script><script type="module" src="./app.js"></script></html>
+<div class="plots" id="plots"></div><button id="unlock"></button></section><div class="production">
+<section><div class="section-title"><h2>Los molinos</h2><span>Trigo → harina</span></div><div id="mill-buildings" class="building-grid"></div><button id="buy-mill"></button></section>
+<section><div class="section-title"><h2>Los hornos</h2><span>Harina + tomate → pizza</span></div><div id="oven-buildings" class="building-grid"></div><button id="buy-oven"></button></section></div><section class="prize-machine"><div class="ticket-heading"><small>IL FORNO DI JAUME</small><h2>La cosecha dorada</h2><p>Tres estrellas y la pizza es tuya.</p></div>
+<div id="machine" aria-label="Boleto de la cosecha"><div class="ticket-placeholder">Tu próxima cosecha está por descubrir</div></div><button id="reveal-ticket" hidden>Descubrir boleto</button><button id="box">Conseguir boleto · 3 pizzas</button><p id="box-result" role="status"></p><button id="continue-farm" hidden>Seguir cultivando</button><p id="prizes"></p><details class="ticket-terms"><summary>Condiciones del boleto</summary><p id="rules"></p></details></section></div></main>
+<script src="/menu-config.js"></script><script src="/config.js"></script><script>
+if (new URLSearchParams(location.search).get('modo') !== 'juego') {
+  const sdk = document.createElement('script');
+  sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  window.ifjAuthReady = new Promise(resolve => {
+    sdk.onload = async () => {
+      try { await import('/auth-client.js'); resolve(window.ifjAuthReady); }
+      catch { resolve(null); }
+    };
+    sdk.onerror = () => resolve(null);
+  });
+  document.head.append(sdk);
+}
+</script><script type="module" src="./app.js"></script></html>

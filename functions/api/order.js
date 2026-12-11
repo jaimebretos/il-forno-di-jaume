@@ -67,7 +67,10 @@ export async function onRequestPost({ request, env }) {
   const userPhoneClean = String(body.user_phone || "").replace(/[^0-9]/g, "");
   const serviceDate = String(body.service_date || "").trim();
   const pickupSlot = String(body.pickup_slot || "").trim();
-  const customerNotes = String(body.customer_notes || "").trim().slice(0, 300);
+  const notes = String(body.customer_notes || "").trim().slice(0, 300);
+  const allergies = String(body.allergies || "").trim().slice(0, 300);
+  if (allergies && body.allergy_consent !== true) return errorJson("Falta el consentimiento para incluir las alergias.");
+  const customerNotes = [notes, allergies && ("Alergias (consentimiento expreso): " + allergies)].filter(Boolean).join("\n");
   const items = Array.isArray(body.items) ? body.items : [];
 
   if (!code) return errorJson("Necesitas un código de invitación válido.");
@@ -163,7 +166,7 @@ export async function onRequestPost({ request, env }) {
     `📅 ${serviceDate} · ⏰ ${pickupSlot}`,
     `🎟️ Código: ${code}`,
     `🍽️ Pizzas (${totalPizzas}): ${pizzasSummary}`,
-    customerNotes ? `📝 Notas: ${customerNotes}` : "",
+    notes ? `📝 Notas: ${notes}` : "",
     ``,
     `👉 Validar aquí: ${siteUrl}/patata`
   ].filter(Boolean).join("\n");
