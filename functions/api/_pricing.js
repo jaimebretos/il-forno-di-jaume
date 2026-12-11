@@ -45,6 +45,12 @@ export async function priceItems(db, items) {
       if(totalDoses>5)throw Error('El máximo es de 5 dosis por pizza.');
     }
     if(meta.dough==='nogluten')price+=cents(menu.PRICES.glutenFreeExtra);
+    if(classic && classic.active!==false)return {
+      ...item,name:classic.name,
+      details:(meta.dough==='nogluten'?'Masa Sin Gluten':'Masa Con Gluten')+' · '+classic.desc,
+      meta:{classicId:classic.id,dough:meta.dough,base:classic.base,cheese:classic.cheese,toppings:classic.toppings||{}},
+      price:price/100
+    };
     return {...item,price:price/100};
   });
 }
