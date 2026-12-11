@@ -19,10 +19,17 @@ function reveal() {
   ticket.classList.toggle('winner',current.won);
   revealButton.hidden=true;
   if(canvas)canvas.hidden=true;
-  resultText.textContent=current.won?'¡Tres estrellas! '+(current.code?.startsWith('DEMO-')?'Premio de demostración · ':'Tu código · ')+(current.code||''):'Esta cosecha trae ingredientes. ¡Sigue cultivando!';
+  const bonuses = [];
+  if (current.consolation?.coins) bonuses.push('Mini recompensa: +' + current.consolation.coins + ' monedas');
+  if (current.consolation?.wood) bonuses.push('Mini recompensa: +' + current.consolation.wood + ' leñas');
+  if (current.consolation?.chestCoins) bonuses.push('Cofre de Consolación: +' + current.consolation.chestCoins + ' monedas');
+  const result = current.won ? '¡Tres estrellas! ' +
+    (current.code?.startsWith('DEMO-') ? 'Premio de demostración · ' : 'Tu código · ') + (current.code || '')
+    : 'Esta vez no hay código de premio.';
+  resultText.textContent = [result, ...bonuses].join(' · ');
   remember(current.id);
   continueButton.hidden=false;
-  ticket.dispatchEvent(new Event('ticket-revealed'));
+  ticket.dispatchEvent(new CustomEvent('ticket-revealed', { detail: current.id }));
 
 }
 function cover() {
@@ -80,7 +87,7 @@ export function updateTicket(result) {
   const stop=()=>{dragging=false;last=null};
   canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
   revealButton.hidden=false;
-  if(known(result.id))reveal();
+  if(result.revealedAt != null || known(result.id))reveal();
   else if(!reduced.matches)ticket.classList.add('ticket-arrives');
 }
 export const pendingTicket=()=>Boolean(current && !ticket.classList.contains('revealed'));

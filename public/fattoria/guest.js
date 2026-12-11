@@ -1,26 +1,15 @@
-import { act, newFarm, DEFAULTS } from './game-rules.js';
+// The v1/v2 local save remains a downloadable backup. The v3 server never reads its contents.
+const legacyKey = 'ifj_fattoria_invitado_v1';
+const welcomeKey = 'ifj_fattoria_welcome';
 
-const key = 'ifj_fattoria_invitado_v1';
+export function legacyBackup() {
+  try { return localStorage.getItem(legacyKey); } catch { return null; }
+}
 
-export async function guestTurn(command, config=DEFAULTS) {
-  function update() {
-    const saved = localStorage.getItem(key);
-    const game = saved ? JSON.parse(saved) : { farm: newFarm(), revision: 0 };
-    const now = Date.now();
-    if (command) {
-      if (command.revision !== game.revision)
-        throw Error('La partida ha cambiado en otra pestaña. Revisa tus parcelas.');
-      if (!act(game.farm, command, now, config))
-        throw Error('Comprueba los recursos y el tiempo que falta.');
-      game.revision += 1;
-      if(command.kind==='box' && game.farm.lastBox.won) {
-        const code='DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase();
-        game.farm.lastBox.code=code;
-        game.farm.prizes.push({code,demo:true,at:now});
-      }
-    }
-    if (!saved || command) localStorage.setItem(key, JSON.stringify(game));
-    return { ...game, mode: 'guest', config, now };
-  }
-  return navigator.locks ? navigator.locks.request(key, async () => update()) : update();
+export function welcomeFlag(value) {
+  try {
+    if (value === true) localStorage.setItem(welcomeKey, 'true');
+    if (value === false) localStorage.removeItem(welcomeKey);
+    return localStorage.getItem(welcomeKey) === 'true';
+  } catch { return false; }
 }

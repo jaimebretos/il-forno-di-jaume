@@ -1,25 +1,74 @@
 import { isAdminAuthorized } from '../_utils.js';
-export async function onRequest({request,env}) {
-  const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-  if(!isAdminAuthorized(request,env))return reply({error:'No autorizado'},401);
-  if(!env.FATTORIA_DB)return reply({error:'Granja pendiente de activación'},503);
-  if(request.method!=='GET' && request.method!=='POST')return reply({error:'Método no permitido'},405);
-  const code=request.method==='POST'?(await request.json().catch(()=>({}))).code:null;
-  if(request.method==='POST' && (typeof code!=='string' || !/^PIZZA-[A-F0-9]{20}$/.test(code)))return reply({error:'Código no válido'},400);
-  const {results}=await env.FATTORIA_DB.prepare("SELECT owner,revision,state FROM fattoria_farms WHERE owner LIKE 'user:%' AND EXISTS (SELECT 1 FROM json_each(state,'$.prizes') WHERE json_extract(value,'$.demo')=0)").all();
-  const prizes=[];
-  for(const row of results) {
-    const farm=JSON.parse(row.state);
-    for(const prize of farm.prizes || []) {
-      if(prize.demo)continue;
-      if(code===prize.code) {
-        if(prize.redeemed)return reply({error:'Ya canjeado'},409);
-        prize.redeemed=true;
-        const result=await env.FATTORIA_DB.prepare('UPDATE fattoria_farms SET revision=revision+1,state=? WHERE owner=? AND revision=?').bind(JSON.stringify(farm),row.owner,row.revision).run();
-        return reply(result.meta.changes?{ok:true}:{error:'La granja ha cambiado. Reintenta.'},result.meta.changes?200:409);
-      }
-      prizes.push({owner:row.owner,...prize});
+import { privateReply as reply, sameOrigin } from './_session.js';
+
+async function legacyPrizes(db) {
+  const { results } = await db.prepare("SELECT owner,revision,state FROM fattoria_farms WHERE owner LIKE 'user:%' " +
+    "AND EXISTS (SELECT 1 FROM json_each(state,'$.prizes') WHERE json_extract(value,'$.demo')=0 " +
+    "AND json_extract(value,'$.expiresAt') IS NULL)").all();
+  return results;
+}
+
+async function redeem(db, code, now) {
+  const record = await db.prepare('SELECT owner,expires_at,redeemed_at FROM fattoria_prizes WHERE code=? AND demo=0')
+    .bind(code).first();
+  const operation = crypto.randomUUID();
+  const detail = JSON.stringify({ code });
+  if (record) {
+    if (record.redeemed_at !== null) return reply({ error: 'Ya canjeado' }, 409);
+    if (record.expires_at <= now) return reply({ error: 'Premio caducado' }, 409);
+    const operator = 'patata:' + operation;
+    const [result] = await db.batch([
+      db.prepare('UPDATE fattoria_prizes SET redeemed_at=?,redeemed_by=? WHERE code=? AND demo=0 AND redeemed_at IS NULL AND expires_at>?')
+        .bind(now, operator, code, now),
+      db.prepare("INSERT INTO fattoria_audit_log(owner,event_type,detail_json,created_at) " +
+        "SELECT owner,'prize_redeemed',?,? FROM fattoria_prizes WHERE code=? AND redeemed_by=?")
+        .bind(detail, now, code, operator)
+    ]);
+    return result.meta.changes ? reply({ ok: true }) : reply({ error: 'El premio ya no se puede canjear.' }, 409);
+  }
+  for (const row of await legacyPrizes(db)) {
+    const farm = JSON.parse(row.state);
+    const prize = farm.prizes.find(item => item.code === code && !item.demo && !item.expiresAt);
+    if (!prize) continue;
+    if (prize.redeemed) return reply({ error: 'Ya canjeado' }, 409);
+    prize.redeemed = true;
+    const [result] = await db.batch([
+      db.prepare('UPDATE fattoria_farms SET revision=revision+1,state=?,last_request=?,last_action=? WHERE owner=? AND revision=?')
+        .bind(JSON.stringify(farm), operation, 'redeem_prize', row.owner, row.revision),
+      db.prepare("INSERT INTO fattoria_audit_log(owner,event_type,detail_json,created_at) " +
+        "SELECT owner,'prize_redeemed',?,? FROM fattoria_farms WHERE owner=? AND last_request=?")
+        .bind(detail, now, row.owner, operation)
+    ]);
+    return result.meta.changes ? reply({ ok: true }) : reply({ error: 'La granja ha cambiado. Reintenta.' }, 409);
+  }
+  return reply({ error: 'Código no encontrado' }, 404);
+}
+
+export async function onRequest({ request, env }) {
+  if (!isAdminAuthorized(request, env)) return reply({ error: 'No autorizado' }, 401);
+  const db = env.FATTORIA_DB;
+  if (!db) return reply({ error: 'Granja pendiente de activación' }, 503);
+  if (request.method === 'POST') {
+    if (!sameOrigin(request)) return reply({ error: 'Origen no válido' }, 403);
+    const { code } = (await request.json().catch(() => null)) ?? {};
+    if (typeof code !== 'string' || !/^PIZZA-[A-F0-9]{20}$/.test(code)) return reply({ error: 'Código no válido' }, 400);
+    return redeem(db, code, Date.now());
+  }
+  if (request.method !== 'GET') return reply({ error: 'Método no permitido' }, 405);
+  const { results } = await db.prepare(
+    'SELECT code,prize_label,created_at,expires_at,redeemed_at FROM fattoria_prizes WHERE demo=0 ORDER BY created_at DESC LIMIT 200'
+  ).all();
+  const prizes = results.map(row => ({ code: row.code, label: row.prize_label, at: row.created_at,
+    expiresAt: row.expires_at, redeemed: row.redeemed_at !== null }));
+  for (const row of await legacyPrizes(db)) {
+    for (const item of JSON.parse(row.state).prizes) {
+      if (!item.demo && !item.expiresAt) prizes.push(item);
     }
   }
-  return code?reply({error:'Código no encontrado'},404):reply({prizes});
+  const audit = await db.prepare(
+    'SELECT event_type,created_at,detail_json FROM fattoria_audit_log ORDER BY id DESC LIMIT 50'
+  ).all();
+  return reply({ prizes: prizes.sort((a, b) => b.at - a.at), audit: audit.results.map(row => ({
+    type: row.event_type, at: row.created_at, detail: JSON.parse(row.detail_json)
+  })) });
 }
