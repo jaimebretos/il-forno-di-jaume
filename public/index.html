@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 30153)
-Total output lines: 2051
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -922,7 +919,22 @@ Total output lines: 2051
         return c.price + doughExtra;
       }
       const bObj = getBaseObj(state.base);
-      let total = MENU.PRICES.customBasePizza + doughExtra + (bObj.price || 0) + (state.cheeseDoses === 2 ? MENU.PRICES.extraCheeseDo…153 tokens truncated…2,y:44,w:21,h:4.4,r:-16},{x:64,y:54,w:18,h:4.2,r:-34},
+      let total = MENU.PRICES.customBasePizza + doughExtra + (bObj.price || 0) + (state.cheeseDoses === 2 ? MENU.PRICES.extraCheeseDose : 0);
+      for (const [id, d] of Object.entries(state.customToppings)) {
+        const ing = getIngObj(id);
+        if (ing && d > 0) total += ing.price * d;
+      }
+      return total;
+    }
+
+    // ---- VISUAL PIZZA ----
+    function renderCheeseLayer() {
+      const c = document.getElementById('pizza-cheese');
+      if (state.cheeseDoses === 0) { c.innerHTML = ''; return; }
+      // Mozzarella Fior di Latte en tiras (no lonchas redondas)
+      const baseStrips = [
+        {x:22,y:28,w:18,h:4.2,r:-28},{x:46,y:20,w:20,h:4.2,r:18},{x:66,y:32,w:17,h:4.0,r:52},
+        {x:18,y:50,w:19,h:4.2,r:15},{x:42,y:44,w:21,h:4.4,r:-16},{x:64,y:54,w:18,h:4.2,r:-34},
         {x:28,y:68,w:19,h:4.2,r:26},{x:50,y:74,w:20,h:4.2,r:-12},{x:34,y:34,w:16,h:3.8,r:48},
         {x:58,y:40,w:17,h:4.0,r:-42},{x:38,y:60,w:18,h:4.0,r:62},{x:66,y:68,w:16,h:3.8,r:22},
         {x:24,y:40,w:15,h:3.8,r:-55},{x:54,y:62,w:17,h:4.0,r:-24}
