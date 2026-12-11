@@ -64,7 +64,7 @@
         <button id="tab-btn-dates" onclick="switchTab('dates')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
           📅 Fechas y Capacidad
         </button>
-        <button id="tab-btn-menu" onclick="switchTab('menu')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
+        <button id="tab-btn-fattoria" onclick="switchTab('fattoria')" class="px-4 py-2 rounded-full">La Fattoria</button><button id="tab-btn-menu" onclick="switchTab('menu')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap">
           ⚙️ Carta y Destacadas
         </button>
       </div>
@@ -200,7 +200,7 @@
       </section>
 
       <!-- TAB 5: CARTA (ACTIVAR/DESACTIVAR INGREDIENTES) Y HASTA 10 PIZZAS DESTACADAS -->
-      <section id="tab-menu" class="hidden space-y-6">
+      <section id="tab-fattoria" class="hidden card p-6 space-y-3"></section><section id="tab-menu" class="hidden space-y-6">
         <!-- A. Ingredientes activos / desactivados -->
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -281,7 +281,7 @@
     }
 
     function switchTab(tab) {
-      ["orders", "prep", "tokens", "dates", "menu"].forEach(t => {
+      ["orders", "prep", "tokens", "dates", "menu", "fattoria"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         document.getElementById(`tab-btn-${t}`).className = t === tab
           ? "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap"
@@ -782,6 +782,7 @@
       alert("✅ Carta y pizzas destacadas guardadas. Ya están activas en la web.");
     }
   </script>
-</body>
+<script type="module" src="/patata/fattoria-admin.js"></script></body>
 </html>
+
 
