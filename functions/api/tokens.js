@@ -40,10 +40,10 @@ export async function onRequestGet({ request, env }) {
   }
 
   const { results } = await env.DB.prepare(
-    "SELECT * FROM invite_tokens ORDER BY created_at DESC LIMIT 200"
+    "SELECT t.*, COALESCE(CAST(s.value_json AS INTEGER),0) AS discount_percent FROM invite_tokens t LEFT JOIN app_settings s ON s.key='invite_discount:'||t.code ORDER BY t.created_at DESC LIMIT 200"
   ).all();
 
-  return json({ ok: true, tokens: await Promise.all(results.map(async token=>({...token,discount_percent:await inviteDiscount(env.DB,token.code)}))) });
+  return json({ ok: true, tokens: results });
 }
 
 // POST /api/tokens (Admin) -> Generar lote de 1..50 códigos de un solo uso
@@ -59,18 +59,20 @@ export async function onRequestPost({ request, env }) {
   const percent=Number(body.discount_percent ?? 0);
   if(![0,50,100].includes(percent))return errorJson('Elige tarifa normal, 50 % o gratis.');
   const created = [];
-  const stmt = env.DB.prepare(
-    "INSERT INTO invite_tokens (code, status, max_pizzas_allowed, label) VALUES (?, 'active', ?, ?)"
-  );
-
-  for (let i = 0; i < count; i++) {
-    const code = generateInviteCode();
-    await env.DB.batch([
-      stmt.bind(code,maxPizzas,label),
-      env.DB.prepare("INSERT INTO app_settings(key,value_json) VALUES(?,?)").bind('invite_discount:'+code,JSON.stringify(percent))
-    ]);
-    created.push({ discount_percent:percent, code, max_pizzas_allowed: maxPizzas, label, status: "active" });
+  for(let i=0;i<count;i++)created.push({
+    code:generateInviteCode(),max_pizzas_allowed:maxPizzas,label,status:'active',discount_percent:percent
+  });
+  const statements=[];
+  for(let offset=0;offset<created.length;offset+=25) {
+    const chunk=created.slice(offset,offset+25);
+    statements.push(
+      env.DB.prepare("INSERT INTO invite_tokens(code,status,max_pizzas_allowed,label) VALUES "+chunk.map(()=>"(?, 'active', ?, ?)").join(','))
+        .bind(...chunk.flatMap(t=>[t.code,maxPizzas,label])),
+      env.DB.prepare("INSERT INTO app_settings(key,value_json) VALUES "+chunk.map(()=>"(?,?)").join(','))
+        .bind(...chunk.flatMap(t=>['invite_discount:'+t.code,JSON.stringify(percent)]))
+    );
   }
+  await env.DB.batch(statements);
 
   return json({ ok: true, created });
 }
