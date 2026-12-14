@@ -5,19 +5,22 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://fornodijaume.com/legal/privacidad.html</loc>
+    <loc>https://fornodijaume.com/legal/privacidad</loc>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://fornodijaume.com/legal/aviso-legal.html</loc>
+    <loc>https://fornodijaume.com/legal/aviso-legal</loc>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://fornodijaume.com/legal/cookies.html</loc>
+    <loc>https://fornodijaume.com/legal/cookies</loc>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://fornodijaume.com/bottega/</loc>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fornodijaume.com/fattoria/</loc>
   </url>
 </urlset>
