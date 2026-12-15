@@ -31,7 +31,7 @@ globalThis.IFJ_MENU = {
   ],
 
   ALLERGEN_DISCLAIMER: "Información orientativa de los 14 alérgenos UE.",
-  GLUTEN_FREE_NOTE: "Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.",
+  GLUTEN_FREE_NOTE: "Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. En el obrador puede haber trazas de gluten. Consulta las alergias con Jaume antes de reservar.",
 
   // BASES (paso 1 en Crea la tuya; no consumen cupo de las 5 dosis)
   BASES: [

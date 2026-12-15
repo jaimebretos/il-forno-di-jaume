@@ -61,7 +61,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
   <script src="/auth-client.js"></script>
-  <script src="/menu-config.js?v=20261211-precios"></script>
+  <script src="/menu-config.js?v=261215b"></script>
   <style>
     :root {
       --crema: #FFF4E0;
@@ -290,7 +290,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js"></script></head>
+<link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js?v=261215b"></script></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
@@ -386,7 +386,7 @@
             </div>
 
             <!-- Pizza descentrada a la derecha -->
-            <div class="shrink-0 flex justify-end">
+            <div class="pizza-stage">
               <div id="pizza-stage" class="pizza-stage"
                    ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
                 <div id="pizza-crust" class="pizza-crust"></div>
@@ -451,7 +451,7 @@
             </button>
           </div>
           <div id="gluten-free-warning" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
-            Masa elaborada sin gluten. Se prepara en un obrador donde se manipula harina de trigo, por lo que puede haber trazas.
+            Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. En el obrador puede haber trazas de gluten. Consulta las alergias con Jaume antes de reservar.
           </div>
         </div>
 
