@@ -62,6 +62,7 @@
   <script src="/config.js"></script>
   <script src="/auth-client.js"></script>
   <script src="/menu-config.js?v=261215b"></script>
+  <script src="/miniaturas.js"></script>
   <style>
     :root {
       --crema: #FFF4E0;
@@ -1300,7 +1301,7 @@
       document.getElementById('classics-list').innerHTML = getActiveFeatured().map(c => `
         <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
           <div class="flex items-center justify-between gap-3">
-            <img src="${c.img}" alt="Ilustración cenital de pizza ${c.name}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
+            <img src="${miniaturaForno(c)}" alt="Ilustración cenital de pizza ${c.name}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-bold text-sm leading-tight">${c.name}</span>
@@ -1317,7 +1318,7 @@
       cards.replaceChildren(...getActiveFeatured().map(c=>{
         const item=document.createElement('article');
         item.innerHTML='<img loading="lazy" alt=""><div><h3></h3><p></p><button>Añadir</button></div>';
-        item.querySelector('img').src=c.img;
+        item.querySelector('img').src=miniaturaForno(c);
         item.querySelector('h3').textContent=c.name;
         item.querySelector('p').textContent=c.desc;
         const btn=item.querySelector('button');
