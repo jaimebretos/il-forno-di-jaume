@@ -5,9 +5,10 @@
   let remote={},fallback=false;
   try {
     remote=await fetch('/recoger/menu',{signal:AbortSignal.timeout(4500)}).then(r=>r.json());
-    if(!remote.ok)throw Error();
-  } catch {fallback=true}
-  const draft=get(local,null);
+    if(!remote?.ok || !Array.isArray(remote.featured_pizzas))throw Error();
+  } catch {remote={};fallback=true}
+  const stored=get(local,null);
+  const draft=Array.isArray(stored)&&stored.some(p=>p?.active!==false&&p?.name)?stored:null;
   const menu=draft|| (remote.featured_pizzas?.length?remote.featured_pizzas:IFJ_MENU.CLASSICS);
   // La receta antigua de D1 omitía las fresas que anuncia la descripción.
   const dolce=menu.find(p=>p.id==='dolce_pistacchio');
@@ -24,7 +25,7 @@
       if(!sample.open||sample.dataset.busy)return;
       sample.dataset.busy='1';
       try{
-        await Promise.all([load('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'),load('/patata/qr-share.js')]);
+        await Promise.all([load('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'),load('/patata/qr-share.js?v=261215b')]);
         await paintInvite($('ticket'),'https://recoger.fornodijaume.com/','DEMO · LABORATORIO');
         $('ticket').hidden=false;
         for(const id of ['download','send']){
@@ -34,7 +35,7 @@
       }catch{sample.querySelector('p').textContent='No se pudo cargar el QR. Cierra y abre para reintentar.';delete sample.dataset.busy}
     };
     const script=document.createElement('script');
-    script.src='/patata/editor.js';
+    script.src='/patata/editor.js?v=261215b';
     script.onload=()=>FornoEditor($('work'),menu,()=>ingredients,()=>{
       localStorage.setItem(local,JSON.stringify(menu));location.href='/recoger/';
     },()=>new Set(remote.disabled_ingredients||[]));
@@ -78,7 +79,7 @@
     $('cards').innerHTML=pizzas.map((p,i)=>{
       const tag=p.badge||p.tags?.[0];
       return '<article><div class="art">'+pizza(p,ingredients)+(tag?'<small>'+esc(tag)+'</small>':'')+'</div><h2>'+esc(p.name)+'</h2><p>'+esc(p.desc)+'</p><div class="buy">'+money(p.price)+(qty[i]?controls(i):'<button data-plus="'+i+'">Añadir +</button>')+'</div></article>';
-    }).join('')||'<p>No hay pizzas disponibles en esta categoría.</p>';
+    }).join('')||'<p>Ahora mismo no hay pizzas disponibles.</p>';
   }
   const dialog=$('order');
   function review(){
@@ -92,7 +93,7 @@
     const d=b.dataset;
     if('plus' in d||'minus' in d){
       const i=+(d.plus??d.minus);qty[i]=Math.max(0,Math.min(99,qty[i]+('plus' in d?1:-1)));
-      localStorage.setItem(cartKey,JSON.stringify(Object.fromEntries(items.map((p,i)=>[p.id,qty[i]]))));
+      try{localStorage.setItem(cartKey,JSON.stringify(Object.fromEntries(items.map((p,i)=>[p.id,qty[i]]))))}catch{/* Bolsa en memoria */}
       render();if(dialog.open)review();return;
     }
     if(b.id==='back')dialog.close();
@@ -103,8 +104,9 @@
     }
     if(b.id==='finish'){
       $('detail').innerHTML='<h2>Prueba completada</h2><p>'+$('day').value+' · '+$('slot').value+' · '+total()+'</p><p>No se ha enviado ninguna reserva ni se ha cobrado nada.</p><button id="back">Volver a la carta</button>';
-      qty.fill(0);localStorage.removeItem(cartKey);render();
+      qty.fill(0);try{localStorage.removeItem(cartKey)}catch{}render();
     }
   });
   render();
+  $('bag').disabled=false;
 })();

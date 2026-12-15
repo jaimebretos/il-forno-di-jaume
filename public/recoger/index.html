@@ -3,22 +3,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><title>Recoger · Il Forno di Jaume</title>
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="/recoger/style.css">
-<script defer src="/menu-config.js"></script><script defer src="/recoger/pizza.js"></script><script defer src="/recoger/app.js"></script>
+<link rel="stylesheet" href="/recoger/style.css?v=261215b">
+<script defer src="/menu-config.js?v=261215b"></script><script defer src="/recoger/pizza.js?v=261215b"></script><script defer src="/recoger/app.js?v=261215b"></script>
 </head><body>
 <div class="notice">LABORATORIO · Los pedidos son de prueba</div>
-<header><a href="/recoger/" class="brand"><img src="/assets/cartoon/logo-forno.svg" alt="" width="50" height="50">Il Forno di Jaume</a><button id="bag">Mi bolsa · 0</button></header>
+<header><a href="/recoger/" class="brand"><img src="/assets/cartoon/logo-forno.svg" alt="" width="50" height="50">Il Forno di Jaume</a><button id="bag" disabled>Mi bolsa · 0</button></header>
 <main>
 <section id="shop">
 <div class="hero"><div><small>PAMPLONA &nbsp; / &nbsp; SOLO RECOGIDA</small><h1>¿Qué pizza <em>te llevas?</em></h1>
 <p>Masa madre de 48 h · Piedra a 450 °C</p></div>
 <div class="stamp">JUE — SÁB<b>20–23 h</b>RECOGIDA</div></div>
 
-<p id="source" role="status">Abriendo la carta…</p>
-<div id="cards"></div>
+<p id="source" role="status">Carta de referencia · <a href="">Reintentar carga</a></p>
+<div id="cards">
+<article class="reference"><h2>Margherita Verace</h2><p>Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.</p></article>
+<article class="reference"><h2>Diavola Picante</h2><p>Tomate, Fior di Latte, doble pepperoni y cebolla roja.</p></article>
+<article class="reference"><h2>Tartufata &amp; Funghi</h2><p>Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.</p></article>
+<article class="reference"><h2>Quattro Formaggi</h2><p>Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.</p></article>
+<article class="reference"><h2>Prosciutto &amp; Rúcula</h2><p>Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.</p></article>
+<article class="reference"><h2>Dolce al Pistacchio &amp; Fresas</h2><p>Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado al salir del horno.</p></article>
+</div>
 <section class="extras"><h2>Bebidas</h2><div id="drinks"></div><h2>Postres</h2><div id="desserts"></div></section>
 <footer><strong>Il Forno di Jaume · Pamplona</strong><p>Miguel Astrain 32 · Jueves a sábado de 20:00 a 23:00</p>
-<p>Trabajamos con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
+<p>Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
 <a href="https://fornodijaume.com/#pedido">Ir a la web de pedidos reales ↗</a> <a href="/recoger/?editor">Probar el editor de carta</a></footer>
 </section>
 <section id="studio" hidden><a href="/recoger/">← Volver a la carta</a><h1>Tu carta</h1><p>Solo en este navegador. Edita las pizzas y guarda para verlas en el laboratorio.</p><details class="sample"><summary>Ver invitación QR de prueba</summary>

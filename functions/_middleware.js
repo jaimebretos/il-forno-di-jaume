@@ -18,5 +18,6 @@ export async function onRequest({request,env,next}) {
   const asset=await env.ASSETS.fetch(new Request(url,request));
   const result=new Response(asset.body,asset);
   result.headers.set('X-Robots-Tag',headers['X-Robots-Tag']);
+  if(!path.startsWith('/assets/'))result.headers.set('Cache-Control','no-cache, must-revalidate');
   return result;
 }

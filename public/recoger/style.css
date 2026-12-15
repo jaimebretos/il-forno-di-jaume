@@ -10,10 +10,10 @@ nav{justify-content:flex-start;flex-wrap:wrap;margin:20px 0 10px}nav button{padd
 #source{font-size:13px;margin:6px 0 14px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 article{border:2px solid;border-radius:22px;background:#fffdf6;padding:16px;box-shadow:0 4px var(--ink);display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 article h2{font-size:24px}article p,.line p{margin:0 0 12px;font-size:14px;font-weight:600}
-.art{border-radius:14px;background:#f7dfb3;position:relative;display:grid;place-items:center;padding:12px;margin-bottom:8px}
+.art{min-width:0;grid-template-columns:minmax(0,1fr);border-radius:14px;background:#f7dfb3;position:relative;display:grid;place-items:center;padding:12px;margin-bottom:8px}
 article:nth-child(3n+2) .art{background:#ffceba}article:nth-child(3n) .art{background:#dce7bc}
 .art small{position:absolute;top:7px;left:7px;font-size:11px;background:var(--paper);padding:4px 7px;border-radius:14px;border:1px solid}
-.art svg{width:78%;filter:drop-shadow(0 6px 0 #44271929);transition:transform .3s}article:hover svg{transform:rotate(6deg)}
+.art svg{display:block;aspect-ratio:1/1;height:auto;width:78%;filter:drop-shadow(0 6px 0 #44271929);transition:transform .3s}article:hover svg{transform:rotate(6deg)}
 .buy{margin-top:auto;font:600 21px Fredoka,system-ui}.buy button,.primary,#bar{background:var(--red);border-color:var(--ink);color:white}.controls{gap:5px;font:800 16px Nunito,system-ui}.controls button,dialog form button{width:44px;padding:0;font-size:21px}
 #bar{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(92%,470px);padding:16px;box-shadow:0 4px var(--ink);font-size:17px}
 footer{position:relative;margin:40px 0 0;padding-top:38px;font-size:14px}footer:before{top:0}footer a,#studio>a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
@@ -32,3 +32,5 @@ dialog{background:var(--paper);border:2px solid;border-radius:22px;width:min(94%
 .sample summary{cursor:pointer;line-height:44px}.sample canvas{display:block;width:min(100%,330px);margin:12px auto;border:1px solid;border-radius:16px}
 .sample button{margin:4px 0}
 @media(max-width:370px){.extra{padding:9px;gap:7px;font-size:16px}.extra svg{width:40px}}
+
+#cards>.reference{display:block;padding:14px}
