@@ -82,7 +82,160 @@
     }).join('')||'<p>Ahora mismo no hay pizzas disponibles.</p>';
   }
   const dialog=$('order');
+  // La simulación nunca guarda los datos personales ni los incluye en el pago.
+  const madrid=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const dates=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  const times=Array.from({length:7},(_,i)=>(20+Math.floor(i/2))+(i%2?':30':':00'));
+  function calendar(){
+    const parts=Object.fromEntries(madrid.formatToParts(new Date()).map(p=>[p.type,p.value]));
+    const today=parts.year+'-'+parts.month+'-'+parts.day,time=parts.hour+':'+parts.minute;
+    const result=[];
+    for(let i=0;result.length<4;i++){
+      const d=new Date(Date.parse(today)+86400000*i);
+      if(d.getUTCDay()<4||(!i&&time>=times[5]))continue;
+      result.push({key:d.toISOString().slice(0,10),title:dates.format(d),day:['','','','','Jue','Vie','Sáb'][d.getUTCDay()]+' '+d.getUTCDate(),after:i?'':time});
+    }
+    return result;
+  }
+  let day='',slot='',fields={},attempt='';
+  const panel=$('detail');
+  function step(n,title,back,text,body){
+    dialog.classList.add('checkout');
+    panel.innerHTML=`<button class="prev" id="${back}">← ${text}</button>
+      <ol class="steps">${['Carta','Recogida','Tus datos','Pago'].map((s,i)=>'<li '+(i===n?'aria-current="step"':'')+' class="'+(i<=n?'done':'')+'">'+s+'</li>').join('')}</ol>
+      <h2 tabindex="-1">${title}</h2>${body}`;
+    dialog.scrollTop=0;
+    panel.querySelector('h2').focus({preventScroll:true});
+  }
+  function pickup(){
+    const days=calendar();
+    if(!days.some(d=>d.key===day)){day=days[0].key;slot=''}
+    step(1,'¿Cuándo lo recoges?','edit','Volver a la bolsa',`
+      <p>Elige el día y la hora de recogida.</p>
+      <div class="days" role="group" aria-label="Día de recogida">${days.map(d=>`<button aria-label="${d.title}" data-day="${d.key}" aria-pressed="${d.key===day}">${d.day}</button>`).join('')}</div>
+      <fieldset><legend id="date-label"></legend><div class="box" id="hours"></div></fieldset>
+      <p class="fine">Miguel Astrain 32, Pamplona · Horarios de prueba</p>
+      <button class="primary" id="details" disabled>Continuar · ${total()} →</button>`);
+    function hours(){
+      const d=days.find(d=>d.key===day);
+      $('date-label').textContent=d.title;
+      $('hours').innerHTML=times.slice(0,-1).map((t,i)=>t<=d.after?'':`<label>${t}–${times[i+1]}<span>Disponible</span><input type="radio" name="time" value="${t}" ${slot===t?'checked':''}></label>`).join('');
+      $('details').disabled=!$('hours').querySelector(':checked');
+    }
+    hours();
+    panel.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=()=>{
+      if(day===btn.dataset.day)return;
+      day=btn.dataset.day;slot='';
+      panel.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+      hours();
+    });
+    $('hours').onchange=e=>{slot=e.target.value;$('details').disabled=false};
+  }
+  function summary(){
+    const n=qty.slice(0,pizzas.length).reduce((a,b)=>a+b,0);
+    return `<div class="box recap"><div>${dates.format(new Date(day))}<br>${slot}–${times[times.indexOf(slot)+1]}</div><div>${n?n+(n===1?' pizza':' pizzas'):count()+' uds.'}<br><b>${total()}</b></div></div>`;
+  }
+  function details(){
+    step(2,'¿A nombre de quién?','pickup','Cambiar recogida',`
+      <p>Usa datos ficticios. Solo sirven para esta prueba.</p>${summary()}
+      <form id="customer" autocomplete="off">
+        <div class="box">
+          <label>Nombre<input name="person" placeholder="Nombre y apellido" required maxlength="80" pattern=".*\\S.*"></label>
+          <label>Email<input name="email" type="email" placeholder="tu@ejemplo.com" required></label>
+          <label>Teléfono<input name="phone" type="tel" placeholder="612 345 678" pattern="(?:[+]34 *)?[6789](?: *[0-9]){8}" title="Introduce un número español de 9 cifras" required></label>
+        </div>
+        <details><summary>Alergias o necesidades alimentarias</summary>
+          <p>Ambas masas, incluida la masa sin gluten, llevan harina de trigo.</p>
+          <textarea name="allergy" aria-label="Alergias" maxlength="400"></textarea>
+          <label class="consent"><input type="checkbox" name="consent">Acepto el tratamiento de las alergias que indico para preparar mi pedido.</label>
+        </details>
+        <details><summary>Notas para el equipo</summary><textarea name="notes" aria-label="Notas" maxlength="400"></textarea></details>
+        <button class="primary">Ir al pago · ${total()} →</button>
+      </form>`);
+    const form=$('customer');
+    for(const [key,val] of Object.entries(fields)){
+      if(key==='consent')form.elements.consent.checked=true;
+      else form.elements[key].value=val;
+    }
+    function remember(){
+      fields=Object.fromEntries(new FormData(form));
+      form.elements.consent.required=!!fields.allergy.trim();
+    }
+    remember();
+    form.oninput=remember;
+    form.onsubmit=e=>{e.preventDefault();remember();payment()};
+    form.addEventListener('invalid',e=>{const box=e.target.closest('details');if(box)box.open=true},true);
+  }
+  function payment(){
+    step(3,'Revisa tu pedido','details','Cambiar datos',`
+      ${summary()}<p>${esc(fields.person)} · Miguel Astrain 32, Pamplona</p>
+      ${items.map((p,i)=>qty[i]?'<div class="line"><span>'+qty[i]+' × '+esc(p.name)+'</span>'+money(p.price*qty[i])+'</div>':'').join('')}
+      <p class="fine">Laboratorio · Sin reserva ni cobro real.</p>
+      <div id="gateway"></div>
+      <button class="primary" id="finish">Simular pago · ${total()}</button>
+      <p role="status" id="message"></p>`);
+    setupPayment();
+  }
+  function finish(){
+    panel.innerHTML='<h2 tabindex="-1">Prueba completada</h2>'+summary()+'<p>No se ha reservado ninguna franja ni se ha cobrado nada.</p><button id="back">Volver a la carta</button>';
+    panel.querySelector('h2').focus();
+    fields={};day=slot=attempt='';
+    qty.fill(0);try{localStorage.removeItem(cartKey)}catch{}render();
+  }
+  dialog.onclose=()=>{fields={};panel.replaceChildren();dialog.classList.remove('checkout')};
+  const pending='ifj_checkout_test';
+  async function stripe(payload){
+    const res=await fetch('/recoger/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!res.ok)throw Error('Stripe no disponible');
+    return res.json();
+  }
+  function setupPayment(){
+    if(!remote.stripeTest||draft||fallback)return;
+    $('gateway').innerHTML='<p>Stripe en pruebas · Usa solo tarjetas de prueba.</p><button class="primary" id="stripe">Probar Stripe · '+total()+'</button>';
+    $('finish').className='secondary';
+    $('stripe').onclick=async e=>{
+      const button=e.currentTarget;
+      button.disabled=true;
+      $('finish').disabled=true;
+      const lines=items.flatMap((p,i)=>qty[i]?[{id:p.id,quantity:qty[i]}]:[]);
+      const cents=items.reduce((sum,p,i)=>sum+Math.round(p.price*100)*qty[i],0);
+      attempt ||= crypto.randomUUID();
+      try{
+        const result=await stripe({lines,cents,attempt});
+        if(!button.isConnected)return;
+        sessionStorage.setItem(pending,JSON.stringify({id:result.id,cents,cart:localStorage.getItem(cartKey)}));
+        location.assign(result.url);
+      }catch{
+        if(!button.isConnected)return;
+        $('message').textContent='No se pudo abrir Stripe. Revisa la carta o vuelve a intentarlo.';
+        button.disabled=$('finish').disabled=false;
+      }
+    };
+  }
+  async function returned(){
+    const action=new URLSearchParams(location.search).get('pago');
+    if(!['volver','comprobar'].includes(action))return;
+    if(action==='volver'){
+      history.replaceState(null,'',location.pathname);
+      review();panel.insertAdjacentHTML('afterbegin','<p>Pago de prueba cancelado. Conservas tu bolsa.</p>');return;
+    }
+    try{
+      const data=JSON.parse(sessionStorage.getItem(pending));
+      const result=await stripe({id:data.id});
+      if(!result.paid||result.cents!==data.cents)throw Error();
+      if(localStorage.getItem(cartKey)===data.cart){localStorage.removeItem(cartKey);qty.fill(0);render()}
+      sessionStorage.removeItem(pending);
+      history.replaceState(null,'',location.pathname);
+      panel.innerHTML='<h2>Prueba de Stripe completada</h2><p>'+money(data.cents/100)+' · Sin cobro ni reserva real.</p><button id="back">Volver a la carta</button>';
+    }catch{
+      panel.innerHTML='<h2>Pago sin verificar</h2><p>Tu bolsa se conserva. No se ha reservado ninguna franja.</p><button id="retry">Comprobar de nuevo</button>';
+      $('retry').onclick=returned;
+    }
+    if(!dialog.open)dialog.showModal();
+  }
   function review(){
+    dialog.classList.remove('checkout');
+    dialog.scrollTop=0;
     $('detail').innerHTML='<h2>Tu pedido</h2>'+items.map((p,i)=>qty[i]?'<div class="line"><div>'+esc(p.name)+'<p>'+money(p.price*qty[i])+'</p></div>'+controls(i)+'</div>':'').join('')+
     (count()?'<h3>Total · '+total()+'</h3><button class="primary" id="next">Elegir recogida →</button>':'<p>Tu bolsa está vacía.</p><button id="back">Ver pizzas</button>');
     if(!dialog.open)dialog.showModal();
@@ -92,21 +245,18 @@
     const b=e.target.closest('button');if(!b)return;
     const d=b.dataset;
     if('plus' in d||'minus' in d){
+      attempt="";
       const i=+(d.plus??d.minus);qty[i]=Math.max(0,Math.min(99,qty[i]+('plus' in d?1:-1)));
       try{localStorage.setItem(cartKey,JSON.stringify(Object.fromEntries(items.map((p,i)=>[p.id,qty[i]]))))}catch{/* Bolsa en memoria */}
       render();if(dialog.open)review();return;
     }
     if(b.id==='back')dialog.close();
     if(b.id==='edit')review();
-    if(b.id==='next'){
-      const options=Array.from({length:6},(_,i)=>(20+Math.floor(i/2))+ (i%2?':30':':00'));
-      $('detail').innerHTML='<h2>Recogida</h2><p>Miguel Astrain 32, Pamplona</p><p>Horarios simulados. No se reserva una franja real.</p><label>Día<select id="day"><option>Jueves</option><option>Viernes</option><option>Sábado</option></select></label><label>Hora<select id="slot">'+options.map(t=>'<option>'+t+'</option>').join('')+'</select></label><button class="primary" id="finish">Simular pedido · '+total()+'</button><button id="edit">Volver a la bolsa</button>';
-    }
-    if(b.id==='finish'){
-      $('detail').innerHTML='<h2>Prueba completada</h2><p>'+$('day').value+' · '+$('slot').value+' · '+total()+'</p><p>No se ha enviado ninguna reserva ni se ha cobrado nada.</p><button id="back">Volver a la carta</button>';
-      qty.fill(0);try{localStorage.removeItem(cartKey)}catch{}render();
-    }
+    if(b.id==='next'||b.id==='pickup')pickup();
+    if(b.id==='details'&&slot)details();
+    if(b.id==='finish')finish();
   });
   render();
   $('bag').disabled=false;
+  returned();
 })();

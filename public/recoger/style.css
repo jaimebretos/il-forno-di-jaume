@@ -34,3 +34,43 @@ dialog{background:var(--paper);border:2px solid;border-radius:22px;width:min(94%
 @media(max-width:370px){.extra{padding:9px;gap:7px;font-size:16px}.extra svg{width:40px}}
 
 #cards>.reference{display:block;padding:14px}
+/* Recogida, datos y pago */
+dialog.checkout{width:min(100%,520px);padding:20px;overscroll-behavior:contain}
+.checkout h2{padding:0;font:600 clamp(26px,7.8vw,35px) Fredoka,system-ui;outline:none}
+.checkout p{margin:8px 0 16px;font-size:15px}
+.checkout .prev{padding:0;border:none}
+.steps{clear:both;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0;margin:18px 0 24px;list-style:none;text-transform:uppercase;font:900 clamp(10px,2.9vw,13px) Nunito,system-ui;letter-spacing:.04em}
+.steps li{border-top:4px solid #d5c7b4;padding-top:7px;color:#685747}
+.steps .done{border-color:var(--red)}
+.steps [aria-current]{color:var(--red)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:20px 0}
+.days button{padding:0;min-height:50px;border-color:transparent;border-radius:15px}
+.days [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.checkout fieldset{margin:0;padding:0;border:0;min-width:0}
+.checkout legend::first-letter,.recap div:first-child::first-letter{text-transform:uppercase}
+.checkout legend{padding:0 0 8px;font-size:14px}
+.box{border:2px solid;background:#fffdf6;border-radius:19px;overflow:hidden;box-shadow:0 3px var(--ink);margin-bottom:18px}
+.box label,.recap,.consent{display:flex;align-items:center;gap:10px;padding:13px;font-size:15px}
+.box label+label{border-top:1px solid #ddcdb6}
+.recap{justify-content:space-between;background:#ffe1a3}
+.recap div:last-child{text-align:right;white-space:nowrap}
+#hours label{font:500 19px Fredoka,system-ui;cursor:pointer;min-height:54px}
+#hours label:has(:checked){background:#ffe1a3}
+#hours span{margin-left:auto;font:800 13px Nunito,system-ui;color:#2f6135}
+.checkout input:is([type=radio],[type=checkbox]){width:22px;height:22px;accent-color:var(--red);margin:0;flex:none}
+#customer{float:none}
+#customer .box label{display:grid;grid-template-columns:75px 1fr}
+#customer input:not([type=checkbox]),#customer textarea{width:100%;min-width:0;background:transparent;border:0;font:600 16px Nunito,system-ui;color:inherit;padding:5px 0}
+#customer textarea{border:1px solid;border-radius:12px;padding:10px}
+#customer details{border-bottom:1px solid #d5c7b4}
+#customer summary{cursor:pointer;list-style:none;padding:14px 0}
+#customer summary::-webkit-details-marker{display:none}
+#customer summary:before{content:'＋';margin-right:8px;color:var(--red)}
+#customer details[open] summary:before{content:'−'}
+.checkout .fine,.checkout .consent{font-size:13px}
+.checkout .primary{width:100%;height:auto;min-height:52px;font:900 17px Nunito,system-ui}
+.checkout button:disabled{background:#e8dcc8;color:#645243;cursor:default}
+@media(max-width:540px){
+ dialog.checkout{max-width:100%;max-height:100dvh;height:100dvh;border:0;border-radius:0;padding:calc(12px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))}
+}
+.checkout .secondary{width:100%;margin-top:12px}
