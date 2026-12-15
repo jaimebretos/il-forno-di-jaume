@@ -1,5 +1,6 @@
+import '../../public/complementos.js';
 import { reservationReward, recordReservation } from './fattoria/_reservation.js';
-import { priceItems, inviteDiscount, discountTotal } from './_pricing.js';
+import { priceItems, inviteDiscount } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
 function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
@@ -82,7 +83,11 @@ export async function onRequestPost({ request, env }) {
   if (items.length === 0) return errorJson("Tu pedido está vacío.");
 
   const normalizedPhone = userPhoneClean.length === 9 ? `34${userPhoneClean}` : userPhoneClean;
-  const totalPizzas = items.length;
+  const pizzas = items.filter(item => !item?.extra);
+  const extras = items.filter(item => item?.extra);
+  const totalPizzas = pizzas.length;
+  if (!totalPizzas) return errorJson('Añade al menos una pizza.');
+  if (extras.length > 99) return errorJson('Máximo de 99 complementos.');
 
 
   // 1. Validar token
@@ -95,12 +100,12 @@ export async function onRequestPost({ request, env }) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
 
-  try { items=await priceItems(env.DB,items); }
+  try { items=[...await priceItems(env.DB,pizzas), ...extras.map(it=>globalThis.IFJ_EXTRAS.line(it.extra))]; }
   catch(e) { return errorJson(e.message,400); }
   const discountPercent=reward?.discount ?? await inviteDiscount(env.DB,code);
-  const subtotalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100),0);
-  const totalPrice=discountTotal(subtotalCents/100,discountPercent);
-  items=items.map(item=>({...item,discount_percent:discountPercent}));
+  const quote = globalThis.IFJ_EXTRAS.quote(items, discountPercent, reward?.type);
+  const totalPrice = quote.total;
+  items = quote.lines;
 
   // 2. Validar fecha, cupo diario y cupo de la franja horaria (por número de pizzas)
   const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(serviceDate).first();
@@ -203,7 +208,7 @@ export async function onRequestPost({ request, env }) {
     service_date: serviceDate,
     pickup_slot: pickupSlot,
     total_pizzas: totalPizzas,
-    subtotal:subtotalCents/100,
+    subtotal:quote.subtotal,
     discount_percent:discountPercent,
     total_price: totalPrice,
     manage_url: manageUrl,
@@ -236,7 +241,7 @@ export async function onRequestPatch({ request, env }) {
       `📅 Fecha: *${order.service_date}*`,
       `⏰ Franja: *${order.pickup_slot}*`,
       ``,
-      `*Tus pizzas:*`,
+      `*Tu pedido:*`,
       pizzasSummary,
       ``,
       `¡Ya estamos preparando tu masa madre de 48h! Nos vemos pronto 🔥`

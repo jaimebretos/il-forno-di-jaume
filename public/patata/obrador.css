@@ -1,0 +1,26 @@
+@media screen{
+ body#obrador{background:#fff4e0;color:#2b1b14;font-family:Nunito,system-ui}
+ #obrador :is(button,input,select,textarea,span,p,div,a){font-family:inherit}
+ #obrador :is(h1,h2,h3,.brand,.tabs button){font-family:Fredoka,system-ui}
+ #obrador :is(h1,h2){font-size:1.28rem;line-height:1.15}
+ #obrador header{background:#fff9edeb;border-bottom:2px solid #2b1b14}
+ #obrador .card{border:2px solid #2b1b14;box-shadow:0 4px #2b1b14;background:#fffdf6;min-width:0}
+ #obrador .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+ #obrador .tabs button{border:1.5px solid #2b1b14;font-size:15px;color:#2b1b14;background:#f6dfb5;white-space:normal;padding:5px}
+ #obrador .tabs button[aria-pressed=true]{background:#2b1b14;color:#fff4e0;box-shadow:0 3px #f29b26}
+ #obrador button,#obrador header a{min-height:44px}
+ #obrador header a{display:flex;align-items:center}
+ #obrador .brand{font-size:18px}
+ #obrador .fe .tile{background:#fff4e0}
+ #obrador .fe .grow{overflow-wrap:anywhere}
+ #obrador .fe .tile small{display:block;color:#734121}
+ #obrador #auth-gate button{background:#c8321e}
+ #obrador :is(.card,main) input:not([type=checkbox]){min-width:0}
+ @media(max-width:740px){
+  #obrador .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #obrador .tabs button{font-size:14px}
+  #obrador .card{padding:14px}
+  #obrador .brand{font-size:16px}
+  #obrador main{padding-inline:12px}
+ }
+}

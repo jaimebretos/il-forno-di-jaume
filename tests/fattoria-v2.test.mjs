@@ -529,3 +529,49 @@ test('mejorar en marcha conserva la cosecha y las tandas de los tres edificios',
     }
   }
 });
+
+test('un QR anterior mantiene el descuento y los complementos no consumen masas', async()=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  sqlite.exec(`INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('ANTERIOR','active',1),('OTRO','active',3);
+    INSERT INTO app_settings(key,value_json) VALUES ('invite_discount:ANTERIOR','50');`);
+  const pizza={meta:{classicId:globalThis.IFJ_MENU.CLASSICS[0].id,dough:'gluten'}};
+  const send=items=>order({env,request:new Request(origin+'/api/order',{method:'POST',body:JSON.stringify({
+    token_code:'ANTERIOR',user_name:'Test',user_phone:'123456789',service_date:'2099-12-10',pickup_slot:'21:00',items
+  })})});
+  assert.equal((await send([{extra:'agua'}])).ok,false);
+  assert.equal((await send([pizza,{extra:'inexistente'}])).ok,false);
+  const response=await send([pizza,{extra:'agua',price:0},{extra:'cannolo',price:0}]);
+  const data=await response.json();
+  assert.equal(data.total_pizzas,1);
+  assert.equal(data.total_price,9);
+  assert.equal(sqlite.prepare('SELECT booked_pizzas FROM available_dates').get().booked_pizzas,1);
+  assert.equal(sqlite.prepare("SELECT status FROM invite_tokens WHERE code='OTRO'").get().status,'active');
+  assert.equal((await send([pizza])).ok,false);
+});
+test('cada premio cubre solo lo que le corresponde',()=>{
+  const {line,quote}=globalThis.IFJ_EXTRAS;
+  const items=[{price:10},...['blanco','tinto','tiramisu','cannolo'].map(line)];
+  assert.equal(quote(items,0,'wine').total,26);
+  assert.equal(quote(items,0,'dessert').total,24);
+  assert.equal(quote(items,100,'pizza').total,20);
+  assert.equal(quote(items,100,'order').total,0);
+});
+
+import { onRequestGet as readMenu, onRequestPut as saveMenu } from '../functions/api/menu-settings.js';
+test('guardar la carta es atómico y conserva los QR y la configuración ajena', async()=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  sqlite.exec(`INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('QR-1','active',2);
+    INSERT INTO app_settings(key,value_json) VALUES ('invite_discount:QR-1','100'),('fattoria_config','{}');`);
+  const put=body=>saveMenu({env,request:new Request(origin+'/api/menu-settings',{method:'PUT',headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify(body)})});
+  const data={disabled_ingredients:['olive'],custom_ingredients:[],featured_pizzas:[globalThis.IFJ_MENU.CLASSICS[0]]};
+  assert.equal((await put(data)).ok,true);
+  assert.equal((await put({...data,disabled_ingredients:[],featured_pizzas:Array(11).fill(data.featured_pizzas[0])})).ok,false);
+  const menu=await (await readMenu({env})).json();
+  assert.deepEqual(menu.disabled_ingredients,['olive']);
+  assert.equal(menu.featured_pizzas[0].name,data.featured_pizzas[0].name);
+  assert.equal(sqlite.prepare("SELECT status FROM invite_tokens WHERE code='QR-1'").get().status,'active');
+  assert.equal(sqlite.prepare("SELECT value_json FROM app_settings WHERE key='invite_discount:QR-1'").get().value_json,'100');
+  assert.equal(sqlite.prepare("SELECT value_json FROM app_settings WHERE key='fattoria_config'").get().value_json,'{}');
+});

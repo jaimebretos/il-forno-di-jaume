@@ -26,19 +26,21 @@ export async function onRequestGet({ env }) {
 
     for (const row of results || []) {
       if (row.key === "disabled_ingredients") {
-        try { disabled_ingredients = JSON.parse(row.value_json); } catch {}
+        disabled_ingredients = JSON.parse(row.value_json);
       }
       if (row.key === "custom_ingredients") {
-        try { custom_ingredients = JSON.parse(row.value_json); } catch {}
+        custom_ingredients = JSON.parse(row.value_json);
       }
       if (row.key === "featured_pizzas") {
-        try { featured_pizzas = JSON.parse(row.value_json); } catch {}
+        featured_pizzas = JSON.parse(row.value_json);
       }
     }
 
+    if (!Array.isArray(disabled_ingredients) || !Array.isArray(custom_ingredients) ||
+        (featured_pizzas !== null && !Array.isArray(featured_pizzas))) throw Error('Carta no válida');
     return json({ ok: true, disabled_ingredients, custom_ingredients, featured_pizzas });
   } catch (err) {
-    return json({ ok: true, disabled_ingredients: [], custom_ingredients: [], featured_pizzas: null, note: err.message });
+    return errorJson('No se pudo cargar la carta.',503);
   }
 }
 
@@ -52,17 +54,19 @@ export async function onRequestPut({ request, env }) {
 
   await ensureTable(env);
 
+  const writes = [];
   if (Array.isArray(body.disabled_ingredients)) {
     const cleanIds = [...new Set(body.disabled_ingredients.map(x => String(x).trim()).filter(Boolean))];
-    await env.DB.prepare(
+    writes.push(env.DB.prepare(
       `INSERT INTO app_settings (key, value_json, updated_at)
        VALUES ('disabled_ingredients', ?, CURRENT_TIMESTAMP)
        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = CURRENT_TIMESTAMP`
-    ).bind(JSON.stringify(cleanIds)).run();
+    ).bind(JSON.stringify(cleanIds)));
   }
 
   if (Array.isArray(body.custom_ingredients)) {
-    const cleanCustom = body.custom_ingredients.slice(0, 40).map((ing, idx) => ({
+    if (body.custom_ingredients.length > 40) return errorJson('Máximo de 40 ingredientes personalizados.');
+    const cleanCustom = body.custom_ingredients.map((ing, idx) => ({
       id: String(ing.id || `custom_${Date.now()}_${idx}`).trim(),
       name: String(ing.name || "Ingrediente").trim().slice(0, 50),
       category: ["Proteínas", "Fruta", "Otros"].includes(ing.category) ? ing.category : "Otros",
@@ -75,11 +79,11 @@ export async function onRequestPut({ request, env }) {
       icon: String(ing.icon || "/assets/cartoon/ing-basil.svg").trim(),
       color: String(ing.color || "#F29B26").trim()
     }));
-    await env.DB.prepare(
+    writes.push(env.DB.prepare(
       `INSERT INTO app_settings (key, value_json, updated_at)
        VALUES ('custom_ingredients', ?, CURRENT_TIMESTAMP)
        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = CURRENT_TIMESTAMP`
-    ).bind(JSON.stringify(cleanCustom)).run();
+    ).bind(JSON.stringify(cleanCustom)));
   }
 
   if (Array.isArray(body.featured_pizzas)) {
@@ -100,13 +104,14 @@ export async function onRequestPut({ request, env }) {
       active: p.active !== false
     }));
 
-    await env.DB.prepare(
+    writes.push(env.DB.prepare(
       `INSERT INTO app_settings (key, value_json, updated_at)
        VALUES ('featured_pizzas', ?, CURRENT_TIMESTAMP)
        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = CURRENT_TIMESTAMP`
-    ).bind(JSON.stringify(cleanPizzas)).run();
+    ).bind(JSON.stringify(cleanPizzas)));
   }
 
+  if(writes.length) await env.DB.batch(writes);
   return json({ ok: true });
 }
 

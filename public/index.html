@@ -63,6 +63,9 @@
   <script src="/auth-client.js"></script>
   <script src="/menu-config.js?v=261215b"></script>
   <script src="/miniaturas.js"></script>
+  <script src="/complementos.js"></script>
+  <script src="/recoger/pizza.js"></script>
+  <script src="/recoger/pedido.js"></script>
   <style>
     :root {
       --crema: #FFF4E0;
@@ -291,7 +294,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css"></head>
+<link rel="stylesheet" href="/entrada.css"><link rel="stylesheet" href="/recoger/pedido.css"></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
@@ -349,11 +352,11 @@
     </div></div>
   </section>
   <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Personalizar →</a></div>
-    <p id="next-bake"></p><div id="menu-cards"></div>
+    <p id="next-bake"></p><div id="menu-cards"></div><div id="complementos"></div><p class="mt-5 text-sm">Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
   </section>
   <section class="opening visits" aria-label="Descubre Il Forno">
     <a class="farm-visit" href="/fattoria/"><img src="/fattoria/art/valle.svg" width="720" height="240" alt="" loading="lazy"><div><small>LA FATTORIA</small><h2>Cultiva tu próxima visita</h2>
-      <p id="farm-copy">Cosecha trigo, hornea pizzas virtuales y rasca boletos. Con tu cuenta puedes ganar una invitación. Como invitado juegas en modo demo.</p>
+      <p id="farm-copy">Cosecha trigo, hornea pizzas virtuales y rasca boletos. Con tu cuenta puedes ganar una invitación.</p>
       <strong id="farm-start">Entrar en la granja →</strong></div></a>
     <a class="story-visit" href="https://historiav2.fornodijaume.com/"><div class="frames" aria-hidden="true"><img src="/assets/cartoon/paso1-masa-madre.svg"><img src="/assets/cartoon/paso2-reposo-48h.svg"><img src="/assets/cartoon/forno-portada.svg"></div><div><small>DEL OBRADOR</small><h2>Antes de encender el horno</h2><p>Sigue la masa desde el primer puñado de harina hasta el corte del borde.</p><strong>Descubre nuestra historia →</strong></div></a>
     <a class="book-visit" href="/bottega/"><div><small>LA BOTTEGA</small><h2>Hoy amasas tú</h2><p>Elige tu harina, calcula las cantidades y ponte el delantal.</p><strong>Ver recetas y calculadora →</strong></div><img src="/assets/cartoon/hero-pizzaiolo.svg" alt="" loading="lazy"></a>
@@ -731,79 +734,52 @@
   <!-- CHECKOUT BOTTOM SHEET -->
   <div id="cart-modal" role="dialog" aria-modal="true" aria-label="Tu pedido y reserva" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center">
     <div onclick="closeCart()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
-    <div class="relative bg-white w-full sm:max-w-md max-h-[92vh] overflow-y-auto bottom-sheet sm:rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="w-10 h-1 bg-black/15 rounded-full mx-auto sm:hidden"></div>
-
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-bold">Tu pedido y reserva</h3>
-          <p class="text-xs text-[var(--corteza)]"><span data-confirmacion></span></p>
+    <div id="recogida" class="checkout relative w-full overflow-y-auto">
+      <div class="topline"><button id="anterior" type="button"></button><button onclick="closeCart()" aria-label="Cerrar">×</button></div>
+      <ol class="steps"><li>Carta</li><li>Recogida</li><li>Tus datos</li><li>Revisión</li></ol>
+      <h2 tabindex="-1" id="paso-titulo">Tu bolsa</h2>
+      <div id="recap" class="box recap" hidden></div>
+      <section data-paso="0">
+        <p id="invitation-saving" hidden></p>
+        <div id="cart-items"></div>
+        <div class="box account-row">
+          <button onclick="openInviteModal()">Invitación QR<strong id="checkout-token-status">Sin código</strong></button>
+          <button onclick="openAuthModal()">Cuenta opcional<strong id="checkout-user-status">Pedir como invitado</strong></button>
         </div>
-        <button aria-label="Cerrar" onclick="closeCart()" class="w-8 h-8 rounded-full bg-[var(--crema-horneada)] text-sm font-bold">✕</button>
-      </div>
-
-      <p id="invitation-saving" hidden class="rounded-xl bg-green-100 p-3 text-sm font-bold text-green-900"></p><div id="cart-items" class="space-y-2"></div>
-
-      <!-- Status Pills -->
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <button onclick="openInviteModal()" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-left">
-          <div class="text-[10px] font-bold uppercase text-[var(--corteza)]">Invitación QR</div>
-          <div id="checkout-token-status" class="font-bold truncate mt-0.5 text-amber-700">Sin código</div>
-        </button>
-        <button onclick="openAuthModal()" class="p-3 rounded-2xl bg-[var(--crema-horneada)] text-left">
-          <div class="text-[10px] font-bold uppercase text-[var(--corteza)]">Cuenta (opcional)</div>
-          <div id="checkout-user-status" class="font-bold truncate mt-0.5 text-[var(--carbon)]">Pedir como invitado</div>
-        </button>
-      </div>
-
-      <!-- Formulario de reserva con capacidad por franja -->
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold mb-1">Fecha disponible</label>
-          <select id="checkout-date" onchange="populateSlotsForDate()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none">
-            <option value="">Cargando fechas...</option>
-          </select><small id="cutoff-date"></small><button type="button" id="retry-dates" hidden onclick="loadAvailableDates()">Reintentar</button>
+      </section>
+      <section data-paso="1" hidden>
+        <p>Elige el día y la hora de recogida.</p>
+        <select id="checkout-date" hidden aria-label="Fecha"></select>
+        <div id="dias" class="days" role="group" aria-label="Día de recogida"></div>
+        <button id="retry-dates" hidden onclick="loadAvailableDates()">Reintentar</button>
+        <select id="checkout-slot" hidden aria-label="Franja"></select>
+        <fieldset><legend>Horario de recogida</legend><div class="box" id="hours"></div></fieldset>
+        <small id="cutoff-date"></small><div id="slot-capacity-warning" class="hidden"></div>
+      </section>
+      <section id="customer" data-paso="2" hidden>
+        <div class="box">
+          <label>Nombre<input id="checkout-name" required autocomplete="name" placeholder="Nombre y apellido"></label>
+          <label>Teléfono<input id="checkout-phone" required autocomplete="tel" type="tel" value="+34 " aria-describedby="phone-error" oninput="validatePhone()"></label>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Franja horaria (capacidad por nº de pizzas)</label>
-          <select id="checkout-slot" onchange="checkSelectedSlotCapacity()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none">
-            <option value="">Elige primero una fecha</option>
-          </select>
-          <div id="slot-capacity-warning" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-semibold"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Tu Nombre *</label>
-          <input id="checkout-name" type="text" placeholder="Ej: Carlos" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Tu Teléfono (WhatsApp) *</label>
-          <input id="checkout-phone" type="tel" required value="+34 " autocomplete="tel" aria-describedby="phone-error" oninput="validatePhone()" class="w-full px-3.5 py-3 rounded-xl bg-[var(--crema-horneada)] outline-none" /><small id="phone-error" role="status"></small>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Notas de preparación (opcional)</label>
-          <textarea id="checkout-notes" rows="2" placeholder="Por ejemplo, sin cebolla" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--crema-horneada)] outline-none"></textarea>
-          <label for="checkout-allergies" class="block text-xs font-bold mt-3">Alergias (opcional)</label>
-          <textarea id="checkout-allergies" maxlength="300" rows="2" class="w-full rounded-xl p-3 bg-[var(--crema-horneada)]"></textarea>
-          <label class="flex items-start gap-2 text-xs"><input type="checkbox" id="allergy-consent">Acepto que se traten las alergias que indico para preparar mi pedido con seguridad.</label>
-        </div>
-
-        <label class="flex items-start gap-2.5 text-xs text-[var(--corteza)]">
-          <input id="checkout-rgpd" type="checkbox" class="mt-0.5 w-4 h-4" />
-          <span>Acepto el uso de mis datos para gestionar esta reserva en Il Forno di Jaume.</span>
-        </label>
-      </div>
-
-      <div class="pt-3 border-t border-black/10 space-y-3">
-        <div class="flex items-center justify-between price-ui">
-          <span class="text-sm font-semibold text-[var(--corteza)]">Total</span>
-          <span id="cart-total" class="text-xl font-extrabold">0,00 €</span>
-        </div>
-        <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p><p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p><button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
-      </div>
+        <small role="status" id="phone-error"></small>
+        <details><summary>Alergias o necesidades alimentarias</summary>
+          <p>Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Puede haber trazas de gluten.</p>
+          <textarea aria-label="Alergias" id="checkout-allergies" maxlength="300"></textarea>
+          <label class="consent"><input type="checkbox" id="allergy-consent">Acepto que se traten las alergias que indico para preparar mi pedido con seguridad.</label>
+        </details>
+        <details><summary>Notas para el equipo</summary><textarea aria-label="Notas" id="checkout-notes" maxlength="300"></textarea></details>
+        <label class="consent"><input type="checkbox" id="checkout-rgpd">Acepto el uso de mis datos para gestionar esta reserva en Il Forno di Jaume.</label>
+      </section>
+      <section data-paso="3" hidden>
+        <div id="revision"></div>
+        <p data-confirmacion></p>
+        <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p>
+        <p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p>
+      </section>
+      <div class="topline"><b>Total</b><strong id="cart-total">0,00 €</strong></div>
+      <p role="status" id="aviso-paso"></p>
+      <button id="siguiente" class="primary">Elegir recogida</button>
+      <button id="checkout-btn" hidden class="primary" onclick="submitOrder()">Confirmar reserva</button>
     </div>
   </div>
 
@@ -930,7 +906,11 @@
 
     const getActiveFeatured = () => state.featuredPizzas.filter(p => p.active !== false);
 
-    const invitationTotal = sum => Math.round(Math.round(sum*100)*(100-(state.invite.discountPercent||0))/100)/100;
+    const pizzaCount = () => state.cart.filter(it=>!it.extra).length;
+    const invitationTotal = () => IFJ_EXTRAS.quote(state.cart,state.invite.discountPercent||0,
+      /^FJ-(WINE|DESSERT|PIZZA|ORDER)-/.exec(state.invite.code||'')?.[1].toLowerCase()).total;
+    const pedido = iniciarRecogida(state, pizzaCount);
+
     const formatEuro = v => Number(v).toFixed(2).replace('.', ',') + ' €';
     const getTotalExtraDoses = () => Object.values(state.customToppings).reduce((s, v) => s + v, 0);
     const getBaseObj = id => MENU.BASES.find(b => b.id === id) || MENU.BASES[0];
@@ -1314,19 +1294,7 @@
           </div>
         </div>
       `).join('');
-      const cards=document.getElementById('menu-cards');
-      cards.replaceChildren(...getActiveFeatured().map(c=>{
-        const item=document.createElement('article');
-        item.innerHTML='<img loading="lazy" alt=""><div><h3></h3><p></p><button>Añadir</button></div>';
-        item.querySelector('img').src=miniaturaForno(c);
-        item.querySelector('h3').textContent=c.name;
-        item.querySelector('p').textContent=c.desc;
-        const btn=item.querySelector('button');
-        btn.textContent='Añadir · '+formatEuro(c.price);
-        btn.setAttribute('aria-label','Añadir '+c.name+' · '+formatEuro(c.price));
-        btn.onclick=()=>addClassicDirect(c.id);
-        return item;
-      }));
+      pedido.carta();
       const schema = document.querySelector('script[type="application/ld+json"]');
       const restaurant = JSON.parse(schema.textContent);
       if (CFG.direccion) restaurant.address = CFG.direccion;
@@ -1533,7 +1501,7 @@
         repeatBox.classList.remove("hidden");
         const saved = getSavedLastOrder(state.user.email);
         repeatBox.classList.toggle("hidden",saved.isExample);
-        repeatDesc.textContent = saved.isExample ? "Ejemplo: 1x Margherita Verace" : `${saved.items.length} pizza(s): ${saved.items.map(i => i.name).join(', ')}`;
+        repeatDesc.textContent = saved.isExample ? "Ejemplo: 1x Margherita Verace" : `${saved.items.length} producto(s): ${saved.items.map(i => i.name).join(', ')}`;
       } else {
         const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = "Entrar"; chk.textContent = "Pedir como invitado";
         repeatBox.classList.add("hidden");
@@ -1545,6 +1513,7 @@
       const saved = getSavedLastOrder(state.user.email);
       if (saved.isExample) return;
       state.cart = saved.items.map((it, idx) => {
+        if(it.extra) return {...IFJ_EXTRAS.line(it.extra), id:Date.now()+idx};
         const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || c.name===it.name);
         const m=it.meta;
         if(!m)return null;
@@ -1663,7 +1632,7 @@
         meta = { dough: state.dough, base: state.base, cheese: state.cheeseDoses, toppings: { ...state.customToppings } };
       }
       const index=state.cart.findIndex(it=>it.id===editingItem);
-      if(index<0)state.cart.push({id:Date.now(),name,details,price,meta});
+      if(index<0)state.cart.push({id:Date.now()+state.cart.length,name,details,price,meta});
       else {
         state.cart[index] = {id:editingItem, name, details, price, meta};
         cancelCartEdit();
@@ -1682,20 +1651,16 @@
       if (!count) {
         list.innerHTML = `<div class="text-center py-5 space-y-2"><img src="/assets/cartoon/bolsa-vacia.svg" alt="Caja de pizza abierta vacía" width="110" height="86" loading="lazy" class="w-28 h-auto mx-auto" /><div class="text-xs font-medium text-[var(--corteza)]">Tu pedido está vacío</div></div>`;
       } else {
-        list.innerHTML = state.cart.map(it => {
-          sum += it.price;
-          return `<div class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex justify-between gap-2 text-xs">
-            <div><div class="font-bold">${it.name}</div><div class="text-[11px] text-[var(--corteza)]">${it.details}</div></div>
-            <span>${formatEuro(it.price)}</span>${it.meta ? `<button onclick="editPizza(${it.id})">Editar</button>` : ""}<button aria-label="Quitar pizza" onclick="removeCartItem(${it.id})" class="text-[var(--corteza)] px-1">✕</button>
-          </div>`;
-        }).join('');
+        sum = state.cart.reduce((n,it)=>n+it.price,0);
+        pedido.bolsa(list);
       }
       const fSum = formatEuro(invitationTotal(sum));
       const discount=document.getElementById('invitation-saving');
-      discount.hidden=!state.invite.valid || !state.invite.discountPercent;
-      discount.textContent=state.invite.discountPercent===100?'Tu invitación cubre este pedido. Total: 0,00 €':('Tu invitación aplica un 50 % · Ahorras '+formatEuro(sum-invitationTotal(sum)));
+      discount.hidden=!state.invite.valid || sum-invitationTotal()<0.005;
+      discount.textContent='Con tu invitación ahorras '+formatEuro(sum-invitationTotal());
+      pedido.cantidades();
       document.getElementById('cart-total').textContent = fSum;
-      document.getElementById('bottom-bar-count').textContent = count === 1 ? '1 pizza en tu pedido' : `${count} pizzas en tu pedido`;
+      document.getElementById('bottom-bar-count').textContent = count === 1 ? '1 producto' : count+' productos';
       document.getElementById('bottom-bar-total').textContent = fSum;
       updateHeaderCta();
     }
@@ -1748,6 +1713,7 @@
       } finally {
         if (attempt === dateRequest) {
           sel.disabled = false;
+          pedido.fechas();
           pill.removeAttribute('aria-busy');
         }
       }
@@ -1786,11 +1752,11 @@
       const slot = found.slots.find(s => s.label === slotVal);
       if (!slot) return true;
 
-      if (state.cart.length > slot.remaining_pizzas) {
-        const alt = found.slots.find(s => s.remaining_pizzas >= state.cart.length);
+      if (pizzaCount() > slot.remaining_pizzas) {
+        const alt = found.slots.find(s => s.remaining_pizzas >= pizzaCount());
         warn.textContent = alt
-          ? `Tu pedido tiene ${state.cart.length} pizzas y en ${slot.label} solo quedan ${slot.remaining_pizzas}. Te sugerimos la franja ${alt.label} (quedan ${alt.remaining_pizzas}).`
-          : `Tu pedido tiene ${state.cart.length} pizzas y en ${slot.label} solo quedan ${slot.remaining_pizzas}. Prueba otra fecha o divide el pedido.`;
+          ? `Tu pedido tiene ${pizzaCount()} pizzas y en ${slot.label} solo quedan ${slot.remaining_pizzas}. Te sugerimos la franja ${alt.label} (quedan ${alt.remaining_pizzas}).`
+          : `Tu pedido tiene ${pizzaCount()} pizzas y en ${slot.label} solo quedan ${slot.remaining_pizzas}. Prueba otra fecha o divide el pedido.`;
         warn.classList.remove("hidden");
         return false;
       }
@@ -1800,7 +1766,8 @@
     function openCart() {
       updateCartUI(); updateInviteUI(); updateUserUI(); loadAvailableDates();
       document.getElementById('cart-modal').classList.remove('hidden');
-      trackFunnelStep('open_order', { pizzas: state.cart.length });
+      pedido.paso(0);
+      trackFunnelStep('open_order', { pizzas: pizzaCount() });
     }
     function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
 
@@ -1811,9 +1778,9 @@
       return valid;
     }
     async function submitOrder() {
-      if (!state.cart.length) return alert("Añade al menos una pizza.");
+      if (!pizzaCount()) return alert("Añade al menos una pizza.");
       if (!state.invite.valid) return openInviteModal();
-      if (state.cart.length > state.invite.maxPizzas) return alert(`Tu código permite máx. ${state.invite.maxPizzas} pizzas.`);
+      if (pizzaCount() > state.invite.maxPizzas) return alert(`Tu código permite máx. ${state.invite.maxPizzas} pizzas.`);
       if (!checkSelectedSlotCapacity()) return alert("No caben todas tus pizzas en esa franja. Elige la franja sugerida.");
 
       const service_date = document.getElementById("checkout-date").value;
@@ -1849,7 +1816,7 @@
         const data = await res.json();
         if (!res.ok || !data.ok) return alert(data.error || "No se pudo registrar el pedido.");
 
-        if (state.user?.email) localStorage.setItem(`ifj_last_order_${state.user.email}`, JSON.stringify(itemsSnapshot));
+        try { if (state.user?.email) localStorage.setItem(`ifj_last_order_${state.user.email}`, JSON.stringify(itemsSnapshot)); } catch {}
         state.lastCreatedOrder = { id: data.order_id, token: data.token_code, service_date, pickup_slot, items: itemsSnapshot, total: data.total_price };
 
         document.getElementById("checkout-allergies").value = "";
@@ -1866,13 +1833,15 @@
         document.getElementById("success-summary-box").innerHTML = `
           <div><strong>Fecha:</strong> ${service_date}</div>
           <div><strong>Franja:</strong> ${pickup_slot}</div>
-          <div><strong>Pizzas (${itemsSnapshot.length}):</strong> ${itemsSnapshot.map(i => i.name).join(', ')}</div>
+          <div><strong>Pedido (${data.total_pizzas} pizzas):</strong> ${itemsSnapshot.map(i => i.name).join(', ')}</div>
           <div><strong>Total:</strong> ${formatEuro(data.total_price)}</div>
         `;
-        trackFunnelStep('submit_reservation', { pizzas: itemsSnapshot.length, total: data.total_price });
+        trackFunnelStep('submit_reservation', { pizzas: data.total_pizzas, total: data.total_price });
         document.getElementById("success-modal").classList.remove("hidden");
+      } catch {
+        alert('No se pudo comprobar el resultado. Consulta con Jaume antes de repetir el pedido.');
       } finally {
-        btn.disabled = false; btn.textContent = "Confirmar Reserva";
+        btn.disabled = false; btn.textContent = "Confirmar reserva";
       }
     }
 
@@ -1901,7 +1870,7 @@
       document.getElementById("manage-order-details").innerHTML = `
         <div><strong>Pedido:</strong> ${data.order.id} (${data.order.status})</div>
         <div><strong>Fecha actual:</strong> ${data.order.service_date} · ${data.order.pickup_slot}</div>
-        <div><strong>Pizzas:</strong> ${data.order.items.map(i => i.name).join(', ')}</div>
+        <div><strong>Pedido:</strong> ${data.order.items.map(i => i.name).join(', ')}</div>
         <div><strong>Total:</strong> ${formatEuro(data.order.total_price)}</div>
       `;
       document.getElementById("manage-new-slot").innerHTML = (data.available_slots || []).map(s =>
@@ -2032,7 +2001,7 @@
     function updateHeaderCta() {
       const labelEl = document.getElementById('header-cta-label');
       if (!labelEl) return;
-      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && pizzaCount() > 0) {
         const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
         labelEl.textContent = `Tu pedido · ${formatEuro(invitationTotal(sum))}`;
       } else {
@@ -2041,7 +2010,7 @@
     }
 
     function handleHeaderCtaClick() {
-      if ((state.user || isConfiguratorInView) && state.cart.length > 0) {
+      if ((state.user || isConfiguratorInView) && pizzaCount() > 0) {
         openCart();
       } else {
         scrollToOrder();
@@ -2101,7 +2070,7 @@
     renderJaumePresets();
     updateCartUI();
     if (location.hostname.endsWith('.pages.dev')) {
-      document.getElementById('farm-copy').textContent='Cosecha trigo, hornea pizzas virtuales y rasca boletos. En esta vista previa los premios son de demostración.';
+      document.getElementById('farm-copy').textContent='Cosecha trigo, hornea pizzas virtuales y rasca boletos. Las invitaciones se consiguen en la web principal.';
       document.getElementById('play-link').textContent='Probar la granja';
     }
     const quota=document.getElementById('daily-quota-pill');
