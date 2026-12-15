@@ -24,7 +24,8 @@ for (const [key,label,min,max,step] of fields) {
   form.append(wrap);
 }
 form.insertAdjacentHTML('beforeend', '<p>'+Object.values(rewards).map(r=>r.label+' 1/'+r.odds).join(' · ')+'</p>' +
-  '<label><input name="realPrizes" type="checkbox"> Activar premios reales</label>' +
+  '<label style="display:block"><input name="emailAlerts" type="checkbox"> Avisarme por correo de cada regalo y cada 10 invitaciones reales</label>' +
+  '<label><input name="realPrizes"  type="checkbox"> Activar premios reales</label>' +
   '<p>Cada regalo admite dos códigos activos. Agotado el cupo, se entrega la invitación. Los códigos se consumen al reservar.</p>' +
   '<button>Guardar configuración</button><button type="button" id="load-farm">Cargar configuración</button>');
 const status = document.getElementById('farm-status');
@@ -40,6 +41,7 @@ async function load() {
       form.elements[key].value = kind === 'super' ? config.superChance[index]
         : /^(mill|oven)\d$/.test(key) ? (config[kind + 'Seconds'] ?? config[kind].seconds)[index] : config[key];
     }
+    form.elements.emailAlerts.checked = config.emailAlerts;
     form.elements.realPrizes.checked = config.realPrizes;
   } catch (error) {
     status.textContent = error.message;
@@ -53,6 +55,7 @@ form.onsubmit = async event => {
   const data = Object.fromEntries(['speedMultiplier', 'ticketCostCoins', 'ticketCooldownSeconds', 'dailyTicketCap']
     .map(name => [name, value(name)]));
   data.rewardVersion = 2;
+  data.emailAlerts = form.elements.emailAlerts.checked;
   data.realPrizes = form.elements.realPrizes.checked;
   data.superChance = [0, 1, 2].map(index => value('super' + index));
   for (const kind of ['mill', 'oven']) data[kind + 'Seconds'] = [0, 1, 2].map(index => value(kind + index));
@@ -67,7 +70,7 @@ form.onsubmit = async event => {
 };
 
 const dates = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' });
-const eventLabels = { ticket_bought: 'Boleto comprado', prize_redeemed: 'Premio canjeado', guest_claimed: 'Bienvenida reclamada' };
+const eventLabels = { reward_sent:'Correo enviado', reward_mail:'Correo pendiente', ticket_bought: 'Boleto comprado', prize_redeemed: 'Premio canjeado', guest_claimed: 'Bienvenida reclamada' };
 
 function prizeRow(prize, refresh) {
   const row = document.createElement('p');
@@ -78,6 +81,13 @@ function prizeRow(prize, refresh) {
     (prize.expiresAt ? ' · Caduca ' + dates.format(prize.expiresAt) : '') + ' ';
   row.append(document.createElement('br'), 'Emitido '+dates.format(prize.at)+' · '+(prize.email || 'Sin correo')+
     (prize.redeemedAt ? ' · Canje '+dates.format(prize.redeemedAt) : '')+(prize.order ? ' · Pedido '+prize.order : ''));
+  if(prize.device) {
+    const info=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Datos de emisión';
+    info.append(summary, [prize.device.browser,prize.device.kind,prize.device.ip].filter(Boolean).join(' · '));
+    row.append(info);
+  }
   if (!prize.demo && !prize.redeemed && !expired) {
     const button = document.createElement('button');
     button.textContent = prize.code.startsWith('FJ-') ? 'Sincronizar con pedido' : 'Marcar canjeado';

@@ -309,7 +309,7 @@ test('compra, premio y auditoría se guardan una vez y los canjes respetan caduc
   assert.match(code, /^FJ-INVITE-/);
   assert.equal(bought.farm.coins, 5000);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM fattoria_prizes').get().n, 1);
-  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM fattoria_audit_log').get().n, 1);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM fattoria_audit_log WHERE event_type='ticket_bought'").get().n, 1);
   assert.equal((await post({ ...first, revision: 1, id: crypto.randomUUID() })).status, 409);
   now += 3000;
   const second = await (await post({ ...first, revision: 1, id: crypto.randomUUID() })).json();
@@ -427,6 +427,8 @@ test('dos activos por regalo, canje único con código real, trazabilidad y libe
     assert.equal(log.active[type],2);
     assert.equal(log.prizes.find(p=>p.code===code).order,result.order_id);
   }
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM fattoria_audit_log WHERE event_type='reward_device'").get().n,16);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM fattoria_audit_log WHERE event_type='reward_mail' AND json_extract(detail_json,'$.milestone')=1").get().n,1);
   sqlite.close();
 });
 

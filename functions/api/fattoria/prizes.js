@@ -67,11 +67,13 @@ export async function onRequest({ request, env }) {
   const { results } = await db.prepare(`SELECT code,user_email,prize_label,created_at,expires_at,redeemed_at,redeemed_by,demo
     FROM fattoria_prizes WHERE demo=0 OR id IN (SELECT id FROM fattoria_prizes WHERE demo=1 ORDER BY id DESC LIMIT 50)
     ORDER BY created_at DESC`).all();
+  const devices = await db.prepare("SELECT detail_json FROM fattoria_audit_log WHERE event_type='reward_device' AND created_at>?").bind(now-30*86400000).all();
+  const byCode = new Map(devices.results.map(row=>{const d=JSON.parse(row.detail_json);return [d.code,d]}));
   const active = Object.fromEntries(Object.keys(rewards).map(key=>[key,0]));
   const prizes = results.map(row => {
     const type = row.code.split('-')[1]?.toLowerCase();
     if (!row.demo && row.redeemed_at == null && row.expires_at > now && Object.hasOwn(active,type)) active[type]++;
-    return { code: row.code, label: row.prize_label, at: row.created_at, email: row.user_email,
+    return { device: byCode.get(row.code), code: row.code, label: row.prize_label, at: row.created_at, email: row.user_email,
       expiresAt: row.expires_at, redeemed: row.redeemed_at !== null, redeemedAt: row.redeemed_at,
       order: row.redeemed_by?.startsWith('IFJ-') ? row.redeemed_by : null, demo: !!row.demo };
   });
@@ -81,7 +83,7 @@ export async function onRequest({ request, env }) {
     }
   }
   const audit = await db.prepare(
-    'SELECT event_type,created_at,detail_json FROM fattoria_audit_log ORDER BY id DESC LIMIT 50'
+    "SELECT event_type,created_at,detail_json FROM fattoria_audit_log WHERE event_type != 'reward_device' ORDER BY id DESC LIMIT 50"
   ).all();
   return reply({ active, prizes: prizes.sort((a, b) => b.at - a.at), audit: audit.results.map(row => ({
     type: row.event_type, at: row.created_at, detail: JSON.parse(row.detail_json)

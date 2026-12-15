@@ -760,3 +760,4 @@ feedback('Abriendo tu granja…');
 await run();
 if (state?.mode === 'user') el('mode').textContent = 'Mi granja de cuenta';
 syncClock();
+if (state && location.hash === '#pass') visit('pass');

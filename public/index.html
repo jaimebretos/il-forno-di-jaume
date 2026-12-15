@@ -290,7 +290,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js?v=261215b"></script></head>
+<link rel="stylesheet" href="/entrada.css"></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
@@ -334,13 +334,35 @@
     </div>
   </header>
 
-  <section class="historia" id="portada" aria-label="Cómo nace tu pizza"><div class="escena"><div class="story-layout"><div class="story-text"><small aria-live="polite"></small><h1></h1><p></p><strong></strong><div class="intro-actions"><a href="#pedido" class="underlined-order">Haz tu pedido</a><div class="invite-notice"><span>Reservas solo con invitación</span> <a data-invite-whatsapp hidden>Pedir invitación por WhatsApp</a></div></div></div><div class="story-art"></div><div class="story-foot"></div></div></div><div class="story-cards"></div></section>
+  <section id="portada" aria-label="Il Forno di Jaume">
+    <div class="welcome"><div class="copy">
+      <small>PAMPLONA · SOLO RECOGIDA</small>
+      <h1>Tu próxima pizza<br> <em>empieza aquí.</em></h1>
+      <p>Masa madre, 48 horas de paciencia y horno de piedra a 450 °C.</p>
+    </div>
+    <div class="dish"><img src="/assets/cartoon/forno-portada.svg" alt="Margherita con albahaca fresca y borde tostado" width="430" height="430" fetchpriority="high"></div>
+    <div class="choose">
+      <a class="menu-link" href="#carta">Ver las pizzas <span>↓</span></a>
+      <p>Para reservar necesitas invitación.</p>
+      <div><a id="play-link" href="/fattoria/">Prueba suerte en la granja</a><button onclick="openInviteModal()">Ya tengo código</button></div>
+    </div></div>
+  </section>
+  <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Personalizar →</a></div>
+    <p id="next-bake"></p><div id="menu-cards"></div>
+  </section>
+  <section class="opening visits" aria-label="Descubre Il Forno">
+    <a class="farm-visit" href="/fattoria/"><img src="/fattoria/art/valle.svg" width="720" height="240" alt="" loading="lazy"><div><small>LA FATTORIA</small><h2>Cultiva tu próxima visita</h2>
+      <p id="farm-copy">Cosecha trigo, hornea pizzas virtuales y rasca boletos. Con tu cuenta puedes ganar una invitación. Como invitado juegas en modo demo.</p>
+      <strong id="farm-start">Entrar en la granja →</strong></div></a>
+    <a class="story-visit" href="https://historiav2.fornodijaume.com/"><div class="frames" aria-hidden="true"><img src="/assets/cartoon/paso1-masa-madre.svg"><img src="/assets/cartoon/paso2-reposo-48h.svg"><img src="/assets/cartoon/forno-portada.svg"></div><div><small>DEL OBRADOR</small><h2>Antes de encender el horno</h2><p>Sigue la masa desde el primer puñado de harina hasta el corte del borde.</p><strong>Descubre nuestra historia →</strong></div></a>
+    <a class="book-visit" href="/bottega/"><div><small>LA BOTTEGA</small><h2>Hoy amasas tú</h2><p>Elige tu harina, calcula las cantidades y ponte el delantal.</p><strong>Ver recetas y calculadora →</strong></div><img src="/assets/cartoon/hero-pizzaiolo.svg" alt="" loading="lazy"></a>
+  </section>
 <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Arma tu pizza</h2>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Personaliza tu pizza</h2>
           <span id="daily-quota-pill" role="status" class="text-xs font-bold text-[var(--carbon)] bg-[var(--crema-horneada)] border border-[var(--corteza)]/30 px-3 py-1 rounded-full">
             Consultando disponibilidad…
           </span>
@@ -545,15 +567,6 @@
   <!-- SECCIONES DE CONFIANZA E INFORMACIÓN (HTML estático real indexable para SEO) -->
   <div class="bg-[var(--crema-horneada)]/65 py-10 mt-10 border-t-2 border-[var(--corteza)]/20"><section aria-label="Información sobre Il Forno di Jaume" class="max-w-6xl mx-auto px-3 sm:px-6 space-y-5">
 
-    <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
-      <img src="/assets/cartoon/logo-forno.svg" alt="Horno de piedra, llama y pizza dorada" width="100" height="100" loading="lazy" class="shrink-0" />
-      <div class="space-y-2 flex-1 text-center sm:text-left">
-        <h2 class="font-display text-xl sm:text-2xl">La Bottega: recetas, harinas y calculadora de masa</h2>
-        <p class="text-sm text-[var(--corteza)]">Calcula tu próxima hornada, conoce tu harina y descubre las preparaciones del obrador.</p>
-        <a href="/bottega/" class="btn-secondary-forno inline-flex items-center min-h-[44px] px-5 py-2 text-sm">Entrar en La Bottega</a>
-      </div>
-    </article>
-
     <!-- 1. Quiénes somos -->
     <article class="apple-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
       <img src="/assets/cartoon/sec-historia.svg" alt="Ilustración cartoon del horno de piedra a 450 grados de Il Forno di Jaume" width="96" height="96" loading="lazy" class="w-24 h-24 shrink-0" />
@@ -635,7 +648,7 @@
     </article>
 
     <!-- Carta resumida indexable para buscadores (sin depender de JS) -->
-    <article><h2 class="font-display text-xl font-bold">Carta de Il Forno di Jaume</h2><div id="menu-cards" class="grid sm:grid-cols-2 gap-3"></div></article>
+
   </section>
 
   </div>
@@ -704,13 +717,13 @@
   </div>
 
   <!-- Barra fija inferior -->
-  <div class="fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
+  <div id="order-dock" class="fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="min-w-0">
+      <a href="#carta">Carta</a><a href="/fattoria/">Granja</a><div class="min-w-0">
         <div id="bottom-bar-count" class="text-xs font-semibold text-[var(--corteza)]">0 pizzas en tu pedido</div>
         <div id="bottom-bar-total" class="text-lg font-extrabold leading-tight text-[var(--carbon)] price-ui">0,00 €</div>
       </div>
-      <button onclick="openCart()" class="tap-btn bg-[var(--carbon)] text-white font-bold text-sm px-6 py-3 rounded-full shadow-md shrink-0">Ver pedido</button>
+      <button onclick="openCart()" class="tap-btn bg-[var(--carbon)] text-white font-bold text-sm px-6 py-3 rounded-full shadow-md shrink-0">Mi pedido</button>
     </div>
   </div>
 
@@ -1300,7 +1313,19 @@
           </div>
         </div>
       `).join('');
-      document.getElementById('menu-cards').innerHTML = document.getElementById('classics-list').innerHTML;
+      const cards=document.getElementById('menu-cards');
+      cards.replaceChildren(...getActiveFeatured().map(c=>{
+        const item=document.createElement('article');
+        item.innerHTML='<img loading="lazy" alt=""><div><h3></h3><p></p><button>Añadir</button></div>';
+        item.querySelector('img').src=c.img;
+        item.querySelector('h3').textContent=c.name;
+        item.querySelector('p').textContent=c.desc;
+        const btn=item.querySelector('button');
+        btn.textContent='Añadir · '+formatEuro(c.price);
+        btn.setAttribute('aria-label','Añadir '+c.name+' · '+formatEuro(c.price));
+        btn.onclick=()=>addClassicDirect(c.id);
+        return item;
+      }));
       const schema = document.querySelector('script[type="application/ld+json"]');
       const restaurant = JSON.parse(schema.textContent);
       if (CFG.direccion) restaurant.address = CFG.direccion;
@@ -1455,6 +1480,9 @@
     }
 
     function updateInviteUI() {
+      const have=document.querySelector('.choose button');
+      have.textContent=state.invite.valid?'Código activo ✓':'Ya tengo código';
+      document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
       const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
       chk.closest("button").disabled = state.invite.valid;
       updateCartUI();
@@ -1556,6 +1584,25 @@
       if (error) return showToast("No se ha podido cerrar la sesión.");
       closeAuthModal();
     }
+    let farmView=0;
+    async function refreshFarmLink(session){
+      const version=++farmView;
+      const link=document.querySelector('.farm-visit'), start=document.getElementById('farm-start');
+      const quick=document.getElementById('play-link');
+      link.href=quick.href='/fattoria/';
+      start.textContent='Entrar en la granja →';
+      quick.textContent=location.hostname.endsWith('.pages.dev')?'Probar la granja':'Prueba suerte en la granja';
+      if(!session?.access_token)return;
+      try{
+        const res=await fetch('/api/fattoria/game',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+        if(!res.ok)return;
+        const {farm,now}=await res.json();
+        if(version!==farmView)return;
+        const reward=farm.prizes.find(p=>p.type&&!p.demo&&!p.redeemed&&p.expiresAt>now&&(p.code!==farm.lastBox?.code||farm.lastBox.revealedAt));
+        if(reward)link.href=quick.href='/fattoria/#pass';
+        start.textContent=quick.textContent=reward?'Tu invitación está lista →':'Continuar · Nivel '+farm.level;
+      }catch{}
+    }
     async function initAuth() {
       localStorage.removeItem("ifj_user");
       supabaseClient = await window.ifjAuthReady;
@@ -1574,6 +1621,7 @@
       if(unavailable.length)authMessage('Accede con tu correo. '+unavailable.join(' y ')+' no están disponibles en este momento.');
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         const user = session?.user;
+        refreshFarmLink(session);
         state.user = user?.email ? {id:user.id, email:user.email, name:user.user_metadata?.full_name || user.email.split("@")[0]} : null;
         updateUserUI();
         if (!document.getElementById("auth-modal").classList.contains("hidden")) openAuthModal();
@@ -2051,6 +2099,14 @@
     renderIngredientsByCategory();
     renderJaumePresets();
     updateCartUI();
+    if (location.hostname.endsWith('.pages.dev')) {
+      document.getElementById('farm-copy').textContent='Cosecha trigo, hornea pizzas virtuales y rasca boletos. En esta vista previa los premios son de demostración.';
+      document.getElementById('play-link').textContent='Probar la granja';
+    }
+    const quota=document.getElementById('daily-quota-pill');
+    const syncQuota=()=>document.getElementById('next-bake').textContent=quota.textContent.trim();
+    new MutationObserver(syncQuota).observe(quota,{childList:true,subtree:true,characterData:true});
+    syncQuota();
     initAuth();
     loadAvailableDates();
     loadMenuSettings();

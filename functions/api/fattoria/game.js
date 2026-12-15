@@ -1,3 +1,4 @@
+import { alerts } from './_alerts.js';
 import { FarmError, normalize } from '../../../public/fattoria/game-rules.js';
 import { readSettings } from './settings.js';
 import { act, newFarm } from './_game.js';
@@ -15,10 +16,10 @@ export async function onRequest({ request, env }) {
   if (!db) return privateReply({ error: 'La granja está pendiente de activación.' }, 503);
   const headers = {};
   const reply = (data, status) => privateReply(data, status, headers);
-  let owner, email, mode;
+  let owner, email, mode, confirmed;
   try {
     if (request.headers.has('Authorization')) {
-      ({ owner, email } = await account(request, env));
+      ({ owner, email, confirmed } = await account(request, env));
       mode = 'user';
     } else if (url.searchParams.get('modo') === 'juego' ||
       (env.FATTORIA_GUEST === 'preview' && url.hostname.endsWith('.pages.dev'))) {
@@ -61,6 +62,8 @@ export async function onRequest({ request, env }) {
     if (farm.nextWoodAt > now) farm.nextWoodAt = now + (farm.nextWoodAt-now)/20;
     normalize(farm, config);
   }
+  if (url.hostname.endsWith('.pages.dev') || (env.SITE_URL === 'https://fornodijaume.com' &&
+      (url.hostname !== 'fornodijaume.com' || !confirmed))) config.realPrizes = false;
   let row = current;
   if (!row) {
     const initial = newFarm(config);
@@ -153,6 +156,7 @@ export async function onRequest({ request, env }) {
         SELECT json_extract(state,'$.lastBox.code'),owner,?,json_extract(state,'$.lastBox.label'),?,?,?` + committed)
         .bind(email ?? null, Number(prize.demo), prize.at, prize.expiresAt, owner, operation));
     }
+    if (real) writes.push(...alerts(db,request,owner,operation,now,config.emailAlerts));
     writes.push(db.prepare(`INSERT INTO fattoria_audit_log(owner,event_type,detail_json,created_at)
       SELECT owner,'ticket_bought',json_set(?, '$.code',json_extract(state,'$.lastBox.code'),
       '$.type',json_extract(state,'$.lastBox.type')),?` + committed).bind(JSON.stringify({
