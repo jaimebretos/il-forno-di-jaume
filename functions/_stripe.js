@@ -42,9 +42,19 @@ export async function checkout(request,env,headers){
       body.set(k+'[price_data][product_data][name]',product.name);
     }
     if(total!==cents)return fail(409);
-    const res=await fetch(endpoint,{method:'POST',headers:{...auth,'Idempotency-Key':'recoger-'+attempt},body});
+    const res=await fetch(endpoint,{method:'POST',headers:{...auth,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':'recoger-'+attempt},body});
     const session=await res.json();
-    if(!res.ok||session.livemode!==false||!session.id.startsWith('cs_test_')||new URL(session.url).origin!=='https://checkout.stripe.com')return fail(502);
+    if(!res.ok){
+      // Nunca exponer al cliente el mensaje completo de Stripe ni la clave.
+      const msg=session.error?.message||'';
+      const reason=res.status===401?'credentials':res.status===403?'permissions':
+        /business name|account name|public name/i.test(msg)?'business_name':
+        /activate|verification|account settings/i.test(msg)?'account_setup':
+        /payment method/i.test(msg)?'payment_method':
+        /currency/i.test(msg)?'currency':res.status===429?'rate_limit':'provider';
+      return Response.json({ok:false,reason},{status:422,headers});
+    }
+    if(session.livemode!==false||!session.id.startsWith('cs_test_')||new URL(session.url).origin!=='https://checkout.stripe.com')return fail(424);
     return Response.json({id:session.id,url:session.url},{headers});
   }catch{return fail(400)}
 }
