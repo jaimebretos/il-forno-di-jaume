@@ -39,15 +39,42 @@ export async function onRequest({ request, env }) {
     throw error;
   }
   const read = () => db.prepare('SELECT revision,state FROM fattoria_farms WHERE owner=?').bind(owner).first();
-  const config = await readSettings(env);
-  let row = await read();
+  const lab = url.hostname === 'feature-granja-movil.il-forno-di-jaume.pages.dev';
+  const cmd = post ? await request.json().catch(() => null) : null;
+  if (post && (!cmd || typeof cmd.id !== 'string' || !uuid.test(cmd.id) ||
+      typeof cmd.kind !== 'string' || !Number.isSafeInteger(cmd.revision) || cmd.revision < 0)) {
+    return reply({ error: 'Acción no válida' }, 400);
+  }
+  const priorAction = () => db.prepare('SELECT action FROM fattoria_actions WHERE owner=? AND request_id=?')
+    .bind(owner, cmd.id).first();
+  const [config, current, previous] = await Promise.all([readSettings(env), read(), post ? priorAction() : null]);
+  if (lab) Object.assign(config, { speedMultiplier: 1/20, ticketCooldownSeconds: config.ticketCooldownSeconds/20,
+    realPrizes: false, lab: true });
+  function accelerate(farm, now) {
+    if (!lab || farm.lab20) return;
+    farm.lab20 = true;
+    farm.coins = 100000;
+    farm.xp = Math.max(farm.xp, config.levelsXp.at(-1));
+    for (const item of [...farm.plots,...farm.mills,...farm.ovens]) {
+      if (item?.ready > now) item.ready = now + (item.ready-now)/20;
+    }
+    if (farm.nextWoodAt > now) farm.nextWoodAt = now + (farm.nextWoodAt-now)/20;
+    normalize(farm, config);
+  }
+  let row = current;
   if (!row) {
     const initial = newFarm(config);
-    if (mode === 'guest' && url.hostname === 'feature-granja-movil.il-forno-di-jaume.pages.dev') {
-      initial.coins += 10 * config.ticketCostCoins;
-    }
+    accelerate(initial, Date.now());
     await db.prepare('INSERT OR IGNORE INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)')
       .bind(owner, JSON.stringify(initial)).run();
+    row = await read();
+  }
+  // Persistir también los tiempos ya iniciados al abrir una partida anterior.
+  if (lab && !JSON.parse(row.state).lab20) {
+    const existing = normalize(JSON.parse(row.state), config);
+    accelerate(existing, Date.now());
+    await db.prepare('UPDATE fattoria_farms SET revision=revision+1,state=?,last_request=?,last_action=? WHERE owner=? AND revision=?')
+      .bind(JSON.stringify(existing),crypto.randomUUID(),'lab20',owner,row.revision).run();
     row = await read();
   }
   function prepareState(row, now) {
@@ -72,22 +99,15 @@ export async function onRequest({ request, env }) {
     return reply(state);
   }
   if (!post) return sendState(row);
-  const cmd = await request.json().catch(() => null);
-  if (!cmd || typeof cmd.id !== 'string' || !uuid.test(cmd.id) ||
-      typeof cmd.kind !== 'string' || !Number.isSafeInteger(cmd.revision) || cmd.revision < 0) {
-    return reply({ error: 'Acción no válida' }, 400);
-  }
   const action = JSON.stringify([cmd.kind, cmd.slot, cmd.crop, cmd.revision, cmd.building,
-    cmd.recipe, cmd.resource, cmd.amount, cmd.mission, cmd.tier, cmd.ticketId]);
-  const priorAction = () => db.prepare('SELECT action FROM fattoria_actions WHERE owner=? AND request_id=?')
-    .bind(owner, cmd.id).first();
+    cmd.recipe, cmd.resource, cmd.amount, cmd.mission, cmd.tier, cmd.ticketId, cmd.batch, cmd.repeat]);
   const replay = async () => {
-    const saved = await priorAction();
+    const saved = previous ?? await priorAction();
     if (!saved) return reply({ error: 'La granja ha cambiado. Revisa su estado.' }, 409);
     return saved.action === action ? sendState(await read()) : reply({ error: 'Identificador reutilizado' }, 409);
   };
   if (cmd.revision !== row.revision) return replay();
-  if (await priorAction()) return reply({ error: 'Identificador reutilizado' }, 409);
+  if (previous) return reply({ error: 'Identificador reutilizado' }, 409);
 
   const { farm, now } = prepareState(row, Date.now());
   const services = missionServices(farm, config);
@@ -145,5 +165,6 @@ export async function onRequest({ request, env }) {
     result = await update.run();
   }
   if (!result.meta.changes) return replay();
-  return sendState(await read());
+  // Los boletos pueden cambiar de tipo dentro del batch por el límite de premios.
+  return sendState(cmd.kind === 'box' ? await read() : { revision: row.revision + 1, state: JSON.stringify(farm) });
 }

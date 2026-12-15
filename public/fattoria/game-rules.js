@@ -165,6 +165,15 @@ function changeBuilding(farm, cmd, now, config, roll, kind, emit) {
     farm.xp += job.xp;
     farm.coins += job.coins ?? 0;
     list[index] = null;
+    if (cmd.repeat === true) {
+      refreshTotals(farm, config);
+      // El cobro se conserva incluso si ya no hay recursos para la tanda elegida.
+      try {
+        changeBuilding(farm, { ...cmd, kind: kind + '_start' }, now, config, roll, kind, emit);
+      } catch (error) {
+        if (!(error instanceof FarmError)) throw error;
+      }
+    }
     return;
   }
   requireRule(job === null, 'Recoge primero la producción de este edificio.');
@@ -177,26 +186,32 @@ function changeBuilding(farm, cmd, now, config, roll, kind, emit) {
     levels[index]++;
     return;
   }
-  const ready = now + duration(config, kind, level) * 1000;
+  const batch = cmd.batch ?? 1;
+  requireRule(Number.isInteger(batch) && batch >= 1 && batch <= level, 'Tanda no disponible para este nivel.');
+  const ready = now + duration(config, kind, level) * 1000 * batch;
+  const output = () => {
+    let count = batch;
+    if (level === 3) for (let n = 0; n < batch; n++) if (roll() < rules.bonus) count++;
+    return count;
+  };
   if (kind === 'mill') {
-    const fee = rules.fees[level - 1];
+    const fee = rules.fees[level - 1] * batch;
     requireCoins(farm, fee);
-    requireRule(farm.wheat >= rules.wheat, 'Necesitas ' + rules.wheat + ' unidades de trigo.');
-    requireSpace(farm, 'flour', 1);
-    const quantity = level === 3 && roll() < rules.bonus ? 2 : 1;
-    farm.wheat -= rules.wheat;
+    requireRule(farm.wheat >= rules.wheat * batch, 'Necesitas ' + rules.wheat * batch + ' unidades de trigo.');
+    requireSpace(farm, 'flour', batch);
+    list[index] = { ready, batch, quantity: output(), xp: rules.xp * batch };
+    farm.wheat -= rules.wheat * batch;
     farm.coins -= fee;
-    list[index] = { ready, quantity, xp: rules.xp };
   } else {
     const recipe = lookup(config.recipes, cmd.recipe === undefined ? 'margherita' : cmd.recipe);
     requireRule(recipe, 'Receta no válida.');
     requireLevel(farm, recipe.level);
     const ingredients = Object.entries(recipe.input);
-    requireRule(ingredients.every(([resource, amount]) => farm[resource] >= amount), 'Te faltan ingredientes o leña.');
-    requireSpace(farm, 'pizza', 1);
-    const quantity = level === 3 && roll() < rules.bonus ? 2 : 1;
-    for (const [resource, amount] of ingredients) farm[resource] -= amount;
-    list[index] = { ready, recipe: cmd.recipe ?? 'margherita', quantity, xp: recipe.xp * quantity };
+    requireRule(ingredients.every(([resource, amount]) => farm[resource] >= amount * batch), 'Te faltan ingredientes o leña.');
+    requireSpace(farm, 'pizza', batch);
+    const quantity = output();
+    for (const [resource, amount] of ingredients) farm[resource] -= amount * batch;
+    list[index] = { ready, batch, recipe: cmd.recipe ?? 'margherita', quantity, xp: recipe.xp * quantity };
   }
 }
 

@@ -1,7 +1,7 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket } from './ticket.js';
-import { normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js';
+import { updateTicket, pendingTicket } from './ticket.js?v=20';
+import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=20';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 
@@ -16,6 +16,18 @@ let config = ECONOMY;
 let state;
 let offset = 0;
 let busy = false;
+let confirmed;
+const queued = [];
+const canQueue = cmd => ['plant','harvest'].includes(cmd?.kind);
+function project(cmd) {
+  // Vista provisional sin sorteos: los extras se incorporan al confirmar el servidor.
+  const farm = structuredClone(state.farm);
+  act(farm, cmd, Date.now()+offset, config, () => 1);
+  state = { ...state, farm };
+}
+function pendingPlot(slot) {
+  return queued.some(cmd=>cmd.slot === slot);
+}
 let market;
 const plots = [];
 const buildings = { mill: [], oven: [] };
@@ -27,7 +39,7 @@ const resourceIcons = {
 const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 const grouped = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const seconds = value => number.format(value) + ' s';
-const remaining = (deadline, now) => seconds(Math.max(0, Math.ceil((deadline - now) / 1000)));
+const remaining = (deadline, now) => seconds(Math.max(0, Math.ceil((deadline - now) / 100) / 10));
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -79,7 +91,10 @@ async function request(command) {
   });
   const data = await response.json();
   if (!response.ok) throw Error(data.error || 'No se pudo abrir la granja.');
-  state = data;
+  confirmed = state = data;
+  if (JSON.stringify(config) !== JSON.stringify(data.config)) {
+    document.querySelectorAll('select[data-options]').forEach(s=>delete s.dataset.options);
+  }
   config = data.config;
   offset = data.now - Date.now();
 }
@@ -89,27 +104,46 @@ async function sessionToken() {
 }
 
 async function run(command) {
-  if (busy) return;
+  if (busy) {
+    if (canQueue(command) && canQueue(queued[0]) && !pendingPlot(command.slot)) {
+      try { project(command); queued.push(command); render(); }
+      catch (error) { feedback(error.message); }
+    } else if (command?.kind === 'reveal_ticket') queued.push(command);
+    return;
+  }
   busy = true;
-  const previousLevel = state?.farm.level;
-  const before = state?.farm;
-  render();
+  if (command) queued.push(command);
   try {
-    await request(command);
-    const now = state.now;
-    const leftReady = command?.kind === 'harvest_all' && state.farm.plots.some(plot => plot?.ready <= now);
-    feedback(leftReady ? 'Quedan cosechas listas que no caben. Vende parte del inventario o amplía el almacén.' : '');
-    if (command && !leftReady) {
-      const gains = Object.entries({...resources(), coins:{name:'monedas'}, xp:{name:'XP'}})
-        .filter(([key])=>state.farm[key]>before[key])
-        .map(([key,item])=>'+'+(state.farm[key]-before[key])+' '+item.name.toLowerCase());
-      if (gains.length) feedback(gains.join('  ·  '));
-    }
-    if (command && state.farm.level > previousLevel) celebrate(previousLevel, state.farm.level);
+    if (command && !['box','claim_mission','reveal_ticket'].includes(command.kind)) project(command);
+    render();
+    do {
+      const current = queued[0];
+      const before = confirmed?.farm;
+      if (current) current.revision = confirmed.revision;
+      await request(current);
+      if (current) queued.shift();
+      const {farm, now} = state;
+      const left = current?.kind === 'harvest_all' && farm.plots.some(p=>p?.ready<=now);
+      feedback(left ? 'Falta espacio. Vende parte del inventario o amplía el almacén.' : '');
+      if (current && !left) {
+        const gains = Object.entries({...resources(), coins:{name:'monedas'}, xp:{name:'XP'}})
+          .filter(([key])=>farm[key]>before[key])
+          .map(([key,item])=>'+'+(farm[key]-before[key])+' '+item.name.toLowerCase());
+        if (current.repeat && !farm[current.kind==='mill_collect'?'mills':'ovens'][current.building]) {
+          gains.push('Tanda detenida. Revisa los recursos y el espacio disponible.');
+        }
+        if (gains.length) feedback(gains.join(' · '));
+        if (farm.level > before.level) celebrate(before.level,farm.level);
+      }
+      for (const next of queued) if (canQueue(next)) project(next);
+      if (queued.length) render();
+    } while (queued.length);
   } catch (error) {
+    queued.length = 0;
+    state = confirmed;
     feedback(error.message, !state);
-    if (command) {
-      try { await request(); } catch { /* Keep the last known state. */ }
+    if (command && !(error instanceof FarmError)) {
+      try { await request(); } catch { feedback('No se pudo sincronizar la partida.',true); }
     }
   } finally {
     busy = false;
@@ -118,7 +152,7 @@ async function run(command) {
 }
 
 function send(kind, extra = {}) {
-  if (state) return run({ kind, ...extra, id: crypto.randomUUID(), revision: state.revision });
+  if (state) return run({ kind, ...extra, id: crypto.randomUUID() });
 }
 
 function celebrate(previous, level) {
@@ -175,7 +209,7 @@ function renderStock(farm) {
 }
 
 function syncOptions(select, entries, level, format, current) {
-  const marker = JSON.stringify([entries, level, config.speedMultiplier]);
+  const marker = level + ':' + config.speedMultiplier;
   if (select.dataset.options !== marker) {
     const chosen = select.value;
     select.replaceChildren(...entries.map(([key, item]) => {
@@ -244,7 +278,7 @@ function renderPlots(farm, now) {
     artwork.title = plot ? crop.name + (plot.super ? ' · Súper ×2' : '') : '';
 
     action.setAttribute('aria-label', 'Parcela ' + (slot + 1) + ': ' + text + (plot?.super ? ' · Súper ×2' : ''));
-    action.disabled = busy || Boolean(plot && !ready);
+    action.disabled = (busy && (!canQueue(queued[0]) || pendingPlot(slot))) || Boolean(plot && !ready);
     const cost = config.plot.upgrades[level - 1];
     const gate = level === 2 ? config.plot.maxUpgradeLevel : 1;
     upgradeControl(upgrade, level, 'Parcela ' + (slot + 1), cost, gate);
@@ -263,6 +297,17 @@ function buildCard(kind, index, name) {
   const title = node('h3', name);
   const select = kind === 'oven' ? node('select', '', 'recipe-select') : null;
   const needs = node('p', '', 'building-input');
+  const batch = node('select', '', 'batch');
+  batch.setAttribute('aria-label', 'Unidades por tanda del ' + name);
+  batch.onchange = render;
+  const again = node('label','','repeat');
+  const repeat = node('input');
+  repeat.type = 'checkbox';
+  repeat.checked = true;
+  repeat.onchange = render;
+  again.append(repeat,'Repetir al recoger');
+  const options = node('div','','production-options');
+  options.append(batch,again);
   const action = button('', kind + '_start');
   const upgrade = button('', 'upgrade_' + kind, { building: index });
   upgrade.className = 'building-upgrade';
@@ -273,11 +318,13 @@ function buildCard(kind, index, name) {
   }
   action.onclick = () => {
     const list = kind === 'mill' ? state.farm.mills : state.farm.ovens;
-    send(kind + (list[index] === null ? '_start' : '_collect'), { building: index, recipe: select?.value });
+    const collecting = Boolean(list[index]);
+    send(kind + (collecting ? '_collect' : '_start'), { building: index, recipe: select?.value,
+      batch: Number(batch.value), repeat: collecting && repeat.checked });
   };
-  article.append(art, title, ...(select ? [select] : []), needs, action, upgrade, speed);
+  article.append(art, title, ...(select ? [select] : []), needs, action, upgrade, speed, options);
   el(kind + '-buildings').append(article);
-  return { art, select, needs, action, upgrade, speed };
+  return { art, select, needs, action, upgrade, speed, batch, repeat };
 }
 
 function renderBuildings(farm, now) {
@@ -292,25 +339,34 @@ function renderBuildings(farm, now) {
         card.art.innerHTML = buildingArt(kind, running);
         card.art.dataset.running = String(running);
       }
-      if (card.select) {
-        syncOptions(card.select, Object.entries(config.recipes), farm.level, recipe => recipe.name, job?.recipe);
-        card.select.disabled = busy || Boolean(job);
-        const recipe = config.recipes[card.select.value];
-        setText(card.needs, Object.entries(recipe.input)
-          .map(([key, amount]) => amount + ' ' + resources()[key].name.toLowerCase()).join(' · '));
-      } else {
-        setText(card.needs, rules.wheat + ' trigo · tasa ' + rules.fees[level - 1] + ' m');
+      while (card.batch.length < level) {
+        const count = card.batch.length+1;
+        card.batch.add(new Option('Tanda ×'+count, count));
       }
+      if (!card.initialized) card.batch.value = String(job?.batch ?? 1);
+      card.batch.disabled = level === 1;
+      const count = Number(card.batch.value);
+      if (card.select) {
+        syncOptions(card.select, Object.entries(config.recipes), farm.level, recipe => recipe.name, card.initialized ? undefined : job?.recipe);
+        card.select.title = job ? "Próxima receta" : "Receta";
+        const recipe = config.recipes[card.select.value];
+        setText(card.needs, (job ? 'Siguiente · ' : '') + Object.entries(recipe.input)
+          .map(([key, amount]) => amount * count + ' ' + resources()[key].name.toLowerCase()).join(' · '));
+      } else {
+        setText(card.needs, (job ? 'Siguiente · ' : '') + rules.wheat * count + ' trigo · tasa ' + rules.fees[level - 1] * count + ' m');
+      }
+      card.initialized = true;
+      const what = job && (kind === 'mill' ? 'harina' : config.recipes[job.recipe].name);
       const space = job && farm[kind === 'mill' ? 'flour' : 'pizza'] + job.quantity > farm.storageCap;
-      setText(card.action, running ? remaining(job.ready, now) : job
-        ? space ? 'Sin espacio' : kind === 'mill' ? 'Recoger harina' : 'Recoger pizza'
+      setText(card.action, running ? what + ' ×' + (job.batch ?? 1) + ' · ' + remaining(job.ready, now) : job
+        ? space ? 'Sin espacio' : 'Recoger ' + what + ' ×' + job.quantity
         : kind === 'mill' ? 'Moler trigo' : 'Hornear pizza');
       card.action.disabled = busy || running;
       const cost = rules.upgrades[level - 1];
       const gate = rules.upgradeLevels[level - 1];
       upgradeControl(card.upgrade, level, label, cost, gate);
       card.upgrade.disabled = busy || Boolean(job) || cost === undefined || farm.level < gate || farm.coins < cost;
-      setText(card.speed, seconds(duration(config, kind, level)) + (cost === undefined
+      setText(card.speed, seconds(duration(config, kind, level)*count) + (cost === undefined
         ? ' · ' + number.format(rules.bonus * 100) + ' % de producción doble'
         : ' · mejora ' + cost + ' m' + (farm.level < gate ? ' · Nv. ' + gate : '')));
     });
@@ -512,7 +568,7 @@ function renderTicket(farm, now) {
   const cooldown = farm.lastTicketAt === null ? 0 : farm.lastTicketAt + config.ticketCooldownSeconds * 1000;
   const quota = farm.ticketsToday >= config.dailyTicketCap;
   el('box').disabled = busy || farm.coins < config.ticketCostCoins || pendingTicket() || quota || now < cooldown;
-  setText(el('box'), 'Comprar boleto · ' + grouped(config.ticketCostCoins) + ' monedas');
+  setText(el('box'), queued[0]?.kind === 'box' ? 'Preparando boleto…' : 'Comprar boleto · ' + grouped(config.ticketCostCoins) + ' monedas');
   setText(el('ticket-progress'), 'Comprados hoy: ' + farm.ticketsToday + '/' + config.dailyTicketCap +
     ' · Rascados: ' + farm.scratchedToday +
     ' · Cofre de Consolación: ' + farm.misses + '/' + config.consolation.threshold +
@@ -557,7 +613,7 @@ for (const item of Object.values(rewards)) {
 function guide(farm, now) {
   const found = farm.prizes.filter(p=>p.type && !p.demo && !p.redeemed && p.expiresAt>now &&
     (!pendingTicket() || p.code !== farm.lastBox?.code));
-  setText(el('rank'), config.titles[farm.level-1]);
+  setText(el('rank'), config.lab ? 'Pruebas · Velocidad ×20' : config.titles[farm.level-1]);
   setText(el('journey-label'),found.length ? 'Tu invitación' : 'Tu invitación');
   setText(el('mile'), found.length ? 'Reservar' : pendingTicket() ? 'Rascar' :
     (el('play-mode').textContent.startsWith('Modo')?'Demo · ':'')+'1/10 + regalos');
@@ -648,7 +704,7 @@ el('machine').addEventListener('ticket-revealed', event => {
   const ticketId = event.detail;
   const last = state?.farm.lastBox;
   if (last?.id === ticketId && last.revealedAt == null) {
-    queueMicrotask(() => { if (!busy) send('reveal_ticket', { ticketId }); });
+    queueMicrotask(() => send('reveal_ticket', { ticketId }));
   }
   render();
 });
@@ -695,11 +751,11 @@ function syncClock() {
         nextRefresh = now + 60_000;
         run();
       }
-    }, 500);
+    }, config.lab ? 120 : 500);
   }
 }
 document.addEventListener('visibilitychange', syncClock);
-window.addEventListener('focus', () => { if (state) run(); });
+window.addEventListener('focus', () => { if (state && Date.now()+offset-state.now>15000) run(); });
 feedback('Abriendo tu granja…');
 await run();
 if (state?.mode === 'user') el('mode').textContent = 'Mi granja de cuenta';

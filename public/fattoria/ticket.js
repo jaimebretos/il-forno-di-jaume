@@ -5,6 +5,10 @@ const revealButton=document.getElementById('reveal-ticket');
 const continueButton=document.getElementById('continue-farm');
 let current, canvas, ctx, dragging=false, last, filled=new Set(), pointerId;
 const COLS=24, ROWS=10;
+ticket.addEventListener('touchmove',event=>{
+  if (canvas && !canvas.hidden && event.cancelable) event.preventDefault();
+},{passive:false});
+ticket.addEventListener('wheel',event=>{ if (dragging) event.preventDefault(); },{passive:false});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function remember(id){try{sessionStorage.setItem('ifj_ticket_'+id,'revealed')}catch{}}
 function known(id){try{return sessionStorage.getItem('ifj_ticket_'+id)==='revealed'}catch{return false}}
@@ -33,30 +37,30 @@ function reveal() {
 
 }
 function cover() {
-  canvas.width=720;canvas.height=260;ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.fillStyle='#D7B97A';ctx.fillRect(0,0,720,260);
+  canvas.width=720;canvas.height=360;ctx=canvas.getContext('2d');
+  ctx.fillStyle='#D7B97A';ctx.fillRect(0,0,720,360);
   ctx.strokeStyle='#B18B4D';ctx.lineWidth=2;
-  for(let x=-260;x<720;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+260,260);ctx.stroke()}
-  ctx.fillStyle='#2B1B14';ctx.font='bold 34px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RASCA TU COSECHA',360,126);
-  ctx.font='20px Nunito, sans-serif';ctx.fillText('Desliza el dedo para descubrirla',360,163);
+  for(let x=-360;x<720;x+=26){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+360,360);ctx.stroke()}
+  ctx.fillStyle='#2B1B14';ctx.font='bold 39px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('RASCA TU COSECHA',360,170);
+  ctx.font='25px Nunito, sans-serif';ctx.fillText('Desliza el dedo para descubrirla',360,215);
 }
 function point(event){
   if (!canvas || canvas.hidden) return null;
   const r=canvas.getBoundingClientRect();
   if (r.width<=0 || r.height<=0) return null;
-  const x=(event.clientX-r.left)/r.width*720,y=(event.clientY-r.top)/r.height*260;
+  const x=(event.clientX-r.left)/r.width*720,y=(event.clientY-r.top)/r.height*360;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  return {x:Math.max(0,Math.min(720,x)),y:Math.max(0,Math.min(260,y))};
+  return {x:Math.max(0,Math.min(720,x)),y:Math.max(0,Math.min(360,y))};
 }
 function scratch(p) {
   if (!p || !dragging || canvas.hidden || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
-  ctx.globalCompositeOperation='destination-out';ctx.lineWidth=68;ctx.lineCap='round';
+  ctx.globalCompositeOperation='destination-out';ctx.lineWidth=84;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(last?.x??p.x,last?.y??p.y);ctx.lineTo(p.x,p.y);ctx.stroke();
   const start=last||p,steps=Math.min(80,Math.max(1,Math.ceil(Math.hypot(p.x-start.x,p.y-start.y)/10)));
   for(let step=0;step<=steps;step++){
     const x=start.x+(p.x-start.x)*step/steps,y=start.y+(p.y-start.y)*step/steps;
     for(let cy=0;cy<ROWS;cy++)for(let cx=0;cx<COLS;cx++){
-      if(Math.hypot((cx+.5)*720/COLS-x,(cy+.5)*260/ROWS-y)<34)filled.add(cy*COLS+cx);
+      if(Math.hypot((cx+.5)*720/COLS-x,(cy+.5)*360/ROWS-y)<42)filled.add(cy*COLS+cx);
     }
   }
   last=p;
@@ -82,13 +86,13 @@ export function updateTicket(result) {
   }
   ticket.append(symbols);
   canvas=document.createElement('canvas');canvas.className='scratch-cover';canvas.setAttribute('aria-hidden','true');ticket.append(canvas);cover();
-  canvas.addEventListener('pointerdown',event=>{if(canvas.hidden)return;dragging=true;last=null;pointerId=event.pointerId;canvas.setPointerCapture(event.pointerId);scratch(point(event))});
-  canvas.addEventListener('pointermove',event=>{if(dragging)scratch(point(event))});
+  canvas.addEventListener('pointerdown',event=>{if(canvas.hidden||!event.isPrimary)return;event.preventDefault();dragging=true;last=null;pointerId=event.pointerId;canvas.setPointerCapture(event.pointerId);scratch(point(event))});
+  canvas.addEventListener('pointermove',event=>{if(dragging && pointerId===event.pointerId)scratch(point(event))});
   const stop=()=>{dragging=false;last=null};
   canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
   revealButton.hidden=false;
   if(result.revealedAt != null || known(result.id))reveal();
-  else if(!reduced.matches)ticket.classList.add('ticket-arrives');
+
 }
 export const pendingTicket=()=>Boolean(current && !ticket.classList.contains('revealed'));
 revealButton.onclick=reveal;
