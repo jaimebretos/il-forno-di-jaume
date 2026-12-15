@@ -53,9 +53,7 @@ export async function checkout(request,env,headers){
         /no valid payment|activate.*payment method|no.*payment method.*available/i.test(msg)?'no_methods':
         /payment method/i.test(msg)?'payment_method':
         /currency/i.test(msg)?'currency':res.status===429?'rate_limit':'provider';
-      const terms='payment method methods payment_method_types account not must required set enabled enable disabled need available card cards name supported unsupported currency country business test live invalid settings dashboard checkout use provide before first types verify email address complete missing allowed cannot currently accept payments integration default configuration configured add only registered automatic customer sandbox terms service prohibited restricted capability display mode description type publishable secret api key valid expired has no access to charges inactive active dashboard onboarding link information website register url new profile confirm create details support'.split(' ');
-      const hints=Array.from(new Set(msg.toLowerCase().split(/[^a-z_]+/).filter(w=>terms.includes(w))));
-      return Response.json({ok:false,reason,hints},{status:422,headers});
+      return Response.json({ok:false,reason},{status:422,headers});
     }
     if(session.livemode!==false||!session.id.startsWith('cs_test_')||new URL(session.url).origin!=='https://checkout.stripe.com')return fail(424);
     return Response.json({id:session.id,url:session.url},{headers});
