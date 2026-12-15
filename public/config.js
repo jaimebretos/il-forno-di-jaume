@@ -3,7 +3,18 @@
 // ============================================================
 const CONFIG = window.IFJ_CONFIG = {
   // Datos públicos. Una cadena vacía oculta el dato hasta que Jaume lo confirme.
-  direccion: "", horarios: "", diasHorneado: "", formaPago: "",
+  // Recogida por invitación. No modifica las franjas disponibles en D1.
+  // Tras cambiar estos datos o la carta, ejecutar node scripts/seo.mjs
+  recogida: { calle: "Miguel Astrain 32", cp: "31006", ciudad: "Pamplona",
+    dias: ["Thursday", "Friday", "Saturday"], inicio: "20:00", fin: "23:00" },
+  get direccion() { const r=this.recogida; return r.calle + ", " + r.cp + " " + r.ciudad; },
+  get horarios() {
+    const dias = {Monday:"lunes",Tuesday:"martes",Wednesday:"miércoles",Thursday:"jueves",Friday:"viernes",Saturday:"sábados",Sunday:"domingos"};
+    const r=this.recogida;
+    return new Intl.ListFormat("es").format(r.dias.map(d=>dias[d])) + " de " + r.inicio + " a " + r.fin;
+  },
+  perfiles: { instagram:"", googleMaps:"", appleMaps:"", tripadvisor:"" },
+   diasHorneado: "", formaPago: "",
   politicaCancelacion: "", plazoConfirmacion: "", recompensaFattoria: "",
   whatsapp: "34711295901", // Número ya publicado en la web.
   cierrePedidos: 48, tipoConfirmacion: "manual", alergenosVerificados: false,

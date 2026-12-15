@@ -21,44 +21,7 @@
   <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Datos estructurados JSON-LD (Restaurant + Carta) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    "name": "Il Forno di Jaume",
-    "description": "Pizzería artesanal por encargo con masa madre de 48 horas de fermentación y horno de piedra a 450 °C.",
-    "url": "https://fornodijaume.com/",
-    "image": "https://fornodijaume.com/assets/cartoon/og-forno.png",
-    "servesCuisine": ["Italiana", "Pizza artesanal"],
-    "priceRange": "€€",
-    "telephone": "+34600000000",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "[COMPLETAR: Calle y número]",
-      "addressLocality": "[COMPLETAR: Ciudad]",
-      "postalCode": "[COMPLETAR: CP]",
-      "addressCountry": "ES"
-    },
-    "hasMenu": {
-      "@type": "Menu",
-      "name": "Carta de Pizzas Artesanales",
-      "hasMenuSection": [
-        {
-          "@type": "MenuSection",
-          "name": "5 Clásicas y Pizza Dulce",
-          "hasMenuItem": [
-            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.", "offers": { "@type": "Offer", "price": "12.50", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja.", "offers": { "@type": "Offer", "price": "14.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.", "offers": { "@type": "Offer", "price": "16.50", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.", "offers": { "@type": "Offer", "price": "15.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.", "offers": { "@type": "Offer", "price": "16.90", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado.", "offers": { "@type": "Offer", "price": "13.50", "priceCurrency": "EUR" } }
-          ]
-        }
-      ]
-    }
-  }
-  </script>
+  <meta name="robots" content="noindex, nofollow">
   <!-- Tipografía: Fredoka (títulos) y Nunito (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -766,8 +729,7 @@
       <div class="space-y-1.5 text-center sm:text-left flex-1">
         <h2 class="text-lg font-extrabold text-[var(--carbon)]">Dónde recoger tu pedido</h2>
         <p class="text-xs sm:text-sm text-[var(--corteza)]">
-          <strong>Dirección:</strong> [COMPLETAR: Calle, número y ciudad]<br/>
-          <strong>Horarios de horneado:</strong> [COMPLETAR: Ej. Viernes y sábados de 20:00 a 22:00, según fechas habilitadas]
+          <a href="https://fornodijaume.com/#recogida">Consultar punto y horario de recogida</a>
         </p>
         <p class="text-[11px] text-[var(--corteza)]">Recogida puntual en tu franja reservada para que la pizza salga recién hecha del horno.</p>
       </div>
@@ -826,7 +788,7 @@
         <div class="font-bold text-[var(--carbon)]">© 2026 Il Forno di Jaume</div>
         <div>Pizza artesanal por encargo · Masa madre 48h · Horno a 450 °C</div>
       </div>
-      <a id="footer-whatsapp-link" href="https://wa.me/34600000000" target="_blank" rel="noopener noreferrer"
+      <a id="footer-whatsapp-link" href="https://fornodijaume.com/#recogida" target="_blank" rel="noopener noreferrer"
          class="tap-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[var(--albahaca)] text-[var(--crema)] border-2 border-[var(--carbon)] font-bold shadow-xs">
         <span>Hablar por WhatsApp</span>
       </a>

@@ -140,15 +140,7 @@ CATEGORIES.forEach(item=>{
 });
 $('search').oninput=renderLibrary;
 $('reset-search').onclick=()=>{category='all';$('search').value='';renderLibrary();$('search').focus()};
-const recipeGraph=KNOWLEDGE.filter(entry=>entry.ingredients&&entry.steps).map(entry=>({
-  '@type':'Recipe','@id':'https://fornodijaume.com/bottega/#'+entry.id,
-  url:'https://fornodijaume.com/bottega/#'+entry.id,name:entry.title,description:entry.summary,
-  image:'https://fornodijaume.com'+entry.image,inLanguage:'es-ES',recipeCategory:'Preparaciones de obrador',
-  recipeYield:entry.recipeYield,prepTime:entry.prepTime,cookTime:entry.cookTime,
-  recipeIngredient:entry.ingredients,
-  recipeInstructions:entry.steps.map(text=>({'@type':'HowToStep',text}))
-}));
-const schema=node('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@graph':recipeGraph});document.head.append(schema);
+// Las recetas JSON-LD se generan desde KNOWLEDGE en scripts/seo.mjs.
 selectPreset(preset);renderLibrary();
 if(location.hash){
   const entry=document.getElementById(decodeURIComponent(location.hash.slice(1)));
