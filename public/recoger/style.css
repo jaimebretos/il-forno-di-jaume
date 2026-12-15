@@ -21,3 +21,14 @@ dialog{background:var(--paper);border:2px solid;border-radius:22px;width:min(94%
 @media(max-width:850px){#cards{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){header{height:66px}#bag{padding:6px 10px;font-size:13px}.hero{padding:17px 0 24px}.hero em{display:block}.stamp{width:86px;font-size:9px;letter-spacing:0}.stamp b{font-size:17px}small{font-size:10px}.hero p{font-size:12px}nav{gap:5px;margin:14px 0}nav button{font-size:13px;padding:5px 9px}#cards{grid-template-columns:1fr;gap:14px}article{display:grid;grid-template-columns:34% 1fr;gap:0 12px;padding:10px}.art{grid-row:1/4;margin:0;padding:0}.art svg{width:100%}.art small{font-size:9px;top:3px;left:3px}article h2{font-size:20px}article p{font-size:13px}.buy{font-size:17px}.buy button{padding:6px 10px}.controls button{padding:0}.buy:has(.controls){flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+#cards{margin-top:22px}
+.extras h2{margin:30px 0 14px;font-size:30px}
+.extras>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.extra{background:#fffdf6;border:2px solid;border-radius:20px;box-shadow:0 3px var(--ink);display:flex;align-items:center;gap:12px;padding:12px;font:600 19px Fredoka,system-ui}
+.extra svg{width:60px;background:#f7dfb3;border-radius:14px;padding:5px}
+#desserts svg{background:#ffceba}.extra small{display:block;font:800 15px Nunito,system-ui;margin-top:3px}
+.extra>button,.extra .controls{margin-left:auto}.extra>button{width:44px;background:var(--red);color:white;border-color:var(--ink);padding:0;font-size:23px}
+.sample{background:#fffdf6;border:2px solid;border-radius:18px;padding:10px 16px;margin:16px 0}
+.sample summary{cursor:pointer;line-height:44px}.sample canvas{display:block;width:min(100%,330px);margin:12px auto;border:1px solid;border-radius:16px}
+.sample button{margin:4px 0}
+@media(max-width:370px){.extra{padding:9px;gap:7px;font-size:16px}.extra svg{width:40px}}

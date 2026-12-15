@@ -18,6 +18,7 @@
     @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
 <script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
 </head>
 <body class="min-h-screen pb-16">
 
@@ -474,7 +475,7 @@
         for(const [text,handler] of [
           ["Copiar enlace",()=>copyText(url)],
           ["Descargar imagen",async()=>{await task;await window.saveInvite(preview,t.code,false)}],
-          ["Compartir imagen",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
+          ["Compartir por WhatsApp u otra app",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
         ]) {
           const button=document.createElement("button");button.textContent=text;button.className="no-print min-h-[44px] rounded-full border border-black/20 text-xs";
           button.onclick=async()=>{button.disabled=true;try{await handler()}catch(e){alert(e.message||"No se pudo preparar la imagen.")}finally{button.disabled=false}};

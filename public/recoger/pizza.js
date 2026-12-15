@@ -19,11 +19,12 @@ window.FornoArt = (() => {
       parts+='<circle cx="'+x+'" cy="'+y+'" r="'+(14+i%6)+'" fill="#fff1cd" stroke="#e9b466" stroke-width="1.5"/>';
     }
     let j=0;
-    for(const [id,n] of Object.entries(p.toppings||{})){
+    for(const [id,n] of Object.entries(p.toppings||{}).sort(([a],[b])=>Number(a==="fresas")-Number(b==="fresas"))){
       const ing=ingredients.find(v=>v.id===id);
       for(let k=0;k<n;k++,j++)for(let i=0;i<6;i++){
-        const [x,y]=point(i,i===0?17+j*4:46+(i*9+j*11)%22,6,j*2.52);
-        parts+='<image href="'+icon(ing)+'" width="36" height="36" x="'+(x-18)+'" y="'+(y-18)+'" transform="rotate('+(i*47+j*23)+' '+x+' '+y+')"/>';
+        const size=id==="fresas"?55:36;
+        const [x,y]=id==="fresas"?point(i,52,6,j*.33):point(i,i===0?17+j*4:46+(i*9+j*11)%22,6,j*2.52);
+        parts+='<image href="'+icon(ing)+'" width="'+size+'" height="'+size+'" x="'+(x-size/2)+'" y="'+(y-size/2)+'" transform="rotate('+(i*47+j*23)+' '+x+' '+y+')"/>';
       }
     }
     return '<svg role="img" aria-label="Pizza '+esc(p.name)+'" viewBox="0 0 200 200">'+parts+'</svg>';

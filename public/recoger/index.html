@@ -13,14 +13,17 @@
 <div class="hero"><div><small>PAMPLONA &nbsp; / &nbsp; SOLO RECOGIDA</small><h1>¿Qué pizza <em>te llevas?</em></h1>
 <p>Masa madre de 48 h · Piedra a 450 °C</p></div>
 <div class="stamp">JUE — SÁB<b>20–23 h</b>RECOGIDA</div></div>
-<nav id="filters" aria-label="Filtrar carta"></nav>
+
 <p id="source" role="status">Abriendo la carta…</p>
 <div id="cards"></div>
+<section class="extras"><h2>Bebidas</h2><div id="drinks"></div><h2>Postres</h2><div id="desserts"></div></section>
 <footer><strong>Il Forno di Jaume · Pamplona</strong><p>Miguel Astrain 32 · Jueves a sábado de 20:00 a 23:00</p>
 <p>Trabajamos con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
 <a href="https://fornodijaume.com/#pedido">Ir a la web de pedidos reales ↗</a> <a href="/recoger/?editor">Probar el editor de carta</a></footer>
 </section>
-<section id="studio" hidden><a href="/recoger/">← Volver a la carta</a><h1>Tu carta</h1><p>Solo en este navegador. Edita las pizzas y guarda para verlas en el laboratorio.</p><div id="work"></div><button id="reset">Restaurar carta original</button></section>
+<section id="studio" hidden><a href="/recoger/">← Volver a la carta</a><h1>Tu carta</h1><p>Solo en este navegador. Edita las pizzas y guarda para verlas en el laboratorio.</p><details class="sample"><summary>Ver invitación QR de prueba</summary>
+<p>Este ejemplo abre el laboratorio. No concede una invitación real.</p>
+<canvas id="ticket" hidden></canvas><button id="send" disabled>Compartir imagen</button> <button id="download" disabled>Descargar</button></details><div id="work"></div><button id="reset">Restaurar carta original</button></section>
 </main>
 <button id="bar" hidden></button>
 <dialog id="order" aria-label="Pedido de prueba"><form method="dialog"><button aria-label="Cerrar">×</button></form><div id="detail"></div></dialog>

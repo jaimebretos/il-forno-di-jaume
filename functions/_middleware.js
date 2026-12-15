@@ -13,7 +13,7 @@ export async function onRequest({request,env,next}) {
     return Response.json({ok,featured_pizzas,custom_ingredients,disabled_ingredients},{headers});
   }
   if(path==='/')url.pathname='/recoger/';
-  else if(!/^\/(recoger\/(index\.html|[\w-]+\.(js|css))?|assets\/cartoon\/[\w-]+\.svg|patata\/editor\.js|menu-config\.js|favicon\.svg)$/.test(path))
+  else if(!/^\/(recoger\/(index\.html|[\w-]+\.(js|css))?|assets\/cartoon\/[\w-]+\.svg|patata\/(editor|qr-share)\.js|menu-config\.js|favicon\.svg)$/.test(path))
     return new Response('No disponible',{status:404,headers});
   const asset=await env.ASSETS.fetch(new Request(url,request));
   const result=new Response(asset.body,asset);
