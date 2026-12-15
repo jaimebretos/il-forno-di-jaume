@@ -19,7 +19,7 @@ const CONFIG = window.IFJ_CONFIG = {
   whatsapp: "34711295901", // Número ya publicado en la web.
   cierrePedidos: 48, tipoConfirmacion: "manual", alergenosVerificados: false,
   respuestaCeliacos: "", // Indicar expresamente sí o no tras revisar el obrador.
-  legal: {titular:"", nif:"", domicilio:"", email:"", telefono:"", fechaActualizacion:""},
+  legal: {titular:"Fornodijaume SL", nif:"", domicilio:"", email:"hola@fornodijaume.com", telefono:"", fechaActualizacion:""},
   // La carta y la disponibilidad operativa tienen sus propias fuentes.
   get ingredientes() { return window.IFJ_MENU?.INGREDIENTS || []; },
   franjas: [], capacidades: {},

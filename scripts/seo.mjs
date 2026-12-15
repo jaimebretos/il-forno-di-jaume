@@ -34,7 +34,9 @@ const cards = pizzas.map(p=>`<article class="apple-card p-3">
 </article>`).join('\n');
 let home = inject(read('index.html'),'carta',cards);
 home = inject(home,'recogida',`<span data-field="direccion">${esc(c.direccion)}</span> · <span data-field="horarios">${esc(c.horarios)}</span><br>
-<a class="inline-flex items-center min-h-[44px] underline font-bold" href="https://wa.me/${c.whatsapp}">WhatsApp ${display}</a>`);
+<a class="inline-flex items-center min-h-[44px] underline font-bold" href="https://wa.me/${c.whatsapp}">WhatsApp ${display}</a><br>
+<a class="inline-flex items-center min-h-[44px] underline font-bold" href="mailto:${esc(c.legal.email)}">${esc(c.legal.email)}</a>
+<span class="block">${esc(c.legal.titular)}</span>`);
 const questions = [];
 const plain = html => html.replace(/<[^>]+>/g,'').trim().replace(/\s+/g,' ').replace(/\s*\+$/,'').replaceAll('&amp;','&');
 const faq = home.split('<!-- 4. Preguntas frecuentes')[1].split('</article>')[0];
@@ -48,7 +50,7 @@ for (const [,attrs,body] of faq.matchAll(/<details([^>]*)>([\s\S]*?)<\/details>/
 const r=c.recogida;
 const sameAs=Object.values(c.perfiles).filter(Boolean);
 const restaurant={
-  '@type':'Restaurant','@id':root+'#restaurante',name:brand,url:root,image,telephone:phone,
+  '@type':'Restaurant','@id':root+'#restaurante',name:brand,url:root,image,telephone:phone,legalName:c.legal.titular,email:c.legal.email,
   description:'Pizza artesanal por encargo en Pamplona. Masa madre de 48 horas, horno de piedra a 450 °C y recogida con invitación y reserva confirmada.',
   servesCuisine:['Italiana','Pizza artesanal'],...(c.SHOW_PRICES && {priceRange:'€€'}),
   ...(sameAs.length && {sameAs}),
@@ -98,6 +100,8 @@ save('llms.txt',`# ${brand}
 > ${restaurant.description}
 
 ## Pedidos y recogida
+
+Titular comercial: ${c.legal.titular}. Contacto: ${c.legal.email}. Cualquier persona puede solicitar una invitación. Solo recogida, sin reparto.
 
 - [Carta y reservas](${root}#pedido). Elige tu pizza, introduce el código de invitación y selecciona una fecha y una franja disponibles. Jaume revisa el pedido y confirma la reserva.
 - ${pickup}. El horario no garantiza disponibilidad.

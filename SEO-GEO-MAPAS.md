@@ -24,6 +24,8 @@ Auditoría del 15 de diciembre de 2026. Las líneas corresponden a [la versión 
 
 ## 2. Datos para todas las fichas
 
+Fornodijaume SL · hola@fornodijaume.com · Solo recogida. Cualquiera puede solicitar una invitación. Existe un rótulo que se va a renovar. Cloudflare ya redirige www a HTTPS sin www, conservando ruta y consulta. El correo funciona como reenvío entrante.
+
 **Il Forno di Jaume** · Miguel Astrain 32, 31006 Pamplona, España · +34 711 295 901 · https://fornodijaume.com/
 
 Recogida de jueves a sábado, de 20:00 a 23:00, solo con invitación y reserva confirmada. La disponibilidad de cada día se gestiona en el panel. El horario publicado no crea franjas. No se ha anunciado reparto, comedor ni acceso sin invitación.
@@ -31,9 +33,9 @@ Recogida de jueves a sábado, de 20:00 a 23:00, solo con invitación y reserva c
 ### Datos que debe rellenar Jaume
 
 - Antes de publicar, confirmar que se puede difundir el número de la calle como punto de recogida. Ya aparece en el HTML, JSON-LD y llms.txt de la rama. Una preview noindex no es privada.
-- Confirmar si existe rótulo permanente y atención presencial durante el horario indicado, si puede reservar cualquier persona y si se opera al menos 12 semanas consecutivas al año. Indicar municipios reales si se hace reparto.
-- Facilitar correo de contacto, perfil oficial de Instagram y, cuando existan, URL públicas de las tres fichas. En `public/config.js` se encuentran recogida, whatsapp, perfiles y legal. No se rellenan perfiles ni identificadores con enlaces a búsquedas.
-- Para los textos legales, facilitar titular, NIF, domicilio fiscal, correo, teléfono y fecha de revisión. Confirmar con la gestoría qué datos publicar. Revisar también PENDIENTES.md.
+- Confirmar si el rótulo es permanente, si hay atención presencial durante el horario indicado y si se opera al menos 12 semanas consecutivas al año. Indicar municipios reales si se hace reparto.
+- Facilitar perfil oficial de Instagram y, cuando existan, URL públicas de las tres fichas. En `public/config.js` se encuentran recogida, whatsapp, perfiles y legal. No se rellenan perfiles ni identificadores con enlaces a búsquedas.
+- Para los textos legales, facilitar NIF, domicilio fiscal, teléfono y fecha de revisión. Confirmar con la gestoría qué datos publicar. Revisar también PENDIENTES.md.
 
 ## 3. Mantenimiento y pruebas
 
@@ -45,7 +47,7 @@ Recogida de jueves a sábado, de 20:00 a 23:00, solo con invitación y reserva c
 
 ## 4. Acciones externas en orden
 
-1. **Cloudflare.** En DNS añadir www como CNAME con destino fornodijaume.com y proxy naranja, comprobando la cobertura TLS. En Rules → Redirect Rules crear una regla para `http.host eq "www.fornodijaume.com"`, destino dinámico `concat("https://fornodijaume.com", http.request.uri.path)`, código 301, conservar la consulta. Probar HTTP y HTTPS con /bottega/ y /?codigo=PRUEBA sin canjear códigos. Verificar primero el 301 de HTTP sin www. Activar Always Use HTTPS solo si se necesita en toda la zona y todos los hosts admiten TLS. Evitar reglas duplicadas. En AI Crawl Control comprobar OAI-SearchBot, PerplexityBot y Claude-SearchBot, permitir rastreo público y revisar eventos de seguridad. No crear excepciones basadas solo en User-Agent. Mantener robots gestionado desactivado para evitar reglas contradictorias.
+1. **Cloudflare.** Ya realizado y comprobado. Configuración de referencia para www. En DNS añadir www como CNAME con destino fornodijaume.com y proxy naranja, comprobando la cobertura TLS. En Rules → Redirect Rules crear una regla para `http.host eq "www.fornodijaume.com"`, destino dinámico `concat("https://fornodijaume.com", http.request.uri.path)`, código 301, conservar la consulta. Probar HTTP y HTTPS con /bottega/ y /?codigo=PRUEBA sin canjear códigos. Verificar primero el 301 de HTTP sin www. Activar Always Use HTTPS solo si se necesita en toda la zona y todos los hosts admiten TLS. Evitar reglas duplicadas. En AI Crawl Control comprobar OAI-SearchBot, PerplexityBot y Claude-SearchBot, permitir rastreo público y revisar eventos de seguridad. No crear excepciones basadas solo en User-Agent. Mantener robots gestionado desactivado para evitar reglas contradictorias.
 2. **Google.** Tras publicar en main, abrir [Search Console](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Afornodijaume.com). El sitemap ya fue aceptado el 14 de diciembre. Reenviar una vez https://fornodijaume.com/sitemap.xml si procede. Inspeccionar la raíz, /bottega/ y /legal/privacidad, probar la versión publicada y revisar canónica seleccionada. Solicitar rastreo solo para contenidos actualizados. No pedir indexación de URL con QR, antiguas .html, duplicados ni previews.
 3. **Bing.** Abrir [Webmaster Tools](https://www.bing.com/webmasters/), importar desde Search Console o verificar con el XML existente si coincide con el de la cuenta. En Sitemaps enviar el mismo mapa. En Inspección de URL comprobar portada y Bottega y solicitar indexación si procede.
 4. **Google Business Profile.** Buscar primero si ya existe ficha. Dar de alta un establecimiento solo si hay atención presencial real, señalización fija y personal durante el horario comunicado. Si se visita o entrega al cliente sin recibirlo en el domicilio, ocultar la dirección y declarar únicamente las zonas atendidas. La recogida privada por sí sola no acredita el modelo de área de servicio. Usar el método de verificación ofrecido por Google. Si pide vídeo, mostrar calle, rótulo, equipamiento y prueba de gestión sin datos de clientes.
