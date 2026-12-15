@@ -1,3 +1,4 @@
+import { rewards } from '../../../public/fattoria/rewards.js';
 import { FarmError } from '../../../public/fattoria/game-rules.js';
 
 const UINT32 = 2 ** 32;
@@ -5,6 +6,27 @@ const CHANCE_SCALE = 1_000_000;
 export const DAY = 86_400_000;
 const sample = () => crypto.getRandomValues(new Uint32Array(1))[0];
 export const random = () => sample() / UINT32;
+
+export function drawReward(next = sample) {
+  const scale = 2000;
+  const limit = UINT32 - UINT32 % scale;
+  let draw;
+  do { draw = next(); } while (draw >= limit);
+  let slot = draw % scale;
+  for (const [type, reward] of Object.entries(rewards)) {
+    slot -= scale / reward.odds;
+    if (slot < 0) return type;
+  }
+  return null;
+}
+
+export function assignReward(farm, prize, type) {
+  const prefix = prize.demo ? 'DEMO' : 'FJ';
+  prize.code = prefix + '-' + type.toUpperCase() + '-' + prize.code.slice(-20);
+  prize.type = type;
+  prize.label = rewards[type].label;
+  Object.assign(farm.lastBox, { code: prize.code, type, label: prize.label });
+}
 
 export function drawPrize(chance, next = sample) {
   const target = Math.round(chance * CHANCE_SCALE);
@@ -32,13 +54,14 @@ export function revealTicket(farm, now, id) {
   farm.scratchedToday++;
 }
 
-export function buyTicket(farm, config, { now, mode, recentRealPrize, draw = drawPrize }) {
+export function buyTicket(farm, config, { now, mode, recentRealPrize, draw = drawPrize, pick = drawReward }) {
   if (farm.coins < config.ticketCostCoins) throw new FarmError('No tienes suficientes monedas para comprar un boleto.');
   if (farm.ticketsToday >= config.dailyTicketCap) throw new FarmError('Has alcanzado el cupo de boletos de hoy.');
   if (farm.lastTicketAt !== null && now - farm.lastTicketAt < config.ticketCooldownSeconds * 1000) {
     throw new FarmError('Espera unos segundos antes de comprar otro boleto.');
   }
-  const won = draw(config.prizeChance);
+  const type = pick();
+  const won = Boolean(type);
   const real = won && mode === 'user' && config.realPrizes && !recentRealPrize;
   const box = { id: crypto.randomUUID(), won, at: now, consolation: {} };
   farm.coins -= config.ticketCostCoins;
@@ -62,11 +85,12 @@ export function buyTicket(farm, config, { now, mode, recentRealPrize, draw = dra
   }
   let prize;
   if (won) {
-    const code = (real ? 'PIZZA-' : 'DEMO-') + crypto.randomUUID().replaceAll('-', '').slice(0, 20).toUpperCase();
+    const code = crypto.randomUUID().replaceAll('-', '').slice(0, 20).toUpperCase();
     prize = { code, at: now, expiresAt: now + config.prizeExpiryDays * DAY,
-      demo: !real, label: config.prizeLabel, redeemed: false };
+      demo: !real, redeemed: false };
     farm.prizes.push(prize);
-    box.code = code;
+    farm.lastBox = box;
+    assignReward(farm, prize, type);
   }
   farm.lastBox = box;
   return prize;

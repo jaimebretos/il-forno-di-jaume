@@ -1444,7 +1444,7 @@
         const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
         const data = await res.json();
         if (res.ok && data.valid) {
-          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed, discountPercent: data.discount_percent || 0 };
+          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
           sessionStorage.setItem("ifj_invite_code", data.code);
           updateInviteUI(); showToast(`🎟️ Invitación ${data.code} activa`);
           return true;
@@ -1460,7 +1460,7 @@
       updateCartUI();
       if (state.invite.valid) {
         pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
-        chk.textContent = "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
+        chk.textContent = state.invite.reward || "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
       } else {
         pill.textContent = "Tengo invitación"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
         chk.textContent = "Sin código"; chk.className = "font-bold truncate mt-0.5 text-amber-700";

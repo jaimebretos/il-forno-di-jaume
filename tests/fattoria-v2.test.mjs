@@ -11,7 +11,7 @@ import { onRequest as prizes } from '../functions/api/fattoria/prizes.js';
 import { onRequestPost as claimGuest } from '../functions/api/fattoria/claim-guest.js';
 import { onRequestGet as orders } from '../functions/api/fattoria/orders.js';
 import { madridDayKey, missionServices, nextMadridDayAt, prepareMissions } from '../functions/api/fattoria/_missions.js';
-import { buyTicket, drawPrize, DAY, revealTicket, rolloverTickets } from '../functions/api/fattoria/_tickets.js';
+import { buyTicket, drawReward, drawPrize, DAY, revealTicket, rolloverTickets } from '../functions/api/fattoria/_tickets.js';
 
 const userId = 'c10872ff-9600-4bfc-b21b-d405d072f667';
 const owner = 'user:' + userId;
@@ -189,7 +189,8 @@ test('el panel lee, valida y guarda fattoria_config sin arrastrar los tiempos de
   const initial = await (await read()).json();
   assert.deepEqual(initial.mill.seconds, [28, 22, 16]);
   assert.equal(initial.speedMultiplier, 1);
-  assert.equal(initial.prizeChance, 0.001);
+  assert.equal(initial.realPrizes, false);
+  assert.equal(initial.prizeChance, undefined);
   const save = (data, authorized) => settings({ request: new Request(origin + '/api/fattoria/settings', {
     method: 'PUT', headers: authorized ? { Authorization: 'Bearer test-secret' } : {},
     body: JSON.stringify(data)
@@ -241,7 +242,7 @@ test('el sorteo rechaza el tramo sesgado y el cofre concede monedas, nunca un c�
   const config = ECONOMY;
   Object.assign(farm, { coins: 2200, misses: 9, wood: 49, pizza: 9 });
   rolloverTickets(farm, '2026-01-01');
-  assert.equal(buyTicket(farm, config, { now: 0, mode: 'guest', draw: chance => chance !== config.prizeChance }), undefined);
+  assert.equal(buyTicket(farm, config, { now: 0, mode: 'guest', pick: () => null, draw: () => true }), undefined);
   assert.equal(farm.coins, 1470);
   assert.equal(farm.wood, 49);
   assert.equal(farm.pizza, 9);
@@ -252,7 +253,7 @@ test('el sorteo rechaza el tramo sesgado y el cofre concede monedas, nunca un c�
   assert.throws(() => buyTicket(farm, config, { now: 3000, mode: 'guest' }), /cupo/);
   rolloverTickets(farm, '2026-01-02');
   assert.equal(farm.ticketsToday, 0);
-  const demo = buyTicket(farm, config, { now: DAY, mode: 'guest', draw: () => true });
+  const demo = buyTicket(farm, config, { now: DAY, mode: 'guest', pick: () => 'invite', draw: () => true });
   assert.match(demo.code, /^DEMO-/);
   assert.equal(farm.misses, 1);
   revealTicket(farm, DAY, farm.lastBox.id);
@@ -287,11 +288,12 @@ test('misiones avanzan por acciones, se reclaman una vez y las diarias se fijan 
 
 test('compra, premio y auditoría se guardan una vez y los canjes respetan caducidad', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ id: userId, email: 'me@example.test' }));
+  t.mock.method(crypto, 'getRandomValues', array => array.fill(0));
   let now = Date.parse('2026-01-03T13:00Z');
   t.mock.method(Date, 'now', () => now);
   const { sqlite, env } = createDb();
   sqlite.prepare('INSERT INTO app_settings VALUES (?,?)').run('fattoria_config',
-    JSON.stringify({ schemaVersion: 3, realPrizes: true, prizeChance: 1, prizeLabel: 'Pizza de prueba' }));
+    JSON.stringify({ schemaVersion: 3, realPrizes: true, rewardVersion: 2 }));
   const farm = newFarm();
   farm.coins = 6000;
   sqlite.prepare('INSERT INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)').run(owner, JSON.stringify(farm));
@@ -304,7 +306,7 @@ test('compra, premio y auditoría se guardan una vez y los canjes respetan caduc
   assert.deepEqual(replies.map(response => response.status), [200, 200]);
   const bought = await replies[0].json();
   const code = bought.farm.lastBox.code;
-  assert.match(code, /^PIZZA-/);
+  assert.match(code, /^FJ-INVITE-/);
   assert.equal(bought.farm.coins, 5000);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM fattoria_prizes').get().n, 1);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM fattoria_audit_log').get().n, 1);
@@ -312,16 +314,14 @@ test('compra, premio y auditoría se guardan una vez y los canjes respetan caduc
   now += 3000;
   const second = await (await post({ ...first, revision: 1, id: crypto.randomUUID() })).json();
   assert.match(second.farm.lastBox.code, /^DEMO-/);
-  const redeem = code => prizes({ request: new Request(origin + '/api/fattoria/prizes', {
-    method: 'POST', headers: { Authorization: 'Bearer test-secret', Origin: origin }, body: JSON.stringify({ code })
-  }), env });
-  assert.equal((await redeem(code)).status, 200);
-  assert.equal((await redeem(code)).status, 409);
+  createOrders(sqlite);
+  assert.equal((await reserve(env,code)).status,200);
+  assert.equal((await reserve(env,code)).status,409);
   now += 7 * DAY;
   const third = await (await post({ ...first, revision: 2, id: crypto.randomUUID() })).json();
-  assert.match(third.farm.lastBox.code, /^PIZZA-/);
+  assert.match(third.farm.lastBox.code, /^FJ-INVITE-/);
   now += 14 * DAY;
-  assert.equal((await redeem(third.farm.lastBox.code)).status, 409);
+  assert.equal((await reserve(env,third.farm.lastBox.code)).status, 409);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM fattoria_audit_log WHERE event_type='prize_redeemed'").get().n, 1);
   sqlite.close();
 });
@@ -361,5 +361,87 @@ test('bienvenida exige invitado válido y protege pedidos por correo verificado'
   assert.deepEqual((await (await history('me')).json()).orders, [
     { date: '2026-01-10', slot: '20:00', status: 'confirmed', pizzas: 2, total: 27 }
   ]);
+  sqlite.close();
+});
+
+import { onRequestPost as order } from '../functions/api/order.js';
+import { onRequestGet as token } from '../functions/api/tokens.js';
+
+function createOrders(sqlite) {
+  sqlite.exec(`ALTER TABLE app_settings ADD COLUMN updated_at TEXT;
+    CREATE TABLE invite_tokens(code TEXT PRIMARY KEY, status, max_pizzas_allowed, label, used_at, used_by_email, order_id);
+    CREATE TABLE orders(id TEXT PRIMARY KEY, token_code, user_email, user_name, user_phone, service_date, pickup_slot, items_json, total_pizzas,total_price,customer_notes,status);
+    CREATE TABLE available_dates(service_date, is_open, cutoff_hours, booked_pizzas, max_pizzas,slots_json);
+    INSERT INTO available_dates VALUES ('2099-12-10',1,48,0,100,'["21:00"]');`);
+}
+function reserve(env,code,quantity=1) {
+  return order({env,request:new Request(origin+'/api/order',{method:'POST',body:JSON.stringify({
+    token_code:code,user_name:'Test',user_phone:'123456789',service_date:'2099-12-10',pickup_slot:'21:00',
+    items:Array(quantity).fill({meta:{classicId:globalThis.IFJ_MENU.CLASSICS[0].id,dough:'gluten'}})
+  })})});
+}
+
+test('reparto exacto por 2000 resultados y descarte del resto sesgado',()=>{
+  const counts={};
+  for(let i=0;i<2000;i++){
+    const key=drawReward(()=>i);
+    counts[key]=(counts[key]??0)+1;
+  }
+  assert.deepEqual(counts,{invite:200,wine:8,dessert:8,pizza:2,order:1,null:1781});
+  const sample=[4294967295,218];
+  assert.equal(drawReward(()=>sample.shift()),'order');
+});
+
+test('dos activos por regalo, canje único con código real, trazabilidad y liberación de cupo',async t=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  sqlite.prepare('INSERT INTO app_settings(key,value_json) VALUES (?,?)').run('fattoria_config',
+    JSON.stringify({schemaVersion:3,realPrizes:true,rewardVersion:2}));
+  let slot;
+  let seq=0; t.mock.method(Math,"random",()=>++seq/100);
+  t.mock.method(crypto,'getRandomValues',a=>a.fill(slot));
+  t.mock.method(globalThis,'fetch',async(_,init)=>Response.json({id:init.headers.Authorization.slice(7),email:'test@example.test'}));
+  async function buy(){
+    const id=crypto.randomUUID();
+    sqlite.prepare('INSERT INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)')
+      .run('user:'+id,JSON.stringify({...newFarm(),coins:2000}));
+    const response=await action({env,request:new Request(origin+'/api/fattoria/action',{method:'POST',
+      headers:{Origin:origin,Authorization:'Bearer '+id},body:JSON.stringify({id:crypto.randomUUID(),kind:'box',revision:0})})});
+    return (await response.json()).farm.lastBox;
+  }
+  for(const [type,n] of Object.entries({wine:200,dessert:208,pizza:216,order:218})){
+    slot=n;
+    const boxes=await Promise.all([buy(),buy(),buy()]);
+    assert.equal(boxes.filter(b=>b.type==='invite').length,1);
+    assert.equal(boxes.filter(b=>b.type===type).length,2);
+    const code=boxes.find(b=>b.type===type).code;
+    const validate=()=>token({env,request:new Request(origin+'/api/tokens?code='+code)});
+    assert.equal((await (await validate()).json()).valid,true);
+    if(type==='pizza')assert.equal((await reserve(env,code,2)).status,400);
+    const result=await (await reserve(env,code,type==='order'?4:1)).json();
+    assert.equal(result.ok,true);
+    assert.equal(result.total_price===0,['pizza','order'].includes(type));
+    assert.equal((await validate()).status,410);
+    assert.equal((await buy()).type,type);
+    const log=await (await prizes({env,request:new Request(origin+'/api/fattoria/prizes',{headers:{Authorization:'Bearer test-secret'}})})).json();
+    assert.equal(log.active[type],2);
+    assert.equal(log.prizes.find(p=>p.code===code).order,result.order_id);
+  }
+  sqlite.close();
+});
+
+test('invitado sin correo recibe demo registrada sin canje ni cupo real',async t=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  t.mock.method(crypto,'getRandomValues',a=>a.fill(218));
+  const id=crypto.randomUUID();
+  sqlite.prepare('INSERT INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)')
+    .run('guest:'+id,JSON.stringify({...newFarm(),coins:2000}));
+  const r=await action({env,request:new Request(origin+'/api/fattoria/action?modo=juego',{method:'POST',
+    headers:{Origin:origin,Cookie:'__Host-fattoria='+id},body:JSON.stringify({id:crypto.randomUUID(),kind:'box',revision:0})})});
+  const box=(await r.json()).farm.lastBox;
+  assert.match(box.code,/^DEMO-ORDER-/);
+  assert.equal(sqlite.prepare('SELECT demo FROM fattoria_prizes').get().demo,1);
+  assert.equal((await reserve(env,box.code)).status,404);
   sqlite.close();
 });

@@ -92,7 +92,7 @@ export async function onRequestPatch({ request, env }) {
   await env.DB.prepare(
     "UPDATE available_dates SET booked_pizzas = MAX(0, booked_pizzas - ?) WHERE service_date = ?"
   ).bind(order.total_pizzas, order.service_date).run();
-  await env.DB.prepare(
+  if (!order.token_code.startsWith('FJ-')) await env.DB.prepare(
     "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
   ).bind(order.token_code).run();
 

@@ -137,3 +137,90 @@ nav a:last-child { white-space: nowrap }
   nav a, nav #open-account { font-size: .73rem }
   nav a:last-child { padding-inline: .55rem }
 }
+
+/* El valle */
+:root{--ink:#462b1c;--paper:#fffaf0;--leaf:#23603d;--shadow:0 3px 0 #63341430}
+body{background:#e8edc8;color:var(--ink);font-weight:500}
+main{padding:0 12px calc(105px + env(safe-area-inset-bottom));max-width:680px;background:var(--crema);min-height:100svh}
+button,select{font-size:.9rem;touch-action:manipulation;border-color:var(--ink)}
+button:enabled:active{transform:translateY(2px)}
+button:disabled{color:#754221}
+.player-bar{gap:9px;padding:calc(4px + env(safe-area-inset-top)) max(10px,calc((100% - 650px)/2)) 6px;top:0;background:var(--paper);color:var(--ink);row-gap:2px;box-shadow:0 2px 6px #663a1b22}
+.home,#open-account{width:44px;height:44px;display:grid;place-items:center}
+#open-account{border:1px solid #e3cda9;background:var(--crema);border-radius:50%;padding:0}
+.player-level{gap:3px;font-weight:800}.player-level strong{width:30px;height:30px;font-size:1.15rem;border:2px solid #915119}
+.player-wallet{background:#ffe5a0;border-radius:22px;padding:3px 9px 3px 3px}.player-wallet strong{font:600 1.1rem Fredoka,sans-serif}
+.player-wallet span,.resource-chip span,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.player-experience strong{font-size:.7rem;white-space:nowrap}progress{background:#eddfca;accent-color:var(--leaf);height:8px}progress::-webkit-progress-bar{background:#eddfca}progress::-webkit-progress-value{background:#4a9654}
+.player-bar #stock{padding:0;gap:5px;color:inherit;scrollbar-width:thin}
+.resource-chip{display:flex;justify-content:center;flex:1 0 auto;gap:3px;background:#f7ecd9;padding:1px 6px;border-radius:12px;margin:0}
+.resource-chip strong{font-size:.94rem}.resource-chip img{width:29px;height:29px}
+.valley{background:#b9e8ef url(art/valle.svg) center/100% 100% no-repeat;margin:0 -12px;aspect-ratio:3;padding:6% 4% 0}
+.valley h1{font-size:clamp(1.7rem,8vw,3.55rem);color:#40301f;letter-spacing:-.03em;line-height:1;margin:0;text-shadow:0 2px 0 white}
+.valley strong{display:block;font-size:clamp(.7rem,3vw,1.05rem);margin-top:5px}
+#journey{width:100%;display:flex;align-items:center;gap:6px;border-radius:16px;background:#ffdd79;border:2px solid #6d4119;box-shadow:0 3px 0 #be8135;padding:6px 12px;margin:12px 0 0;font:600 1.05rem Fredoka,system-ui}
+.valley:not([hidden])+#journey{position:relative;margin-top:-13px}
+#journey-label{margin-right:auto}#mile{font-size:.86rem;background:#fff3c9;padding:4px 10px;border-radius:14px}
+.mission-strip{display:grid;grid-template-columns:1fr auto;align-items:center;margin:12px 0;padding:5px 10px;border:1px solid #e3cba4;border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.mission-line{font-size:.88rem;font-weight:800;line-height:1.35}
+.mission-line small{display:block;margin:2px 0 0;font-weight:800}
+#onboarding:has(button),#daily-missions{grid-column:1/-1}
+#guide,.mission-line button,#resume,.building-input+button:enabled,#collect-wood:enabled{background:var(--leaf);color:white;border:0;border-radius:14px;box-shadow:0 2px 0 #10371f}
+#guide{max-width:39vw;width:150px;padding:5px;font-size:.81rem}
+#garden{margin-top:14px}
+.chooser{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chooser h2{margin:0;font-size:1.45rem}
+#seed{font-size:.76rem;max-width:56%;padding:4px;border:1px solid #e7cd99;background:var(--paper)}
+#seeds{display:flex;overflow:auto;gap:7px;padding:6px 0 8px;scrollbar-width:thin}
+#seeds button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #d5b68f;background:var(--paper);padding:3px 10px;border-radius:24px;font-size:.85rem}
+#seeds button[aria-pressed=true]{background:#e2f1c6;box-shadow:inset 0 0 0 1px var(--leaf);border-color:var(--leaf);color:#174626}
+.plots{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 5px;padding:9px 5px 14px;border:2px solid #859e48;border-radius:24px;background:radial-gradient(ellipse at 30% 10%,#ffffff40 2px,transparent 3px) 0 0/24px 28px,#bbd879;margin:2px 0 12px;box-shadow:inset 0 -6px #97bd5e,0 3px #789147}
+.plots .plot-card{border:0;background:none;box-shadow:none}
+.plots .plot-action{padding:31px 0 0;min-height:112px;color:var(--ink);background:none;display:flex;flex-direction:column;align-items:center}
+.plots .plot-action:hover{background:#fff5}
+.plot-art{background:url(art/soil.svg) center bottom / contain no-repeat;width:100%;height:clamp(58px,16vw,98px);min-height:0}
+.plot-art::before{display:none}
+.plot-art img{height:110%;width:auto;position:absolute;bottom:15%;filter:drop-shadow(0 3px 1px #5832144d)}
+.plot-art:empty:after{content:'+';font:600 1.6rem/1 Fredoka,sans-serif;color:#fff4db;text-shadow:0 2px 1px #743019}
+.plot-action>span{margin-top:-10px;z-index:1;background:#fff2cf;border:1px solid #81522e;box-shadow:0 2px #87532b55;border-radius:18px;padding:4px 9px;font-size:clamp(.7rem,3vw,.87rem);line-height:1.15}
+.ready .plot-action>span{background:var(--leaf);color:white;border-color:#153e1f}
+.plots .plot-upgrade{top:-6px;right:50%;transform:translateX(50%);z-index:2;padding:0 4px;min-width:44px;justify-content:center}
+.plot-upgrade span{width:15px}.plot-upgrade .locked{opacity:.42}
+.plot-upgrade b{width:20px;height:20px;font-size:16px}
+.plots .super-plant{background:#ffe48b;box-shadow:0 0 12px #fff080}
+.super-plant .plot-art:after{content:'×2';position:absolute;top:0;right:0;background:var(--mantequilla);padding:3px;border-radius:9px}
+#unlock,#harvest-all,#buy-mill,#buy-oven{width:100%;font-size:.82rem}
+#dock{position:fixed;inset:auto 0 0;margin:auto;max-width:680px;height:auto;padding:6px 5px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--paper);border:1px solid #e4c69c;box-shadow:0 -5px 18px #522d141c;gap:2px}
+#dock button{flex:1;min-width:0;display:grid;place-items:center;background:transparent;border:0;padding:4px 0;font:600 clamp(.7rem,3.1vw,.94rem) Fredoka,system-ui;position:relative}
+#dock [aria-current]{background:#ffde88}
+#dock img,#dock svg{width:32px;height:32px}
+.notice:after{content:'';position:absolute;top:3px;right:15%;background:var(--tomate);border-radius:50%;border:2px solid white;width:9px;height:9px}
+.feedback{bottom:calc(84px + env(safe-area-inset-bottom));width:fit-content;max-width:90%;font-size:.86rem;font-weight:800;text-align:center;pointer-events:none}
+#retry{pointer-events:auto}
+.building-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.building-grid article:only-child{display:grid;grid-template-columns:35% 1fr;gap:5px;align-items:center;padding:8px}
+.building-grid article:only-child .building-art{grid-row:1/5}
+.building-grid article:only-child .building-upgrade{position:static;grid-column:1;grid-row:5;justify-self:center}
+.building-grid article:only-child .building-speed{grid-row:5;grid-column:2}
+.building-input{margin:0;min-height:0}.building-grid h3{margin:0}
+.building-grid button,.building-speed{font-size:.8rem}
+.passport,.farm-market,.wood-shed,.building-grid article{background:var(--paper);border:1px solid #dcbc91;box-shadow:var(--shadow);border-radius:20px}
+.passport{padding:16px}.passport h2{margin:0}.passport ol{list-style:none;padding:0;counter-reset:s}
+#resume,.reserve{display:grid;place-items:center;min-height:46px;width:100%;margin-top:12px}
+#wallet{overflow-wrap:anywhere;margin-top:12px}
+#steps .mission-line{border-bottom:1px dashed #d1b480}
+#play-mode{font-weight:800}#mile{font-family:Nunito,system-ui;font-weight:800}
+@media(max-width:355px){#journey{font-size:.9rem;padding-inline:8px}#mile{font-size:.72rem}}
+#pass{padding-top:12px}.farm-tip{margin-block:12px}
+.ticket-terms summary{min-height:44px}
+@media(max-width:355px){.player-level span{display:none}.player-bar{gap:4px}.plot-action>span{padding-inline:4px}.valley strong{font-size:.64rem}}
+@media(prefers-reduced-motion:no-preference){
+ .ready .plot-art img{animation:bob 2.5s ease-in-out infinite}
+ .view,.feedback{animation:appear .24s ease-out}
+ progress::-webkit-progress-value{transition:width .3s}
+ @keyframes bob{50%{transform:translateY(-4px) rotate(3deg)}}
+ @keyframes appear{from{opacity:.3;transform:translateY(6px)}}
+}
+#journey-label{white-space:nowrap}#mile{font-size:clamp(.65rem,3.2vw,.86rem);padding:5px 7px}
+#show-prize{margin-right:5px}
+#steps .mission-line strong{white-space:nowrap}

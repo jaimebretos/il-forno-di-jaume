@@ -8,59 +8,38 @@
   <title>La Fattoria · Il Forno di Jaume</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./farm.css">
+  <link rel="stylesheet" href="./farm.css?v=valle">
   <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
 </head>
 <body>
-  <nav aria-label="Navegación de la granja">
-    <a href="/">← Il Forno</a><button type="button" id="open-account">Mis premios y pedidos</button><a href="/#pedido">Haz tu pedido</a>
-  </nav>
   <div class="player-bar" aria-label="Tus recursos">
-    <div class="player-level"><span>Nivel</span><strong id="player-level">1</strong></div>
+    <a class="home" href="/" aria-label="Volver a Il Forno"><img src="/favicon.svg" width="38" height="38" alt=""></a><div class="player-level"><span>Nivel</span><strong id="player-level">1</strong></div>
     <div class="player-experience"><strong id="player-xp">0 XP</strong><progress id="xp-progress" max="90" value="0" aria-label="Progreso de nivel"></progress></div>
     <div class="player-wallet"><img src="./art/coin.svg" width="25" height="25" alt=""><strong id="player-coins">0</strong><span>monedas</span></div>
-    <div id="stock" tabindex="0" role="region" aria-label="Inventario. Desliza para ver más recursos."></div>
+    <button id="open-account" aria-label="Mis premios y pedidos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg></button><div id="stock" tabindex="0" role="region" aria-label="Inventario. Desliza para ver más recursos."></div>
   </div>
   <main>
-    <header>
-      <h1>La Fattoria di Jaume</h1>
-      <p>Cultiva el huerto y hornea pizzas virtuales en tu obrador.</p>
-      <p id="reward"></p><p id="mode"></p>
-    </header>
     <div id="feedback" class="feedback" hidden>
       <p id="msg" role="status">Abriendo tu granja…</p>
       <button id="retry" hidden>Volver a cargar</button>
     </div>
     <div id="game" hidden>
-      <section id="pizzeria" class="pizzeria-panel" aria-labelledby="pizzeria-title">
-        <h2 id="pizzeria-title">Mejora tu pizzería</h2>
-        <p id="pizzeria-current"></p>
-        <div id="pizzeria-next" class="pizzeria-next" hidden>
-          <img id="pizzeria-preview" alt="" width="116" height="52">
-          <div><p id="pizzeria-unlock"></p><button id="upgrade-pizzeria"></button></div>
-        </div>
-      </section>
-      <aside id="guest-welcome" class="farm-tip" hidden><p>Tu partida de invitado ya puede optar al paquete de bienvenida. Crea una cuenta desde la pizzería y vuelve a tu granja.</p><a id="welcome-link" href="/">Ir a la pizzería</a></aside>
-      <aside id="guest-backup" class="farm-tip" hidden><p>Esta versión guarda la granja en el servidor. Puedes descargar tu partida local anterior.</p><button id="download-guest">Descargar partida anterior</button></aside>
-      <aside id="account-welcome" class="farm-tip" hidden><button id="claim-guest">Reclamar paquete de bienvenida</button></aside>
-      <aside class="farm-tip"><strong id="tip"></strong> <a href="#market">Ir al mercado</a></aside>
+      <header class="valley"><h1>La Fattoria</h1><strong id="rank"></strong></header>
+      <button id="journey" data-go="pass"><span id="journey-label">Tu invitación</span><span id="mile"></span> →</button>
       <section class="mission-strip" aria-label="Misiones">
         <div id="onboarding"></div>
+        <button id="guide"></button>
         <details id="daily-missions" hidden><summary>Misiones diarias <span id="daily-count"></span></summary><div id="daily-list"></div></details>
       </section>
-      <section aria-labelledby="garden-title">
-        <h2 id="garden-title">Mi huerto</h2>
-        <label for="seed">Semilla para plantar</label>
-        <select id="seed"></select>
+      <section id="garden" class="view" aria-labelledby="garden-title">
+        <div class="chooser"><h2 id="garden-title">Mi huerto</h2>
+        <label class="sr" for="seed">Semilla para plantar</label>
+        <select id="seed"></select></div><div id="seeds"></div>
         <button id="harvest-all" hidden>Cosechar todo</button>
         <div class="plots" id="plots"></div>
         <button id="unlock"></button>
       </section>
-      <section class="wood-shed" aria-labelledby="wood-title">
-        <img src="./art/wood.svg" width="72" height="72" alt="">
-        <div><h2 id="wood-title">Leñera</h2><p id="wood-info"></p><button id="collect-wood">Recoger leña</button></div>
-      </section>
-      <div class="production">
+      <div class="production view" id="workshop" hidden>
         <section>
           <div class="section-title"><h2>Los molinos</h2><span>Trigo → harina</span></div>
           <div id="mill-buildings" class="building-grid"></div><button id="buy-mill"></button>
@@ -69,22 +48,54 @@
           <div class="section-title"><h2>Los hornos</h2><span>Harina y leña → pizza</span></div>
           <div id="oven-buildings" class="building-grid"></div><button id="buy-oven"></button>
         </section>
+      <section class="wood-shed" aria-labelledby="wood-title">
+        <img src="./art/wood.svg" width="72" height="72" alt="">
+        <div><h2 id="wood-title">Leñera</h2><p id="wood-info"></p><button id="collect-wood">Recoger leña</button></div>
+      </section>
+      <section id="pizzeria" class="pizzeria-panel" aria-labelledby="pizzeria-title">
+        <h2 id="pizzeria-title">Mejora tu pizzería</h2>
+        <p id="pizzeria-current"></p>
+        <div id="pizzeria-next" class="pizzeria-next" hidden>
+          <img id="pizzeria-preview" alt="" width="116" height="52">
+          <div><p id="pizzeria-unlock"></p><button id="upgrade-pizzeria"></button></div>
+        </div>
+      </section>
       </div>
-      <details id="market" class="farm-market">
+      <div class="view" id="shop" hidden>
+      <details open id="market" class="farm-market">
         <summary>Mercado y mostrador <span id="market-cap"></span></summary>
+        <section><h2>Mostrador de pizzas</h2><div id="pizza-counter"></div></section>
         <section><h2>Almacén</h2><p>El límite se aplica a cada recurso y al total de pizzas.</p><button id="upgrade-storage"></button></section>
         <section><h2>Comprar ingredientes</h2><div id="market-buy"></div></section>
         <section><h2>Vender recursos</h2><div id="market-sell"></div></section>
-        <section><h2>Mostrador de pizzas</h2><div id="pizza-counter"></div></section>
       </details>
-      <section class="prize-machine">
-        <div class="ticket-heading"><small>IL FORNO DI JAUME</small><h2>La cosecha dorada</h2><p>Tres estrellas descubren un premio.</p></div>
+      </div>
+      <section id="tickets" class="view prize-machine" hidden>
+        <div class="ticket-heading"><small>IL FORNO DI JAUME</small><h2>La cosecha dorada</h2><p>Tres estrellas te dan una invitación. También puede incluir un regalo.</p><p id="play-mode"></p></div>
         <div id="machine" aria-label="Boleto de la cosecha"><div class="ticket-placeholder">Tu próxima cosecha está por descubrir</div></div>
         <button id="reveal-ticket" hidden>Descubrir boleto</button><button id="box">Comprar boleto</button>
         <p id="ticket-progress"></p>
-        <p id="box-result" role="status"></p><button id="continue-farm" hidden>Seguir cultivando</button>
+        <p id="box-result" role="status"></p><button id="show-prize" data-go="pass" hidden>Ver mi premio</button><button id="continue-farm" hidden>Seguir cultivando</button>
         <details class="ticket-terms"><summary>Condiciones del boleto</summary><p id="rules"></p></details>
       </section>
+      <section class="view" id="pass" hidden>
+        <article class="passport"><h2>Tu invitación</h2><p id="goal"></p><div id="steps"></div>
+        <div id="wallet"></div>
+        <button id="resume">Seguir jugando</button></article>
+        <a class="reserve" href="/#pedido">Ya tengo código · Ir a reservar →</a>
+        <p id="reward"></p><p id="mode"></p>
+      <aside id="guest-welcome" class="farm-tip" hidden><p>Tu partida de invitado ya puede optar al paquete de bienvenida. Crea una cuenta desde la pizzería y vuelve a tu granja.</p><a id="welcome-link" href="/">Ir a la pizzería</a></aside>
+      <aside id="guest-backup" class="farm-tip" hidden><p>Esta versión guarda la granja en el servidor. Puedes descargar tu partida local anterior.</p><button id="download-guest">Descargar partida anterior</button></aside>
+      <aside id="account-welcome" class="farm-tip" hidden><button id="claim-guest">Reclamar paquete de bienvenida</button></aside>
+      <aside class="farm-tip"><strong id="tip"></strong> <a href="#market">Ir al mercado</a></aside>
+      </section>
+      <nav id="dock" aria-label="Zonas de la granja">
+        <button data-go="garden" aria-current="page"><img src="./art/tomato.svg" alt="">Huerto</button>
+        <button data-go="workshop"><img src="/favicon.svg" alt="">Obrador</button>
+        <button data-go="shop"><img src="./art/coin.svg" alt="">Mercado</button>
+        <button data-go="tickets"><svg viewBox="0 0 32 32" fill="#ffca55" stroke="#432518" stroke-width="2" stroke-linejoin="round"><path d="M2 6h28v6q-7 4 0 8v6H2v-6q7-4 0-8z"/><path fill="#fff5c3" d="m16 9 2 4 5 1-4 4 1 4-4-2-4 2 1-4-4-4 5-1z"/></svg>Rasca</button>
+        <button data-go="pass"><svg viewBox="0 0 32 32" stroke="#432518" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="28" height="21" rx="4" fill="#ffe1a3"/><path d="m3 8 13 10L29 8" fill="#fff7d9"/><circle cx="16" cy="18" r="4" fill="#da523b"/></svg>Invitación</button>
+      </nav>
     </div>
     <dialog id="level-up" aria-labelledby="level-up-title">
       <form method="dialog">
@@ -115,6 +126,6 @@
       document.head.append(sdk);
     }
   </script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=valle"></script>
 </body>
 </html>

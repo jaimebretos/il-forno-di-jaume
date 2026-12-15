@@ -1,3 +1,5 @@
+import { rewards } from '../../../public/fattoria/rewards.js';
+import { recordReservation } from './_reservation.js';
 import { isAdminAuthorized } from '../_utils.js';
 import { privateReply as reply, sameOrigin } from './_session.js';
 
@@ -51,15 +53,28 @@ export async function onRequest({ request, env }) {
   if (request.method === 'POST') {
     if (!sameOrigin(request)) return reply({ error: 'Origen no válido' }, 403);
     const { code } = (await request.json().catch(() => null)) ?? {};
+    if (typeof code === 'string' && code.startsWith('FJ-')) {
+      const row = await env.DB.prepare("SELECT id FROM orders WHERE token_code=?").bind(code).first();
+      if (!row) return reply({error:'Este premio se canjea automáticamente al reservar.'},409);
+      await recordReservation(env,code,row.id);
+      return reply({ok:true});
+    }
     if (typeof code !== 'string' || !/^PIZZA-[A-F0-9]{20}$/.test(code)) return reply({ error: 'Código no válido' }, 400);
     return redeem(db, code, Date.now());
   }
   if (request.method !== 'GET') return reply({ error: 'Método no permitido' }, 405);
-  const { results } = await db.prepare(
-    'SELECT code,prize_label,created_at,expires_at,redeemed_at FROM fattoria_prizes WHERE demo=0 ORDER BY created_at DESC LIMIT 200'
-  ).all();
-  const prizes = results.map(row => ({ code: row.code, label: row.prize_label, at: row.created_at,
-    expiresAt: row.expires_at, redeemed: row.redeemed_at !== null }));
+  const now = Date.now();
+  const { results } = await db.prepare(`SELECT code,user_email,prize_label,created_at,expires_at,redeemed_at,redeemed_by,demo
+    FROM fattoria_prizes WHERE demo=0 OR id IN (SELECT id FROM fattoria_prizes WHERE demo=1 ORDER BY id DESC LIMIT 50)
+    ORDER BY created_at DESC`).all();
+  const active = Object.fromEntries(Object.keys(rewards).map(key=>[key,0]));
+  const prizes = results.map(row => {
+    const type = row.code.split('-')[1]?.toLowerCase();
+    if (!row.demo && row.redeemed_at == null && row.expires_at > now && Object.hasOwn(active,type)) active[type]++;
+    return { code: row.code, label: row.prize_label, at: row.created_at, email: row.user_email,
+      expiresAt: row.expires_at, redeemed: row.redeemed_at !== null, redeemedAt: row.redeemed_at,
+      order: row.redeemed_by?.startsWith('IFJ-') ? row.redeemed_by : null, demo: !!row.demo };
+  });
   for (const row of await legacyPrizes(db)) {
     for (const item of JSON.parse(row.state).prizes) {
       if (!item.demo && !item.expiresAt) prizes.push(item);
@@ -68,7 +83,7 @@ export async function onRequest({ request, env }) {
   const audit = await db.prepare(
     'SELECT event_type,created_at,detail_json FROM fattoria_audit_log ORDER BY id DESC LIMIT 50'
   ).all();
-  return reply({ prizes: prizes.sort((a, b) => b.at - a.at), audit: audit.results.map(row => ({
+  return reply({ active, prizes: prizes.sort((a, b) => b.at - a.at), audit: audit.results.map(row => ({
     type: row.event_type, at: row.created_at, detail: JSON.parse(row.detail_json)
   })) });
 }

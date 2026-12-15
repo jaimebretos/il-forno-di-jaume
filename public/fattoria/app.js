@@ -1,3 +1,4 @@
+import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
 import { updateTicket, pendingTicket } from './ticket.js';
 import { normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js';
@@ -58,7 +59,10 @@ function resources() {
   return { ...config.crops, ...config.supplies, pizza: { name: 'Pizzas virtuales' } };
 }
 
+let dismiss;
 function feedback(message, retry = false) {
+  clearTimeout(dismiss);
+  if (state && message && !retry) dismiss = setTimeout(()=>el('feedback').hidden = true, message.startsWith('+') ? 1600 : 4500);
   el('feedback').hidden = !message;
   setText(el('msg'), message);
   el('retry').hidden = !retry;
@@ -88,12 +92,19 @@ async function run(command) {
   if (busy) return;
   busy = true;
   const previousLevel = state?.farm.level;
+  const before = state?.farm;
   render();
   try {
     await request(command);
     const now = state.now;
     const leftReady = command?.kind === 'harvest_all' && state.farm.plots.some(plot => plot?.ready <= now);
     feedback(leftReady ? 'Quedan cosechas listas que no caben. Vende parte del inventario o amplía el almacén.' : '');
+    if (command && !leftReady) {
+      const gains = Object.entries({...resources(), coins:{name:'monedas'}, xp:{name:'XP'}})
+        .filter(([key])=>state.farm[key]>before[key])
+        .map(([key,item])=>'+'+(state.farm[key]-before[key])+' '+item.name.toLowerCase());
+      if (gains.length) feedback(gains.join('  ·  '));
+    }
     if (command && state.farm.level > previousLevel) celebrate(previousLevel, state.farm.level);
   } catch (error) {
     feedback(error.message, !state);
@@ -157,7 +168,9 @@ function renderStock(farm) {
       card.append(image(key), node('span', resource.name), chip);
       container.append(card);
     }
-    setText(chip, farm[key] + '/' + farm.storageCap);
+    chip.parentElement.hidden = resource.level > farm.level && !farm[key];
+    chip.parentElement.title = resource.name + ' · ' + farm[key] + '/' + farm.storageCap;
+    setText(chip, String(farm[key]));
   }
 }
 
@@ -226,8 +239,11 @@ function renderPlots(farm, now) {
     card.classList.toggle('super-plant', Boolean(plot?.super));
     artwork.classList.toggle('growing', Boolean(plot && !ready));
     const text = plot ? (ready ? (full ? 'Sin espacio' : 'Recoger ' + crop.name.toLowerCase()) : crop.name + ' · ' + remaining(plot.ready, now)) : 'Plantar';
-    setText(label, text + (plot?.super ? ' · Súper ×2' : ''));
-    action.setAttribute('aria-label', 'Parcela ' + (slot + 1) + ': ' + label.textContent);
+    card.classList.toggle('ready',!!ready && !full);
+    setText(label, (plot && !full ? ready ? 'Recoger +' + harvestYield(plot,config) : remaining(plot.ready,now) : text));
+    artwork.title = plot ? crop.name + (plot.super ? ' · Súper ×2' : '') : '';
+
+    action.setAttribute('aria-label', 'Parcela ' + (slot + 1) + ': ' + text + (plot?.super ? ' · Súper ×2' : ''));
     action.disabled = busy || Boolean(plot && !ready);
     const cost = config.plot.upgrades[level - 1];
     const gate = level === 2 ? config.plot.maxUpgradeLevel : 1;
@@ -417,8 +433,7 @@ function renderMissions(farm) {
 const dates = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'medium' });
 const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
-function renderPrizes() {
-  const container = el('prize-list');
+function renderPrizes(container = el('prize-list')) {
   const prizes = (state?.farm.prizes ?? []).filter(prize => !pendingTicket() || prize.code !== state.farm.lastBox?.code);
   if (!prizes.length) {
     container.replaceChildren(node('p', 'Todavía no tienes códigos descubiertos.'));
@@ -435,7 +450,7 @@ function renderPrizes() {
         (prize.expiresAt ? 'Caduca el ' + dates.format(prize.expiresAt) : 'Sin caducidad registrada')));
     if (!prize.demo && !expired && !prize.redeemed) {
       const link = node('a', 'Ir al pedido');
-      link.href = '/#pedido';
+      link.href = prize.type ? '/?codigo='+encodeURIComponent(prize.code)+'#pedido' : '/#pedido';
       card.append(link);
     }
     return card;
@@ -492,12 +507,6 @@ async function claimGuest() {
   } finally { control.disabled = false; }
 }
 
-function ticketOdds(chance) {
-  const inverse = 1 / chance;
-  return Number.isSafeInteger(inverse) ? '1 de cada ' + grouped(inverse) + ' boletos'
-    : new Intl.NumberFormat('es-ES', { style: 'percent', maximumFractionDigits: 4 }).format(chance) + ' por boleto';
-}
-
 function renderTicket(farm, now) {
   updateTicket(farm.lastBox);
   const cooldown = farm.lastTicketAt === null ? 0 : farm.lastTicketAt + config.ticketCooldownSeconds * 1000;
@@ -508,10 +517,106 @@ function renderTicket(farm, now) {
     ' · Rascados: ' + farm.scratchedToday +
     ' · Cofre de Consolación: ' + farm.misses + '/' + config.consolation.threshold +
     (now < cooldown ? ' · Espera ' + remaining(cooldown, now) : ''));
-  setText(el('rules'), 'Probabilidad: ' + ticketOdds(config.prizeChance) + '. ' +
-    (state.mode === 'user' && config.realPrizes ? 'Premio activo: ' + config.prizeLabel + '. ' : 'Premios en modo demostración. ') +
-    'Máximo un premio real por cuenta cada ' + config.prizeSpacingDays +
-    ' días. Caduca a los ' + config.prizeExpiryDays + ' días. El cofre solo da monedas del juego.');
+  const available = state.mode === 'user' && config.realPrizes &&
+    !farm.prizes.some(p=>!p.demo && p.at + config.prizeSpacingDays * 86400000 > now);
+  const mode = available ? 'Premios reales activos' : 'Modo demo · Los códigos no permiten reservar';
+  setText(el('play-mode'),mode);
+  el('show-prize').hidden = !farm.lastBox?.won || pendingTicket();
+  setText(el('rules'), 'Un resultado por boleto. ' + odds + '. Con ' + activeLimit +
+    ' activos del mismo regalo se entrega solo la invitación. Máximo un premio real por cuenta cada ' +
+    config.prizeSpacingDays + ' días. Caduca a los ' + config.prizeExpiryDays +
+    ' días. Después de ganar, los boletos son de prueba durante el plazo de espera. El cofre solo da monedas virtuales.');
+}
+
+const dock = [...el('dock').querySelectorAll('button')];
+let zone = 'garden';
+function visit(id) {
+  zone = id;
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.id !== id;
+  for (const tab of dock) {
+    if (tab.dataset.go === id) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  document.querySelector('.valley').hidden = id !== 'garden';
+  el('journey').hidden = id === 'pass';
+  document.querySelector('.mission-strip').hidden = ['pass','tickets'].includes(id);
+  if (id === 'shop') el('market').open = true;
+  window.scrollTo(0,0);
+  render();
+}
+for (const tab of document.querySelectorAll('[data-go]')) tab.onclick = () => visit(tab.dataset.go);
+el('continue-farm').addEventListener('click', () => visit('garden'), true);
+el('seed').onchange = render;
+const odds = Object.values(rewards).map(r=>r.label+' 1/'+grouped(r.odds)).join(' · ');
+for (const item of Object.values(rewards)) {
+  const line = node('div','','mission-line');
+  line.append(node('span',item.label),node('strong','1/'+grouped(item.odds)));
+  el('steps').append(line);
+}
+
+function guide(farm, now) {
+  const found = farm.prizes.filter(p=>p.type && !p.demo && !p.redeemed && p.expiresAt>now &&
+    (!pendingTicket() || p.code !== farm.lastBox?.code));
+  setText(el('rank'), config.titles[farm.level-1]);
+  setText(el('journey-label'),found.length ? 'Tu invitación' : 'Tu invitación');
+  setText(el('mile'), found.length ? 'Reservar' : pendingTicket() ? 'Rascar' :
+    (el('play-mode').textContent.startsWith('Modo')?'Demo · ':'')+'1/10 + regalos');
+  setText(el('goal'),el('play-mode').textContent + '. Vende pizzas para comprar boletos. Cada premio incluye un código de un solo uso. Pizza gratis cubre una pizza y pedido gratis cubre hasta '+maxPizzas+'. Con dos regalos activos de un tipo, su resultado pasa a ser solo invitación.');
+  if (zone === 'pass' && el('wallet').dataset.key !== [state.revision,pendingTicket(),found.length].join()) {
+    renderPrizes(el('wallet'));
+    el('wallet').dataset.key = [state.revision,pendingTicket(),found.length].join();
+  }
+  const active = config.onboarding[farm.onboarding.index];
+  let target = 'garden', hint = 'Ir al huerto', focus;
+  if (pendingTicket() || (farm.onboarding.index >= 4 && farm.coins >= config.ticketCostCoins)) {
+    target = 'tickets'; hint = pendingTicket() ? 'Rasca tu boleto' : 'Ir al rasca';
+  } else if (farm.pizza) {
+    target = 'shop'; hint = 'Vende tu pizza en el mercado';
+  } else if (farm.ovens.some(Boolean)) {
+    target = 'workshop'; hint = 'Mira tu pizza en el horno'; focus = 'oven-buildings';
+  } else if (farm.coins < config.crops.tomato.cost && !farm.plots.some(Boolean) && farm.tomato < 2) {
+    target = farm.wood ? 'shop' : 'workshop'; hint = farm.wood ? 'Vende leña' : 'Recoge leña gratis'; focus = farm.wood ? 'market-sell' : 'wood-title';
+  } else if (farm.tomato < 2) {
+    hint = farm.plots.some(p=>p?.crop==='tomato') ? 'Toca los tomates maduros' : 'Planta tomate en un hueco libre';
+  } else if (farm.flour < 2 && (farm.mills.some(Boolean) || (farm.wheat >= config.mill.wheat && farm.coins >= config.mill.fees[farm.millLevels[0]-1]))) {
+    target = 'workshop'; focus = 'mill-buildings'; hint = 'Al molino · ' + farm.flour + '/2 de harina';
+  } else if (farm.flour < 2 && farm.wheat < config.mill.wheat && (farm.coins >= config.crops.wheat.cost || farm.plots.some(p=>p?.crop==='wheat'))) {
+    hint = farm.plots.some(p=>p?.crop==='wheat') ? 'Recoge el trigo del huerto' : 'Siembra trigo para hacer harina';
+  } else if (farm.flour < 2 || !farm.wood) {
+    target = farm.wood ? 'shop' : 'workshop'; hint = farm.wood ? 'Vende leña para ganar monedas' : 'Recoge leña gratis'; focus = farm.wood ? 'market-sell' : 'wood-title';
+  } else {
+    target = 'workshop'; hint = 'Al horno · Prepara una Margherita'; focus = 'oven-buildings';
+  }
+  function follow() {
+    visit(target);
+    if (focus) el(focus).scrollIntoView({block:'center'});
+  }
+  el('resume').onclick = () => visit('tickets');
+  setText(el('resume'), pendingTicket() ? 'Rascar boleto' : 'Ver boletos · '+grouped(config.ticketCostCoins)+' monedas');
+  el('guide').hidden = Boolean(active && farm.onboarding.progress >= active.goal);
+  setText(el('guide'), hint + ' →');
+  el('guide').onclick = follow;
+  dock[0].classList.toggle('notice',farm.plots.some(p=>p && p.ready<=now));
+  dock[1].classList.toggle('notice',[...farm.ovens,...farm.mills].some(p=>p && p.ready<=now));
+  dock[2].classList.toggle('notice',farm.pizza>0);
+  dock[3].classList.toggle('notice',pendingTicket());
+  dock[4].classList.toggle('notice',found.length>0);
+}
+
+function seeds(farm) {
+  for (const [key,crop] of Object.entries(config.crops)) {
+    let pick = el('pick-'+key);
+    if (!pick) {
+      pick = node('button');
+      pick.id = 'pick-'+key;
+      pick.append(image(key,30),node('span'));
+      pick.onclick = () => { el('seed').value = key; render(); };
+      el('seeds').append(pick);
+    }
+    pick.hidden = crop.level > farm.level;
+    pick.setAttribute('aria-pressed',String(el('seed').value === key));
+    setText(pick.lastChild,crop.name+' · '+crop.cost+' m');
+  }
 }
 
 function render() {
@@ -520,11 +625,13 @@ function render() {
   const now = Date.now() + offset;
   renderStock(farm);
   renderPlots(farm, now);
+  seeds(farm);
   renderBuildings(farm, now);
   renderMarket(farm, now);
   renderPizzeria(farm);
   renderMissions(farm);
   renderTicket(farm, now);
+  guide(farm, now);
   el('guest-welcome').hidden = !guest || !(farm.level >= config.welcome.level ||
     farm.prizes.some(prize => prize.demo && (!pendingTicket() || prize.code !== farm.lastBox?.code)));
   el('account-welcome').hidden = state.mode !== 'user' || state.revision !== 0 || farm.xp !== 0 || !welcomeFlag();
@@ -569,7 +676,7 @@ el('download-guest').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 el('market').addEventListener('toggle', () => render());
-document.querySelector('a[href="#market"]').addEventListener('click', () => { el('market').open = true; });
+document.querySelector('a[href="#market"]').addEventListener('click', e => { e.preventDefault(); visit('shop'); });
 let clock;
 let nextRefresh = 0;
 function syncClock() {
@@ -577,8 +684,13 @@ function syncClock() {
   if (!document.hidden) {
     render();
     clock = setInterval(() => {
-      render();
       const now = Date.now() + offset;
+      if (state) {
+        if (zone === 'garden') renderPlots(state.farm, now);
+        if (zone === 'workshop') { renderBuildings(state.farm, now); renderMarket(state.farm, now); }
+        if (zone === 'tickets') renderTicket(state.farm, now);
+        guide(state.farm, now);
+      }
       if (state && now >= state.nextDayAt && now >= nextRefresh && !busy) {
         nextRefresh = now + 60_000;
         run();

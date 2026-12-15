@@ -1,3 +1,4 @@
+import { reservationReward } from './fattoria/_reservation.js';
 import { inviteDiscount } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, generateInviteCode } from "./_utils.js";
 
@@ -8,6 +9,8 @@ export async function onRequestGet({ request, env }) {
   const code = (url.searchParams.get("code") || "").trim().toUpperCase();
 
   if (code) {
+    const reward = await reservationReward(env,code);
+    if (reward === false) return json({ok:false, valid:false,reason:'Invitación caducada, canjeada o no válida.'},410);
     const token = await env.DB.prepare(
       "SELECT code, status, max_pizzas_allowed, label, used_at FROM invite_tokens WHERE code = ?"
     ).bind(code).first();
@@ -29,7 +32,8 @@ export async function onRequestGet({ request, env }) {
       ok: true,
       valid: true,
       code: token.code,
-      discount_percent: await inviteDiscount(env.DB,token.code),
+      reward: reward?.label,
+      discount_percent: reward?.discount ?? await inviteDiscount(env.DB,token.code),
       max_pizzas_allowed: token.max_pizzas_allowed
     });
   }
@@ -87,6 +91,7 @@ export async function onRequestPatch({ request, env }) {
     return errorJson("Parámetros inválidos (code y status: active | revoked).");
   }
 
+  if (body.status === "active" && code.startsWith('FJ-')) return errorJson('Los premios de la granja son de un solo uso.',409);
   if (body.status === "active") {
     await env.DB.prepare(
       "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"

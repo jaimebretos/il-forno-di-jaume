@@ -1,3 +1,4 @@
+import { reservationReward, recordReservation } from './fattoria/_reservation.js';
 import { priceItems, inviteDiscount, discountTotal } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
@@ -85,16 +86,18 @@ export async function onRequestPost({ request, env }) {
 
 
   // 1. Validar token
+  const reward = await reservationReward(env,code);
+  if (reward === false) return errorJson('Invitación caducada, canjeada o no válida.',409);
   const tokenRow = await env.DB.prepare("SELECT * FROM invite_tokens WHERE code = ?").bind(code).first();
   if (!tokenRow) return errorJson("Código de invitación no encontrado.", 404);
   if (tokenRow.status !== "active") return errorJson("Este código ya fue usado o revocado.", 409);
-  if (totalPizzas > tokenRow.max_pizzas_allowed) {
+  if (totalPizzas > (reward?.limit ?? tokenRow.max_pizzas_allowed)) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
 
   try { items=await priceItems(env.DB,items); }
   catch(e) { return errorJson(e.message,400); }
-  const discountPercent=await inviteDiscount(env.DB,code);
+  const discountPercent=reward?.discount ?? await inviteDiscount(env.DB,code);
   const subtotalCents=items.reduce((sum,item)=>sum+Math.round(item.price*100),0);
   const totalPrice=discountTotal(subtotalCents/100,discountPercent);
   items=items.map(item=>({...item,discount_percent:discountPercent}));
@@ -160,9 +163,14 @@ export async function onRequestPost({ request, env }) {
   ).bind(
     orderId, code, userEmail, userName, normalizedPhone,
     serviceDate, pickupSlot, JSON.stringify(items),
-    totalPizzas, totalPrice, customerNotes
+    totalPizzas, totalPrice, reward ? reward.label + "\n" + customerNotes : customerNotes
   ).run();
 
+  if (reward) {
+    // Si la segunda base falla, el token sigue gastado y Patata reconcilia el canje.
+    try { await recordReservation(env,code,orderId); }
+    catch { console.warn('Canje de granja pendiente de conciliación',orderId); }
+  }
   // 4. WhatsApp automático a Jaume
   const adminPhone = env.ADMIN_WHATSAPP_PHONE || env.WHATSAPP_PHONE;
   const siteUrl = (env.SITE_URL || "https://fornodijaume.com").replace(/\/$/, "");
@@ -174,6 +182,7 @@ export async function onRequestPost({ request, env }) {
     `📅 ${serviceDate} · ⏰ ${pickupSlot}`,
     `🎟️ Código: ${code}`,
     `🍽️ Pizzas (${totalPizzas}): ${pizzasSummary}`,
+    reward?.label || "",
     notes ? `📝 Notas: ${notes}` : "",
     ``,
     `👉 Validar aquí: ${siteUrl}/patata`
@@ -264,7 +273,7 @@ export async function onRequestPatch({ request, env }) {
     "UPDATE available_dates SET booked_pizzas = MAX(0, booked_pizzas - ?) WHERE service_date = ?"
   ).bind(order.total_pizzas, order.service_date).run();
 
-  if (body.reactivate_token) {
+  if (body.reactivate_token && !order.token_code.startsWith('FJ-')) {
     await env.DB.prepare(
       "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
     ).bind(order.token_code).run();

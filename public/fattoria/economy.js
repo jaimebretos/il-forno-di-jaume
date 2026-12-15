@@ -45,7 +45,6 @@ export const ECONOMY = {
   ticketCostCoins: 1000,
   ticketCooldownSeconds: 3,
   dailyTicketCap: 30,
-  prizeLabel: 'Premio La Cosecha Dorada (por definir)',
   prizeSpacingDays: 7,
   prizeExpiryDays: 14,
   consolation: { threshold: 10, chestCoins: 150, chance: 0.12, miniCoins: 120, miniWood: 5 },
@@ -68,7 +67,6 @@ export const ECONOMY = {
   ],
   speedMultiplier: 1,
   superChance: [0.02, 0.05, 0.10],
-  prizeChance: 0.001,
   realPrizes: false
 };
 
@@ -81,10 +79,11 @@ export function resolveConfig(saved = {}) {
     }
   }
   if (saved.schemaVersion >= 3) {
-    for (const key of ['prizeChance', 'realPrizes', 'ticketCostCoins', 'ticketCooldownSeconds', 'dailyTicketCap', 'prizeLabel']) {
+    for (const key of ['ticketCostCoins', 'ticketCooldownSeconds', 'dailyTicketCap']) {
       if (Object.hasOwn(saved, key)) config[key] = saved[key];
     }
   }
+  config.realPrizes = saved.rewardVersion === 2 && saved.realPrizes === true;
   return config;
 }
 

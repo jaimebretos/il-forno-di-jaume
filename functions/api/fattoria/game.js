@@ -3,7 +3,8 @@ import { readSettings } from './settings.js';
 import { act, newFarm } from './_game.js';
 import { account, guestOwner, privateReply, sameOrigin, SessionError, uuid } from './_session.js';
 import { madridDayKey, missionServices, nextMadridDayAt, prepareMissions } from './_missions.js';
-import { buyTicket, DAY, random, revealTicket, rolloverTickets } from './_tickets.js';
+import { activeLimit } from '../../../public/fattoria/rewards.js';
+import { assignReward, buyTicket, DAY, random, revealTicket, rolloverTickets } from './_tickets.js';
 
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);
@@ -41,8 +42,12 @@ export async function onRequest({ request, env }) {
   const config = await readSettings(env);
   let row = await read();
   if (!row) {
+    const initial = newFarm(config);
+    if (mode === 'guest' && url.hostname === 'feature-granja-movil.il-forno-di-jaume.pages.dev') {
+      initial.coins += 10 * config.ticketCostCoins;
+    }
     await db.prepare('INSERT OR IGNORE INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)')
-      .bind(owner, JSON.stringify(newFarm(config))).run();
+      .bind(owner, JSON.stringify(initial)).run();
     row = await read();
   }
   function prepareState(row, now) {
@@ -109,19 +114,33 @@ export async function onRequest({ request, env }) {
     .bind(JSON.stringify(farm), cmd.id, action, owner, row.revision);
   let result;
   if (cmd.kind === 'box') {
-    const committed = "EXISTS (SELECT 1 FROM fattoria_farms WHERE owner=? AND json_extract(state,'$.operation')=?)";
-    const writes = [update];
-    if (prize && !prize.demo) {
-      writes.push(db.prepare('INSERT INTO fattoria_prizes(code,owner,user_email,prize_label,created_at,expires_at) ' +
-        'SELECT ?,?,?,?,?,? WHERE ' + committed)
-        .bind(prize.code, owner, email, prize.label, prize.at, prize.expiresAt, owner, operation));
+    // D1 serializa todo el batch. Si se agota el cupo, la misma tirada conserva la invitación.
+    const real = prize && !prize.demo;
+    const capped = real && prize.type !== 'invite';
+    const writes = [];
+    if (capped) {
+      writes.push(db.prepare(`UPDATE fattoria_farms SET revision=revision+1,state=?,last_request=?,last_action=?
+        WHERE owner=? AND revision=? AND
+        (SELECT COUNT(*) FROM fattoria_prizes WHERE code GLOB ? AND demo=0 AND redeemed_at IS NULL AND expires_at>?) < ?`)
+        .bind(JSON.stringify(farm), cmd.id, action, owner, row.revision, 'FJ-'+prize.type.toUpperCase()+'-*', now, activeLimit));
+      assignReward(farm, prize, 'invite');
+      writes.push(db.prepare('UPDATE fattoria_farms SET revision=revision+1,state=?,last_request=?,last_action=? WHERE owner=? AND revision=?')
+        .bind(JSON.stringify(farm), cmd.id, action, owner, row.revision));
+    } else writes.push(update);
+    const committed = " FROM fattoria_farms WHERE owner=? AND json_extract(state,'$.operation')=?";
+    if (prize) {
+      writes.push(db.prepare(`INSERT INTO fattoria_prizes(code,owner,user_email,prize_label,demo,created_at,expires_at)
+        SELECT json_extract(state,'$.lastBox.code'),owner,?,json_extract(state,'$.lastBox.label'),?,?,?` + committed)
+        .bind(email ?? null, Number(prize.demo), prize.at, prize.expiresAt, owner, operation));
     }
-    writes.push(db.prepare('INSERT INTO fattoria_audit_log(owner,event_type,detail_json,created_at) ' +
-      'SELECT ?,?,?,? WHERE ' + committed).bind(owner, 'ticket_bought',
-      JSON.stringify({ requestId: cmd.id, day: farm.ticketDay, cost: config.ticketCostCoins,
-        outcome: prize ? (prize.demo ? 'demo' : 'real') : 'none', code: prize?.demo === false ? prize.code : undefined,
-        consolation: farm.lastBox.consolation }), now, owner, operation));
-    [result] = await db.batch(writes);
+    writes.push(db.prepare(`INSERT INTO fattoria_audit_log(owner,event_type,detail_json,created_at)
+      SELECT owner,'ticket_bought',json_set(?, '$.code',json_extract(state,'$.lastBox.code'),
+      '$.type',json_extract(state,'$.lastBox.type')),?` + committed).bind(JSON.stringify({
+        requestId: cmd.id, day: farm.ticketDay, cost: config.ticketCostCoins,
+        outcome: prize ? (prize.demo ? 'demo' : 'real') : 'none', consolation: farm.lastBox.consolation
+      }), now, owner, operation));
+    const results = await db.batch(writes);
+    result = results[0].meta.changes || !capped ? results[0] : results[1];
   } else {
     result = await update.run();
   }
