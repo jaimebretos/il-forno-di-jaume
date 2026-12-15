@@ -8,7 +8,7 @@
     if(!remote?.ok || !Array.isArray(remote.featured_pizzas))throw Error();
   } catch {remote={};fallback=true}
   const stored=get(local,null);
-  const draft=Array.isArray(stored)&&stored.some(p=>p?.active!==false&&p?.name)?stored:null;
+  const draft=new URLSearchParams(location.search).get('carta')!=='publica'&&Array.isArray(stored)&&stored.some(p=>p?.active!==false&&p?.name)?stored:null;
   const menu=draft|| (remote.featured_pizzas?.length?remote.featured_pizzas:IFJ_MENU.CLASSICS);
   // La receta antigua de D1 omitía las fresas que anuncia la descripción.
   const dolce=menu.find(p=>p.id==='dolce_pistacchio');
@@ -171,47 +171,59 @@
       ${summary()}<p>${esc(fields.person)} · Miguel Astrain 32, Pamplona</p>
       ${items.map((p,i)=>qty[i]?'<div class="line"><span>'+qty[i]+' × '+esc(p.name)+'</span>'+money(p.price*qty[i])+'</div>':'').join('')}
       <p class="fine">Laboratorio · Sin reserva ni cobro real.</p>
-      <div id="gateway"></div>
-      <button class="primary" id="finish">Simular pago · ${total()}</button>
+      <button type="button" class="primary" id="stripe">Pagar con Stripe · ${total()}</button>
+      <p class="fine">Stripe en modo de prueba. Usa solo tarjetas de prueba.</p>
       <p role="status" id="message"></p>`);
     setupPayment();
-  }
-  function finish(){
-    panel.innerHTML='<h2 tabindex="-1">Prueba completada</h2>'+summary()+'<p>No se ha reservado ninguna franja ni se ha cobrado nada.</p><button id="back">Volver a la carta</button>';
-    panel.querySelector('h2').focus();
-    fields={};day=slot=attempt='';
-    qty.fill(0);try{localStorage.removeItem(cartKey)}catch{}render();
   }
   dialog.onclose=()=>{fields={};panel.replaceChildren();dialog.classList.remove('checkout')};
   const pending='ifj_checkout_test';
   async function stripe(payload){
     const res=await fetch('/recoger/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(!res.ok)throw Error('Stripe no disponible');
+    if(!res.ok)throw Object.assign(new Error('Stripe no disponible'),{status:res.status});
     return res.json();
   }
   function setupPayment(){
-    if(!remote.stripeTest||draft||fallback)return;
-    $('gateway').innerHTML='<p>Stripe en pruebas · Usa solo tarjetas de prueba.</p><button class="primary" id="stripe">Probar Stripe · '+total()+'</button>';
-    $('finish').className='secondary';
-    $('stripe').onclick=async e=>{
-      const button=e.currentTarget;
+    const button=$('stripe'),label=button.textContent;
+    button.onclick=async()=>{
+      if(button.disabled)return;
       button.disabled=true;
-      $('finish').disabled=true;
+      button.textContent='Abriendo Stripe…';
+      $('message').replaceChildren();
       const lines=items.flatMap((p,i)=>qty[i]?[{id:p.id,quantity:qty[i]}]:[]);
       const cents=items.reduce((sum,p,i)=>sum+Math.round(p.price*100)*qty[i],0);
-      attempt ||= crypto.randomUUID();
       try{
+        attempt ||= crypto.randomUUID();
         const result=await stripe({lines,cents,attempt});
-        if(!button.isConnected)return;
-        sessionStorage.setItem(pending,JSON.stringify({id:result.id,cents,cart:localStorage.getItem(cartKey)}));
+        if(!button.isConnected||!dialog.open)return;
+        if(!result.id?.startsWith('cs_test_')||new URL(result.url).origin!=='https://checkout.stripe.com')throw Error();
+        let cart=null;
+        try{cart=localStorage.getItem(cartKey)}catch{}
+        sessionStorage.setItem(pending,JSON.stringify({id:result.id,cents,cart}));
         location.assign(result.url);
-      }catch{
+      }catch(err){
         if(!button.isConnected)return;
-        $('message').textContent='No se pudo abrir Stripe. Revisa la carta o vuelve a intentarlo.';
-        button.disabled=$('finish').disabled=false;
+        const message=$('message');
+        if(err.status===409||err.status===400){
+          message.textContent='Revisa los productos y precios con la carta del obrador. ';
+          const link=document.createElement('a');
+          link.href='/recoger/?carta=publica';
+          link.textContent='Abrir carta del obrador';
+          message.append(link);
+        }else if(err.name==='SecurityError'||err.name==='QuotaExceededError'){
+          message.textContent='El navegador bloquea el almacenamiento necesario para verificar el pago. Abre la carta en Safari o Chrome y permite los datos del sitio.';
+        }else{
+          message.textContent='No se pudo abrir Stripe. Tu bolsa se conserva. Vuelve a intentarlo.';
+        }
+        if(err.status===422)attempt='';
+        button.disabled=false;
+        button.textContent=label;
       }
     };
   }
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&$('stripe')){attempt='';payment()}
+  });
   async function returned(){
     const action=new URLSearchParams(location.search).get('pago');
     if(!['volver','comprobar'].includes(action))return;
@@ -223,7 +235,11 @@
       const data=JSON.parse(sessionStorage.getItem(pending));
       const result=await stripe({id:data.id});
       if(!result.paid||result.cents!==data.cents)throw Error();
-      if(localStorage.getItem(cartKey)===data.cart){localStorage.removeItem(cartKey);qty.fill(0);render()}
+      try{
+        if(data.cart!==null&&localStorage.getItem(cartKey)===data.cart){
+          localStorage.removeItem(cartKey);qty.fill(0);render();
+        }
+      }catch{/* La verificación no depende de la bolsa local. */}
       sessionStorage.removeItem(pending);
       history.replaceState(null,'',location.pathname);
       panel.innerHTML='<h2>Prueba de Stripe completada</h2><p>'+money(data.cents/100)+' · Sin cobro ni reserva real.</p><button id="back">Volver a la carta</button>';
@@ -254,7 +270,6 @@
     if(b.id==='edit')review();
     if(b.id==='next'||b.id==='pickup')pickup();
     if(b.id==='details'&&slot)details();
-    if(b.id==='finish')finish();
   });
   render();
   $('bag').disabled=false;
