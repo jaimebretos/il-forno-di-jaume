@@ -4,7 +4,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
+  <script>if (location.hostname!=='fornodijaume.com') { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
   <title>Il Forno di Jaume — Pizza Artesanal por Encargo | Masa Madre 48h</title>
   <meta name="description" content="Reserva pizzas artesanales de masa madre 48h horneadas a 450 °C en Il Forno di Jaume. Elige entre nuestras 5 clásicas, pizza dulce o crea la tuya por encargo." />
   <link rel="canonical" href="https://fornodijaume.com/" />
@@ -57,10 +57,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="/portada-ui.css">
+
   <script src="/config.js"></script>
-  <script src="/auth-client.js"></script>
+
   <script src="/menu-config.js?v=261215b"></script>
   <style>
     :root {
@@ -290,7 +290,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/historia.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="/historia.js?v=261215b"></script></head>
+<link rel="stylesheet" href="/historia.css?v=fiore1"><script defer src="/historia.js?v=fiore1"></script></head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
@@ -311,10 +311,10 @@
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <a href="/bottega/" class="hidden lg:inline-flex items-center min-h-[44px] text-sm font-bold text-[var(--carbon)]">La Bottega</a>
         <!-- Entrar (icono en móvil, texto en escritorio) -->
-        <button id="user-btn" onclick="openAuthModal()" aria-label="Entrar con tu cuenta"
+        <button id="user-btn" onclick="location.href='https://fornodijaume.com/'" aria-label="Ir a la web principal para entrar"
                 class="btn-secondary-forno px-2.5 sm:px-3.5 text-xs">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span id="user-btn-label" class="hidden sm:inline">Entrar</span>
+          <span id="user-btn-label" class="hidden sm:inline">Web principal</span>
         </button>
 
         <!-- Tu pedido (N) (icono en móvil, texto en escritorio) -->
@@ -338,6 +338,7 @@
 <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
+      <p class="text-sm font-bold">Versión de prueba · <a class="underline" href="https://fornodijaume.com/#pedido">Hacer un pedido real</a></p>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Arma tu pizza</h2>
@@ -704,7 +705,7 @@
   </div>
 
   <!-- Barra fija inferior -->
-  <div class="fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
+  <div class="order-tray fixed bottom-0 inset-x-0 z-40 apple-glass border-t border-black/10 px-4 pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="min-w-0">
         <div id="bottom-bar-count" class="text-xs font-semibold text-[var(--corteza)]">0 pizzas en tu pedido</div>
@@ -788,7 +789,7 @@
           <span class="text-sm font-semibold text-[var(--corteza)]">Total</span>
           <span id="cart-total" class="text-xl font-extrabold">0,00 €</span>
         </div>
-        <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p><p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p><button onclick="submitOrder()" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Confirmar Reserva</button>
+        <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p><p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p><button onclick="location.href='https://fornodijaume.com/#pedido'" id="checkout-btn" class="tap-btn w-full py-3.5 rounded-full bg-[var(--carbon)] text-white font-bold text-sm shadow-md">Ir a la web de pedidos reales</button>
       </div>
     </div>
   </div>
@@ -1899,27 +1900,9 @@
 
 
     // ---- COOKIES (AEPD) Y ANALÍTICA DE EMBUDO ----
-    const FUNNEL_SESSION_ID = sessionStorage.getItem('ifj_sid') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
-    sessionStorage.setItem('ifj_sid', FUNNEL_SESSION_ID);
-
-    function hasAnalyticsConsent() {
-      try {
-        const c = JSON.parse(localStorage.getItem('ifj_cookie_consent') || 'null');
-        return Boolean(c && c.analytics === true);
-      } catch { return false; }
-    }
-
-    function trackFunnelStep(step, meta = {}) {
-      if (!hasAnalyticsConsent()) return; // Bloqueado hasta consentimiento expreso
-      try {
-        fetch('/api/analytics', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ step, session_id: FUNNEL_SESSION_ID, meta }),
-          keepalive: true
-        }).catch(() => {});
-      } catch {}
-    }
+    // La prueba no registra eventos ni sesiones de analítica.
+    function trackFunnelStep() {}
+    function hasAnalyticsConsent(){return false}
 
     function initCookieBanner() {
       document.querySelectorAll('[data-available]').forEach(node=>node.hidden=!CFG[node.dataset.available]);
@@ -1931,12 +1914,6 @@
       document.querySelectorAll('[data-confirmacion]').forEach(node => {
         node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
       });
-      const saved = localStorage.getItem('ifj_cookie_consent');
-      if (!saved) {
-        document.getElementById('cookie-banner').classList.remove('hidden');
-      } else if (hasAnalyticsConsent()) {
-        trackFunnelStep('view_pizzas');
-      }
       document.querySelectorAll('[data-invite-whatsapp]').forEach(link => {
         if (/^[1-9]\d{7,14}$/.test(CFG.whatsapp)) {
           link.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hola Jaume, me gustaría pedir una invitación para reservar pizza.');
@@ -2051,7 +2028,7 @@
     renderIngredientsByCategory();
     renderJaumePresets();
     updateCartUI();
-    initAuth();
+    // El acceso a cuentas se mantiene en el dominio principal.
     loadAvailableDates();
     loadMenuSettings();
     initCookieBanner();
