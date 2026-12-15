@@ -26,7 +26,7 @@ export async function checkout(request,env,headers){
     const catalog=new Map(menu.featured_pizzas.filter(p=>p.active!==false).map(p=>[p.id,p]));
     for(const [key,name,price] of [['agua','Agua',2],['blanco','Vino blanco',4],['tinto','Vino tinto',4],['tiramisu','Tiramisú',6],['cannolo','Cannolo helado',6]])catalog.set(key,{name,price});
     const body=new URLSearchParams({mode:'payment','metadata[source]':'recoger_lab',
-      success_url:origin+'/?pago=comprobar',cancel_url:origin+'/?pago=volver','payment_method_types[0]':'card'});
+      success_url:origin+'/?pago=comprobar',cancel_url:origin+'/?pago=volver'});
     let total=0;
     for(const [i,line] of lines.entries()){
       const product=catalog.get(line.id);
@@ -50,6 +50,7 @@ export async function checkout(request,env,headers){
       const reason=res.status===401?'credentials':res.status===403?'permissions':
         /business name|account name|public name/i.test(msg)?'business_name':
         /activate|verification|account settings/i.test(msg)?'account_setup':
+        /no valid payment|activate.*payment method|no.*payment method.*available/i.test(msg)?'no_methods':
         /payment method/i.test(msg)?'payment_method':
         /currency/i.test(msg)?'currency':res.status===429?'rate_limit':'provider';
       return Response.json({ok:false,reason},{status:422,headers});
