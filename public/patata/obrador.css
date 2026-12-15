@@ -24,3 +24,138 @@
   #obrador main{padding-inline:12px}
  }
 }
+@media screen{
+ #obrador{--ink:#2b1b14;--paper:#fffdf6;--warm:#fff4e0;--leaf:#285936;--toast:#754120;--red:#ba301e}
+ #obrador [hidden]{display:none!important}
+ #obrador .tabs button,.farm-nav button{display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.15}
+ #obrador .tabs button:not([aria-pressed=true]){background:var(--paper)}
+ #obrador .tabs button:hover:not([aria-pressed=true]){background:#ffe5a7}
+ #obrador .tabs svg{flex:none}
+ #obrador :focus-visible{outline:3px solid #246636;outline-offset:3px}
+ #obrador .card :is(input:not([type=checkbox]),select,textarea){
+   max-width:100%;min-height:44px;background:white;border:1.5px solid #987454;border-radius:13px;
+   font-size:16px;color:var(--ink);padding:9px 10px
+ }
+ #obrador .card :is(input,textarea)::placeholder{color:#796453}
+ #obrador .card label{font-size:.875rem;color:var(--toast);font-weight:800}
+ #obrador .card p[class*=text-]{color:#684631;font-size:.86rem}
+ #obrador .card :is(button[type=submit],button[onclick="saveMenuSettings()"],.accent),#obrador #farm-settings button[type=submit]{
+   border:2px solid var(--ink);border-radius:24px;color:white;background:var(--red);font-weight:900;padding:9px 17px;box-shadow:0 3px var(--ink)
+ }
+ #obrador .card button:not(.fe button):not([type=submit]):not([onclick="saveMenuSettings()"]){
+   border:1.5px solid var(--ink);background:var(--warm);color:var(--ink);border-radius:22px;font-size:.86rem;font-weight:800;padding:7px 13px
+ }
+ #obrador .card button:is([onclick*="deleteDate"],[onclick*="revoked"],[onclick*="cancel"]){color:#9e271c!important;background:#ffede7!important}
+ #obrador .card button:is([onclick*="validate"],[onclick*="deliver"]){background:var(--leaf)!important;color:white!important}
+ #obrador .card :is(.bg-white,[class*="bg-[#F5F5F7]"]):not(button,input,select){background:var(--warm)}
+ #obrador .card :is(h2,h3){color:var(--ink);font-family:Fredoka,system-ui}
+ #obrador .card h3:not(.uppercase){font-size:1.18rem;line-height:1.2}
+ #obrador table{font-size:.88rem}
+ #obrador th{color:var(--toast)}
+ #obrador td{overflow-wrap:anywhere}
+ #obrador button:disabled{opacity:.6;cursor:not-allowed}
+ #obrador .card button:enabled:active{transform:translateY(1px)}
+ #tab-fattoria{display:grid;gap:18px;font-size:15px;line-height:1.4}
+ #tab-fattoria.hidden{display:none}
+ #tab-fattoria>* ,#farm-settings, #farm-settings fieldset{min-width:0}
+ #tab-fattoria .card{padding:clamp(14px,2.5vw,25px)}
+ .farm-banner{background:#b9e8ef url(/fattoria/art/valle.svg) right center/auto 100% no-repeat;border:2px solid var(--ink);border-radius:24px;min-height:140px;padding:20px;display:flex;align-items:center;box-shadow:0 4px var(--ink)}
+ .farm-banner>div{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:12px 20px;box-shadow:0 3px var(--ink)}
+ #obrador .farm-banner h2{font-size:clamp(25px,4vw,36px);margin-bottom:4px}
+ #farm-mode{font-weight:900;color:var(--leaf);font-size:.86rem}
+ .farm-nav{display:flex;gap:5px;border-bottom:2px solid #dcb987}
+ .farm-nav button{flex:1;font-weight:900;color:var(--toast);border-bottom:4px solid transparent}
+ .farm-nav button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+ .farm-heading,.machine-title,.factor,.toggle,.save-bar{display:flex;gap:12px;align-items:center}
+ .farm-heading{justify-content:space-between;flex-wrap:wrap}
+ #tab-fattoria p,#tab-fattoria small{color:#714427;font-size:.88rem}
+ #tab-fattoria h4,.toggle{font:600 1.08rem Fredoka,system-ui}
+ #caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+ #caps>div{background:#faeacb;display:grid;place-items:center;align-content:center;border-radius:15px;padding:10px 3px;font-size:.85rem;font-weight:800;text-align:center}
+ #caps>div:first-child{background:#dcebc5;color:#204b2b}
+ #caps .full{background:#ffcfb4}
+ #caps strong{font:600 1.45rem Fredoka,system-ui}
+ #farm-sync:empty,#farm-status:empty{display:none}
+ .farm-search,#farm-prizes,.farm-fields{display:grid;gap:10px;margin-top:12px}
+ .farm-search{grid-template-columns:1fr auto}
+ #farm-prizes{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));margin-bottom:10px}
+ #farm-prizes article,#farm-audit article{background:var(--warm);border:1px solid #e1be8c;border-radius:16px;padding:14px;overflow-wrap:anywhere}
+ #farm-prizes article>*+*{margin-top:5px}
+ #farm-prizes code{display:block;font-size:.85rem;font-weight:700}
+ #farm-prizes .badge{background:#efd9b7;padding:4px 10px;border-radius:20px;font-size:.8rem;font-weight:900}
+ #farm-prizes .Pendiente{background:#ffdb78}
+ #farm-prizes .Canjeado{background:#d5eac5;color:#204b2b}
+ #tab-fattoria summary{padding:12px 0;cursor:pointer;min-height:44px;font-weight:900;color:var(--toast)}
+ #farm-audit article{margin-top:9px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
+ #farm-audit p{width:100%}
+ #farm-settings fieldset{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0}
+ #farm-settings .card:last-child{grid-column:1/-1}
+ #farm-settings .toggle{font-size:1rem;color:var(--ink);padding:13px 0;border-bottom:1px dashed #caab80;cursor:pointer}
+ .toggle small{display:block;font:600 .85rem Nunito,system-ui;margin-top:3px}
+ .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:24px;background:#977858;padding:4px;cursor:pointer}
+ .toggle input:checked{background:var(--leaf)}
+ .toggle input:before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
+ .toggle input:checked:before{transform:translateX(18px)}
+ .farm-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #farm-settings .card:nth-child(2) .farm-fields{grid-template-columns:1fr}
+ .factor{margin:12px 0}
+ .factor label{min-width:115px}
+ .machine-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;padding:14px 0;border-top:1px dashed #caab80}
+ .machine-title :is(img,svg){width:66px;flex:none}
+ .number-field{min-width:0;display:grid;gap:5px}
+ .stars{display:flex;justify-content:center}
+ .stars svg{width:20px}
+ .number-field span:last-child{position:relative}
+ #obrador .number-field input{width:100%;padding-right:29px;font-weight:800}
+ #obrador #farm-settings .card:nth-child(2) input{padding-right:85px}
+ .number-field small{position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none}
+ .number-field input::-webkit-inner-spin-button{appearance:none}
+ .save-bar{justify-content:flex-end;position:sticky;bottom:0;padding:14px 0 calc(12px + env(safe-area-inset-bottom));background:var(--warm);flex-wrap:wrap}
+ #farm-status{margin-right:auto;font-weight:800}
+ #load-farm{padding:7px 14px;border:1.5px solid;border-radius:24px;font-weight:800}
+ @media(max-width:800px){
+   #farm-settings fieldset,.machine-row{grid-template-columns:minmax(0,1fr)}
+   #farm-settings .machine-row .farm-fields{margin-top:0}
+   #obrador .tabs button{flex-direction:column;border-radius:17px;font-size:13px;gap:4px;padding-block:9px}
+   #obrador .card>.flex{flex-wrap:wrap}
+   #obrador .card>.flex>.flex{flex-wrap:wrap;max-width:100%}
+   #obrador .card th{font-size:13px}
+   #obrador table,#obrador tbody,#obrador tr{display:block}
+   #obrador thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+   #obrador tbody tr{background:var(--warm);border:1px solid #dbb585;padding:10px 12px;border-radius:16px;margin-top:10px}
+   #obrador tbody td{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 0;white-space:normal;text-align:right}
+   #obrador tbody td:before{content:attr(data-title);font-weight:800;color:#734121;flex:none}
+   #obrador td:last-child{flex-wrap:wrap;justify-content:flex-end;border-top:1px dashed #cdab85;margin-top:6px;padding-top:10px}
+   #obrador td:last-child:before{display:none}
+ }
+ @media(max-width:560px){
+   .farm-banner{min-height:110px;padding:10px;background-position:60% center}
+   .farm-banner>div{padding:8px 11px;border-radius:16px}
+   .farm-search{grid-template-columns:minmax(0,1fr)}
+   #caps{grid-template-columns:1fr 1fr}
+   #caps>div{display:flex;gap:5px;flex-direction:column-reverse}
+   #caps>div:first-child{grid-column:1/-1;flex-direction:row;gap:10px}
+   .farm-fields{gap:5px}
+   #farm-status{width:100%}
+   .save-bar{gap:8px;font-size:14px}
+   .machine-title :is(img,svg){width:52px}
+ }
+}
+@media screen{
+ #obrador .card .empty-orders{display:grid;place-items:center;gap:12px;padding:24px;font-weight:800}
+ .order-stack{background:#f7e4bf}
+ .order-row{background:#fffdf6;border-color:#c4955d;overflow-wrap:anywhere}
+ .order-row .flex{flex-wrap:wrap}
+ #orders-grouped-list>div>div:first-child{background:var(--ink);gap:10px;font-size:.88rem;flex-wrap:wrap}
+ #obrador .card .order-row button{font-size:.875rem}
+ #obrador .card :is(input,textarea,select){scroll-margin-block:100px 150px}
+ #farm-settings:not(.dirty) .save-bar{position:static}
+ #farm-settings .save-bar{border-top:1px solid #e6c694;margin-top:10px}
+ #obrador .card #farm-prizes [role=status]{color:#972714;font-weight:800}
+ #obrador #tab-fattoria .farm-heading button{font-size:.8rem}
+ @media(min-width:440px){
+  .farm-banner{position:relative;background-image:radial-gradient(ellipse 75% 48% at 20% 116%,#92c661 99%,transparent 100%),radial-gradient(ellipse 70% 55% at 34% 119%,#c2db72 99%,transparent 100%),radial-gradient(ellipse 80% 56% at 13% 104%,#80b991 99%,transparent 100%);background-size:100% 100%;overflow:hidden}
+  .farm-banner:before{content:'';position:absolute;inset:0 0 0 auto;aspect-ratio:3;background:url(/fattoria/art/valle.svg) right center/auto 100% no-repeat;mask-image:linear-gradient(to right,transparent,#000 32%)}
+  .farm-banner>div{position:relative}
+ }
+}
