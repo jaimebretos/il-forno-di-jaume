@@ -1,14 +1,14 @@
 (()=>{
 const chapters=[
- [0,'Pamplona · Navarra','Il Forno','di Jaume','Pizza artesanal por encargo.','El comienzo'],
- [9,'01 / Masa madre','Todo empieza','con vida','Harina, agua y un poquito de mimo cada día.','La masa madre','masa-madre'],
- [24,'02 / Reposo','48 horas','sin prisa','La masa crece y gana sabor mientras descansa.','El reposo','reposo-48h'],
- [40,'03 / A mano','Del centro','al borde','Las manos estiran la masa y dejan el aire en la orilla.','El estirado','estirada'],
- [55,'04 / Ingredientes','Ahora eliges','tú','Hasta cinco dosis, dos por ingrediente. La mozzarella va aparte.','Los ingredientes','ingredientes'],
- [74,'05 / Horno de piedra','A fuego','vivo','El borde se dora y la mozzarella empieza a burbujear.','El horno','horno-450'],
- [91,'06 / Recién hecha','¡Lista','para ti!','Elige tu pizza y reserva una franja de recogida con tu invitación.','Al pedido']
+ [0,'Pamplona · Navarra','Il Forno','di Jaume','La historia de una pizza artesanal.','El comienzo'],
+ [9,'Masa madre','Todo empieza','con vida','Harina, agua y un poquito de mimo cada día.','La masa madre','masa-madre'],
+ [24,'Reposo','48 horas','sin prisa','La masa crece y gana sabor mientras descansa.','El reposo','reposo-48h'],
+ [40,'A mano','Del centro','al borde','Las manos estiran la masa y dejan el aire en la orilla.','El estirado','estirada'],
+ [55,'Ingredientes','Un toque de','albahaca','Tomate, mozzarella, albahaca y un hilo de aceite de oliva.','Los ingredientes','ingredientes'],
+ [74,'Horno de piedra','A fuego','vivo','El borde se dora y la mozzarella empieza a burbujear.','El horno','horno-450'],
+ [91,'Recién hecha','¡Lista','para ti!','El borde cruje, la albahaca perfuma y la mesa se llena.','El final']
 ];
-const $=s=>document.querySelector(s),root=$('.historia'),scene=$('.escena'),art=$('.story-art'),copy=$('.story-text'),foot=$('.story-foot'),pizza=$('#pizza-stage'),slot=pizza.parentElement;
+const $=s=>document.querySelector(s),root=$('.historia'),scene=$('.escena'),art=$('.story-art'),copy=$('.story-text'),foot=$('.story-foot');
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const spark='<path d="M0 -14Q1 -2 11 0Q1 2 0 14Q-2 2 -11 0Q-2 -2 0 -14Z" fill="#ffbe30" stroke-width="2.5"/>';
 const wheat=`<path d="M0 10Q-3 -65 0 -98" fill="none"/>${repeat(4,i=>`<path transform="translate(0 ${-16-i*17})" d="M0 0Q-21 -2 -17 -22Q0 -17 0 0Q21 -2 17 -22Q0 -17 0 0" fill="#fcbb43"/>`)}<path d="M0 -85Q-15 -99 0 -119Q15 -99 0 -85" fill="#ffda75"/>`;
@@ -59,14 +59,21 @@ ${repeat(5,i=>`<g transform="translate(${(i-2)*51} 72)"><g class="fire" style="a
 <g id="dust">${repeat(13,i=>`<circle transform="rotate(${i*27.7})" cy="-155" r="${3+i%5}" fill="white" stroke="none"/>`)}</g>
 <g id="stars">${[[-170,-128],[160,-98],[196,40],[-180,64],[76,-161]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.74:1.15})"><g class="float" style="animation-delay:-${i*.44}s">${spark}</g></g>`).join('')}</g>
 <g id="steam" fill="none" stroke="#b65d28">${repeat(3,i=>`<path class="steam" style="animation-delay:-${i*.6}s" d="M${(i-1)*38} -137q-15 -15 0 -29t0 -28"/>`)}</g>
-<circle id="anchor" r="137" opacity="0"/></svg>`;
+<g id="pizza">
+ <circle r="138" fill="#edac53"/>
+ <circle r="132" fill="#ffdf94" stroke="none"/>
+ <g id="toast" stroke="none">
+ <circle r="122" fill="none" stroke="#d88a39" stroke-width="24"/>
+ ${repeat(39,i=>`<ellipse transform="rotate(${i*137})" cy="-${119+i%12}" rx="${2+i%7}" ry="${2+i%4}" fill="${i%3?'#8a401f':'#512618'}"/>`)}</g>
+ <g id="tomato"><circle r="110" fill="#ce3821" stroke="#96361d" stroke-width="3"/><path d="M-89 15A91 91 0 0 1 36 -82M84 -20Q103 28 56 70" fill="none" stroke="#ef6240" stroke-width="8"/></g>
+ <g id="cheese" stroke-width="2" stroke="#f4d198" fill="#fffbed">
+ ${repeat(17,i=>`<g transform="rotate(${i*137}) translate(0 -${Math.sqrt(i)*20})"><rect width="43" height="12" rx="6" x="-21" y="-6" transform="rotate(${i*31})"/></g>`)}</g>
+ <g id="herbs">${repeat(7,i=>`<g transform="rotate(${i*137}) translate(0 -${30+i*8})"><g transform="rotate(${i*17}) scale(.59)">${leaf}</g><path d="M-39 17Q-50 30 -39 31T-39 17" fill="#ffc739" stroke-width="2"/></g>`)}</g>
+</g>
+</svg>`;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t;
 const ease=v=>v*v*(3-2*v);
-const travel=document.createElement('div');
-travel.className='travel';
-travel.setAttribute('aria-hidden','true');
-const intro=$('#pedido > div');
 const nodes=Object.fromEntries([...scene.querySelectorAll('[id]')].map(n=>[n.id,n]));
 const show=(id,v)=>{nodes[id].style.opacity=clamp(v);nodes[id].style.visibility=v<=0?'hidden':'visible'};
 const move=(id,x,y,sx=1,sy=sx,r=0)=>nodes[id].setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${sx} ${sy})`);
@@ -76,7 +83,6 @@ const nav=document.createElement('nav');
 nav.className='chapters';nav.ariaLabel='Capítulos de la historia';
 scene.append(nav);
 const go=i=>{
-  if(i>=chapters.length){$('#pedido').scrollIntoView({behavior:'smooth'});return}
   const pct=i===0?0:(chapters[i][0]+chapters[i+1][0])*.5;
   scrollTo({top:root.offsetTop+(root.offsetHeight-scene.offsetHeight)*pct/100,behavior:'smooth'});
 };
@@ -86,13 +92,14 @@ chapters.forEach((c,i)=>{
   button.onclick=()=>i===6?scrollTo({top:root.offsetTop+root.offsetHeight-scene.offsetHeight,behavior:'smooth'}):go(i);
   nav.append(button);
 });
-foot.innerHTML='<button><span></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v15m-6 -6 6 6 6 -6"/></svg></button><a href="#pedido">Haz tu pedido →</a>';
+foot.innerHTML='<button><span></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v15m-6 -6 6 6 6 -6"/></svg></button><a href="#portada">Volver a empezar ↺</a>';
 const hint=foot.querySelector('span');
 let active=-1;
 foot.querySelector('button').onclick=()=>nav.children[active+1]?.click();
 function chapter(i){
   if(i===active)return;
   active=i;
+  $('#counter').textContent='0'+(i+1)+' / 07';
   root.dataset.act=i;
   const c=chapters[i];
   eyebrow.textContent=c[1];
@@ -103,43 +110,20 @@ function chapter(i){
   art.firstChild.setAttribute('aria-label',c[2]+' '+c[3]);
 }
 const color=(a,b,f)=>'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],f))).join(',')+')';
-function restore(){
-  if(!travel.isConnected)return;
-  slot.append(pizza);travel.remove();
-  for(const n of pizza.querySelectorAll('.pizza-cheese rect,.topping-piece')){
-    if(n.classList.contains('topping-piece'))n.classList.add('landed');
-    n.style.removeProperty('opacity');n.style.removeProperty('scale');n.style.removeProperty('translate');
+function bake(p,oven,reveal,F){
+  show('pizza',reveal);
+  const scale=1-.28*oven;
+  move('pizza',0,65*oven,scale,scale*(1-.72*oven),-13*(1-F(49,62)));
+  show('toast',F(79,87));
+  const sauce=F(55,61);
+  move('tomato',0,0,sauce);
+  for(const [id,start,delta] of [['cheese',59,.31],['herbs',65,.75]]){
+    [...nodes[id].children].forEach((piece,i)=>{
+      const t=F(start+i*delta,start+i*delta+3);
+      piece.style.opacity=t;
+      piece.style.translate='0 '+(-65*(1-t))+'px';
+    });
   }
-  intro.style.removeProperty('transform');
-  intro.style.removeProperty('transform-origin');
-}
-// La pizza del editor se viste por capas, entra al horno y vuelve a su hueco.
-function fly(p,release,h,oven,reveal){
-  if(!reveal||release>=h*1.6){restore();return}
-  const dest=slot.getBoundingClientRect(),endY=dest.top+dest.height/2;
-  const t=clamp(release/Math.max(h*.4,h-110));
-  if(t>=1){restore();return}
-  const from=nodes.anchor.getBoundingClientRect(),b=ease(t);
-  const y=mix(from.top+from.height/2+release+from.width*.235*oven,endY,t**6);
-  const gap=h-release-y;
-  const lane=clamp(1-gap/from.width)*clamp((intro.parentElement.getBoundingClientRect().bottom+90-y)/90)*clamp((1-t)*5);
-  const left=innerWidth>=1024,edge=Math.min(48,innerWidth*.12);
-  const x=mix(mix(from.left+from.width/2,dest.left+dest.width/2,b),left?edge:innerWidth-edge,lane);
-  const size=mix(mix(from.width*(1-.28*oven),dest.width,b),edge*1.65,lane);
-  if(!travel.isConnected){travel.append(pizza);document.body.append(travel)}
-  intro.style.transformOrigin=left?'right center':'left center';
-  intro.style.transform='scale('+(1-lane*edge*2/innerWidth)+')';
-  travel.style.opacity=reveal;
-  travel.style.transform=`translate3d(${x-size/2}px,${y-size*(1-.72*oven)/2}px,0) scale(${size/dest.width},${size*(1-.72*oven)/dest.width}) rotate(${-16*(1-b)*(1-clamp((p-50)/14))}deg)`;
-  travel.style.setProperty('--toast',.45*ease(clamp((p-78)/10)));
-  travel.style.setProperty('--sauce',ease(clamp((p-55)/6)));
-  pizza.querySelectorAll('.pizza-cheese rect,.topping-piece').forEach((n,i)=>{
-    const topping=n.classList.contains('topping-piece');
-    const k=clamp((p-(topping?64:59)-(i%14)*(topping?.48:.29))/3);
-    if(!topping){n.style.opacity=k;return}
-    n.style.scale=k+.19*Math.sin(Math.PI*k);
-    n.style.translate='0 '+(-45*(1-k)**2)+'px';
-  });
 }
 let frame=0,progress=0;
 function draw(snap=false){
@@ -147,26 +131,21 @@ function draw(snap=false){
   const box=root.getBoundingClientRect(),h=scene.offsetHeight;
   const release=Math.max(0,h-box.bottom);
   document.body.classList.toggle('in-story',box.bottom>h*.87&&!reduced.matches);
-  if(reduced.matches){
-    chapter(0);restore();document.body.classList.remove('story-dark');
-    copy.style.cssText=foot.style.cssText='';
-    scene.style.background='';
-    return;
-  }
+  if(reduced.matches)return;
   const goal=100*clamp(-box.top/Math.max(1,box.height-h));
   progress=snap||release||Math.abs(progress-goal)<.025?goal:mix(progress,goal,.24);
   if(progress!==goal)queue();
-  const p=progress,F=(a,b)=>ease(clamp((p-a)/(b-a)));
+  paint(progress,goal);
+}
+function paint(p,goal=p){
+  const F=(a,b)=>ease(clamp((p-a)/(b-a)));
   document.documentElement.style.setProperty('--p',p/100);
-  if(box.bottom<-h){restore();document.body.classList.remove('story-dark');return}
   const index=chapters.reduce((n,c,i)=>p>=c[0]?i:n,0);
   chapter(index);
   const enter=index?F(chapters[index][0],chapters[index][0]+2.6):1;
   const next=chapters[index+1]?.[0]||105,exit=F(next-2.6,next);
   copy.style.opacity=1-.64*Math.min(1,Math.abs(progress-goal))*(1-enter+exit);
   copy.style.transform='translateY('+((1-enter-exit)*22)+'px)';
-  foot.style.opacity=clamp(1-release/55);
-  foot.style.visibility=release>55?'hidden':'visible';
   const jar=F(5,14)-F(20,29),rest=F(21,30)-F(36,43),flat=F(39,46),round=F(45,53),hands=F(38,43)-F(50,56),reveal=F(49,54),oven=F(72,79)-F(88,95),ready=F(90,96);
   const press=Math.sin(Math.PI*3*clamp((p-41)/12))**2;
   const dark=F(71,77)-F(88,94);
@@ -194,18 +173,35 @@ function draw(snap=false){
   show('dust',hands*press);move('dust',0,0,.92+press*.4);
   show('oven',oven);move('oven',0,160*(1-oven),.77+.23*oven);
   show('stars',1-.65*jar-rest-.6*hands-oven);move('stars',0,0,1+.16*ready,1+.16*ready,9*Math.sin(p*.1));
-  art.style.opacity=clamp(1-release/150);
-  show('steam',ready*clamp(1-release/50));
+
+  show('steam',ready);
   if(index===2||index===5){
     const value=index===2?Math.round(48*clamp((p-24)/15))+' h de reposo':Math.round(20+430*F(74,84))+' °C en piedra';
     if(eyebrow.textContent!==value)eyebrow.textContent=value;
   }
-  fly(p,release,h,oven,reveal);
+  bake(p,oven,reveal,F);
 }
 function queue(){if(!frame)frame=requestAnimationFrame(()=>draw())}
 function init(){
   const cards=$('.story-cards');
-  cards.innerHTML=reduced.matches?chapters.slice(1,6).map((c,i)=>`<article><img alt="" src="/assets/cartoon/paso${i+1}-${c[6]}.svg"><h2>${c[2]} ${c[3]}</h2>${c[4]}</article>`).join(''):'';
+  cards.replaceChildren();
+  if(reduced.matches){
+    chapters.forEach((c,i)=>{
+      paint(i===6?100:(c[0]+chapters[i+1][0])*.5);
+      const card=document.createElement('article'),svg=art.firstChild.cloneNode(true);
+      svg.querySelectorAll('[id]').forEach(n=>{
+        if(n.id==='cloth')n.id='cloth'+i;else n.removeAttribute('id');
+      });
+      svg.querySelectorAll('[fill="url(#cloth)"]').forEach(n=>n.setAttribute('fill','url(#cloth'+i+')'));
+      card.innerHTML='<h2>'+c[2]+' '+c[3]+'</h2><p>'+c[4]+'</p>';
+      card.prepend(svg);cards.append(card);
+    });
+    chapter(0);title.textContent='La historia de una pizza';desc.textContent='';eyebrow.textContent='Il Forno di Jaume';
+    active=-1;copy.style.cssText='';scene.style.cssText='';
+    document.body.classList.remove('story-dark');
+    document.documentElement.style.setProperty('--p',0);
+    return;
+  }
   draw(true);
 }
 new IntersectionObserver(([e])=>root.classList.toggle('visible',e.isIntersecting)).observe(root);

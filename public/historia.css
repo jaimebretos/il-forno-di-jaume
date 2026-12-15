@@ -1,14 +1,15 @@
-.story-skip{position:fixed;top:.5rem;left:.5rem;z-index:90;background:white;padding:12px;transform:translateY(-160%)}
-.story-skip:focus{transform:none}
+*{box-sizing:border-box}
+:root{--tomate:#c8321e;--brasa:#f29b26;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--paper);font:700 16px Nunito,system-ui}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;padding:0;border:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #358278;outline-offset:3px}
+.forno-header{z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 5% 10px;font:600 clamp(17px,2vw,22px) Fredoka,system-ui}
+.forno-header a{display:flex;align-items:center;gap:10px;min-height:44px}
+#counter{font:800 13px Nunito,system-ui;letter-spacing:.1em}
+.story-dark #counter{color:var(--paper)}
 :root{--p:0;--paper:#fff4df;--ink:#351f19}
 .forno-header{position:fixed!important;inset:0 0 auto;transition:background .3s}
 .forno-header:after{content:'';position:absolute;inset:auto 0 -2px;height:3px;background:var(--brasa);transform:scaleX(var(--p));transform-origin:left}
-.in-story .order-tray{visibility:hidden}
-.in-story .forno-header{background:transparent;backdrop-filter:none;border-color:transparent}
-.in-story .forno-header .font-display{font-size:20px}
-.in-story .forno-header #invite-pill-header{display:none}
-.in-story .forno-header .btn-secondary-forno{background:var(--paper)}
-.in-story #cookie-banner{bottom:max(12px,env(safe-area-inset-bottom))}
 .story-dark .forno-header .font-display,.story-dark .forno-header a{color:var(--paper)}
 .historia{height:540svh;position:relative}
 .escena{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--paper);color:var(--ink);isolation:isolate}
@@ -50,9 +51,6 @@
 @keyframes blink{0%,43%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
 @keyframes fire{to{transform:scaleY(.72) skewX(7deg)}}
 @keyframes steam{0%{opacity:0}50%{opacity:1}100%{transform:translateY(-28px);opacity:0}}
-.travel{position:fixed;left:0;top:0;z-index:39;transform-origin:0 0;pointer-events:none}
-.travel .topping-piece{animation:none;transform:translate(-50%,-50%) rotate(var(--rot))}
-.travel .pizza-sauce{scale:var(--sauce)}
 
 @media(min-width:800px),(orientation:landscape) and (max-height:540px){
  .historia{height:600svh}
@@ -67,8 +65,6 @@
  .land{height:24%}
 }
 @media(max-width:550px){
- .in-story .forno-header .font-display{font-size:16px}
- .in-story .forno-header #user-btn,.in-story .forno-header [aria-label="Abrir tu pedido"]{display:none}
  .story-layout{width:100%;padding-inline:3%;grid-template-columns:100%}
  .story-text h1{margin:7px auto 12px}
  .story-foot{font-size:11px}
@@ -99,11 +95,12 @@
 @media(min-height:681px) and (max-width:799px){
  [data-act="0"] .story-text h1{font-size:min(15vw,7.2svh)}
 }
-@media(max-width:355px){.in-story .forno-header .font-display{font-size:13px}}
 .story-art #oven{filter:none}
-.travel .crust-blisters{opacity:var(--toast)}
-.travel .pizza-crust{box-shadow:0 12px 19px #61300733,inset 0 -7px 12px #89401544}
-#pizza-stage .topping-piece.landed{animation:none;transform:translate(-50%,-50%) rotate(var(--rot))}
 @media(orientation:landscape) and (max-height:510px) and (min-height:370px){
  .chapters{display:flex;flex-direction:column;right:0;left:auto;bottom:0;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .story-cards svg{width:100%;height:220px}
+ .forno-header{background:var(--paper)}
+ #counter{display:none}
 }
