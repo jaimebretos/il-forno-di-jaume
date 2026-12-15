@@ -104,3 +104,41 @@ button:focus-visible,a:focus-visible{outline:3px solid #358278;outline-offset:3p
  .forno-header{background:var(--paper)}
  #counter{display:none}
 }
+.snow{animation:fall 1s linear infinite}
+@keyframes fall{from{transform:translateY(-15px);opacity:0}40%{opacity:1}to{transform:translateY(35px);opacity:0}}
+.melting rect{animation:melt 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.melting g:nth-child(odd) rect{animation-delay:-.7s}
+@keyframes melt{to{scale:1.04 1.48}}
+.recipes{padding:18px;text-decoration:underline}
+.story-text p{max-width:43ch;font-weight:600;line-height:1.44}
+@media(prefers-reduced-motion:no-preference){
+ .historia{height:680svh}
+ .story-layout{grid-template-rows:40% 43% 17%}
+ .story-text h1,[data-act="0"] .story-text h1{font-size:min(9.1vw,5.2svh);line-height:1.02}
+ .story-text p{font-size:clamp(14px,1.96svh,18px)}
+ .story-art{width:min(95vw,44svh)}
+ .story-text{padding:0 10px}
+ .story-foot{margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:800px), (prefers-reduced-motion:no-preference) and (orientation:landscape) and (max-height:540px){
+ .story-layout{grid-template-rows:1fr auto 1fr}
+ .story-text{padding:0}
+ .story-text h1,[data-act="0"] .story-text h1{font-size:min(5.1vw,8.5svh);margin:14px 0 20px}
+ .story-text p{font-size:clamp(16px,1.54vw,21px)}
+ .story-art{width:min(51vw,74svh)}
+ .story-foot{margin-top:3svh}
+}
+@media(prefers-reduced-motion:no-preference) and (max-height:690px) and (orientation:portrait){
+ .story-layout{grid-template-rows:43% 38% 19%;padding-top:62px}
+ .story-text p{font-size:13px;line-height:1.32}
+ .story-art{width:39svh}
+ .story-text h1,[data-act="0"] .story-text h1{font-size:8.1vw;margin:4px 0 7px}
+}
+@media(prefers-reduced-motion:no-preference) and (max-height:540px) and (orientation:landscape){
+ .story-text p{font-size:13px;line-height:1.25}
+ .story-text h1,[data-act="0"] .story-text h1{font-size:min(4vw,7.3svh);margin:5px 0}
+ .story-text small{font-size:11px}
+ .story-layout{padding:64px 0 0;grid-template-columns:52% 48%}
+ .story-art{width:61svh}
+ .story-foot{margin-top:8px}
+}

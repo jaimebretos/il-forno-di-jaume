@@ -1,12 +1,12 @@
 (()=>{
 const chapters=[
- [0,'Pamplona · Navarra','Il Forno','di Jaume','La historia de una pizza artesanal.','El comienzo'],
- [9,'Masa madre','Todo empieza','con vida','Harina, agua y un poquito de mimo cada día.','La masa madre','masa-madre'],
- [24,'Reposo','48 horas','sin prisa','La masa crece y gana sabor mientras descansa.','El reposo','reposo-48h'],
- [40,'A mano','Del centro','al borde','Las manos estiran la masa y dejan el aire en la orilla.','El estirado','estirada'],
- [55,'Ingredientes','Un toque de','albahaca','Tomate, mozzarella, albahaca y un hilo de aceite de oliva.','Los ingredientes','ingredientes'],
- [74,'Horno de piedra','A fuego','vivo','El borde se dora y la mozzarella empieza a burbujear.','El horno','horno-450'],
- [91,'Recién hecha','¡Lista','para ti!','El borde cruje, la albahaca perfuma y la mesa se llena.','El final']
+ [0,'El origen','Cuatro ingredientes.','Ningún atajo.','Harina de fuerza, agua fría, sal y levadura. Antes de encender el horno, hacemos un hueco en la harina y vertemos el agua.','El origen'],
+ [14,'La hidratación','El punto exacto','de agua.','Al principio, la mezcla es áspera y se pega a los dedos. Amasamos despacio hasta que se vuelve lisa y elástica, capaz de atrapar el aire.','La hidratación'],
+ [27,'La espera','48 horas','de silencio.','En frío, la masa madura poco a poco. Bajo la superficie asoman burbujas diminutas. Con cada hora, el aroma se hace más intenso y el sabor gana profundidad.','La espera'],
+ [43,'El boleado y el estirado','Manos,','nunca rodillo.','Boleamos cada porción y, con las yemas de los dedos, empujamos el aire hacia fuera. Dejamos intacto el borde, el cornicione, para que se hinche en el horno.','El estirado'],
+ [56,'El equilibrio','Menos','es más.','Extendemos el tomate triturado a mano, repartimos la mozzarella fresca y terminamos con albahaca y aceite de oliva. Lo justo para que la base conserve su textura.','El equilibrio'],
+ [73,'El golpe de calor','Más de 400 °C.','Dos minutos.','El aire atrapado se expande y el borde se hincha. Mientras el queso burbujea, la corteza se llena de pequeñas manchas tostadas, como la piel de un leopardo.','El horneado'],
+ [88,'El corte','Crujiente por fuera,','nube por dentro.','Al cortar el borde se escucha un crujido. Dentro, entre los huecos de la miga, están esas 48 horas de espera. Bienvenido a Il Forno di Jaume.','El corte']
 ];
 const $=s=>document.querySelector(s),root=$('.historia'),scene=$('.escena'),art=$('.story-art'),copy=$('.story-text'),foot=$('.story-foot');
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -34,11 +34,28 @@ art.innerHTML=`<svg viewBox="-250 -250 500 500" stroke="#41261c" stroke-width="5
 <g transform="translate(136 45) rotate(112)">${leaf}</g><g transform="translate(131 33) rotate(71) scale(1.3)">${leaf}</g></g>
 <g id="sky"><circle cx="-137" cy="-111" r="36" fill="#ffbf35"/><path id="night" d="M-117 -142a37 37 0 1 0 10 54q-52 -1 -10 -54" fill="#fffbce"/>
 <g transform="translate(117 -112)"><circle r="49" fill="#fcab37"/><circle r="40" fill="#fff8e2" stroke-width="3"/><path id="hand" d="M0 -28V0L17 7" fill="none"/><circle r="5" fill="#dc4a2d"/></g></g>
-<g id="jar"><path d="M-95 -93L-110 -69V82Q-110 110 -80 110H80Q110 110 110 82V-69L95 -93Z" fill="#d9efe6"/>
-<path d="M-101 3Q-69 -20 10 5T101 0V82Q101 101 78 101H-78Q-101 101 -101 82Z" fill="#ffdb94" stroke="none"/>
-<path d="M-92 -55v36M-92 -7v8M92 48v30" stroke="white" stroke-width="9"/>
-<g id="lid"><path d="M-100 -115Q0 -130 100 -115L125 -69Q112 -50 88 -66Q60 -49 39 -66Q5 -46 -23 -65Q-54 -49 -81 -64Q-104 -48 -124 -67Z" fill="url(#cloth)"/><path d="M-106 -92Q0 -81 106 -92" fill="none" stroke-width="9"/><path d="M42 -89q-34 -46 -43 -21t43 21q50 -36 52 -12t-52 12l-18 40m18 -40 26 36" fill="none" stroke="#9a592a"/></g>
-${repeat(7,i=>`<circle class="float" style="animation-delay:-${i*.34}s" cx="${i*24-72}" cy="${79-i%3*13}" r="${4+i%3*2}" fill="#fff4cc" stroke-width="2"/>`)}</g>
+<g id="origin">
+ <g id="bag"><path d="M-50 -43L-60 -76L-37 -72L-19 -78L2 -73L26 -79L54 -73L47 -43C86 36 61 66 44 66H-52Q-92 59 -50 -43" fill="#ffda91"/>
+ <path d="M-53 -45Q0 -38 50 -45" fill="none" stroke="#984d21" stroke-width="9"/>
+ <path d="M-63 -15Q0 -5 61 -15L66 34Q0 45 -68 34Z" fill="#cc3b26" stroke-width="3"/>
+ <text y="20" text-anchor="middle" stroke="none" fill="#fff9db" font-family="Fredoka" font-size="26" font-weight="600">Harina</text></g>
+ <g id="pour"><path d="M-30 -48Q-9 -125 22 -61L61 43L-76 48Z" fill="#fff9ed" stroke="none"/>
+ ${repeat(18,i=>`<circle class="snow" cx="${i*37%83-41}" cy="${-93+i*27%95}" r="${2+i%5}" fill="#fff" stroke="none" style="animation-delay:-${i*.083}s"/>`)}</g>
+ <g id="pitcher">
+ <path d="M38 -36Q98 -55 65 21L39 35" fill="none" stroke-width="13"/>
+ <path d="M-72 -59H45Q34 -19 50 9Q73 70 0 70Q-69 70 -49 10Q-31 -26 -72 -59Z" fill="#ceebec"/>
+ <path d="M-36 0Q-16 -9 7 0T39 0Q75 61 0 62Q-59 60 -36 0" fill="#75bfd3" stroke="none"/>
+ <path d="M-31 16l-2 15" stroke="#fff" stroke-width="8"/>
+ </g>
+ <path id="water" d="M9 -103Q-5 -90 0 0" stroke="#67b1d0" stroke-width="15" fill="none" pathLength="1" stroke-dasharray="1"/>
+ <g id="salt"><rect x="-32" y="-35" width="64" height="80" rx="14" fill="#fffbeb"/><path d="M-33 -29Q-35 -65 0 -62T33 -29Z" fill="#83ac97"/><path d="M-15 -44h1m13 -5h1m14 4h1" stroke-width="6"/><path d="M-6 2h12v17H-6Z" fill="#ffcc5d"/></g>
+ <g id="crystals">${repeat(12,i=>`<rect class="snow" style="animation-delay:-${i*.084}s" x="${-72+i*5}" y="${-103+i*8}" width="7" height="7" fill="#fff" stroke-width="1"/>`)}</g>
+ <g id="flour"><path d="M-144 72Q-147 57 -113 44L-71 4Q-51 -26 -14 -15L38 -16Q64 -13 94 27L126 47Q177 77 103 83Q-6 104 -127 83Z" fill="#fff9e8"/>
+ <path d="M-58 3Q0 27 52 0M-90 53l24 -18M81 42l13 12" fill="none" stroke="#ebcc91" stroke-width="8"/>
+ <ellipse id="pool" cy="0" rx="47" ry="9" stroke="none" fill="#81cde0"/></g>
+</g>
+<g id="rough"><path d="M-124 46Q-150 19 -103 -8Q-89 -52 -57 -40Q-35 -76 2 -51Q42 -76 66 -32Q101 -43 111 2Q154 32 118 63Q63 107 -84 78Q-120 77 -124 46Z" fill="#f3c779"/>
+<path d="M-106 4Q-92 -11 -52 6Q-58 -30 -17 -16M32 52Q16 16 48 7Q63 -14 87 2M-52 43L-18 54" stroke="#fff1cb" stroke-width="13" fill="none"/></g>
 <g id="oven"><path d="M-202 126V28a202 202 0 0 1 404 0V126Z" fill="#ac482c"/>
 <g transform="translate(0 26)">${repeat(11,i=>`<path transform="rotate(${i*16.36-81.8})" d="M-26 -197L26 -197L19 -148L-19 -148Z" fill="${i%2?'#ee8838':'#ffc065'}" stroke-width="3"/>`)}</g>
 <path d="M-148 107V24a148 148 0 0 1 296 0V107Z" fill="#481f1b"/>
@@ -55,8 +72,7 @@ ${repeat(5,i=>`<g transform="translate(${(i-2)*51} 72)"><g class="fire" style="a
 <path d="M-13 25Q0 43 13 25" fill="none"/></g>
 <g id="sprout" transform="translate(6 -86)"><g transform="rotate(-14) scale(.78)">${leaf}</g><g transform="scale(-1 1) rotate(7)">${leaf}</g></g>
 </g></g>
-<g id="hands">${[-1,1].map(x=>`<g transform="scale(${x} 1)"><g class="palm"><path d="M205 40L153 54Q76 27 80 5Q80 -4 105 3Q73 -20 87 -28Q94 -34 114 -20Q93 -41 106 -46Q116 -50 148 -24Q129 -61 148 -55L201 -4Z" fill="#f9b985"/><path d="M205 -12L223 38L195 49L175 -6Z" fill="#df482a"/></g></g>`).join('')}</g>
-<g id="dust">${repeat(13,i=>`<circle transform="rotate(${i*27.7})" cy="-155" r="${3+i%5}" fill="white" stroke="none"/>`)}</g>
+<g id="air" fill="#ffe4a3" stroke="#dc9d47" stroke-width="2">${repeat(10,i=>`<circle transform="rotate(${i*36})" cy="-${65+i%3*7}" r="${4+i%4}"/>`)}</g>
 <g id="stars">${[[-170,-128],[160,-98],[196,40],[-180,64],[76,-161]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.74:1.15})"><g class="float" style="animation-delay:-${i*.44}s">${spark}</g></g>`).join('')}</g>
 <g id="steam" fill="none" stroke="#b65d28">${repeat(3,i=>`<path class="steam" style="animation-delay:-${i*.6}s" d="M${(i-1)*38} -137q-15 -15 0 -29t0 -28"/>`)}</g>
 <g id="pizza">
@@ -69,6 +85,24 @@ ${repeat(5,i=>`<g transform="translate(${(i-2)*51} 72)"><g class="fire" style="a
  <g id="cheese" stroke-width="2" stroke="#f4d198" fill="#fffbed">
  ${repeat(17,i=>`<g transform="rotate(${i*137}) translate(0 -${Math.sqrt(i)*20})"><rect width="43" height="12" rx="6" x="-21" y="-6" transform="rotate(${i*31})"/></g>`)}</g>
  <g id="herbs">${repeat(7,i=>`<g transform="rotate(${i*137}) translate(0 -${30+i*8})"><g transform="rotate(${i*17}) scale(.59)">${leaf}</g><path d="M-39 17Q-50 30 -39 31T-39 17" fill="#ffc739" stroke-width="2"/></g>`)}</g>
+</g>
+<g id="hands">${[-1,1].map(x=>`<g transform="scale(${x} 1)"><g class="palm"><path d="M205 40L153 54Q76 27 80 5Q80 -4 105 3Q73 -20 87 -28Q94 -34 114 -20Q93 -41 106 -46Q116 -50 148 -24Q129 -61 148 -55L201 -4Z" fill="#f9b985"/><path d="M205 -12L223 38L195 49L175 -6Z" fill="#df482a"/></g></g>`).join('')}</g>
+<g id="dust">${repeat(13,i=>`<circle transform="rotate(${i*27.7})" cy="-155" r="${3+i%5}" fill="white" stroke="none"/>`)}</g>
+<g id="cut">
+ <ellipse cy="111" rx="180" ry="19" fill="#bd7931" opacity=".22" stroke="none"/>
+ <path d="M-185 55Q-198 -46 -99 -75Q11 -122 115 -62Q193 -29 191 68Q142 111 -32 102Q-178 100 -185 55Z" fill="#cd7530"/>
+ <path d="M-180 62Q-187 -24 -81 -52Q46 -89 126 -21Q174 9 166 75Q87 108 -81 94Q-161 90 -180 62Z" fill="#ffce71"/>
+ <path d="M-164 56Q-169 -15 -63 -41Q54 -66 122 1Q150 27 148 64Q39 97 -108 77Q-151 73 -164 56" fill="#fff0bc" stroke="#f7ad50"/>
+ <g fill="#eaba70" stroke="#c78648" stroke-width="3">
+ <path d="M-141 48Q-154 13 -100 -4Q-70 2 -94 43Q-119 66 -141 48Z"/>
+ <path d="M-73 7Q-57 -36 -16 -25Q4 6 -39 31Q-80 36 -73 7Z"/>
+ <path d="M9 35Q14 -4 47 -8Q93 2 65 43Q37 64 9 35Z"/>
+ <path d="M85 56Q75 9 106 21Q137 30 134 54Q107 78 85 56Z"/>
+ <ellipse cx="-38" cy="56" rx="31" ry="10"/><ellipse cx="-11" cy="22" rx="9" ry="13"/>
+ <ellipse cx="9" cy="-19" rx="10" ry="8"/><ellipse cx="-87" cy="60" rx="10" ry="6"/>
+ <ellipse cx="19" cy="65" rx="12" ry="5"/><ellipse cx="72" cy="61" rx="8" ry="5"/></g>
+ <path d="M-121 -50l14 -6M-77 -67l24 -6M-6 -80h16M51 -72l29 10M131 -36l14 11M165 1l4 14" stroke="#71351a" stroke-width="13"/>
+ <g transform="translate(39 -77) rotate(-23) scale(.8)">${leaf}</g><g transform="translate(37 -75) scale(-1 1)">${leaf}</g>
 </g>
 </svg>`;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,7 +117,7 @@ const nav=document.createElement('nav');
 nav.className='chapters';nav.ariaLabel='Capítulos de la historia';
 scene.append(nav);
 const go=i=>{
-  const pct=i===0?0:(chapters[i][0]+chapters[i+1][0])*.5;
+  const pct=[0,19,37,50,71,82,100][i];
   scrollTo({top:root.offsetTop+(root.offsetHeight-scene.offsetHeight)*pct/100,behavior:'smooth'});
 };
 chapters.forEach((c,i)=>{
@@ -92,7 +126,7 @@ chapters.forEach((c,i)=>{
   button.onclick=()=>i===6?scrollTo({top:root.offsetTop+root.offsetHeight-scene.offsetHeight,behavior:'smooth'}):go(i);
   nav.append(button);
 });
-foot.innerHTML='<button><span></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v15m-6 -6 6 6 6 -6"/></svg></button><a href="#portada">Volver a empezar ↺</a>';
+foot.innerHTML='<button><span></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v15m-6 -6 6 6 6 -6"/></svg></button><a href="https://fornodijaume.com/bottega/">Ver recetas en La Bottega →</a>';
 const hint=foot.querySelector('span');
 let active=-1;
 foot.querySelector('button').onclick=()=>nav.children[active+1]?.click();
@@ -105,16 +139,15 @@ function chapter(i){
   eyebrow.textContent=c[1];
   title.replaceChildren(c[2],Object.assign(document.createElement('em'),{textContent:c[3]}));
   desc.textContent=c[4];
-  hint.textContent=i===0?'Descubre la historia':'Siguiente paso';
+  hint.textContent=i===0?'Mezcla los ingredientes':'Siguiente paso';
   [...nav.children].forEach((btn,j)=>j===i?btn.setAttribute('aria-current','step'):btn.removeAttribute('aria-current'));
   art.firstChild.setAttribute('aria-label',c[2]+' '+c[3]);
 }
 const color=(a,b,f)=>'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],f))).join(',')+')';
 function bake(p,oven,reveal,F){
   show('pizza',reveal);
-  const scale=1-.28*oven;
-  move('pizza',0,65*oven,scale,scale*(1-.72*oven),-13*(1-F(49,62)));
-  show('toast',F(79,87));
+  show('toast',F(77,87));
+  nodes.cheese.classList.toggle('melting',oven>.7);
   const sauce=F(55,61);
   move('tomato',0,0,sauce);
   for(const [id,start,delta] of [['cheese',59,.31],['herbs',65,.75]]){
@@ -146,40 +179,50 @@ function paint(p,goal=p){
   const next=chapters[index+1]?.[0]||105,exit=F(next-2.6,next);
   copy.style.opacity=1-.64*Math.min(1,Math.abs(progress-goal))*(1-enter+exit);
   copy.style.transform='translateY('+((1-enter-exit)*22)+'px)';
-  const jar=F(5,14)-F(20,29),rest=F(21,30)-F(36,43),flat=F(39,46),round=F(45,53),hands=F(38,43)-F(50,56),reveal=F(49,54),oven=F(72,79)-F(88,95),ready=F(90,96);
-  const press=Math.sin(Math.PI*3*clamp((p-41)/12))**2;
-  const dark=F(71,77)-F(88,94);
-  const night=rest*.5*(1-Math.cos(4*Math.PI*clamp((p-24)/16)));
-  const warm=F(20,41)-F(85,97);
-  const base=[255,244,223].map((v,i)=>mix(mix(v,[255,224,175][i],warm),[226,202,223][i],night));
+  const rest=F(24,30)-F(39,44),flat=F(41,45),round=F(44,49),hands=F(42,46)-F(53,57),reveal=F(46,49),oven=F(72,79)-F(84,90),ready=F(86,92),cut=F(92,99);
+  const press=Math.sin(Math.PI*3*clamp((p-44)/11))**2;
+  const dark=F(70,77)-F(85,91),night=rest*.5*(1-Math.cos(4*Math.PI*clamp((p-27)/14)));
+  const base=[255,244,223].map((v,i)=>mix(mix(v,[247,222,178][i],F(0,14)-F(85,96)),[215,219,240][i],night));
   scene.style.background=color(base,[53,28,30],dark);
   document.body.classList.toggle('story-dark',dark>.53);
-  show('hills',1-.7*warm-dark);show('halo',1-.55*jar-.6*warm-dark);
-  move('halo',0,0,1+.12*rest,1+.12*rest,p*.38);
+  show('hills',1-.65*rest-dark);show('halo',1-rest-dark);
+  move('halo',0,0,1,1,p*.39);
   nodes.hills.setAttribute('transform','translate(0 '+(p<50?p:100-p)+')');
-  show('rays',1-F(2,10)+ready);
-  move('rays',0,0,1,1,p*.6);
-  show('board',1-round);move('board',0,24*jar+64*round,1);
-  show('grain',1-F(3,10));move('grain',0,24*jar,1+.4*jar);
+  show('rays',1-F(1,9)+ready);move('rays',0,0,1,1,p*.5);
+  show('board',1-round);move('board',0,60*round);
+  show('grain',1-F(1,6));move('grain',0,0,1);
+  const flour=F(0,6),water=F(5,9),salt=F(9,12),rough=F(14,18),smooth=F(18,25);
+  show('origin',1-rough);
+  move('bag',-108+62*flour,-66-61*flour,.85,.85,-9+145*flour);
+  show('bag',1-F(4,7));show('pour',F(0,2)-F(5,7));
+  move('flour',0,39*(1-flour),.54+.46*flour);
+  move('pitcher',111-24*water,-52-56*water,.85,.85,-46*water);
+  show('pitcher',1-F(8,10));show('water',F(6,7)-F(9,10));
+  nodes.water.style.strokeDashoffset=1-water;
+  show('pool',water);show('salt',F(7,9)-F(12,14));
+  move('salt',-99,-126,.8,.8,143*salt);show('crystals',F(9,10)-F(12,14));
+  show('rough',rough-smooth);move('rough',0,0,1+.07*Math.sin(p*1.7),1-.1*Math.sin(p*1.7));
   show('sky',rest);move('sky',0,-44*(1-rest));show('night',night);
-  move('hand',0,0,1,1,720*clamp((p-24)/16));
-  show('jar',jar);move('jar',0,131*(1-jar),.83+.17*jar);
-  move('lid',0,-150*(1-jar),1,1,22*(1-jar));
-  show('dough',1-reveal);show('sprout',1-F(3,9));
-  show('face',1-F(41,49));show('sleep',rest);show('eyes',1-rest);
-  const size=1-.36*jar+.15*rest;
-  move('dough',0,-13*jar-11*rest+49*(flat-round),size+.26*flat-.23*round+.065*press,size-.68*flat+1.15*round-.09*press,-5*jar+round*14);
-  show('hands',hands);palms.forEach(n=>n.setAttribute('transform',`translate(${90*(1-hands)-20*press} ${25*press}) rotate(${-9*press})`));
-  show('dust',hands*press);move('dust',0,0,.92+press*.4);
-  show('oven',oven);move('oven',0,160*(1-oven),.77+.23*oven);
-  show('stars',1-.65*jar-rest-.6*hands-oven);move('stars',0,0,1+.16*ready,1+.16*ready,9*Math.sin(p*.1));
-
-  show('steam',ready);
+  move('hand',0,0,1,1,720*clamp((p-27)/14));
+  show('dough',smooth-reveal);show('sprout',0);
+  show('face',1-F(42,45));show('sleep',rest);show('eyes',1-rest);
+  const grow=F(27,42),size=.8+.36*grow;
+  move('dough',0,16-32*grow+58*(flat-round),size+.21*flat-.33*round+.06*press,size-.8*flat+1.12*round-.09*press,round*9);
+  show('air',grow*(1-F(41,44)));move('air',0,0,.7+grow*.3);
+  show('hands',hands);palms.forEach(n=>n.setAttribute('transform',`translate(${105*(1-hands)-60*press} ${14*press}) rotate(${-9*press})`));
+  show('dust',hands*press);move('dust',0,0,.85+press*.42);
+  show('oven',oven);move('oven',0,160*(1-oven),.78+.22*oven);
+  show('stars',.8-rest-.6*hands-oven);move('stars',0,0,1,1,6*Math.sin(p*.1));
+  show('steam',ready);move('steam',0,65*cut);
   if(index===2||index===5){
-    const value=index===2?Math.round(48*clamp((p-24)/15))+' h de reposo':Math.round(20+430*F(74,84))+' °C en piedra';
+    const value=index===2?'La espera · '+Math.round(48*clamp((p-27)/14))+' h':'El golpe de calor · '+Math.round(20+430*F(73,80))+' °C';
     if(eyebrow.textContent!==value)eyebrow.textContent=value;
   }
-  bake(p,oven,reveal,F);
+  bake(p,oven,reveal*(1-cut),F);
+  const zoom=(1-.14*(1-F(46,55))+.04*press)*(1-.28*oven)*(1+.08*F(78,87)+.46*cut);
+  move('pizza',0,65*oven-32*cut+22*(1-F(46,50)),zoom,zoom*(1-.72*oven)*(1-.55*cut)*(.65+.35*F(46,50)),-23*(1-F(48,55)));
+  show('cut',cut);move('cut',0,38*(1-cut),.72+.28*cut,.55+.45*cut,-5*(1-cut));
+
 }
 function queue(){if(!frame)frame=requestAnimationFrame(()=>draw())}
 function init(){
@@ -187,7 +230,7 @@ function init(){
   cards.replaceChildren();
   if(reduced.matches){
     chapters.forEach((c,i)=>{
-      paint(i===6?100:(c[0]+chapters[i+1][0])*.5);
+      paint([4,18,37,50,71,82,100][i]);
       const card=document.createElement('article'),svg=art.firstChild.cloneNode(true);
       svg.querySelectorAll('[id]').forEach(n=>{
         if(n.id==='cloth')n.id='cloth'+i;else n.removeAttribute('id');
@@ -196,6 +239,7 @@ function init(){
       card.innerHTML='<h2>'+c[2]+' '+c[3]+'</h2><p>'+c[4]+'</p>';
       card.prepend(svg);cards.append(card);
     });
+    cards.insertAdjacentHTML('beforeend','<a class="recipes" href="https://fornodijaume.com/bottega/">Ver recetas en La Bottega →</a>');
     chapter(0);title.textContent='La historia de una pizza';desc.textContent='';eyebrow.textContent='Il Forno di Jaume';
     active=-1;copy.style.cssText='';scene.style.cssText='';
     document.body.classList.remove('story-dark');
