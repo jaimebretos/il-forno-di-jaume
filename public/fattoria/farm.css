@@ -54,7 +54,7 @@ main{padding-top:1.5rem}#stock{background:var(--crema-horneada);border:1px solid
 .building-grid .building-upgrade{position:absolute;top:3px;right:3px;display:flex;align-items:center;justify-content:center;min-height:44px;width:auto;border:0;padding:2px;background:transparent;gap:0}
 .building-upgrade span{display:block;width:18px;height:22px}.building-upgrade svg{width:100%;height:100%}.building-upgrade .locked{opacity:.3;filter:grayscale(1)}.building-upgrade b{width:23px;height:23px;font-size:18px}
 .building-speed{display:block;font-size:.65rem;line-height:1.4;margin-top:.4rem;color:var(--corteza)}
-@media(max-width:440px){.building-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plot-upgrade span{width:15px}.plot-upgrade b{width:21px;height:21px;font-size:17px;margin-left:2px}}
+@media(max-width:440px){.plot-upgrade span{width:15px}.plot-upgrade b{width:21px;height:21px;font-size:17px;margin-left:2px}}
 
 .player-bar{flex-wrap:wrap;row-gap:.45rem}
 .player-bar #stock{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;padding:.45rem 0 0;border:0;border-top:1px solid #fff4e033;border-radius:0;background:transparent;color:var(--crema);line-height:1.2}
@@ -197,7 +197,7 @@ button:disabled{color:#754221}
 .notice:after{content:'';position:absolute;top:3px;right:15%;background:var(--tomate);border-radius:50%;border:2px solid white;width:9px;height:9px}
 .feedback{bottom:calc(84px + env(safe-area-inset-bottom));width:fit-content;max-width:90%;font-size:.86rem;font-weight:800;text-align:center;pointer-events:none}
 #retry{pointer-events:auto}
-.building-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.building-grid{grid-template-columns:repeat(var(--units,1),minmax(0,1fr))}
 .building-grid article:only-child{display:grid;grid-template-columns:35% 1fr;gap:5px;align-items:center;padding:8px}
 .building-grid article:only-child .building-art{grid-row:1/5}
 .building-grid article:only-child .building-upgrade{position:static;grid-column:1;grid-row:5;justify-self:center}
@@ -248,3 +248,40 @@ button:disabled{color:#754221}
 @media(max-width:355px){.player-wallet strong{font-size:.9rem}.player-wallet{padding-inline:3px}.player-experience strong{font-size:.62rem;white-space:normal}}
 .resource-chip{position:relative}
 .player-experience strong{white-space:normal;line-height:1.1}
+
+/* Una fila por oficio, con los controles a la misma altura. */
+.building-grid:has(article:nth-child(2)){--units:2}
+.building-grid:has(article:nth-child(3)){--units:3}
+.building-grid article:not(:only-child){
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+  gap:5px;padding:4px;overflow-wrap:anywhere
+}
+.building-grid article:not(:only-child) .building-upgrade{position:static;grid-row:1;width:100%}
+.building-grid .building-art{width:100%;max-width:145px;margin:auto}
+.building-grid :is(button,select,.production-options){min-width:0;width:100%}
+.building-grid .production-options{gap:0;align-content:start}
+.building-grid .repeat{font-size:.75rem;gap:3px}
+.building-grid .repeat input{width:17px;height:17px;flex-shrink:0}
+.building-grid .batch{width:100%;max-width:92px;text-align:center}
+.building-grid .recipe-select{padding-inline:1px;text-overflow:ellipsis}
+.building-grid .building-speed{margin:0;font-size:.73rem}
+.building-grid article:not(:only-child) .building-input+button{align-self:stretch;padding:4px}
+@supports(grid-template-rows:subgrid){
+  .building-grid article:not(:only-child){grid-row:span 7;grid-template-rows:subgrid}
+  #oven-buildings article:not(:only-child){grid-row:span 8}
+}
+.plots .plot-upgrade:enabled:active{transform:translate(50%,2px)}
+.plots .plot-upgrade,.building-grid .building-upgrade{min-height:44px;touch-action:manipulation}
+.plot-upgrade.blocked b,.building-upgrade.blocked b{background:var(--crema);border-color:var(--corteza)}
+@media(max-width:425px){
+  .building-grid .building-upgrade span{width:14px}
+  .building-grid .building-upgrade b{margin-left:2px;flex:none}
+  .building-grid article:not(:only-child){border-radius:14px}
+  .building-grid article:not(:only-child) h3{font-size:.92rem}
+}
+.plots .plot-upgrade{flex-wrap:wrap;width:100%;align-content:center}
+.plots .plot-upgrade[data-price]:not([data-price=""])::after{
+  content:attr(data-price);flex-basis:100%;font-size:.7rem;line-height:1.1;color:var(--carbon)
+}
+.plots .plot-action{padding-top:48px}
+.building-grid .building-upgrade:enabled:hover{background:#ffedc5}

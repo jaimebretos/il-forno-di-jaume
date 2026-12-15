@@ -1,7 +1,7 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket } from './ticket.js?v=20';
-import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=20';
+import { updateTicket, pendingTicket } from './ticket.js?v=21';
+import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=21';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 
@@ -63,7 +63,7 @@ function image(key, size = 28) {
 function button(text, kind, payload) {
   const control = node('button', text);
   control.type = 'button';
-  control.onclick = () => send(kind, typeof payload === 'function' ? payload() : payload);
+  control.onclick = () => control.dataset.reason ? feedback(control.dataset.reason) : send(kind, typeof payload === 'function' ? payload() : payload);
   return control;
 }
 
@@ -132,7 +132,8 @@ async function run(command) {
         if (current.repeat && !farm[current.kind==='mill_collect'?'mills':'ovens'][current.building]) {
           gains.push('Tanda detenida. Revisa los recursos y el espacio disponible.');
         }
-        if (gains.length) feedback(gains.join(' · '));
+        if (current.kind.startsWith('upgrade_')) feedback('¡Mejora completada!');
+        else if (gains.length) feedback(gains.join(' · '));
         if (farm.level > before.level) celebrate(before.level,farm.level);
       }
       for (const next of queued) if (canQueue(next)) project(next);
@@ -233,7 +234,13 @@ function upgradeControl(control, level, name, cost, requiredLevel) {
   }
   const label = name + ' · ' + level + ' estrellas' + (cost === undefined ? ' · máximo'
     : ' · mejora ' + cost + ' monedas' + (requiredLevel > 1 ? ' · Nv. ' + requiredLevel : ''));
+  const reason = state.farm.level < requiredLevel ? 'Se desbloquea en el nivel ' + requiredLevel
+    : state.farm.coins < cost ? 'Te faltan ' + (cost - state.farm.coins) + ' monedas' : '';
+  control.disabled = busy || cost === undefined;
+  control.classList.toggle('blocked', Boolean(reason));
   control.title = label;
+  control.dataset.reason = reason;
+  control.dataset.price = cost === undefined ? '' : cost + ' m';
   control.setAttribute('aria-label', label);
 }
 
@@ -282,7 +289,6 @@ function renderPlots(farm, now) {
     const cost = config.plot.upgrades[level - 1];
     const gate = level === 2 ? config.plot.maxUpgradeLevel : 1;
     upgradeControl(upgrade, level, 'Parcela ' + (slot + 1), cost, gate);
-    upgrade.disabled = busy || Boolean(plot) || cost === undefined || farm.coins < cost || farm.level < gate;
   });
   const plotGate = config.plotLevels[farm.plots.length - config.initial.plots];
   const plotCost = plotGate === undefined ? undefined : (farm.plots.length - 4) * config.plot.unlockPrice;
@@ -305,7 +311,8 @@ function buildCard(kind, index, name) {
   repeat.type = 'checkbox';
   repeat.checked = true;
   repeat.onchange = render;
-  again.append(repeat,'Repetir al recoger');
+  repeat.setAttribute('aria-label', 'Repetir al recoger · ' + name);
+  again.append(repeat,'Repetir');
   const options = node('div','','production-options');
   options.append(batch,again);
   const action = button('', kind + '_start');
@@ -339,11 +346,12 @@ function renderBuildings(farm, now) {
         card.art.innerHTML = buildingArt(kind, running);
         card.art.dataset.running = String(running);
       }
+      while (card.batch.length > level) card.batch.remove(card.batch.length - 1);
       while (card.batch.length < level) {
         const count = card.batch.length+1;
-        card.batch.add(new Option('Tanda ×'+count, count));
+        card.batch.add(new Option('×'+count, count));
       }
-      if (!card.initialized) card.batch.value = String(job?.batch ?? 1);
+      if (!card.initialized || !card.batch.value) card.batch.value = String(job?.batch ?? 1);
       card.batch.disabled = level === 1;
       const count = Number(card.batch.value);
       if (card.select) {
@@ -365,7 +373,6 @@ function renderBuildings(farm, now) {
       const cost = rules.upgrades[level - 1];
       const gate = rules.upgradeLevels[level - 1];
       upgradeControl(card.upgrade, level, label, cost, gate);
-      card.upgrade.disabled = busy || Boolean(job) || cost === undefined || farm.level < gate || farm.coins < cost;
       setText(card.speed, seconds(duration(config, kind, level)*count) + (cost === undefined
         ? ' · ' + number.format(rules.bonus * 100) + ' % de producción doble'
         : ' · mejora ' + cost + ' m' + (farm.level < gate ? ' · Nv. ' + gate : '')));
@@ -490,7 +497,7 @@ const dates = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', date
 const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 
 function renderPrizes(container = el('prize-list')) {
-  const prizes = (state?.farm.prizes ?? []).filter(prize => !pendingTicket() || prize.code !== state.farm.lastBox?.code);
+  const prizes = (state?.farm.prizes ?? []).filter(prize => !prize.demo && (!pendingTicket() || prize.code !== state.farm.lastBox?.code));
   if (!prizes.length) {
     container.replaceChildren(node('p', 'Todavía no tienes códigos descubiertos.'));
     return;
@@ -500,7 +507,7 @@ function renderPrizes(container = el('prize-list')) {
     const card = node('article', '', 'account-entry');
     const expired = prize.expiresAt && prize.expiresAt <= now;
     const status = prize.redeemed ? 'Canjeado' : expired ? 'Caducado' : 'Pendiente';
-    const label = (prize.demo ? 'Demo' : 'Real') + ' · ' + status + ' · ' + dates.format(prize.at);
+    const label = status + ' · ' + dates.format(prize.at);
     card.append(node('strong', prize.code), node('p', label),
       node('p', (prize.label ? prize.label + ' · ' : '') +
         (prize.expiresAt ? 'Caduca el ' + dates.format(prize.expiresAt) : 'Sin caducidad registrada')));
@@ -575,13 +582,16 @@ function renderTicket(farm, now) {
     (now < cooldown ? ' · Espera ' + remaining(cooldown, now) : ''));
   const available = state.mode === 'user' && config.realPrizes &&
     !farm.prizes.some(p=>!p.demo && p.at + config.prizeSpacingDays * 86400000 > now);
-  const mode = available ? 'Premios reales activos' : 'Modo demo · Los códigos no permiten reservar';
+  const mode = available ? 'Puedes ganar invitaciones' : state.mode !== 'user'
+    ? 'Inicia sesión antes de comprar para optar a invitaciones'
+    : !config.realPrizes ? 'Invitaciones en pausa · Solo recompensas del juego'
+    : 'Ya has ganado · Solo recompensas del juego durante la espera';
   setText(el('play-mode'),mode);
-  el('show-prize').hidden = !farm.lastBox?.won || pendingTicket();
+  el('show-prize').hidden = !farm.lastBox?.won || farm.lastBox.code?.startsWith('DEMO-') || pendingTicket();
   setText(el('rules'), 'Un resultado por boleto. ' + odds + '. Con ' + activeLimit +
     ' activos del mismo regalo se entrega solo la invitación. Máximo un premio real por cuenta cada ' +
     config.prizeSpacingDays + ' días. Caduca a los ' + config.prizeExpiryDays +
-    ' días. Después de ganar, los boletos son de prueba durante el plazo de espera. El cofre solo da monedas virtuales.');
+    ' días. Durante la espera y sin sesión solo puedes conseguir recompensas del juego. El cofre solo da monedas virtuales.');
 }
 
 const dock = [...el('dock').querySelectorAll('button')];
@@ -613,10 +623,10 @@ for (const item of Object.values(rewards)) {
 function guide(farm, now) {
   const found = farm.prizes.filter(p=>p.type && !p.demo && !p.redeemed && p.expiresAt>now &&
     (!pendingTicket() || p.code !== farm.lastBox?.code));
-  setText(el('rank'), config.lab ? 'Pruebas · Velocidad ×20' : config.titles[farm.level-1]);
+  setText(el('rank'), config.titles[farm.level-1]);
   setText(el('journey-label'),found.length ? 'Tu invitación' : 'Tu invitación');
   setText(el('mile'), found.length ? 'Reservar' : pendingTicket() ? 'Rascar' :
-    (el('play-mode').textContent.startsWith('Modo')?'Demo · ':'')+'1/10 + regalos');
+    (el('play-mode').textContent.startsWith('Puedes') ? '1/10 + regalos' : 'Ver boletos'));
   setText(el('goal'),el('play-mode').textContent + '. Vende pizzas para comprar boletos. Cada premio incluye un código de un solo uso. Pizza gratis cubre una pizza y pedido gratis cubre hasta '+maxPizzas+'. Con dos regalos activos de un tipo, su resultado pasa a ser solo invitación.');
   if (zone === 'pass' && el('wallet').dataset.key !== [state.revision,pendingTicket(),found.length].join()) {
     renderPrizes(el('wallet'));

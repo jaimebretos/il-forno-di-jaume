@@ -504,3 +504,28 @@ test('la tanda respeta estrellas, precio y tiempo. Repetir no pierde lo recogido
   assert.equal(f.pizzas.funghi,1);
   assert.equal(f.ovens[0],null);
 });
+
+test('mejorar en marcha conserva la cosecha y las tandas de los tres edificios', () => {
+  const farm = newFarm();
+  Object.assign(farm, {xp:5600, coins:5000, wheat:30, tomato:30, flour:30, wood:30,
+    millLevels:[1], ovenLevels:[1], levels:[1]});
+  play(farm, 'plant', 10, {slot:3,crop:'tomato'});
+  const crop = structuredClone(farm.plots[3]);
+  play(farm, 'upgrade_plot', 11, {slot:3});
+  assert.deepEqual(farm.plots[3],crop);
+  assert.equal(farm.levels[3],2);
+  for (const kind of ['mill','oven']) {
+    play(farm,'buy_'+kind,12);
+    play(farm,'buy_'+kind,13);
+    assert.throws(()=>play(farm,'buy_'+kind,14),/máximo/);
+    for(let building=0;building<3;building++){
+      play(farm,kind+'_start',15,{building,recipe:'margherita'});
+      const job = structuredClone(farm[kind+'s'][building]);
+      play(farm,'upgrade_'+kind,16,{building});
+      play(farm,'upgrade_'+kind,17,{building});
+      assert.equal(farm[kind+'Levels'][building],3);
+      assert.deepEqual(farm[kind+'s'][building],job);
+      assert.throws(()=>play(farm,'upgrade_'+kind,18,{building}),/máximo/);
+    }
+  }
+});

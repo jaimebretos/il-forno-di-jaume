@@ -18,8 +18,11 @@ export function normalize(farm, config = ECONOMY) {
   farm.levels ??= Array(12).fill(1);
   farm.mills ??= [farm.mill ?? null];
   farm.ovens ??= [farm.oven ?? null];
-  farm.millLevels ??= [1, 1, 1];
-  farm.ovenLevels ??= [1, 1, 1];
+  for (const [key, count] of [['levels', config.initial.plots + config.plotLevels.length],
+    ['millLevels', 1 + config.mill.purchases.length], ['ovenLevels', 1 + config.oven.purchases.length]]) {
+    farm[key] ??= [];
+    for (let i = 0; i < count; i++) farm[key][i] ??= 1;
+  }
   if (!(farm.schemaVersion >= 2)) {
     farm.wood ??= config.initial.wood;
     farm.storageCap ??= config.storage.initial;
@@ -112,7 +115,6 @@ function changePlot(farm, cmd, now, config, roll, emit) {
   const { slot } = cmd;
   validIndex(farm.plots, slot);
   if (cmd.kind === 'harvest') return harvest(farm, slot, now, config, emit);
-  requireRule(!farm.plots[slot], 'Primero recoge la cosecha de esta parcela.');
   const level = farm.levels[slot];
   if (cmd.kind === 'upgrade_plot') {
     const cost = config.plot.upgrades[level - 1];
@@ -123,6 +125,7 @@ function changePlot(farm, cmd, now, config, roll, emit) {
     farm.levels[slot]++;
     return;
   }
+  requireRule(!farm.plots[slot], 'Primero recoge la cosecha de esta parcela.');
   const crop = lookup(config.crops, cmd.crop);
   requireRule(crop, 'Semilla no válida.');
   requireLevel(farm, crop.level);
@@ -176,7 +179,6 @@ function changeBuilding(farm, cmd, now, config, roll, kind, emit) {
     }
     return;
   }
-  requireRule(job === null, 'Recoge primero la producción de este edificio.');
   if (cmd.kind === 'upgrade_' + kind) {
     const cost = rules.upgrades[level - 1];
     requireRule(cost !== undefined, 'El edificio ya está al máximo.');
@@ -186,6 +188,7 @@ function changeBuilding(farm, cmd, now, config, roll, kind, emit) {
     levels[index]++;
     return;
   }
+  requireRule(job === null, 'Recoge primero la producción de este edificio.');
   const batch = cmd.batch ?? 1;
   requireRule(Number.isInteger(batch) && batch >= 1 && batch <= level, 'Tanda no disponible para este nivel.');
   const ready = now + duration(config, kind, level) * 1000 * batch;

@@ -27,9 +27,9 @@ function reveal() {
   if (current.consolation?.coins) bonuses.push('Mini recompensa: +' + current.consolation.coins + ' monedas');
   if (current.consolation?.wood) bonuses.push('Mini recompensa: +' + current.consolation.wood + ' leñas');
   if (current.consolation?.chestCoins) bonuses.push('Cofre de Consolación: +' + current.consolation.chestCoins + ' monedas');
-  const result = current.won ? '¡Tres estrellas! ' + (current.label || 'Premio') + ' · ' +
-    (current.code?.startsWith('DEMO-') ? 'Premio de demostración · ' : 'Tu código · ') + (current.code || '')
-    : 'Esta vez no hay código de premio.';
+  const result = !current.won ? 'Esta vez no hay código de premio.'
+    : current.code?.startsWith('DEMO-') ? '¡Tres estrellas! Este boleto no genera una invitación.'
+    : '¡Tres estrellas! ' + (current.label || 'Premio') + ' · Tu código · ' + current.code;
   resultText.textContent = [result, ...bonuses].join(' · ');
   remember(current.id);
   continueButton.hidden=false;
