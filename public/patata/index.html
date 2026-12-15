@@ -17,6 +17,7 @@
     input, select, textarea { font-size: 16px; }
     @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
+<script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
 </head>
 <body class="min-h-screen pb-16">
 
@@ -202,7 +203,8 @@
 
       <!-- TAB 5: CARTA (ACTIVAR/DESACTIVAR INGREDIENTES) Y HASTA 10 PIZZAS DESTACADAS -->
       <section id="tab-fattoria" class="hidden card p-6 space-y-3"></section><section id="tab-menu" class="hidden space-y-6">
-        <!-- A. Ingredientes activos / desactivados -->
+          <div class="card p-5"><div id="admin-featured-list"></div></div>
+      <!-- A. Ingredientes activos / desactivados -->
         <div class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -228,20 +230,6 @@
           <div id="admin-ingredients-toggles" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- B. Pizzas Destacadas (hasta 10) -->
-        <div class="card p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold">Pizzas Destacadas (<span id="featured-count-label">0</span>/10)</h2>
-              <p class="text-xs text-[#6E6E73]">Configura hasta 10 pizzas destacadas con nombre, precio, base, ingredientes y estado.</p>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="addFeaturedPizzaRow()" id="btn-add-featured" class="px-3.5 py-2 rounded-full bg-[#F5F5F7] text-xs font-bold">+ Añadir pizza</button>
-              <button onclick="saveMenuSettings()" class="px-4 py-2 rounded-full bg-[#1D1D1F] text-white text-xs font-bold">💾 Guardar todo</button>
-            </div>
-          </div>
-          <div id="admin-featured-list" class="space-y-3"></div>
-        </div>
       </section>
     </main>
   </div>
@@ -689,89 +677,8 @@
     }
 
     function renderAdminFeaturedList() {
-      const MENU = window.IFJ_MENU;
-      const countEl = document.getElementById("featured-count-label");
-      const addBtn = document.getElementById("btn-add-featured");
-      if (countEl) countEl.textContent = ADMIN_FEATURED_PIZZAS.length;
-      if (addBtn) addBtn.disabled = ADMIN_FEATURED_PIZZAS.length >= 10;
-
-      const imgOpts = [
-        { v: "/assets/cartoon/pizza-margherita.svg", l: "Estilo Margherita" },
-        { v: "/assets/cartoon/pizza-diavola.svg", l: "Estilo Diavola" },
-        { v: "/assets/cartoon/pizza-tartufata.svg", l: "Estilo Tartufata" },
-        { v: "/assets/cartoon/pizza-quattro.svg", l: "Estilo Blanca / Quesos" },
-        { v: "/assets/cartoon/pizza-prosciutto.svg", l: "Estilo Prosciutto" }
-      ];
-
-      document.getElementById("admin-featured-list").innerHTML = ADMIN_FEATURED_PIZZAS.map((p, idx) => {
-        const toppingsStr = Object.entries(p.toppings || {}).map(([k, v]) => `${k}:${v}`).join(", ");
-        return `
-          <div class="p-4 rounded-2xl bg-[#F5F5F7] space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-[#1D1D1F]">#${idx + 1}</span>
-                <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
-                  <input type="checkbox" ${p.active !== false ? 'checked' : ''} onchange="updateFeaturedField(${idx}, 'active', this.checked)" class="w-4 h-4" />
-                  <span>Activa en web</span>
-                </label>
-              </div>
-              <button onclick="removeFeaturedPizza(${idx})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 font-semibold">Eliminar</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-              <input type="text" value="${(p.name || '').replace(/"/g, '&quot;')}" onchange="updateFeaturedField(${idx}, 'name', this.value)" placeholder="Nombre pizza" class="px-3 py-2 rounded-xl bg-white font-semibold" />
-              <input type="number" step="0.10" value="${Number(p.price || 10.00).toFixed(2)}" onchange="updateFeaturedField(${idx}, 'price', parseFloat(this.value))" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
-              <select onchange="updateFeaturedField(${idx}, 'base', this.value)" class="px-3 py-2 rounded-xl bg-white">
-                ${MENU.BASES.map(b => `<option value="${b.id}" ${p.base === b.id ? 'selected' : ''}>${b.name}</option>`).join("")}
-              </select>
-              <select onchange="updateFeaturedField(${idx}, 'img', this.value)" class="px-3 py-2 rounded-xl bg-white">
-                ${imgOpts.map(im => `<option value="${im.v}" ${p.img === im.v ? 'selected' : ''}>${im.l}</option>`).join("")}
-              </select>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" value="${(p.desc || '').replace(/"/g, '&quot;')}" onchange="updateFeaturedField(${idx}, 'desc', this.value)" placeholder="Descripción corta para el cliente" class="px-3 py-2 rounded-xl bg-white" />
-              <input type="text" value="${toppingsStr}" onchange="updateFeaturedToppings(${idx}, this.value)" placeholder="Toppings (ej: pepperoni:2, onion:1)" class="px-3 py-2 rounded-xl bg-white font-mono text-[11px]" />
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateFeaturedField(idx, field, val) {
-      if (!ADMIN_FEATURED_PIZZAS[idx]) return;
-      ADMIN_FEATURED_PIZZAS[idx][field] = val;
-    }
-
-    function updateFeaturedToppings(idx, str) {
-      if (!ADMIN_FEATURED_PIZZAS[idx]) return;
-      const obj = {};
-      String(str || "").split(",").forEach(part => {
-        const [k, v] = part.split(":").map(s => (s || "").trim());
-        if (k) obj[k] = Math.max(1, Math.min(2, parseInt(v || "1", 10)));
-      });
-      ADMIN_FEATURED_PIZZAS[idx].toppings = obj;
-    }
-
-    function addFeaturedPizzaRow() {
-      if (ADMIN_FEATURED_PIZZAS.length >= 10) return alert("Máximo 10 pizzas destacadas.");
-      ADMIN_FEATURED_PIZZAS.push({
-        id: "destacada_" + Date.now(),
-        name: "Nueva Pizza Destacada",
-        desc: "Describe los ingredientes principales.",
-        img: "/assets/cartoon/pizza-margherita.svg",
-        price: 11.60,
-        base: "tomato",
-        cheese: 1,
-        toppings: { basil: 1 },
-        tags: [],
-        active: true
-      });
-      renderAdminFeaturedList();
-    }
-
-    function removeFeaturedPizza(idx) {
-      if (ADMIN_FEATURED_PIZZAS.length <= 1) return alert("Debe quedar al menos 1 pizza destacada.");
-      ADMIN_FEATURED_PIZZAS.splice(idx, 1);
-      renderAdminFeaturedList();
+      FornoEditor(document.getElementById('admin-featured-list'), ADMIN_FEATURED_PIZZAS,
+        getAllAdminIngredients, saveMenuSettings, () => ADMIN_DISABLED_INGS);
     }
 
     async function saveMenuSettings() {
