@@ -1,7 +1,7 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket } from './ticket.js?v=22';
-import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=22';
+import { updateTicket, pendingTicket } from './ticket.js?v=23';
+import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=23';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 

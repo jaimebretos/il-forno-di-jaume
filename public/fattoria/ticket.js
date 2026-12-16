@@ -117,7 +117,7 @@ function celebrate(prize) {
   const finish=()=>{
     if(!dialog.isConnected)return;
     dialog.querySelector('p').textContent=prize.label;
-    dialog.querySelector('.wheel-done').textContent='Ver mi código';
+    dialog.querySelector('.wheel-done').textContent=prize.preview?'Volver a probar':'Ver mi código';
     dialog.classList.add('finished');
   };
   dialog.querySelector('.wheel-close').onclick=()=>dialog.close();
@@ -130,4 +130,21 @@ function celebrate(prize) {
   if(reduced.matches)finish();
   else disc.animate([{transform:'rotate(0deg)'},{transform:'rotate('+angle+'deg)'}],
     {duration:3200,easing:'cubic-bezier(.15,.7,.15,1)',fill:'forwards'}).finished.then(finish).catch(finish);
+}
+
+
+// Acceso visual limitado al despliegue de revisión. No compra boletos ni emite premios.
+if(location.hostname === 'fix-premios-invitados.il-forno-di-jaume.pages.dev'){
+  const controls=document.createElement('aside');
+  controls.className='wheel-preview';
+  controls.innerHTML='<strong>Prueba la ruleta</strong><p>Vista de la animación. No consume monedas ni genera códigos.</p><label>Regalo <select aria-label="Regalo de prueba"><option value="wine">Vino</option><option value="dessert">Postre</option><option value="pizza">Pizza gratis</option><option value="order">Pedido gratis</option></select></label><button type="button">Girar la ruleta</button>';
+  ticket.before(controls);
+  controls.querySelector('button').onclick=()=>{
+    const choice=controls.querySelector('select');
+    celebrate({type:choice.value,label:'Vista previa · '+choice.selectedOptions[0].textContent,preview:true});
+  };
+  if(new URLSearchParams(location.search).has('ruleta')){
+    const tab=document.querySelector('[data-go="tickets"]');
+    queueMicrotask(()=>tab?.click());
+  }
 }
