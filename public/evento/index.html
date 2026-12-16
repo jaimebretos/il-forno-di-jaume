@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tu invitación · Il Forno di Jaume</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#123e32;color:#2b1b14;font:700 17px/1.45 Nunito,sans-serif;text-align:center}
+main,canvas{display:block;width:min(100%,440px);margin:auto}main{background:#fff4e0;border-radius:26px;padding:26px 18px;box-shadow:0 6px #291a14;border:3px solid #ffd379;overflow-wrap:anywhere}
+[hidden]{display:none}h1{font:600 2.2rem/1.04 Fredoka,sans-serif;color:#b63223}header{font:600 1.4rem Fredoka,sans-serif}
+#menu{white-space:pre-line;border-block:2px dashed #c49251;padding:20px 0;line-height:1.9}
+button{color:#fff4e0;background:#b63223;font:600 1.2rem Fredoka,sans-serif;border:2px solid #291a14;border-radius:28px;min-height:50px;width:100%;cursor:pointer}
+#status{color:#185238}button:disabled{opacity:.65}canvas{margin-bottom:20px}
+</style>
+</head>
+<body>
+<canvas hidden aria-label="Ejemplo de la tarjeta de Navidad"></canvas>
+<main>
+<header><img width="66" height="66" src="/favicon.svg" alt=""><br>Il Forno di Jaume</header>
+<h1>Tu invitación</h1>
+<p id="date"></p><p id="place"></p><p id="menu" hidden></p>
+<p role="status" id="status">Abriendo tu invitación…</p>
+<button hidden>Confirmar mi asistencia</button>
+</main>
+<script type="module">
+import {day,paint,christmas} from './card.js';
+const el=s=>document.querySelector(s),btn=el('button'),status=el('#status');
+const [id,ticket]=location.hash.slice(1).split('.');
+const example=location.hostname==='feature-fechas-especiales.il-forno-di-jaume.pages.dev' && (!id||id==='muestra');
+let event;
+async function load(action){
+  btn.disabled=true;
+  try{
+    if(example){
+      event={...christmas,open:true,confirmed:action==='confirm'};
+      if(!id){
+        const canvas=el('canvas');
+        const draw=()=>paint(canvas,event,window.QRCode?location.origin+'/evento/#muestra':'');
+        const qr=document.createElement('script');
+        qr.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+        qr.onload=draw;
+        document.head.append(qr);
+        canvas.hidden=false;
+        draw();
+        document.fonts.ready.then(draw);
+      }
+    }else{
+      const response=await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,ticket,date:event?.date,time:event?.time})});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error);
+      event=data;
+    }
+    el('h1').textContent=event.title;
+    el('#date').textContent=day(event.date)+(event.time?' · '+event.time:'');
+    el('#place').textContent=event.place;
+    el('#menu').textContent=event.menu;
+    el('#menu').hidden=false;
+    status.textContent=example?(event.confirmed?'Asistencia simulada. No se ha reservado plaza.':'Vista previa · Sin reserva real'):event.confirmed?'¡Asistencia confirmada! Te esperamos.':event.open?'Esta invitación es para una persona.':'Las confirmaciones están cerradas.';
+    btn.hidden=!event.open||event.confirmed;
+    btn.textContent=example?'Simular confirmación':'Confirmar mi asistencia';
+    btn.onclick=()=>load('confirm');
+  }catch(error){
+    status.textContent=error.message;
+    btn.hidden=false;btn.textContent='Actualizar invitación';btn.onclick=()=>load('view');
+  }finally{btn.disabled=false}
+}
+window.addEventListener('hashchange',()=>location.reload());
+load('view');
+</script>
+</body></html>

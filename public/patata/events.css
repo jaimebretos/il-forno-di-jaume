@@ -1,0 +1,18 @@
+#special summary{cursor:pointer;min-height:44px;font:600 1.2rem/44px Fredoka,sans-serif;color:#185238}
+#special :is(form,.ev-grid,.ev-pair){display:grid;gap:12px;min-width:0}
+#special :is(.ev-grid,form,p,.ev-line){margin:12px 0}
+#special :is(label,input:not([type=checkbox]),textarea,select){display:block;width:100%;min-width:0;max-width:100%}
+#special :is(input:not([type=checkbox]),textarea,select,button){min-height:44px;border:2px solid #2b1b14;border-radius:14px;padding:8px;font-weight:700}
+#special input[type=checkbox]{width:21px;height:21px;vertical-align:middle}
+#special .ev-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#special .ev-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed #bb915b;padding-top:12px}
+#special .ev-line :is(strong,select){flex:1 1 190px;overflow-wrap:anywhere}
+#special canvas{width:min(100%,340px);margin:auto;border-radius:18px}
+#ev-person,#ev-tools{text-align:center;overflow-wrap:anywhere}
+#special #ev-msg{color:#972713;font-weight:800}
+@media(min-width:740px){#special .ev-grid{gap:24px}}
+#special,#special *{box-sizing:border-box}
+#special .ev-grid{grid-template-columns:minmax(0,1fr)}
+#special .ev-grid>*{min-width:0}
+#special summary{line-height:1.3;padding:10px 0}
+@media(min-width:740px){#special .ev-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

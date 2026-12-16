@@ -19,6 +19,7 @@
   </style>
 <script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="/patata/events.css">
 <link rel="stylesheet" href="/patata/obrador.css?v=2"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
@@ -155,6 +156,7 @@
 
       <!-- TAB 4: DATES & SLOT CAPACITY -->
       <section id="tab-dates" class="hidden space-y-6">
+        <details id="special" class="card p-5"><summary>Fechas especiales · Invitaciones QR</summary></details>
         <div class="card p-5">
           <h2 class="text-base font-bold mb-1">Fechas y capacidad</h2>
           <p class="text-xs text-[#6E6E73] mb-3">La capacidad se calcula en número de pizzas por franja y total de masas al día.</p>
@@ -706,7 +708,7 @@
       alert("✅ Carta y pizzas destacadas guardadas. Ya están activas en la web.");
     }
   </script>
-<script type="module" src="/patata/fattoria-admin.js?v=2"></script><script src="/patata/qr-share.js"></script></body>
+<script type="module" src="/patata/fattoria-admin.js?v=2"></script><script src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js"></script></body>
 </html>
 
 
