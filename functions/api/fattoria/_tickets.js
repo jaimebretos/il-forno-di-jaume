@@ -62,7 +62,7 @@ export function buyTicket(farm, config, { now, mode, recentRealPrize, draw = dra
   }
   const type = pick();
   const won = Boolean(type);
-  const real = won && mode === 'user' && config.realPrizes && !recentRealPrize;
+  const real = won && config.realPrizes && !recentRealPrize;
   const box = { id: crypto.randomUUID(), won, at: now, consolation: {} };
   farm.coins -= config.ticketCostCoins;
   farm.lastTicketAt = now;

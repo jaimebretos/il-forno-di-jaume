@@ -575,3 +575,22 @@ test('guardar la carta es atómico y conserva los QR y la configuración ajena',
   assert.equal(sqlite.prepare("SELECT value_json FROM app_settings WHERE key='invite_discount:QR-1'").get().value_json,'100');
   assert.equal(sqlite.prepare("SELECT value_json FROM app_settings WHERE key='fattoria_config'").get().value_json,'{}');
 });
+
+test('invitado obtiene código real canjeable cuando los premios están activos',async t=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  sqlite.prepare('INSERT INTO app_settings(key,value_json) VALUES (?,?)').run('fattoria_config',
+    JSON.stringify({schemaVersion:3,realPrizes:true,rewardVersion:2}));
+  t.mock.method(crypto,'getRandomValues',a=>a.fill(0));
+  const id=crypto.randomUUID();
+  sqlite.prepare('INSERT INTO fattoria_farms(owner,revision,state) VALUES(?,0,?)')
+    .run('guest:'+id,JSON.stringify({...newFarm(),coins:4000}));
+  const r=await action({env,request:new Request(origin+'/api/fattoria/action?modo=juego',{method:'POST',
+    headers:{Origin:origin,Cookie:'__Host-fattoria='+id},body:JSON.stringify({id:crypto.randomUUID(),kind:'box',revision:0})})});
+  const box=(await r.json()).farm.lastBox;
+  assert.match(box.code,/^FJ-INVITE-/);
+  assert.equal(sqlite.prepare('SELECT demo FROM fattoria_prizes').get().demo,0);
+  assert.equal((await reserve(env,box.code)).status,200);
+  assert.equal((await reserve(env,box.code)).status,409);
+  sqlite.close();
+});

@@ -285,3 +285,19 @@ button:disabled{color:#754221}
 }
 .plots .plot-action{padding-top:48px}
 .building-grid .building-upgrade:enabled:hover{background:#ffedc5}
+.reward-wheel{border:3px solid var(--carbon);border-radius:26px;background:var(--crema);color:var(--carbon);width:min(92%,400px);max-height:90svh;overflow:auto;text-align:center;padding:24px 16px;box-shadow:0 6px var(--carbon)}
+.reward-wheel::backdrop{background:#2b1b14c9;backdrop-filter:blur(4px)}
+.reward-wheel h2{color:var(--tomate);font-size:1.75rem}
+.reward-wheel small{font-weight:800;letter-spacing:2px}
+.reward-wheel .wheel-close{display:block;margin-left:auto}
+.wheel-pointer{position:relative;z-index:2;color:var(--tomate);font-size:32px;height:24px}
+.wheel-disc{width:min(100%,260px);aspect-ratio:1;position:relative;margin:0 auto 16px;border:7px solid var(--carbon);border-radius:50%;background:conic-gradient(from -45deg,#ffcf55 0 90deg,#f6dfb5 90deg 180deg,#b7d99c 180deg 270deg,#ffb385 270deg);box-shadow:0 0 0 5px var(--mantequilla)}
+.wheel-disc:after{content:'★';position:absolute;inset:38%;border:3px solid;background:var(--crema);border-radius:50%;font-size:24px}
+.wheel-disc span{position:absolute;font:600 19px Fredoka,system-ui}
+.wheel-disc span:nth-child(1){top:12%;left:0;right:0}
+.wheel-disc span:nth-child(2){right:5%;top:44%}
+.wheel-disc span:nth-child(3){bottom:12%;left:0;right:0}
+.wheel-disc span:nth-child(4){left:4%;top:44%}
+.reward-wheel p{min-height:3em;font-weight:900}
+.reward-wheel.finished{box-shadow:0 0 28px var(--mantequilla)}
+.reward-wheel .wheel-done{background:var(--tomate);color:var(--crema);width:100%}

@@ -13,6 +13,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function remember(id){try{sessionStorage.setItem('ifj_ticket_'+id,'revealed')}catch{}}
 function known(id){try{return sessionStorage.getItem('ifj_ticket_'+id)==='revealed'}catch{return false}}
 function reveal() {
+  const already = current && known(current.id);
   if(!current)return;
   dragging=false;
   last=null;
@@ -31,6 +32,7 @@ function reveal() {
     : current.code?.startsWith('DEMO-') ? '¡Tres estrellas! Este boleto no genera una invitación.'
     : '¡Tres estrellas! ' + (current.label || 'Premio') + ' · Tu código · ' + current.code;
   resultText.textContent = [result, ...bonuses].join(' · ');
+  if(current.won && current.type !== 'invite' && !current.code?.startsWith('DEMO-') && !already) celebrate(current);
   remember(current.id);
   continueButton.hidden=false;
   ticket.dispatchEvent(new CustomEvent('ticket-revealed', { detail: current.id }));
@@ -100,3 +102,32 @@ continueButton.onclick=()=>{
   const plot=document.querySelector('#plots .plot-action:not(:disabled)');
   if(plot) { plot.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});plot.focus({preventScroll:true}); }
 };
+
+// La rueda presenta el resultado firmado por el servidor, sin volver a sortear.
+function celebrate(prize) {
+  const keys=['wine','dessert','pizza','order'];
+  const index=keys.indexOf(prize.type);
+  if(index<0)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='reward-wheel';
+  dialog.setAttribute('aria-label','Has ganado un regalo');
+  dialog.innerHTML='<button class="wheel-close" aria-label="Cerrar">×</button><small>LA COSECHA DORADA</small><h2>¡Hay un regalo para ti!</h2><div class="wheel-pointer" aria-hidden="true">▼</div><div class="wheel-disc" aria-hidden="true"><span>Vino</span><span>Postre</span><span>Pizza</span><span>Pedido</span></div><p role="status">Descubriendo tu regalo…</p><button class="wheel-done">Ver mi código</button>';
+  document.body.append(dialog);
+  const former=document.activeElement;
+  const finish=()=>{
+    if(!dialog.isConnected)return;
+    dialog.querySelector('p').textContent=prize.label;
+    dialog.querySelector('.wheel-done').textContent='Ver mi código';
+    dialog.classList.add('finished');
+  };
+  dialog.querySelector('.wheel-close').onclick=()=>dialog.close();
+  dialog.querySelector('.wheel-done').onclick=()=>dialog.close();
+  dialog.onclose=()=>{dialog.remove();former?.focus({preventScroll:true})};
+  dialog.showModal();
+  const angle=1440-index*90;
+  const disc=dialog.querySelector('.wheel-disc');
+  disc.style.transform='rotate('+angle+'deg)';
+  if(reduced.matches)finish();
+  else disc.animate([{transform:'rotate(0deg)'},{transform:'rotate('+angle+'deg)'}],
+    {duration:3200,easing:'cubic-bezier(.15,.7,.15,1)',fill:'forwards'}).finished.then(finish).catch(finish);
+}

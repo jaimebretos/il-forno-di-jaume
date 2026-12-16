@@ -63,7 +63,7 @@ export async function onRequest({ request, env }) {
     normalize(farm, config);
   }
   if (url.hostname.endsWith('.pages.dev') || (env.SITE_URL === 'https://fornodijaume.com' &&
-      (url.hostname !== 'fornodijaume.com' || !confirmed))) config.realPrizes = false;
+      (url.hostname !== 'fornodijaume.com' || (mode === 'user' && !confirmed)))) config.realPrizes = false;
   let row = current;
   if (!row) {
     const initial = newFarm(config);
@@ -118,7 +118,7 @@ export async function onRequest({ request, env }) {
   let prize;
   if (cmd.kind === 'box') {
     const cutoff = now - config.prizeSpacingDays * DAY;
-    const recent = mode === 'user' && config.realPrizes && (
+    const recent = config.realPrizes && (
       farm.prizes.some(item => !item.demo && item.at > cutoff) ||
       await db.prepare('SELECT 1 FROM fattoria_prizes WHERE owner=? AND demo=0 AND created_at>? LIMIT 1')
         .bind(owner, cutoff).first());

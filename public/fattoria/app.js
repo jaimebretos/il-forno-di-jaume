@@ -1,7 +1,7 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket } from './ticket.js?v=21';
-import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=21';
+import { updateTicket, pendingTicket } from './ticket.js?v=22';
+import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=22';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 
@@ -580,18 +580,16 @@ function renderTicket(farm, now) {
     ' · Rascados: ' + farm.scratchedToday +
     ' · Cofre de Consolación: ' + farm.misses + '/' + config.consolation.threshold +
     (now < cooldown ? ' · Espera ' + remaining(cooldown, now) : ''));
-  const available = state.mode === 'user' && config.realPrizes &&
+  const available = config.realPrizes &&
     !farm.prizes.some(p=>!p.demo && p.at + config.prizeSpacingDays * 86400000 > now);
-  const mode = available ? 'Puedes ganar invitaciones' : state.mode !== 'user'
-    ? 'Inicia sesión antes de comprar para optar a invitaciones'
-    : !config.realPrizes ? 'Invitaciones en pausa · Solo recompensas del juego'
+  const mode = available ? 'Puedes ganar invitaciones' : !config.realPrizes ? 'Invitaciones en pausa · Solo recompensas del juego'
     : 'Ya has ganado · Solo recompensas del juego durante la espera';
   setText(el('play-mode'),mode);
   el('show-prize').hidden = !farm.lastBox?.won || farm.lastBox.code?.startsWith('DEMO-') || pendingTicket();
   setText(el('rules'), 'Un resultado por boleto. ' + odds + '. Con ' + activeLimit +
-    ' activos del mismo regalo se entrega solo la invitación. Máximo un premio real por cuenta cada ' +
+    ' activos del mismo regalo se entrega solo la invitación. Máximo un premio real por partida cada ' +
     config.prizeSpacingDays + ' días. Caduca a los ' + config.prizeExpiryDays +
-    ' días. Durante la espera y sin sesión solo puedes conseguir recompensas del juego. El cofre solo da monedas virtuales.');
+    ' días. Durante la espera solo puedes conseguir recompensas del juego. Guarda tu código: como invitado tu partida depende de este navegador. El cofre solo da monedas virtuales.');
 }
 
 const dock = [...el('dock').querySelectorAll('button')];
