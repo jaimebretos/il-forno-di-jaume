@@ -1,4 +1,4 @@
-window.paintInvite=async function(canvas,url,code) {
+window.paintInvite=async function(canvas,url,code,reward=null) {
   canvas.width=1080;canvas.height=1440;
   const c=canvas.getContext('2d'),ink='#291a14',red='#bd301d',cream='#fff6e3';
   const box=(x,y,w,h,r,fill,stroke)=>{
@@ -20,12 +20,19 @@ window.paintInvite=async function(canvas,url,code) {
   if(logo.naturalWidth)c.drawImage(logo,245,101,96,96);
   text('Il Forno di Jaume',596,167,55,ink,undefined,485);
   checks(220);
+  if(reward){
+    box(363,282,354,80,40,'#ffcb46',ink);
+    text('★  ★  ★',540,344,60,ink,'system-ui');
+    text(reward.label,540,435,81,red);
+    text(reward.preview?'MUESTRA · SIN VALOR':'LA COSECHA DORADA',540,506,36,ink,'monospace');
+  } else {
   text('¡Te espera',427,386,113,ink,undefined,690);
   text('una pizza!',427,493,113,red,undefined,690);
   c.save();c.translate(885,395);c.rotate(.15);
   box(-108,-108,216,216,108,'#ffcb46',ink);
   text('MASA',0,-43,26,ink,'monospace');
   text('48 h',0,18,62);text('MADRE',0,60,26,ink,'monospace');c.restore();
+  }
   box(210,557,660,660,42,ink);
   box(210,545,660,660,42,'white',ink);
   const host=document.createElement('div');
@@ -34,7 +41,7 @@ window.paintInvite=async function(canvas,url,code) {
   if(!qr)throw Error('No se pudo generar el QR.');
   c.drawImage(qr,270,605);
   text(code,540,1282,46,ink,'monospace',900);
-  text('Escanea el QR y elige tu franja de recogida.',540,1341,37);
+  text(reward?.preview?'Este QR abre la prueba de La Fattoria.':'Escanea el QR y elige tu franja de recogida.',540,1341,37);
   checks(1380);
 };
 window.saveInvite=async function(canvas,code,share) {

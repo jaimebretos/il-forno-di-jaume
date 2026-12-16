@@ -1,6 +1,6 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket } from './ticket.js?v=23';
+import { updateTicket, pendingTicket, showPass } from './ticket.js?v=24';
 import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=23';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
@@ -515,6 +515,11 @@ function renderPrizes(container = el('prize-list')) {
       const link = node('a', 'Ir al pedido');
       link.href = prize.type ? '/?codigo='+encodeURIComponent(prize.code)+'#pedido' : '/#pedido';
       card.append(link);
+      if (prize.type) {
+        const qr = node('button', 'Ver mi QR');
+        qr.onclick = () => showPass(prize);
+        card.append(qr);
+      }
     }
     return card;
   });
@@ -769,3 +774,4 @@ await run();
 if (state?.mode === 'user') el('mode').textContent = 'Mi granja de cuenta';
 syncClock();
 if (state && location.hash === '#pass') visit('pass');
+if (state && document.querySelector('.wheel-preview') && new URLSearchParams(location.search).has('ruleta')) visit('tickets');

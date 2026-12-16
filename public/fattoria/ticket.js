@@ -1,3 +1,7 @@
+import {rewards, promoCode} from './rewards.js';
+const previewHost = location.hostname === 'fix-premios-invitados.il-forno-di-jaume.pages.dev';
+const symbolsByType = {invite:'💌', wine:'🍷', dessert:'🍰', pizza:'🍕', order:'🎁'};
+const playable = prize => Boolean(rewards[prize.type] && (promoCode.test(prize.code) || (previewHost && prize.code?.startsWith('DEMO-'))));
 import {star} from './buildings.js';
 const ticket=document.getElementById('machine');
 const resultText=document.getElementById('box-result');
@@ -29,10 +33,13 @@ function reveal() {
   if (current.consolation?.wood) bonuses.push('Mini recompensa: +' + current.consolation.wood + ' leñas');
   if (current.consolation?.chestCoins) bonuses.push('Cofre de Consolación: +' + current.consolation.chestCoins + ' monedas');
   const result = !current.won ? 'Esta vez no hay código de premio.'
-    : current.code?.startsWith('DEMO-') ? '¡Tres estrellas! Este boleto no genera una invitación.'
+    : !playable(current) ? 'Este boleto no incluye una invitación.'
+    : current.code.startsWith('DEMO-') ? 'Tres estrellas · Ruleta de prueba'
     : '¡Tres estrellas! ' + (current.label || 'Premio') + ' · Tu código · ' + current.code;
   resultText.textContent = [result, ...bonuses].join(' · ');
-  if(current.won && current.type !== 'invite' && !current.code?.startsWith('DEMO-') && !already) celebrate(current);
+  if(current.won && playable(current) && !already && current.revealedAt == null) {
+    showPass({...current, preview:current.code.startsWith('DEMO-')}, true);
+  }
   remember(current.id);
   continueButton.hidden=false;
   ticket.dispatchEvent(new CustomEvent('ticket-revealed', { detail: current.id }));
@@ -75,7 +82,7 @@ export function updateTicket(result) {
   const symbols=document.createElement('div');symbols.className='ticket-symbols';symbols.setAttribute('aria-hidden','true');
   const ingredients=window.IFJ_MENU.INGREDIENTS.filter(i=>i.icon);
   const offset=[...result.id].reduce((n,c)=>n+c.charCodeAt(0),0);
-  const starCount=result.won?3:offset%3;
+  const starCount=result.won && playable(result)?3:offset%3;
   for(let i=0;i<3;i++){
     const cell=document.createElement('div');cell.className='ticket-symbol';
     if((i+offset)%3<starCount){cell.innerHTML=star;cell.setAttribute('aria-label','Estrella')}
@@ -103,48 +110,105 @@ continueButton.onclick=()=>{
   if(plot) { plot.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});plot.focus({preventScroll:true}); }
 };
 
-// La rueda presenta el resultado firmado por el servidor, sin volver a sortear.
-function celebrate(prize) {
-  const keys=['wine','dessert','pizza','order'];
-  const index=keys.indexOf(prize.type);
-  if(index<0)return;
-  const dialog=document.createElement('dialog');
-  dialog.className='reward-wheel';
-  dialog.setAttribute('aria-label','Has ganado un regalo');
-  dialog.innerHTML='<button class="wheel-close" aria-label="Cerrar">×</button><small>LA COSECHA DORADA</small><h2>¡Hay un regalo para ti!</h2><div class="wheel-pointer" aria-hidden="true">▼</div><div class="wheel-disc" aria-hidden="true"><span>Vino</span><span>Postre</span><span>Pizza</span><span>Pedido</span></div><p role="status">Descubriendo tu regalo…</p><button class="wheel-done">Ver mi código</button>';
-  document.body.append(dialog);
-  const former=document.activeElement;
-  const finish=()=>{
-    if(!dialog.isConnected)return;
-    dialog.querySelector('p').textContent=prize.label;
-    dialog.querySelector('.wheel-done').textContent=prize.preview?'Volver a probar':'Ver mi código';
-    dialog.classList.add('finished');
-  };
-  dialog.querySelector('.wheel-close').onclick=()=>dialog.close();
-  dialog.querySelector('.wheel-done').onclick=()=>dialog.close();
-  dialog.onclose=()=>{dialog.remove();former?.focus({preventScroll:true})};
-  dialog.showModal();
-  const angle=1440-index*90;
-  const disc=dialog.querySelector('.wheel-disc');
-  disc.style.transform='rotate('+angle+'deg)';
-  if(reduced.matches)finish();
-  else disc.animate([{transform:'rotate(0deg)'},{transform:'rotate('+angle+'deg)'}],
-    {duration:3200,easing:'cubic-bezier(.15,.7,.15,1)',fill:'forwards'}).finished.then(finish).catch(finish);
+// Cada sector corresponde al premio ya asignado. Girar no cambia el resultado.
+let qrReady;
+function loadQR() {
+  if (window.QRCode) return Promise.resolve();
+  return qrReady ??= new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    script.integrity='sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
+    script.crossOrigin='anonymous';
+    script.onload=resolve;
+    script.onerror=()=>{qrReady=null;reject(new Error('QR'));};
+    document.head.append(script);
+  });
 }
 
+export function showPass(prize, spin=false) {
+  const keys=Object.keys(symbolsByType), index=keys.indexOf(prize.type);
+  if(index<0 || (prize.preview ? !previewHost : !promoCode.test(prize.code)))return;
+  const dialog=document.createElement('dialog'), former=document.activeElement;
+  const code=prize.preview?'MUESTRA-'+prize.type.toUpperCase():prize.code;
+  const url=prize.preview?location.origin+'/fattoria/?ruleta': 'https://fornodijaume.com/?codigo='+encodeURIComponent(code)+'#pedido';
+  dialog.className='reward-wheel';
+  dialog.setAttribute('aria-label','La cosecha dorada');
+  dialog.innerHTML=`
+    <button class="wheel-close" aria-label="Cerrar">×</button>
+    <small>${prize.preview?'VISTA PREVIA':'LA COSECHA DORADA'}</small>
+    <h2 role="status">¡Tres estrellas!</h2>
+    <div class="wheel-stage" aria-hidden="true">
+      <div class="wheel-disc">${keys.map((key,i)=>'<span style="--angle:'+i*72+'deg">'+symbolsByType[key]+'</span>').join('')}</div>
+      <div class="wheel-hand">👆</div>
+    </div>
+    <div class="wheel-pass" hidden>
+      <canvas hidden role="img"></canvas>
+      <p>Preparando tu QR…</p>
+      <strong></strong>
+      <div class="wheel-tools" hidden><button>Guardar</button><button>Compartir</button></div>
+      <a>Reservar con mi código</a>
+    </div>`;
+  const get=selector=>dialog.querySelector(selector);
+  get('.wheel-close').onclick=()=>dialog.close();
+  dialog.onclose=()=>{dialog.remove();former?.focus({preventScroll:true})};
+  document.body.append(dialog);
+  dialog.showModal();
+  const pass=get('.wheel-pass'), canvas=get('canvas'), note=get('p'), link=get('a');
+  const label=rewards[prize.type].label;
+  canvas.setAttribute('aria-label',label+' · '+code);
+  get('strong').textContent=code;
+  if(prize.preview){
+    link.textContent='Volver a probar';
+    link.href='#';
+    link.onclick=e=>{e.preventDefault();dialog.close()};
+  } else link.href=url;
+  loadQR().then(()=>window.paintInvite(canvas,url,code,{label,preview:prize.preview})).then(()=>{
+    canvas.hidden=false;
+    note.hidden=true;
+    get('.wheel-tools').hidden=false;
+    const [save,share]=dialog.querySelectorAll('.wheel-tools button');
+    share.hidden=!navigator.canShare;
+    for(const button of [save,share])button.onclick=async()=>{
+      try{await window.saveInvite(canvas,code,button===share)}
+      catch{note.hidden=false;note.textContent='No se ha podido guardar la tarjeta. Haz una captura.'}
+    };
+  }).catch(()=>{
+    note.textContent=prize.preview?'Muestra sin valor. QR no disponible.':'No se pudo cargar el QR. Puedes usar el código directamente.';
+  });
+  const title=get('h2'), stage=get('.wheel-stage'), disc=get('.wheel-disc');
+  function finish(){
+    title.textContent=symbolsByType[prize.type]+' '+label;
+    stage.hidden=true;
+    pass.hidden=false;
+    dialog.scrollTop=0;
+    if(!reduced.matches && spin && pass.animate)pass.animate([{opacity:0,transform:'translateY(12px) scale(.93)'},{opacity:1,transform:'none'}],{duration:320});
+  }
+  if(!spin || reduced.matches || !disc.animate)return finish();
+  const turn=1440-index*72;
+  get('.wheel-hand').animate([
+    {opacity:0,transform:'rotate(-73deg) scale(1.14)'},
+    {opacity:1,transform:'rotate(-55deg)',offset:.35},
+    {opacity:1,transform:'rotate(26deg)',offset:.75},
+    {opacity:0,transform:'rotate(49deg) scale(1.1)'}
+  ],{duration:1200,fill:'forwards'});
+  disc.animate([
+    {transform:'rotate(0deg)'},
+    {transform:'rotate(81deg)',offset:.15,easing:'cubic-bezier(.15,.64,.19,1)'},
+    {transform:'rotate('+turn+'deg)'}
+  ],{duration:3200,delay:420,fill:'forwards'}).finished.then(()=>{
+    if(!dialog.open)return;
+    title.textContent=label;
+    dialog.classList.add('finished');
+    setTimeout(()=>{if(dialog.open)finish()},1050);
+  }).catch(()=>{if(dialog.open)finish()});
+}
 
-// Acceso visual limitado al despliegue de revisión. No compra boletos ni emite premios.
-if(location.hostname === 'fix-premios-invitados.il-forno-di-jaume.pages.dev'){
+if(previewHost){
   const controls=document.createElement('aside');
   controls.className='wheel-preview';
-  controls.innerHTML='<strong>Prueba la ruleta</strong><p>Vista de la animación. No consume monedas ni genera códigos.</p><label>Regalo <select aria-label="Regalo de prueba"><option value="wine">Vino</option><option value="dessert">Postre</option><option value="pizza">Pizza gratis</option><option value="order">Pedido gratis</option></select></label><button type="button">Girar la ruleta</button>';
+  controls.innerHTML='<strong>Prueba la ruleta</strong><p>Sin gastar monedas. El QR de muestra solo abre esta prueba.</p><label>Premio <select aria-label="Premio de prueba"></select></label><button type="button">Girar la ruleta</button>';
+  const choice=controls.querySelector('select');
+  for(const [key,icon] of Object.entries(symbolsByType))choice.add(new Option(icon+' '+rewards[key].label,key));
   ticket.before(controls);
-  controls.querySelector('button').onclick=()=>{
-    const choice=controls.querySelector('select');
-    celebrate({type:choice.value,label:'Vista previa · '+choice.selectedOptions[0].textContent,preview:true});
-  };
-  if(new URLSearchParams(location.search).has('ruleta')){
-    const tab=document.querySelector('[data-go="tickets"]');
-    queueMicrotask(()=>tab?.click());
-  }
+  controls.querySelector('button').onclick=()=>showPass({type:choice.value,preview:true},true);
 }
