@@ -594,3 +594,125 @@ test('invitado obtiene código real canjeable cuando los premios están activos'
   assert.equal((await reserve(env,box.code)).status,409);
   sqlite.close();
 });
+
+import { onRequest as apiGuard } from '../functions/api/_middleware.js';
+import { onRequestPost as login, onRequestDelete as logout } from '../functions/api/admin/verify.js';
+import { onRequestPatch as manage } from '../functions/api/order-manage.js';
+import { onRequestGet as listTokens, onRequestPatch as changeToken } from '../functions/api/tokens.js';
+import { onRequestPatch as adminOrder } from '../functions/api/order.js';
+
+test('Patata: sesión caduca, exige la cabecera del panel y se revoca al salir o rotar la clave', async () => {
+  const {env,sqlite}=createDb();
+  const url=origin+'/api/admin/verify';
+  const start=async()=>{
+    const result=await login({env,request:new Request(url,{method:'POST',headers:{Authorization:'Bearer '+env.ADMIN_SECRET}})});
+    assert.equal(result.status,200);
+    const cookie=result.headers.get('Set-Cookie');
+    for(const flag of ['Path=/','Secure','HttpOnly','SameSite=Strict','Max-Age=7200']) assert.ok(cookie.includes(flag));
+    assert.ok(!cookie.includes(env.ADMIN_SECRET));
+    assert.ok(!JSON.stringify(sqlite.prepare("SELECT * FROM app_settings").all()).includes(cookie.split(';')[0].split('=')[1]));
+    return {'X-Forno-Panel':'1', Cookie:cookie.split(';')[0]};
+  };
+  const verify=headers=>login({env,request:new Request(url,{method:'POST',headers})});
+  const headers=await start();
+  assert.equal((await verify(headers)).status,200);
+  assert.equal((await verify({Cookie:headers.Cookie})).status,401);
+  assert.equal((await logout({env,request:new Request(url,{method:'DELETE',headers})})).status,200);
+  assert.equal((await verify(headers)).status,401);
+  const expired=await start();
+  sqlite.exec("UPDATE app_settings SET value_json='0' WHERE key GLOB 'panel:session:*'");
+  assert.equal((await verify(expired)).status,401);
+  const rotated=await start();
+  env.ADMIN_SECRET='changed-for-test';
+  assert.equal((await verify(rotated)).status,401);
+  assert.equal((await listTokens({env,request:new Request(origin+'/api/tokens',{headers:rotated})})).status,401);
+});
+
+test('El límite del panel es compartido entre rutas y se aísla por origen de red',async()=>{
+  const {env}=createDb();
+  const headers={'CF-Connecting-IP':'192.0.2.1',Authorization:'Bearer invalid-test'};
+  for(let i=0;i<8;i++){
+    assert.equal((await listTokens({env,request:new Request(origin+'/api/tokens',{headers})})).status,401);
+  }
+  const attempt=ip=>login({env,request:new Request(origin+'/api/admin/verify',{method:'POST',
+    headers:{'CF-Connecting-IP':ip,Authorization:'Bearer '+env.ADMIN_SECRET}})});
+  assert.equal((await attempt('192.0.2.1')).status,401);
+  assert.equal((await attempt('192.0.2.2')).status,200);
+});
+
+test('La API solo admite escrituras del mismo origen con JSON acotado y no almacena respuestas',async()=>{
+  const env={SITE_URL:'https://fornodijaume.com'};
+  const send=(headers,body='{}',url=origin)=>apiGuard({env,request:new Request(url+'/api/order',{method:'POST',headers,body}),
+    next:()=>Response.json({ok:true},{headers:{'Set-Cookie':'session=test'}})});
+  const headers={Origin:origin,'Content-Type':'application/json'};
+  assert.equal((await send({...headers,Origin:'https://other.invalid'})).status,403);
+  assert.equal((await send({...headers,'Sec-Fetch-Site':'cross-site'})).status,403);
+  assert.equal((await send({},'abc')).status,415);
+  assert.equal((await send(headers,'x'.repeat(131073))).status,413);
+  assert.equal((await send(headers,'{}','https://sample.pages.dev')).status,403);
+  const result=await send(headers);
+  assert.equal(result.status,200);
+  assert.equal(result.headers.get('Set-Cookie'),'session=test');
+  assert.match(result.headers.get('Cache-Control'),/no-store/);
+  assert.equal(result.headers.get('X-Content-Type-Options'),'nosniff');
+  const error=await apiGuard({env,request:new Request(origin+'/api/dates'),next:()=>{throw Error('interno-local')}});
+  assert.equal(error.status,500);
+  assert.ok(!(await error.text()).includes('interno-local'));
+});
+
+test('Última plaza: dos reservas concurrentes, un solo QR gastado, cancelación idempotente',async()=>{
+  const {env,sqlite}=createDb();
+  createOrders(sqlite);
+  sqlite.exec(`INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('UNO','active',1),('DOS','active',1);
+    UPDATE available_dates SET slots_json='[{"label":"21:00","max_pizzas":1}]';`);
+  const requests=await Promise.all(['UNO','DOS'].map(code=>reserve(env,code)));
+  assert.deepEqual(requests.map(r=>r.status).sort(),[200,409]);
+  const all=sqlite.prepare('SELECT * FROM orders').all();
+  assert.equal(all.length,1);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM invite_tokens WHERE status='active'").get().n,1);
+  const count=()=>sqlite.prepare('SELECT booked_pizzas AS n FROM available_dates').get().n;
+  assert.equal(count(),1);
+  const {id,token_code:token}=all[0];
+  const change=()=>manage({env,request:new Request(origin+'/api/order-manage',{method:'PATCH',body:JSON.stringify({id,token,action:'cancel'})})});
+  sqlite.exec('UPDATE available_dates SET booked_pizzas=3');
+  const cancel=await Promise.all([change(),change()]);
+  assert.deepEqual(cancel.map(r=>r.status).sort(),[200,409]);
+  assert.equal(count(),2);
+  assert.equal(sqlite.prepare("SELECT status FROM invite_tokens WHERE code=?").get(token).status,'active');
+  const result=await adminOrder({env,request:new Request(origin+'/api/order',{method:'PATCH',headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({id,action:'validate'})})});
+  assert.equal(result.status,409);
+});
+
+test('Si la inserción falla, se revierten tanto el aforo como el canje del QR',async()=>{
+  const {env,sqlite}=createDb();
+  createOrders(sqlite);
+  sqlite.exec(`INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('UNO','active',2);
+    CREATE TRIGGER fallo BEFORE INSERT ON orders BEGIN SELECT RAISE(ABORT,'fallo local'); END;`);
+  await assert.rejects(reserve(env,'UNO'),/fallo local/);
+  assert.equal(sqlite.prepare('SELECT booked_pizzas FROM available_dates').get().booked_pizzas,0);
+  assert.equal(sqlite.prepare('SELECT status FROM invite_tokens').get().status,'active');
+});
+
+test('Un pedido se asocia a Supabase verificado, con datos de carta y protección de premios',async t=>{
+  const {env,sqlite}=createDb();
+  createOrders(sqlite);
+  sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('UNO','active',1),('DOS','active',1),('FJ-TEST','revoked',1)");
+  const send=(token_code,headers)=>order({env,request:new Request(origin+'/api/order',{method:'POST',headers,body:JSON.stringify({
+    token_code,user_name:'Test',user_email:'form@example.invalid',user_phone:'123456789',service_date:'2099-12-10',pickup_slot:'21:00',
+    items:[{name:'nombre de prueba',details:'texto de prueba',price:0,otro:5,meta:{dough:'gluten',base:'tomato',cheese:1,toppings:{basil:1}}}]
+  })})});
+  assert.equal((await send('UNO',{})).status,200);
+  t.mock.method(globalThis,'fetch',async()=>Response.json({id:userId,email:'account@example.invalid',email_confirmed_at:'2026-01-03'}));
+  assert.equal((await send('DOS',{Authorization:'Bearer test-token'})).status,200);
+  const [a,b]=sqlite.prepare('SELECT user_email,items_json FROM orders ORDER BY rowid').all();
+  assert.equal(a.user_email,'invitado');
+  assert.equal(b.user_email,'account@example.invalid');
+  const [item]=JSON.parse(b.items_json);
+  assert.equal(item.name,'Pizza a Medida');
+  assert.ok(item.price>0 && !('otro' in item) && !item.details.includes('texto de prueba'));
+  for(const code of ['FJ-TEST','UNO']){
+    const result=await changeToken({env,request:new Request(origin+'/api/tokens',{method:'PATCH',
+      headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({code,status:'active'})})});
+    assert.equal(result.status,409);
+  }
+});

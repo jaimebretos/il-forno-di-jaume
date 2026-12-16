@@ -47,7 +47,7 @@ async function redeem(db, code, now) {
 }
 
 export async function onRequest({ request, env }) {
-  if (!isAdminAuthorized(request, env)) return reply({ error: 'No autorizado' }, 401);
+  if (!await isAdminAuthorized(request, env)) return reply({ error: 'No autorizado' }, 401);
   const db = env.FATTORIA_DB;
   if (!db) return reply({ error: 'Granja pendiente de activación' }, 503);
   if (request.method === 'POST') {

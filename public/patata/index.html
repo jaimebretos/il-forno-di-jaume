@@ -6,11 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Control Forno — Il Forno di Jaume</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Estilos locales para que la pantalla de acceso no dependa de scripts de estilo externos. -->
+  <link rel="stylesheet" href="/patata/utilidades.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"></script>
   <script src="/config.js"></script>
   <script src="/menu-config.js?v=20261211-precios"></script>
   <style>
+    .hidden {display:none!important}
     * { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
     body { background: #F5F5F7; color: #1D1D1F; }
     .card { background: #fff; border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
@@ -20,7 +22,7 @@
 <script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="/patata/events.css">
-<link rel="stylesheet" href="/patata/obrador.css?v=2"></head>
+<link rel="stylesheet" href="/patata/obrador.css?v=3"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
   <!-- LOGIN GATE -->
@@ -29,7 +31,7 @@
       <img src="/favicon.svg" alt="" width="68" height="68" class="mx-auto mb-4">
       <h1 class="text-xl font-bold">Panel de Control</h1>
       <p class="text-xs text-[#6E6E73] mt-1 mb-6">Il Forno di Jaume · Obrador</p>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+      <form data-submit="handleAdminLogin" class="space-y-3">
         <input id="admin-secret-input" type="password" required placeholder="Clave maestra (ADMIN_SECRET)"
                class="w-full px-4 py-3 rounded-xl bg-[#F5F5F7] outline-none focus:ring-2 focus:ring-[#1D1D1F]" />
         <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">Entrar al horno</button>
@@ -47,7 +49,7 @@
         </div>
         <div class="flex items-center gap-2">
           <a href="/" target="_blank" class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#F5F5F7]">Ver Web ↗</a>
-          <button onclick="logoutAdmin()" class="text-xs font-medium px-3 py-1.5 rounded-full bg-red-50 text-red-600">Salir</button>
+          <button data-panel="logoutAdmin" class="text-xs font-medium px-3 py-1.5 rounded-full bg-red-50 text-red-600">Salir</button>
         </div>
       </div>
     </header>
@@ -55,19 +57,19 @@
     <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
       <!-- Tabs -->
       <div class="no-print tabs">
-        <button id="tab-btn-orders" aria-pressed="true" onclick="switchTab('orders')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
+        <button id="tab-btn-orders" aria-pressed="true" data-panel="tab" data-key="orders" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
           Pedidos
         </button>
-        <button id="tab-btn-prep" onclick="switchTab('prep')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h20a10 10 0 0 1-20 0ZM6 21h12M10 10l8-8M6 10l3-7"/></svg>
+        <button id="tab-btn-prep" data-panel="tab" data-key="prep" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h20a10 10 0 0 1-20 0ZM6 21h12M10 10l8-8M6 10l3-7"/></svg>
           Preparación
         </button>
-        <button id="tab-btn-tokens" onclick="switchTab('tokens')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h1M21 14h.1"/></svg>
+        <button id="tab-btn-tokens" data-panel="tab" data-key="tokens" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h1M21 14h.1"/></svg>
           Códigos QR
         </button>
-        <button id="tab-btn-dates" onclick="switchTab('dates')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3ZM7 3v5M17 3v5M3 10h18M8 15h2M14 15h2"/></svg>
+        <button id="tab-btn-dates" data-panel="tab" data-key="dates" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3ZM7 3v5M17 3v5M3 10h18M8 15h2M14 15h2"/></svg>
           Fechas
         </button>
-        <button id="tab-btn-fattoria" onclick="switchTab('fattoria')" class="px-4 py-2 rounded-full"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7Q1 14 3 5q9 0 9 9 0-11 10-11 0 11-10 11M5 21h14"/></svg>La Fattoria</button><button id="tab-btn-menu" onclick="switchTab('menu')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4Q13 1 21 9L5 22ZM4 8q9-2 14 4M9 12h.2M12 14h.2M8 17h.2"/></svg>
+        <button id="tab-btn-fattoria" data-panel="tab" data-key="fattoria" class="px-4 py-2 rounded-full"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7Q1 14 3 5q9 0 9 9 0-11 10-11 0 11-10 11M5 21h14"/></svg>La Fattoria</button><button id="tab-btn-menu" data-panel="tab" data-key="menu" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4Q13 1 21 9L5 22ZM4 8q9-2 14 4M9 12h.2M12 14h.2M8 17h.2"/></svg>
           Carta
         </button>
       </div>
@@ -81,10 +83,10 @@
               <p class="text-xs text-[#6E6E73]">Al validar un pedido se envía la confirmación por WhatsApp.</p>
             </div>
             <div class="flex items-center gap-2">
-              <select id="filter-order-date" onchange="renderOrdersBySlot()" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
+              <select id="filter-order-date" data-filter="renderOrdersBySlot" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
                 <option value="all">Todas las fechas</option>
               </select>
-              <button onclick="loadOrders()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F5F5F7]">↻ Actualizar</button>
+              <button data-panel="loadOrders" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F5F5F7]">↻ Actualizar</button>
             </div>
           </div>
           <div id="orders-grouped-list" class="space-y-5"></div>
@@ -99,7 +101,7 @@
               <h2 class="text-base font-bold">Preparación del día</h2>
               <p class="text-xs text-[#6E6E73]">Agrupado por masas, bases, pre-horno y post-horno (pedidos no cancelados)</p>
             </div>
-            <select id="filter-prep-date" onchange="renderPrepSummary()" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
+            <select id="filter-prep-date" data-filter="renderPrepSummary" class="px-3 py-1.5 rounded-full bg-[#F5F5F7] text-xs font-semibold">
               <option value="all">Todas las fechas activas</option>
             </select>
           </div>
@@ -111,7 +113,7 @@
       <section id="tab-tokens" class="hidden space-y-6">
         <div class="no-print card p-5">
           <h2 class="text-base font-bold mb-1">Invitaciones de un solo uso</h2>
-          <form onsubmit="generateTokens(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-3">
+          <form data-submit="generateTokens" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-3">
             <div>
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cantidad de QR</label>
               <input id="tk-count" type="number" min="1" max="50" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
@@ -133,7 +135,7 @@
         <div id="qr-preview-box" class="hidden card p-5">
           <div class="no-print flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Nuevas invitaciones</h3>
-            <button onclick="window.print()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-white">🖨️ Imprimir</button>
+            <button data-panel="print" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-white">🖨️ Imprimir</button>
           </div>
           <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
         </div>
@@ -141,7 +143,7 @@
         <div class="no-print card p-5 overflow-x-auto">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Historial de invitaciones</h3>
-            <button onclick="loadTokens()" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
+            <button data-panel="loadTokens" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
           </div>
           <table class="w-full text-left text-xs">
             <thead>
@@ -160,7 +162,7 @@
         <div class="card p-5">
           <h2 class="text-base font-bold mb-1">Fechas y capacidad</h2>
           <p class="text-xs text-[#6E6E73] mb-3">La capacidad se calcula en número de pizzas por franja y total de masas al día.</p>
-          <form onsubmit="saveDate(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+          <form data-submit="saveDate" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Fecha</label>
               <input id="dt-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
@@ -190,7 +192,7 @@
         <div class="card p-5 overflow-x-auto">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm font-bold">Fechas programadas</h3>
-            <button onclick="loadDates()" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
+            <button data-panel="loadDates" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
           </div>
           <table class="w-full text-left text-xs">
             <thead>
@@ -213,12 +215,12 @@
               <h2 class="text-base font-bold">Ingredientes disponibles</h2>
               <p class="text-xs text-[#6E6E73]">Desmarca los ingredientes sin stock para ocultarlos al instante de la web.</p>
             </div>
-            <button onclick="saveMenuSettings()" class="px-4 py-2 rounded-full bg-[#1D1D1F] text-white text-xs font-bold">
+            <button data-panel="saveMenuSettings" class="px-4 py-2 rounded-full bg-[#1D1D1F] text-white text-xs font-bold">
               💾 Guardar cambios
             </button>
           </div>
           <!-- Añadir nuevo ingrediente personalizado -->
-          <form onsubmit="addCustomIngredient(event)" class="p-3.5 rounded-2xl bg-[#F5F5F7] grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+          <form data-submit="addCustomIngredient" class="p-3.5 rounded-2xl bg-[#F5F5F7] grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
             <input id="new-ing-name" type="text" required placeholder="Nuevo ingrediente (ej: Higo)" class="px-3 py-2 rounded-xl bg-white sm:col-span-2" />
             <select id="new-ing-cat" class="px-3 py-2 rounded-xl bg-white">
               <option value="Proteínas">Proteínas</option>
@@ -236,478 +238,7 @@
     </main>
   </div>
 
-  <script>
-    let ADMIN_KEY = sessionStorage.getItem("ifj_admin_secret") || "";
-    let PUBLIC_SITE_URL = (window.IFJ_CONFIG && window.IFJ_CONFIG.SITE_URL) || window.location.origin;
-    let ALL_ORDERS = [];
-
-    function apiHeaders() {
-      return { "Content-Type": "application/json", "Authorization": `Bearer ${ADMIN_KEY}` };
-    }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const secret = document.getElementById("admin-secret-input").value.trim();
-      const errEl = document.getElementById("auth-error");
-      errEl.classList.add("hidden");
-      const res = await fetch("/api/admin/verify", { method: "POST", headers: { "Authorization": `Bearer ${secret}` } });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        errEl.textContent = data.error || "Acceso denegado.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-      ADMIN_KEY = secret;
-      sessionStorage.setItem("ifj_admin_secret", secret);
-      if (data.siteUrl) PUBLIC_SITE_URL = data.siteUrl;
-      enterDashboard();
-    }
-
-    function logoutAdmin() { sessionStorage.removeItem("ifj_admin_secret"); location.reload(); }
-
-    function enterDashboard() {
-      document.getElementById("auth-gate").classList.add("hidden");
-      document.getElementById("admin-app").classList.remove("hidden");
-      loadOrders(); loadTokens(); loadDates(); loadAdminMenuSettings();
-    }
-
-    function switchTab(tab) {
-      ["orders", "prep", "tokens", "dates", "menu", "fattoria"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-        document.getElementById(`tab-btn-${t}`).setAttribute('aria-pressed',String(t===tab));
-        document.getElementById(`tab-btn-${t}`).className = t === tab
-          ? "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white shadow-sm whitespace-nowrap"
-          : "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap";
-      });
-      if (tab === "prep") renderPrepSummary();
-      if (tab === "fattoria") document.dispatchEvent(new Event('abrir-granja'));
-    }
-
-    // ---- ORDERS GROUPED BY SLOT ----
-    async function loadOrders() {
-      const res = await fetch("/api/order", { headers: apiHeaders() });
-      const data = await res.json();
-      if (!data.ok) return;
-      ALL_ORDERS = data.orders || [];
-
-      const uniqueDates = [...new Set(ALL_ORDERS.map(o => o.service_date))].sort();
-      ["filter-order-date", "filter-prep-date"].forEach(selId => {
-        const sel = document.getElementById(selId);
-        const cur = sel.value;
-        sel.innerHTML = `<option value="all">Todas las fechas</option>` +
-          uniqueDates.map(d => `<option value="${d}">${d}</option>`).join("");
-        if (uniqueDates.includes(cur)) sel.value = cur;
-      });
-
-      renderOrdersBySlot();
-      renderPrepSummary();
-    }
-
-    function renderOrdersBySlot() {
-      const dateFilter = document.getElementById("filter-order-date").value;
-      const filtered = dateFilter === "all" ? ALL_ORDERS : ALL_ORDERS.filter(o => o.service_date === dateFilter);
-      const container = document.getElementById("orders-grouped-list");
-
-      if (!filtered.length) {
-        container.innerHTML = `<p class="empty-orders"><img src="/assets/cartoon/bolsa-vacia.svg" width="100" alt="">No hay pedidos para esta selección.</p>`;
-        return;
-      }
-
-      // Agrupar por fecha + franja
-      const groups = {};
-      filtered.forEach(o => {
-        const key = `${o.service_date} · ${o.pickup_slot}`;
-        if (!groups[key]) groups[key] = { date: o.service_date, slot: o.pickup_slot, totalPizzas: 0, orders: [] };
-        groups[key].orders.push(o);
-        if (o.status !== "cancelled") groups[key].totalPizzas += Number(o.total_pizzas || 0);
-      });
-
-      const statusMap = {
-        pending: { label: "Pendiente", cls: "bg-amber-100 text-amber-800" },
-        validated: { label: "Validado", cls: "bg-green-100 text-green-700" },
-        confirmed: { label: "Validado", cls: "bg-green-100 text-green-700" },
-        delivered: { label: "Entregado", cls: "bg-blue-100 text-blue-700" },
-        cancelled: { label: "Cancelado", cls: "bg-red-100 text-red-700" }
-      };
-
-      container.innerHTML = Object.values(groups).map(g => `
-        <div class="rounded-2xl border border-black/10 overflow-hidden">
-          <div class="bg-[#1D1D1F] text-white px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-            <span>${g.date} · ${g.slot}</span>
-            <span class="bg-white/20 px-2.5 py-0.5 rounded-full">${g.totalPizzas} pizzas activas</span>
-          </div>
-          <div class="order-stack p-3 space-y-3">
-            ${g.orders.map(o => {
-              let items = [];
-              try { items = JSON.parse(o.items_json || "[]"); } catch {}
-              const st = statusMap[o.status] || { label: o.status, cls: "bg-gray-100 text-gray-700" };
-              return `
-                <div class="order-row p-3.5 rounded-2xl border space-y-2 text-sm">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-2">
-                      <span class="font-mono font-bold text-sm">${o.id}</span>
-                      <span class="px-2.5 py-0.5 rounded-full ${st.cls} font-semibold">${st.label}</span>
-                    </div>
-                    <span class="font-bold">${Number(o.total_price || 0).toFixed(2).replace(".", ",")} €</span>
-                  </div>
-                  <div class="font-semibold">${FornoArt.esc(o.user_name)} ·  ${FornoArt.esc(o.user_phone || "Sin teléfono")} · ${FornoArt.esc(o.user_email)}</div>
-                  <ul class="list-disc pl-4 space-y-0.5">
-                    ${items.map(it => `<li><strong>${FornoArt.esc(it.name)}</strong> — ${FornoArt.esc(it.details)}</li>`).join("")}
-                  </ul>
-                  ${o.customer_notes ? `<div class="text-orange-700 bg-orange-50 px-2.5 py-1.5 rounded-lg">Notas · ${FornoArt.esc(o.customer_notes)}</div>` : ""}
-                  <div class="flex flex-wrap gap-2 pt-1">
-                    ${o.status === "pending" ? `<button onclick="orderAction('${o.id}','validate')" class="px-3.5 py-1.5 rounded-full bg-[#25D366] text-white font-bold">✅ Validar y WhatsApp</button>` : ""}
-                    ${(o.status === "validated" || o.status === "confirmed") ? `<button onclick="orderAction('${o.id}','deliver')" class="px-3.5 py-1.5 rounded-full bg-blue-600 text-white font-bold">📦 Marcar entregado</button>` : ""}
-                    ${o.status !== "cancelled" && o.status !== "delivered" ? `<button onclick="orderAction('${o.id}','cancel')" class="px-3 py-1.5 rounded-full bg-red-50 text-red-600 font-semibold">Cancelar</button>` : ""}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `).join("");
-    }
-
-    // ---- INGREDIENTS PREP AGGREGATION ----
-    function renderPrepSummary() {
-      const dateFilter = document.getElementById("filter-prep-date").value;
-      const activeOrders = ALL_ORDERS.filter(o =>
-        o.status !== "cancelled" && (dateFilter === "all" || o.service_date === dateFilter)
-      );
-
-      const doughs = {};
-      const bases = {};
-      const preHorno = {};
-      const postHorno = {};
-      const ingCatalog = (window.IFJ_MENU && window.IFJ_MENU.INGREDIENTS) || [];
-      const baseCatalog = (window.IFJ_MENU && window.IFJ_MENU.BASES) || [];
-
-      const inc = (obj, k, n = 1) => { obj[k] = (obj[k] || 0) + n; };
-
-      activeOrders.forEach(o => {
-        let items = [];
-        try { items = JSON.parse(o.items_json || "[]"); } catch {}
-        items.forEach(it => {
-          if (it.extra) { inc(postHorno,it.name,1); return; }
-          // Si tiene estructura estructurada (Fase 3/4)
-          if (it.meta) {
-            inc(doughs, it.meta.dough === "nogluten" ? "Masa Sin Gluten" : "Masa Madre Con Gluten", 1);
-            const bObj = baseCatalog.find(b => b.id === it.meta.base);
-            inc(bases, bObj ? bObj.name : (it.meta.base || "Tomate"), 1);
-            if (it.meta.cheese > 0) inc(preHorno, "Mozzarella Fior di Latte", it.meta.cheese);
-            for (const [ingId, doses] of Object.entries(it.meta.toppings || {})) {
-              const ingObj = ingCatalog.find(i => i.id === ingId);
-              const label = ingObj ? ingObj.name : ingId;
-              if (ingObj && ingObj.momento === "post-horno") inc(postHorno, label, doses);
-              else inc(preHorno, label, doses);
-            }
-          } else {
-            // Compatibilidad con pedidos anteriores sin meta
-            inc(doughs, (it.details || "").includes("Sin Gluten") ? "Masa Sin Gluten" : "Masa Madre Con Gluten", 1);
-            inc(preHorno, `${FornoArt.esc(it.name)} (ver detalle)`, 1);
-          }
-        });
-      });
-
-      const renderCard = (title, map, badgeCls) => {
-        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        return `
-          <div class="p-4 rounded-2xl bg-[#F5F5F7]">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73] mb-2.5">${title}</h3>
-            ${entries.length ? `<ul class="space-y-1.5 text-xs">${entries.map(([k, v]) =>
-              `<li class="flex items-center justify-between bg-white px-3 py-2 rounded-xl">
-                <span class="font-semibold">${k}</span>
-                <span class="px-2 py-0.5 rounded-full font-bold ${badgeCls}">${v} dosis</span>
-              </li>`).join("")}</ul>` : `<p class="text-xs text-[#6E6E73]">Nada pendiente.</p>`}
-          </div>
-        `;
-      };
-
-      document.getElementById("prep-summary-grid").innerHTML =
-        renderCard("1. Masas (bolas)", doughs, "bg-[#1D1D1F] text-white") +
-        renderCard("2. Bases", bases, "bg-red-100 text-red-700") +
-        renderCard("3. Ingredientes Pre-horno", preHorno, "bg-orange-100 text-orange-800") +
-        renderCard("4. Al salir del horno (Post-horno)", postHorno, "bg-green-100 text-green-800");
-    }
-
-    async function orderAction(id, action) {
-      let body = { id, action };
-      if (action === "cancel") {
-        if (!confirm("¿Cancelar este pedido y liberar el cupo?")) return;
-        body.reactivate_token = confirm("¿Reactivar también el código QR del cliente?");
-      }
-      const res = await fetch("/api/order", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify(body) });
-      const data = await res.json();
-      if (!res.ok || !data.ok) return alert(data.error || "Error actualizando pedido.");
-      loadOrders(); loadDates(); loadTokens();
-      if (action === "validate") {
-        if (data.whatsapp_auto_sent) alert("✅ Pedido validado y WhatsApp automático enviado.");
-        else if (data.customer_whatsapp_url) window.open(data.customer_whatsapp_url, "_blank");
-      }
-    }
-
-    // ---- TOKENS & DATES ----
-    async function generateTokens(e) {
-      e.preventDefault();
-      const res = await fetch("/api/tokens", {
-        method: "POST", headers: apiHeaders(),
-        body: JSON.stringify({
-          count: parseInt(document.getElementById("tk-count").value, 10) || 1,
-          max_pizzas_allowed: parseInt(document.getElementById("tk-max").value, 10) || 4,
-          discount_percent: Number(document.getElementById("tk-discount").value),
-          label: document.getElementById("tk-label").value.trim()
-        })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error || "Error");
-      renderQRCards(data.created); loadTokens();
-    }
-
-    function renderQRCards(tokens) {
-      document.getElementById("qr-preview-box").classList.remove("hidden");
-      const grid=document.getElementById("qr-grid");grid.replaceChildren();
-      tokens.forEach(t=>{
-        const url=PUBLIC_SITE_URL.replace(/\/$/,"")+"/?codigo="+encodeURIComponent(t.code);
-        const card=document.createElement("article");
-        card.className="p-3 rounded-2xl border border-black/10 flex flex-col gap-2";
-        const preview=document.createElement("canvas");preview.style.width="100%";preview.style.height="auto";
-        preview.setAttribute("aria-label","Invitación QR "+t.code);
-        const note=document.createElement("p");note.className="no-print text-xs";
-        note.textContent="Solo administración · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
-        card.append(preview,note);grid.append(card);
-        const task=window.paintInvite(preview,url,t.code);
-        for(const [text,handler] of [
-          ["Copiar enlace",()=>copyText(url)],
-          ["Descargar imagen",async()=>{await task;await window.saveInvite(preview,t.code,false)}],
-          ["Compartir por WhatsApp u otra app",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
-        ]) {
-          const button=document.createElement("button");button.textContent=text;button.className="no-print min-h-[44px] rounded-full border border-black/20 text-xs";
-          button.onclick=async()=>{button.disabled=true;try{await handler()}catch(e){alert(e.message||"No se pudo preparar la imagen.")}finally{button.disabled=false}};
-          card.append(button);
-        }
-      });
-    }
-
-    async function loadTokens() {
-      const res = await fetch("/api/tokens", { headers: apiHeaders() });
-      const data = await res.json();
-      if (!data.ok) return;
-      document.getElementById("tokens-tbody").innerHTML = data.tokens.map(t => {
-        const url = `${PUBLIC_SITE_URL.replace(/\/$/, "")}/?code=${encodeURIComponent(t.code)}`;
-        const badge = t.status === "active" ? `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Activo</span>`
-          : t.status === "used" ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold">Usado</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Revocado</span>`;
-        return `<tr>
-          <td data-title="Código" class="py-2 font-mono font-bold">${t.code}</td>
-          <td data-title="Estado" class="py-2">${badge}</td>
-          <td data-title="Máximo" class="py-2">${t.max_pizzas_allowed}<br><small>${t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Carta"}</small></td>
-          <td data-title="Uso" class="py-2 text-[#6E6E73]">${t.label || ""} ${t.used_by_email ? `(${t.used_by_email})` : ""}</td>
-          <td data-title="Acciones" class="py-2 text-right space-x-1 whitespace-nowrap">
-            <button onclick="renderQRCards([{code:'${t.code}',max_pizzas_allowed:${t.max_pizzas_allowed},discount_percent:${t.discount_percent||0},label:'${(t.label||"").replace(/'/g,"")}'}])" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Ver QR</button>
-            <button onclick="copyText('${url}')" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Enlace</button>
-            ${t.status === "active"
-              ? `<button onclick="setTokenStatus('${t.code}','revoked')" class="px-2 py-1 rounded-lg bg-red-50 text-red-600">Revocar</button>`
-              : `<button onclick="setTokenStatus('${t.code}','active')" class="px-2 py-1 rounded-lg bg-green-50 text-green-700">Reactivar</button>`}
-          </td>
-        </tr>`;
-      }).join("");
-    }
-
-    async function setTokenStatus(code, status) {
-      await fetch("/api/tokens", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify({ code, status }) });
-      loadTokens();
-    }
-
-    async function saveDate(e) {
-      e.preventDefault();
-      const res = await fetch("/api/dates", {
-        method: "POST", headers: apiHeaders(),
-        body: JSON.stringify({
-          service_date: document.getElementById("dt-date").value,
-          max_pizzas: parseInt(document.getElementById("dt-max").value, 10),
-          pizzas_per_slot: parseInt(document.getElementById("dt-slot-cap").value, 10),
-          cutoff_hours: parseInt(document.getElementById("dt-cutoff").value, 10),
-          slots: document.getElementById("dt-slots").value.split(",").map(s => s.trim()).filter(Boolean)
-        })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert(data.error || "Error");
-      loadDates();
-    }
-
-    async function loadDates() {
-      const res = await fetch("/api/dates?all=1", { headers: apiHeaders() });
-      const data = await res.json();
-      if (!data.ok) return;
-      document.getElementById("dates-tbody").innerHTML = data.dates.map(d => `
-        <tr>
-          <td data-title="Fecha" class="py-2 font-semibold">${d.service_date}</td>
-          <td data-title="Masas" class="py-2">${d.booked_pizzas} / ${d.max_pizzas}</td>
-          <td data-title="Antelación" class="py-2">${d.cutoff_hours}h</td>
-          <td data-title="Estado" class="py-2">${d.is_open ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Abierta</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold">Cerrada</span>'}</td>
-          <td data-title="Acciones" class="py-2 text-right space-x-1">
-            <button onclick="toggleDate(${d.id},${d.is_open ? 0 : 1})" class="px-2.5 py-1 rounded-lg bg-[#F5F5F7]">${d.is_open ? "Cerrar" : "Abrir"}</button>
-            ${d.booked_pizzas === 0 ? `<button onclick="deleteDate(${d.id})" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600">Borrar</button>` : ""}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    async function toggleDate(id, is_open) {
-      await fetch("/api/dates", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify({ id, is_open }) });
-      loadDates();
-    }
-    async function deleteDate(id) {
-      if (!confirm("¿Borrar fecha?")) return;
-      await fetch(`/api/dates?id=${id}`, { method: "DELETE", headers: apiHeaders() });
-      loadDates();
-    }
-    function copyText(txt) { navigator.clipboard.writeText(txt).then(() => alert("Enlace copiado.")); }
-
-    if (ADMIN_KEY) {
-      fetch("/api/admin/verify", { method: "POST", headers: apiHeaders() })
-        .then(r => r.json())
-        .then(d => { if (d.ok) { if (d.siteUrl) PUBLIC_SITE_URL = d.siteUrl; enterDashboard(); } })
-        .catch(() => {});
-    }
-
-    // ---- CARTA: INGREDIENTES ON/OFF, PERSONALIZADOS Y HASTA 10 PIZZAS DESTACADAS ----
-    let ADMIN_DISABLED_INGS = new Set();
-    let ADMIN_CUSTOM_INGS = [];
-    let ADMIN_FEATURED_PIZZAS = [];
-
-    function getAllAdminIngredients() {
-      const base = (window.IFJ_MENU && window.IFJ_MENU.INGREDIENTS) ? window.IFJ_MENU.INGREDIENTS : [];
-      const custom = ADMIN_CUSTOM_INGS.filter(ci => !base.some(b => b.id === ci.id));
-      return [...base, ...custom];
-    }
-
-    function normalizeAdminCat(cat) {
-      if (cat === "Proteínas" || cat === "Cárnicos y mar") return "Proteínas";
-      if (cat === "Fruta") return "Fruta";
-      return "Otros";
-    }
-
-    let menuLoaded=false;
-    async function loadAdminMenuSettings() {
-      menuLoaded=false;
-      const MENU = window.IFJ_MENU;
-      ADMIN_DISABLED_INGS = new Set();
-      ADMIN_CUSTOM_INGS = [];
-      ADMIN_FEATURED_PIZZAS = JSON.parse(JSON.stringify(MENU.CLASSICS));
-      try {
-        const res = await fetch("/api/menu-settings");
-        const data = await res.json();
-        if (!res.ok || !data.ok || data.note) throw Error();
-        menuLoaded=true;
-          if (Array.isArray(data.disabled_ingredients)) {
-            ADMIN_DISABLED_INGS = new Set(data.disabled_ingredients);
-          }
-          if (Array.isArray(data.custom_ingredients)) {
-            ADMIN_CUSTOM_INGS = data.custom_ingredients;
-          }
-          if (Array.isArray(data.featured_pizzas) && data.featured_pizzas.length > 0) {
-            ADMIN_FEATURED_PIZZAS = data.featured_pizzas;
-          }
-      } catch {
-        document.getElementById('admin-featured-list').innerHTML = '<p>No se pudo leer la carta. Guardado bloqueado para proteger los datos.</p><button onclick="loadAdminMenuSettings()">Reintentar</button>';
-        return;
-      }
-      renderAdminIngredientsToggles();
-      renderAdminFeaturedList();
-    }
-
-    function renderAdminIngredientsToggles() {
-      const allIngs = getAllAdminIngredients();
-      const customIds = new Set(ADMIN_CUSTOM_INGS.map(c => c.id));
-      const cats = ["Proteínas", "Fruta", "Otros"];
-      document.getElementById("admin-ingredients-toggles").innerHTML = cats.map(cat => {
-        const items = allIngs.filter(i => normalizeAdminCat(i.category) === cat);
-        return `
-          <div class="p-4 rounded-2xl bg-[#F5F5F7] space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">${cat} (${items.length})</h3>
-            <div class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">
-              ${items.map(ing => {
-                const enabled = !ADMIN_DISABLED_INGS.has(ing.id);
-                const isCustom = customIds.has(ing.id);
-                return `
-                  <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl text-xs">
-                    <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                      <img src="${ing.icon}" alt="" class="w-5 h-5 shrink-0" />
-                      <span class="font-semibold truncate ${enabled ? '' : 'line-through text-[#6E6E73]'}">${ing.name}</span>
-                      <span class="text-[10px] text-[#6E6E73] shrink-0">+${Number(ing.price || 0).toFixed(2).replace('.', ',')}€</span>
-                    </label>
-                    <div class="flex items-center gap-2 shrink-0">
-                      ${isCustom ? `<button type="button" onclick="removeCustomIngredient('${ing.id}')" class="text-[10px] text-red-600 font-bold">✕</button>` : ''}
-                      <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleAdminIng('${ing.id}', this.checked)" class="w-4 h-4 shrink-0" />
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addCustomIngredient(e) {
-      e.preventDefault();
-      const name = document.getElementById("new-ing-name").value.trim();
-      const category = document.getElementById("new-ing-cat").value;
-      const price = parseFloat(document.getElementById("new-ing-price").value) || 0.80;
-      if (!name) return;
-      const slug = "custom_" + name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_");
-      ADMIN_CUSTOM_INGS.push({
-        id: slug,
-        name,
-        category,
-        tier: price >= 1.5 ? "premium" : "basico",
-        price,
-        piecesPerDose: 7,
-        momento: "pre-horno",
-        tags: category === "Fruta" ? ["Vegetariano", "Vegano"] : [],
-        allergens: [],
-        icon: category === "Fruta" ? "/assets/cartoon/ing-pera.svg" : (category === "Proteínas" ? "/assets/cartoon/ing-pollo.svg" : "/assets/cartoon/ing-basil.svg"),
-        color: "#F29B26"
-      });
-      document.getElementById("new-ing-name").value = "";
-      renderAdminIngredientsToggles();
-    }
-
-    function removeCustomIngredient(id) {
-      ADMIN_CUSTOM_INGS = ADMIN_CUSTOM_INGS.filter(i => i.id !== id);
-      ADMIN_DISABLED_INGS.delete(id);
-      renderAdminIngredientsToggles();
-    }
-
-    function toggleAdminIng(id, isEnabled) {
-      if (isEnabled) ADMIN_DISABLED_INGS.delete(id);
-      else ADMIN_DISABLED_INGS.add(id);
-      renderAdminIngredientsToggles();
-    }
-
-    function renderAdminFeaturedList() {
-      FornoEditor(document.getElementById('admin-featured-list'), ADMIN_FEATURED_PIZZAS,
-        getAllAdminIngredients, saveMenuSettings, () => ADMIN_DISABLED_INGS);
-    }
-
-    async function saveMenuSettings() {
-      if (!menuLoaded) return alert('Vuelve a cargar la carta antes de guardar.');
-      const res = await fetch("/api/menu-settings", {
-        method: "PUT",
-        headers: apiHeaders(),
-        body: JSON.stringify({
-          disabled_ingredients: [...ADMIN_DISABLED_INGS],
-          custom_ingredients: ADMIN_CUSTOM_INGS,
-          featured_pizzas: ADMIN_FEATURED_PIZZAS
-        })
-      }).catch(() => null);
-      if(!res) return alert("No se pudo comprobar el guardado. Conserva los cambios y revisa la conexión.");
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return alert(data.error || "Error guardando la carta.");
-      alert("✅ Carta y pizzas destacadas guardadas. Ya están activas en la web.");
-    }
-  </script>
+  <script src="/patata/panel.js"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js"></script></body>
 </html>
 

@@ -23,7 +23,7 @@ function clean(input){
 }
 export async function onRequest({request,env}){
   const db=env.DB;
-  const admin=isAdminAuthorized(request,env);
+  const admin=await isAdminAuthorized(request,env);
   if(request.method==='GET'){
     if(!admin)return errorJson('Acceso restringido.',401);
     const {results}=await db.prepare("SELECT value_json FROM app_settings WHERE key GLOB 'event:*'").all();

@@ -1,7 +1,8 @@
 import '../../public/complementos.js';
 import { reservationReward, recordReservation } from './fattoria/_reservation.js';
 import { priceItems, inviteDiscount } from './_pricing.js';
-import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
+import { account, SessionError } from "./fattoria/_session.js";
+import { json, errorJson, cancelOrder, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
 function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
   let raw = [];
@@ -51,7 +52,7 @@ async function sendWhatsAppCloud(env, toPhone, { text, templateName, templatePar
 
 // GET /api/order (Admin) -> Listar todos los pedidos
 export async function onRequestGet({ request, env }) {
-  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  if (!await isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const { results } = await env.DB.prepare(
     "SELECT * FROM orders ORDER BY service_date ASC, pickup_slot ASC, created_at DESC LIMIT 250"
   ).all();
@@ -64,8 +65,7 @@ export async function onRequestPost({ request, env }) {
   if (!body) return errorJson("Cuerpo JSON inválido.");
 
   const code = String(body.token_code || "").trim().toUpperCase();
-  const rawEmail = String(body.user_email || "").trim().toLowerCase();
-  const userEmail = rawEmail && rawEmail.includes("@") ? rawEmail : "invitado";
+  let userEmail = "invitado";
   const userName = String(body.user_name || "").trim();
   const userPhoneClean = String(body.user_phone || "").replace(/[^0-9]/g, "");
   const serviceDate = String(body.service_date || "").trim();
@@ -76,12 +76,15 @@ export async function onRequestPost({ request, env }) {
   const customerNotes = [notes, allergies && ("Alergias (consentimiento expreso): " + allergies)].filter(Boolean).join("\n");
   let items = Array.isArray(body.items) ? body.items : [];
 
-  if (!code) return errorJson("Necesitas un código de invitación válido.");
-  if (!userName) return errorJson("Indica tu nombre para el pedido.");
-  if (userPhoneClean.length < 9) return errorJson("Indica un teléfono válido para recibir la confirmación por WhatsApp.");
-  if (!serviceDate || !pickupSlot) return errorJson("Selecciona una fecha y franja horaria.");
+  if (!code || code.length > 128) return errorJson("Necesitas un código de invitación válido.");
+  if (!userName || userName.length > 100 || /[\x00-\x1f]/.test(userName)) return errorJson("Indica tu nombre para el pedido.");
+  if (userPhoneClean.length < 9 || userPhoneClean.length > 15) return errorJson("Indica un teléfono válido para recibir la confirmación por WhatsApp.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate) || !pickupSlot || pickupSlot.length > 80) return errorJson("Selecciona una fecha y franja horaria.");
   if (items.length === 0) return errorJson("Tu pedido está vacío.");
 
+  if (items.length > 200 || items.some(it => !it || typeof it !== 'object' || Array.isArray(it))) {
+    return errorJson('Revisa los productos de tu pedido.');
+  }
   const normalizedPhone = userPhoneClean.length === 9 ? `34${userPhoneClean}` : userPhoneClean;
   const pizzas = items.filter(item => !item?.extra);
   const extras = items.filter(item => item?.extra);
@@ -100,11 +103,23 @@ export async function onRequestPost({ request, env }) {
     return errorJson(`Tu invitación permite un máximo de ${tokenRow.max_pizzas_allowed} pizzas.`, 400);
   }
 
+  // Solo la sesión validada puede vincular el pedido al historial de una cuenta.
+  if (request.headers.has('Authorization')) {
+    try {
+      const user = await account(request, env);
+      if (user.confirmed && user.email) userEmail = user.email;
+    } catch (e) {
+      if (e instanceof SessionError) return errorJson(e.message, e.status);
+      throw e;
+    }
+  }
+
   try { items=[...await priceItems(env.DB,pizzas), ...extras.map(it=>globalThis.IFJ_EXTRAS.line(it.extra))]; }
-  catch(e) { return errorJson(e.message,400); }
+  catch { return errorJson('No se pudo validar la carta. Revisa las pizzas y los complementos.',400); }
   const discountPercent=reward?.discount ?? await inviteDiscount(env.DB,code);
   const quote = globalThis.IFJ_EXTRAS.quote(items, discountPercent, reward?.type);
   const totalPrice = quote.total;
+  if (!Number.isFinite(totalPrice) || totalPrice < 0) return errorJson('No se pudo calcular el precio.');
   items = quote.lines;
 
   // 2. Validar fecha, cupo diario y cupo de la franja horaria (por número de pizzas)
@@ -136,40 +151,32 @@ export async function onRequestPost({ request, env }) {
   }
 
   // 3. Crear pedido y quemar token de forma atómica
-  const rand = Math.floor(1000 + Math.random() * 9000);
+  const rand = crypto.randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase();
   const orderId = `IFJ-${serviceDate.replace(/-/g, "")}-${rand}`;
-  const nowIso = new Date().toISOString();
-
-  const burnRes = await env.DB.prepare(
-    `UPDATE invite_tokens SET status = 'used', used_at = ?, used_by_email = ?, order_id = ?
-     WHERE code = ? AND status = 'active'`
-  ).bind(nowIso, userEmail, orderId, code).run();
-
-  if (!burnRes.meta || burnRes.meta.changes === 0) {
-    return errorJson("El código acaba de ser utilizado por otra sesión.", 409);
+  // Revalidar dentro del lote. changes() enlaza cada escritura con la anterior.
+  const results = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE invite_tokens SET status='used', used_at=?, used_by_email=?, order_id=?
+       WHERE code=? AND status='active' AND max_pizzas_allowed>=?
+       AND EXISTS (SELECT 1 FROM available_dates WHERE service_date=? AND is_open=1
+         AND booked_pizzas+?<=max_pizzas AND max_pizzas=? AND slots_json=? AND cutoff_hours=?)
+       AND (SELECT COALESCE(SUM(total_pizzas),0) FROM orders
+         WHERE service_date=? AND pickup_slot=? AND status!='cancelled')+?<=?`
+    ).bind(new Date().toISOString(),userEmail,orderId,code,totalPizzas,serviceDate,totalPizzas,
+      dateRow.max_pizzas,dateRow.slots_json,dateRow.cutoff_hours,serviceDate,pickupSlot,totalPizzas,selectedSlotCfg.max_pizzas),
+    env.DB.prepare(
+      "UPDATE available_dates SET booked_pizzas=booked_pizzas+? WHERE service_date=? AND changes()=1"
+    ).bind(totalPizzas,serviceDate),
+    env.DB.prepare(
+      `INSERT INTO orders
+       (id,token_code,user_email,user_name,user_phone,service_date,pickup_slot,items_json,total_pizzas,total_price,customer_notes,status)
+       SELECT ?,?,?,?,?,?,?,?,?,?,?,'pending' WHERE changes()=1`
+    ).bind(orderId,code,userEmail,userName,normalizedPhone,serviceDate,pickupSlot,JSON.stringify(items),
+      totalPizzas,totalPrice,reward ? reward.label + "\n" + customerNotes : customerNotes)
+  ]);
+  if (results[2].meta.changes !== 1) {
+    return errorJson("La invitación o el aforo han cambiado. Revisa la disponibilidad.", 409);
   }
-
-  const quotaRes = await env.DB.prepare(
-    `UPDATE available_dates SET booked_pizzas = booked_pizzas + ?
-     WHERE service_date = ? AND is_open = 1 AND (booked_pizzas + ?) <= max_pizzas`
-  ).bind(totalPizzas, serviceDate, totalPizzas).run();
-
-  if (!quotaRes.meta || quotaRes.meta.changes === 0) {
-    await env.DB.prepare(
-      "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
-    ).bind(code).run();
-    return errorJson("El cupo de masa se acaba de agotar para esa fecha.", 409);
-  }
-
-  await env.DB.prepare(
-    `INSERT INTO orders
-     (id, token_code, user_email, user_name, user_phone, service_date, pickup_slot, items_json, total_pizzas, total_price, customer_notes, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
-  ).bind(
-    orderId, code, userEmail, userName, normalizedPhone,
-    serviceDate, pickupSlot, JSON.stringify(items),
-    totalPizzas, totalPrice, reward ? reward.label + "\n" + customerNotes : customerNotes
-  ).run();
 
   if (reward) {
     // Si la segunda base falla, el token sigue gastado y Patata reconcilia el canje.
@@ -218,7 +225,7 @@ export async function onRequestPost({ request, env }) {
 
 // PATCH /api/order (Admin) -> 'validate' | 'deliver' | 'cancel'
 export async function onRequestPatch({ request, env }) {
-  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  if (!await isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const body = await request.json().catch(() => null);
   if (!body || !body.id || !["validate", "deliver", "cancel"].includes(body.action)) {
     return errorJson("Indica id y action: 'validate' | 'deliver' | 'cancel'.");
@@ -228,7 +235,8 @@ export async function onRequestPatch({ request, env }) {
   if (!order) return errorJson("Pedido no encontrado.", 404);
 
   if (body.action === "validate") {
-    await env.DB.prepare("UPDATE orders SET status = 'validated' WHERE id = ?").bind(body.id).run();
+    const update = await env.DB.prepare("UPDATE orders SET status = 'validated' WHERE id = ? AND status='pending'").bind(body.id).run();
+    if (update.meta.changes !== 1) return errorJson('El estado del pedido ha cambiado.', 409);
 
     let items = [];
     try { items = JSON.parse(order.items_json || "[]"); } catch {}
@@ -267,22 +275,10 @@ export async function onRequestPatch({ request, env }) {
   }
 
   if (body.action === "deliver") {
-    await env.DB.prepare("UPDATE orders SET status = 'delivered' WHERE id = ?").bind(body.id).run();
+    const update = await env.DB.prepare("UPDATE orders SET status = 'delivered' WHERE id = ? AND status IN ('validated','confirmed')").bind(body.id).run();
+    if (update.meta.changes !== 1) return errorJson('El estado del pedido ha cambiado.', 409);
     return json({ ok: true, status: "delivered" });
   }
 
-  // cancel
-  if (order.status === "cancelled") return errorJson("El pedido ya está cancelado.", 409);
-  await env.DB.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").bind(body.id).run();
-  await env.DB.prepare(
-    "UPDATE available_dates SET booked_pizzas = MAX(0, booked_pizzas - ?) WHERE service_date = ?"
-  ).bind(order.total_pizzas, order.service_date).run();
-
-  if (body.reactivate_token && !order.token_code.startsWith('FJ-')) {
-    await env.DB.prepare(
-      "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
-    ).bind(order.token_code).run();
-  }
-  return json({ ok: true, status: "cancelled" });
+  return cancelOrder(env.DB, order, body.reactivate_token === true);
 }
-

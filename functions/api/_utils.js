@@ -14,13 +14,7 @@ export function errorJson(message, status = 400, extra = {}) {
   return json({ ok: false, error: message, ...extra }, status);
 }
 
-export function isAdminAuthorized(request, env) {
-  const secret = env.ADMIN_SECRET;
-  if (!secret) return false;
-  const auth = request.headers.get("Authorization") || "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  return token.length > 0 && token === secret;
-}
+export { isAdminAuthorized } from './_admin.js';
 
 export function generateInviteCode() {
   // Caracteres sin ambigüedad (sin 0, O, 1, I, L)
@@ -40,4 +34,22 @@ export function isDateBookable(serviceDateStr, cutoffHours = 48) {
   if (Number.isNaN(serviceTime)) return false;
   const cutoffMs = cutoffHours * 60 * 60 * 1000;
   return Date.now() <= (serviceTime - cutoffMs);
+}
+
+// El cambio de estado, la devolución de plazas y la posible reactivación
+// forman una sola transacción D1. Una segunda cancelación no libera más plazas.
+export async function cancelOrder(db, order, reactivate) {
+  const updates = [
+    db.prepare("UPDATE orders SET status='cancelled' WHERE id=? AND token_code=? AND status IN ('pending','validated','confirmed')")
+      .bind(order.id, order.token_code),
+    db.prepare('UPDATE available_dates SET booked_pizzas=MAX(0,booked_pizzas-?) WHERE service_date=? AND changes()=1')
+      .bind(order.total_pizzas, order.service_date)
+  ];
+  if (reactivate && !order.token_code.startsWith('FJ-')) {
+    updates.push(db.prepare(
+      "UPDATE invite_tokens SET status='active', used_at=NULL, used_by_email=NULL, order_id=NULL WHERE code=? AND order_id=? AND status='used' AND changes()=1"
+    ).bind(order.token_code, order.id));
+  }
+  const [changed] = await db.batch(updates);
+  return changed.meta.changes === 1 ? json({ok:true,status:'cancelled'}) : errorJson('Este pedido ya no puede cancelarse.',409);
 }

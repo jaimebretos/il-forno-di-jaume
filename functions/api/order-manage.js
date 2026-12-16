@@ -1,4 +1,4 @@
-import { json, errorJson, isDateBookable } from "./_utils.js";
+import { json, errorJson, cancelOrder, isDateBookable } from "./_utils.js";
 
 function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
   let raw = [];
@@ -52,7 +52,7 @@ export async function onRequestGet({ request, env }) {
 // PATCH /api/order-manage -> Cambiar franja horaria o cancelar pedido (cliente)
 export async function onRequestPatch({ request, env }) {
   const body = await request.json().catch(() => null);
-  if (!body || !body.id || !body.token || !["change_slot", "cancel"].includes(body.action)) {
+  if (!body || typeof body.id !== "string" || typeof body.token !== "string" || !["change_slot", "cancel"].includes(body.action)) {
     return errorJson("Parámetros inválidos.");
   }
 
@@ -64,7 +64,8 @@ export async function onRequestPatch({ request, env }) {
   }
 
   const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(order.service_date).first();
-  if (dateRow && !isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
+  if (!dateRow) return errorJson("Contacta con Jaume para gestionar este pedido.",409);
+  if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
     return errorJson(`Ya ha pasado el plazo de cambios (${dateRow.cutoff_hours}h antes). Contacta con Jaume por WhatsApp.`, 409);
   }
 
@@ -83,18 +84,18 @@ export async function onRequestPatch({ request, env }) {
       return errorJson(`En ${newSlot} solo caben ${rem} pizzas y tu pedido tiene ${order.total_pizzas}.`, 409);
     }
 
-    await env.DB.prepare("UPDATE orders SET pickup_slot = ? WHERE id = ?").bind(newSlot, order.id).run();
+    const updated = await env.DB.prepare(
+      `UPDATE orders SET pickup_slot=? WHERE id=? AND pickup_slot=? AND token_code=?
+       AND status IN ('pending','validated','confirmed')
+       AND EXISTS(SELECT 1 FROM available_dates WHERE service_date=? AND is_open=1
+         AND slots_json=? AND max_pizzas=? AND cutoff_hours=?)
+       AND (SELECT COALESCE(SUM(total_pizzas),0) FROM orders WHERE service_date=? AND pickup_slot=?
+         AND status!='cancelled' AND id!=?)+?<=?`
+    ).bind(newSlot,order.id,order.pickup_slot,order.token_code,order.service_date,dateRow.slots_json,
+      dateRow.max_pizzas,dateRow.cutoff_hours,order.service_date,newSlot,order.id,order.total_pizzas,slotCfg.max_pizzas).run();
+    if (updated.meta.changes !== 1) return errorJson("La disponibilidad ha cambiado. Revisa la franja.",409);
     return json({ ok: true, pickup_slot: newSlot });
   }
 
-  // Cancelar y devolver cupo + reactivar código QR
-  await env.DB.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").bind(order.id).run();
-  await env.DB.prepare(
-    "UPDATE available_dates SET booked_pizzas = MAX(0, booked_pizzas - ?) WHERE service_date = ?"
-  ).bind(order.total_pizzas, order.service_date).run();
-  if (!order.token_code.startsWith('FJ-')) await env.DB.prepare(
-    "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
-  ).bind(order.token_code).run();
-
-  return json({ ok: true, status: "cancelled" });
+  return cancelOrder(env.DB, order, true);
 }

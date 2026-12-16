@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   const wantAll = url.searchParams.get("all") === "1";
 
   if (wantAll) {
-    if (!isAdminAuthorized(request, env)) {
+    if (!await isAdminAuthorized(request, env)) {
       return errorJson("No autorizado.", 401);
     }
     const { results } = await env.DB.prepare(
@@ -102,7 +102,7 @@ export async function onRequestGet({ request, env }) {
 
 // POST /api/dates (Admin) -> Crear o actualizar fecha con cupo por franja
 export async function onRequestPost({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
+  if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
   const body = await request.json().catch(() => null);
@@ -111,6 +111,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const serviceDate = String(body.service_date).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(serviceDate) || !Number.isFinite(Date.parse(serviceDate)) ||
+      new Date(serviceDate).toISOString().slice(0,10) !== serviceDate) return errorJson('Fecha no válida.');
   const maxPizzas = Math.max(1, parseInt(body.max_pizzas || 15, 10));
   const cutoffHours = Math.max(0, parseInt(body.cutoff_hours ?? 48, 10));
   const perSlotCap = Math.max(1, parseInt(body.pizzas_per_slot || 4, 10));
@@ -120,10 +122,17 @@ export async function onRequestPost({ request, env }) {
     ? body.slots
     : ["20:00 - 20:30", "20:30 - 21:00", "21:00 - 21:30", "21:30 - 22:00"];
 
+  if (rawSlots.length > 96 || rawSlots.some(slot=>!slot)) return errorJson('Revisa las franjas.');
   const normalizedSlots = rawSlots.map(s => {
     if (typeof s === "string") return { label: s.trim(), max_pizzas: perSlotCap };
     return { label: String(s.label || "").trim(), max_pizzas: Math.max(1, parseInt(s.max_pizzas || perSlotCap, 10)) };
   }).filter(s => s.label);
+
+  if (![maxPizzas,cutoffHours,perSlotCap].every(Number.isSafeInteger) || !normalizedSlots.length ||
+      new Set(normalizedSlots.map(s=>s.label)).size !== normalizedSlots.length ||
+      normalizedSlots.some(s=>!Number.isSafeInteger(s.max_pizzas) || s.label.length > 80 || /[<>"'\x00-\x1f]/.test(s.label))) {
+    return errorJson('Revisa las capacidades y las franjas.');
+  }
 
   try {
     await env.DB.prepare(
@@ -139,12 +148,12 @@ export async function onRequestPost({ request, env }) {
 
     return json({ ok: true, service_date: serviceDate });
   } catch (err) {
-    return errorJson("Error guardando fecha: " + err.message, 500);
+    return errorJson("Error guardando fecha.", 500);
   }
 }
 
 export async function onRequestPatch({ request, env }) {
-  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  if (!await isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const body = await request.json().catch(() => null);
   if (!body || !body.id) return errorJson("Falta el ID de la fecha.");
 
@@ -160,7 +169,7 @@ export async function onRequestPatch({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  if (!isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  if (!await isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
   const id = new URL(request.url).searchParams.get("id");
   if (!id) return errorJson("Falta id.");
 
@@ -169,6 +178,7 @@ export async function onRequestDelete({ request, env }) {
   if (row.booked_pizzas > 0) {
     return errorJson("No puedes borrar una fecha con pedidos reservados. Ciérrala en su lugar.", 409);
   }
-  await env.DB.prepare("DELETE FROM available_dates WHERE id = ?").bind(id).run();
+  const result = await env.DB.prepare("DELETE FROM available_dates WHERE id = ? AND booked_pizzas=0").bind(id).run();
+  if (!result.meta.changes) return errorJson("La disponibilidad ha cambiado.",409);
   return json({ ok: true });
 }

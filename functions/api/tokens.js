@@ -8,6 +8,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const code = (url.searchParams.get("code") || "").trim().toUpperCase();
 
+  if (code.length > 128) return errorJson("Código no válido.");
   if (code) {
     const reward = await reservationReward(env,code);
     if (reward === false) return json({ok:false, valid:false,reason:'Invitación caducada, canjeada o no válida.'},410);
@@ -39,7 +40,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   // Sin ?code=, requiere Admin para listar
-  if (!isAdminAuthorized(request, env)) {
+  if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
 
@@ -52,7 +53,7 @@ export async function onRequestGet({ request, env }) {
 
 // POST /api/tokens (Admin) -> Generar lote de 1..50 códigos de un solo uso
 export async function onRequestPost({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
+  if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
   const body = await request.json().catch(() => ({}));
@@ -83,7 +84,7 @@ export async function onRequestPost({ request, env }) {
 
 // PATCH /api/tokens (Admin) -> Revocar o reactivar un token
 export async function onRequestPatch({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
+  if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
   const body = await request.json().catch(() => null);
@@ -91,17 +92,12 @@ export async function onRequestPatch({ request, env }) {
     return errorJson("Parámetros inválidos (code y status: active | revoked).");
   }
 
+  const code = String(body.code).trim().toUpperCase();
   if (body.status === "active" && code.startsWith('FJ-')) return errorJson('Los premios de la granja son de un solo uso.',409);
-  if (body.status === "active") {
-    await env.DB.prepare(
-      "UPDATE invite_tokens SET status = 'active', used_at = NULL, used_by_email = NULL, order_id = NULL WHERE code = ?"
-    ).bind(body.code).run();
-  } else {
-    await env.DB.prepare(
-      "UPDATE invite_tokens SET status = 'revoked' WHERE code = ?"
-    ).bind(body.code).run();
-  }
-
+  const statement = body.status === "active"
+    ? "UPDATE invite_tokens SET status='active',used_at=NULL,used_by_email=NULL,order_id=NULL WHERE code=? AND NOT EXISTS (SELECT 1 FROM orders WHERE id=invite_tokens.order_id AND status!='cancelled')"
+    : "UPDATE invite_tokens SET status='revoked' WHERE code=?";
+  const updated = await env.DB.prepare(statement).bind(code).run();
+  if (!updated.meta.changes) return errorJson('No se puede cambiar este código. Comprueba si tiene un pedido asociado.',409);
   return json({ ok: true });
 }
-

@@ -28,29 +28,40 @@ export async function priceItems(db, items) {
   return items.map(item=>{
     const meta=item.meta;
     if(!meta || !['gluten','nogluten'].includes(meta.dough))throw Error('Edita las pizzas de tu pedido para actualizar sus precios.');
-    const classic=featured.find(p=>p.id===meta.classicId || (!meta.classicId && p.name===item.name));
-    let price;
+    const classic=featured.find(p=>p.id===meta.classicId || (!meta.classicId && !meta.toppings && p.name===item.name));
+    let price, base;
+    const names = [], toppings = {};
+    const dough = meta.dough === 'nogluten' ? 'Masa Sin Gluten' : 'Masa Con Gluten';
     if(classic && classic.active!==false)price=cents(classic.price);
     else {
       if(meta.classicId)throw Error('Una pizza de tu pedido ya no está disponible.');
-      const base=menu.BASES.find(b=>b.id===meta.base);
-      if(!base || ![0,1,2].includes(meta.cheese) || !meta.toppings || typeof meta.toppings!=='object')throw Error('Revisa la base y los ingredientes.');
+      base=menu.BASES.find(b=>b.id===meta.base);
+      if(!base || ![0,1,2].includes(meta.cheese) || !meta.toppings || Array.isArray(meta.toppings) || typeof meta.toppings!=='object')throw Error('Revisa la base y los ingredientes.');
       price=cents(menu.PRICES.customBasePizza)+cents(base.price)+(meta.cheese===2?cents(menu.PRICES.extraCheeseDose):0);
       let totalDoses=0;
       for(const [id,doses] of Object.entries(meta.toppings)) {
         const ingredient=ingredients.find(i=>i.id===id);
         if(!ingredient || settings.disabled_ingredients?.includes(id) || !Number.isInteger(doses) || doses<0 || doses>2)throw Error('Revisa los ingredientes disponibles.');
+        if (doses) {
+          toppings[id] = doses;
+          names.push(`${ingredient.name} (${doses}x)`);
+        }
         totalDoses+=doses;price+=cents(ingredient.price)*doses;
       }
       if(totalDoses>5)throw Error('El máximo es de 5 dosis por pizza.');
     }
     if(meta.dough==='nogluten')price+=cents(menu.PRICES.glutenFreeExtra);
     if(classic && classic.active!==false)return {
-      ...item,name:classic.name,
-      details:(meta.dough==='nogluten'?'Masa Sin Gluten':'Masa Con Gluten')+' · '+classic.desc,
+      name:classic.name,
+      details:dough+' · '+classic.desc,
       meta:{classicId:classic.id,dough:meta.dough,base:classic.base,cheese:classic.cheese,toppings:classic.toppings||{}},
       price:price/100
     };
-    return {...item,price:price/100};
+    return {
+      name: toppings.pineapple_vip ? 'Pizza Imperial Oro 24k' : 'Pizza a Medida',
+      details: [dough,base.name,`Queso ${meta.cheese}x`,names.join(', ')].filter(Boolean).join(' · '),
+      meta: {dough:meta.dough,base:base.id,cheese:meta.cheese,toppings},
+      price:price/100
+    };
   });
 }

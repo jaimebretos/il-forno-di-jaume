@@ -20,7 +20,7 @@ export async function onRequest({ request, env }) {
   const reply = (value, status = 200) => new Response(JSON.stringify(value), { status, headers });
   if (request.method === 'GET') return reply(await readSettings(env));
   if (request.method !== 'PUT') return reply({ error: 'Método no permitido' }, 405);
-  if (!isAdminAuthorized(request, env)) return reply({ error: 'No autorizado' }, 401);
+  if (!await isAdminAuthorized(request, env)) return reply({ error: 'No autorizado' }, 401);
   const data = await request.json().catch(() => null);
   if (!data || (data.realPrizes && data.rewardVersion !== 2) || !between(data.speedMultiplier, 0.01, 10) ||
       !Number.isSafeInteger(data.ticketCostCoins) || !between(data.ticketCostCoins, 1, 1000000) ||

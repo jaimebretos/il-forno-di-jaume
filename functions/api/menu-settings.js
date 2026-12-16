@@ -1,6 +1,12 @@
 import { ensurePriceRevision } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized } from "./_utils.js";
 
+const safeId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value) && !Object.hasOwn(Object.prototype,value);
+const localArt = path => /^\/assets\/cartoon\/[\w-]+\.svg$/.test(path);
+const validList = values => values.length <= 40 && values.every(v => typeof v === 'string' && v.length <= 80 && !/[<>]/.test(v));
+const validProduct = item => safeId(item.id) && Number.isFinite(item.price) && item.price >= 0 &&
+  item.price <= 9999 && !/[<>]/.test(item.name) && validList(item.tags);
+
 async function ensureTable(env) {
   await env.DB.prepare(
     `CREATE TABLE IF NOT EXISTS app_settings (
@@ -46,7 +52,7 @@ export async function onRequestGet({ env }) {
 
 // PUT /api/menu-settings (Admin) -> Guarda ingredientes desactivados, personalizados y hasta 10 pizzas destacadas
 export async function onRequestPut({ request, env }) {
-  if (!isAdminAuthorized(request, env)) {
+  if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
   const body = await request.json().catch(() => null);
@@ -66,6 +72,7 @@ export async function onRequestPut({ request, env }) {
 
   if (Array.isArray(body.custom_ingredients)) {
     if (body.custom_ingredients.length > 40) return errorJson('Máximo de 40 ingredientes personalizados.');
+    if (body.custom_ingredients.some(item=>!item)) return errorJson('Ingrediente no válido.');
     const cleanCustom = body.custom_ingredients.map((ing, idx) => ({
       id: String(ing.id || `custom_${Date.now()}_${idx}`).trim(),
       name: String(ing.name || "Ingrediente").trim().slice(0, 50),
@@ -79,6 +86,10 @@ export async function onRequestPut({ request, env }) {
       icon: String(ing.icon || "/assets/cartoon/ing-basil.svg").trim(),
       color: String(ing.color || "#F29B26").trim()
     }));
+    if (cleanCustom.some(i=>!validProduct(i) || !localArt(i.icon) || !/^#[a-f0-9]{6}$/i.test(i.color) ||
+      !validList(i.allergens) || i.allergens.some(a=>!safeId(a)))) {
+      return errorJson('Revisa los nombres, precios e ilustraciones de los ingredientes.');
+    }
     writes.push(env.DB.prepare(
       `INSERT INTO app_settings (key, value_json, updated_at)
        VALUES ('custom_ingredients', ?, CURRENT_TIMESTAMP)
@@ -90,6 +101,7 @@ export async function onRequestPut({ request, env }) {
     if (body.featured_pizzas.length > 10) {
       return errorJson("Puedes configurar un máximo de 10 pizzas destacadas.", 400);
     }
+    if (body.featured_pizzas.some(item=>!item)) return errorJson('Pizza no válida.');
     const cleanPizzas = body.featured_pizzas.slice(0, 10).map((p, idx) => ({
       id: String(p.id || `destacada_${idx + 1}`).trim(),
       name: String(p.name || "Pizza Destacada").trim().slice(0, 60),
@@ -104,6 +116,12 @@ export async function onRequestPut({ request, env }) {
       active: p.active !== false
     }));
 
+    if (cleanPizzas.some(p=>!validProduct(p) || !localArt(p.img) || !safeId(p.base) || !Number.isInteger(p.cheese) ||
+      /[<>]/.test(p.desc+p.badge) || Array.isArray(p.toppings) ||
+      Object.entries(p.toppings).some(([id,n])=>!safeId(id) || ![0,1,2].includes(n)) ||
+      Object.values(p.toppings).reduce((sum,n)=>sum+n,0)>5)) {
+      return errorJson('Revisa los datos de las pizzas y el máximo de cinco dosis.');
+    }
     writes.push(env.DB.prepare(
       `INSERT INTO app_settings (key, value_json, updated_at)
        VALUES ('featured_pizzas', ?, CURRENT_TIMESTAMP)

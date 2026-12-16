@@ -39,14 +39,14 @@
  #obrador .card :is(input,textarea)::placeholder{color:#796453}
  #obrador .card label{font-size:.875rem;color:var(--toast);font-weight:800}
  #obrador .card p[class*=text-]{color:#684631;font-size:.86rem}
- #obrador .card :is(button[type=submit],button[onclick="saveMenuSettings()"],.accent),#obrador #farm-settings button[type=submit]{
+ #obrador .card :is(button[type=submit],button[data-panel="saveMenuSettings"],.accent),#obrador #farm-settings button[type=submit]{
    border:2px solid var(--ink);border-radius:24px;color:white;background:var(--red);font-weight:900;padding:9px 17px;box-shadow:0 3px var(--ink)
  }
- #obrador .card button:not(.fe button):not([type=submit]):not([onclick="saveMenuSettings()"]){
+ #obrador .card button:not(.fe button):not([type=submit]):not([data-panel="saveMenuSettings"]){
    border:1.5px solid var(--ink);background:var(--warm);color:var(--ink);border-radius:22px;font-size:.86rem;font-weight:800;padding:7px 13px
  }
- #obrador .card button:is([onclick*="deleteDate"],[onclick*="revoked"],[onclick*="cancel"]){color:#9e271c!important;background:#ffede7!important}
- #obrador .card button:is([onclick*="validate"],[onclick*="deliver"]){background:var(--leaf)!important;color:white!important}
+ #obrador .card button:is([data-panel*="deleteDate"],[data-panel*="revoked"],[data-panel*="cancel"]){color:#9e271c!important;background:#ffede7!important}
+ #obrador .card button:is([data-panel*="validate"],[data-panel*="deliver"]){background:var(--leaf)!important;color:white!important}
  #obrador .card :is(.bg-white,[class*="bg-[#F5F5F7]"]):not(button,input,select){background:var(--warm)}
  #obrador .card :is(h2,h3){color:var(--ink);font-family:Fredoka,system-ui}
  #obrador .card h3:not(.uppercase){font-size:1.18rem;line-height:1.2}

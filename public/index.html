@@ -992,7 +992,7 @@
         el.style.animationDelay = (idx % 7) * 22 + 'ms';
         // Tamaño proporcional según ración: 1 grande (burrata), 11 pequeños (aceitunas/guanciale), 7 estándar
         const sizePx = ing.piecesPerDose === 1 ? 64 : (ing.piecesPerDose >= 11 ? 18 : (ing.vip ? 28 : 25));
-        el.innerHTML = `<img src="${ing.icon}" alt="" width="${sizePx}" height="${sizePx}" style="width:${sizePx}px;height:${sizePx}px;display:block;pointer-events:none;${ing.vip ? 'filter:drop-shadow(0 0 6px rgba(255,215,0,0.95));' : ''}" />`;
+        el.innerHTML = `<img src="${FornoArt.esc(ing.icon)}" alt="" width="${sizePx}" height="${sizePx}" style="width:${sizePx}px;height:${sizePx}px;display:block;pointer-events:none;${ing.vip ? 'filter:drop-shadow(0 0 6px rgba(255,215,0,0.95));' : ''}" />`;
         container.appendChild(el);
       });
     }
@@ -1037,7 +1037,7 @@
       } else {
         el.innerHTML = [...set].map(aid => {
           const meta = MENU.EU_ALLERGENS.find(x => x.id === aid);
-          return `<span class="px-2 py-0.5 rounded-full bg-white border border-black/10 font-semibold text-[var(--carbon)]">${meta ? meta.short : aid}</span>`;
+          return `<span class="px-2 py-0.5 rounded-full bg-white border border-black/10 font-semibold text-[var(--carbon)]">${FornoArt.esc(meta ? meta.short : aid)}</span>`;
         }).join('');
       }
     }
@@ -1170,12 +1170,12 @@
           const ing = getIngObj(id);
           if (!ing) return;
           const removeBtn = state.mode === 'custom'
-            ? `<button onclick="removeIngredientDose('${id}', event)" aria-label="Quitar ${ing.name}" class="ml-1 w-4 h-4 rounded-full bg-[var(--carbon)] text-[var(--crema)] text-[10px] flex items-center justify-center shrink-0">✕</button>`
+            ? `<button onclick="removeIngredientDose('${id}', event)" aria-label="Quitar ${FornoArt.esc(ing.name)}" class="ml-1 w-4 h-4 rounded-full bg-[var(--carbon)] text-[var(--crema)] text-[10px] flex items-center justify-center shrink-0">✕</button>`
             : '';
           rows.push(`<div class="flex items-center justify-between gap-1 px-2 py-1 rounded-xl bg-white border border-[var(--corteza)]/25 text-[var(--carbon)]">
             <div class="flex items-center gap-1.5 min-w-0">
-              <img src="${ing.icon}" alt="" width="16" height="16" class="w-4 h-4 shrink-0" />
-              <span class="truncate font-semibold">${ing.name}</span>
+              <img src="${FornoArt.esc(ing.icon)}" alt="" width="16" height="16" class="w-4 h-4 shrink-0" />
+              <span class="truncate font-semibold">${FornoArt.esc(ing.name)}</span>
             </div>
             <div class="flex items-center shrink-0">
               <span class="text-[10px] font-bold text-[var(--corteza)]">${d}x</span>
@@ -1268,7 +1268,7 @@
     // ---- RENDERERS ----
     function renderDietTags(tags) {
       const colors = { Vegetariano: 'bg-green-100 text-green-800', Vegano: 'bg-emerald-100 text-emerald-900', Picante: 'bg-red-100 text-red-800' };
-      return (tags || []).map(t => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${colors[t] || 'bg-gray-100'}">${t}</span>`).join('');
+      return (tags || []).map(t => `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${colors[t] || 'bg-gray-100'}">${FornoArt.esc(t)}</span>`).join('');
     }
 
     function addClassicDirect(id) {
@@ -1281,14 +1281,14 @@
       document.getElementById('classics-list').innerHTML = getActiveFeatured().map(c => `
         <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
           <div class="flex items-center justify-between gap-3">
-            <img src="${miniaturaForno(c)}" alt="Ilustración cenital de pizza ${c.name}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
+            <img src="${miniaturaForno(c)}" alt="Ilustración cenital de pizza ${FornoArt.esc(c.name)}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-bold text-sm leading-tight">${c.name}</span>
-                ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${c.badge}</span>` : ''}
+                <span class="font-bold text-sm leading-tight">${FornoArt.esc(c.name)}</span>
+                ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${FornoArt.esc(c.badge)}</span>` : ''}
                 ${renderDietTags(c.tags)}
               </div>
-              <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${c.desc}</div><button type="button" class="min-h-[44px] underline font-bold" onclick="event.stopPropagation();addClassicDirect('${c.id}')">Añadir al pedido</button>
+              <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${FornoArt.esc(c.desc)}</div><button type="button" class="min-h-[44px] underline font-bold" onclick="event.stopPropagation();addClassicDirect('${c.id}')">Añadir al pedido</button>
             </div>
             <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
           </div>
@@ -1351,10 +1351,10 @@
                        class="tap-btn p-2.5 rounded-2xl cursor-pointer ${ing.vip ? 'vip-gold-card sm:col-span-2' : 'bg-[var(--crema-horneada)]'} ${d > 0 ? 'ring-2 ring-[var(--carbon)]' : ''} ${maxed && d === 0 ? 'opacity-45' : ''}">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2 min-w-0">
-                        <img src="${ing.icon}" alt="Icono cartoon de ${ing.name}" width="30" height="30" loading="lazy" class="w-7 h-7 shrink-0" />
+                        <img src="${FornoArt.esc(ing.icon)}" alt="Icono cartoon de ${FornoArt.esc(ing.name)}" width="30" height="30" loading="lazy" class="w-7 h-7 shrink-0" />
                         <div class="min-w-0">
                           <div class="flex items-center gap-1 flex-wrap">
-                            <span class="text-xs font-bold leading-tight">${ing.name}</span>
+                            <span class="text-xs font-bold leading-tight">${FornoArt.esc(ing.name)}</span>
                             ${ing.momento === 'post-horno' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">Al salir del horno</span>` : ''}
                           </div>
                           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
@@ -1697,7 +1697,7 @@
             const label = d.sold_out
               ? `${d.service_date} — AGOTADA`
               : `${d.service_date} (quedan ${d.remaining_pizzas} masas)`;
-            return `<option value="${d.service_date}" ${d.sold_out ? 'disabled' : ''}>${label}</option>`;
+            return `<option value="${FornoArt.esc(d.service_date)}" ${d.sold_out ? 'disabled' : ''}>${FornoArt.esc(label)}</option>`;
           }).join("");
         sel.value = data.dates.some(d => d.service_date === previousDate && !d.sold_out) ? previousDate : '';
         populateSlotsForDate();
@@ -1737,7 +1737,7 @@
           const text = s.is_full
             ? `${s.label} — Completa`
             : `${s.label} (quedan ${s.remaining_pizzas} ${s.remaining_pizzas === 1 ? 'pizza' : 'pizzas'})`;
-          return `<option value="${s.label}" ${s.is_full ? 'disabled' : ''}>${text}</option>`;
+          return `<option value="${FornoArt.esc(s.label)}" ${s.is_full ? 'disabled' : ''}>${FornoArt.esc(text)}</option>`;
         }).join("");
     }
 
@@ -1803,12 +1803,17 @@
       const itemsSnapshot = [...state.cart];
 
       try {
+        const headers = { "Content-Type": "application/json" };
+        if (state.user && supabaseClient) {
+          const {data: {session}} = await supabaseClient.auth.getSession();
+          if (!session || session.user.id !== state.user.id) return alert('Vuelve a iniciar sesión para asociar el pedido a tu cuenta.');
+          headers.Authorization = 'Bearer ' + session.access_token;
+        }
         const res = await fetch("/api/order", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             token_code: state.invite.code,
-            user_email: state.user ? state.user.email : '',
             user_name, user_phone, service_date, pickup_slot, customer_notes, allergies, allergy_consent,
             items: itemsSnapshot
           })
@@ -1831,9 +1836,9 @@
 
         document.getElementById("success-order-id").textContent = data.order_id;
         document.getElementById("success-summary-box").innerHTML = `
-          <div><strong>Fecha:</strong> ${service_date}</div>
-          <div><strong>Franja:</strong> ${pickup_slot}</div>
-          <div><strong>Pedido (${data.total_pizzas} pizzas):</strong> ${itemsSnapshot.map(i => i.name).join(', ')}</div>
+          <div><strong>Fecha:</strong> ${FornoArt.esc(service_date)}</div>
+          <div><strong>Franja:</strong> ${FornoArt.esc(pickup_slot)}</div>
+          <div><strong>Pedido (${data.total_pizzas} pizzas):</strong> ${FornoArt.esc(itemsSnapshot.map(i => i.name).join(', '))}</div>
           <div><strong>Total:</strong> ${formatEuro(data.total_price)}</div>
         `;
         trackFunnelStep('submit_reservation', { pizzas: data.total_pizzas, total: data.total_price });
@@ -1868,13 +1873,13 @@
 
       state.activeManage = { id, token, order: data.order };
       document.getElementById("manage-order-details").innerHTML = `
-        <div><strong>Pedido:</strong> ${data.order.id} (${data.order.status})</div>
-        <div><strong>Fecha actual:</strong> ${data.order.service_date} · ${data.order.pickup_slot}</div>
-        <div><strong>Pedido:</strong> ${data.order.items.map(i => i.name).join(', ')}</div>
+        <div><strong>Pedido:</strong> ${FornoArt.esc(data.order.id)} (${FornoArt.esc(data.order.status)})</div>
+        <div><strong>Fecha actual:</strong> ${FornoArt.esc(data.order.service_date)} · ${FornoArt.esc(data.order.pickup_slot)}</div>
+        <div><strong>Pedido:</strong> ${FornoArt.esc(data.order.items.map(i => i.name).join(', '))}</div>
         <div><strong>Total:</strong> ${formatEuro(data.order.total_price)}</div>
       `;
       document.getElementById("manage-new-slot").innerHTML = (data.available_slots || []).map(s =>
-        `<option value="${s.label}" ${!s.fits ? 'disabled' : ''} ${s.label === data.order.pickup_slot ? 'selected' : ''}>${s.label} (${s.fits ? `quedan ${s.remaining_pizzas}` : 'sin hueco suficiente'})</option>`
+        `<option value="${FornoArt.esc(s.label)}" ${!s.fits ? 'disabled' : ''} ${s.label === data.order.pickup_slot ? 'selected' : ''}>${FornoArt.esc(s.label)} (${s.fits ? `quedan ${s.remaining_pizzas}` : 'sin hueco suficiente'})</option>`
       ).join("");
       document.getElementById("manage-actions-box").classList.toggle("hidden", ["cancelled", "delivered"].includes(data.order.status));
       document.getElementById("manage-modal").classList.remove("hidden");
@@ -2036,7 +2041,7 @@
         const data = await res.json();
         if (!data.ok) return;
         if (Array.isArray(data.custom_ingredients) && data.custom_ingredients.length > 0) {
-          data.custom_ingredients.forEach(ci => {
+          data.custom_ingredients.filter(ci => /^[a-zA-Z0-9_-]+$/.test(ci?.id)).forEach(ci => {
             if (!MENU.INGREDIENTS.some(x => x.id === ci.id)) MENU.INGREDIENTS.push(ci);
           });
         }
@@ -2044,7 +2049,7 @@
           state.disabledIngredients = new Set(data.disabled_ingredients);
         }
         if (Array.isArray(data.featured_pizzas) && data.featured_pizzas.length > 0) {
-          state.featuredPizzas = data.featured_pizzas;
+          state.featuredPizzas = data.featured_pizzas.filter(p => /^[a-zA-Z0-9_-]+$/.test(p?.id));
         }
         const activeList = getActiveFeatured();
         if (activeList.length > 0 && !activeList.some(p => p.id === state.selectedClassicId)) {
