@@ -141,6 +141,8 @@ export function showPass(prize, spin=false) {
       <div class="wheel-disc">${keys.map((key,i)=>'<span style="--angle:'+i*72+'deg">'+symbolsByType[key]+'</span>').join('')}</div>
       <div class="wheel-hand">👆</div>
     </div>
+    <button class="wheel-spin" hidden>Girar la ruleta</button>
+    <button class="wheel-result" hidden>Ver mi QR</button>
     <div class="wheel-pass" hidden>
       <canvas hidden role="img"></canvas>
       <p>Preparando tu QR…</p>
@@ -183,24 +185,55 @@ export function showPass(prize, spin=false) {
     dialog.scrollTop=0;
     if(!reduced.matches && spin && pass.animate)pass.animate([{opacity:0,transform:'translateY(12px) scale(.93)'},{opacity:1,transform:'none'}],{duration:320});
   }
-  if(!spin || reduced.matches || !disc.animate)return finish();
+  if(!spin)return finish();
   const turn=1440-index*72;
-  get('.wheel-hand').animate([
-    {opacity:0,transform:'rotate(-73deg) scale(1.14)'},
-    {opacity:1,transform:'rotate(-55deg)',offset:.35},
-    {opacity:1,transform:'rotate(26deg)',offset:.75},
-    {opacity:0,transform:'rotate(49deg) scale(1.1)'}
-  ],{duration:1200,fill:'forwards'});
-  disc.animate([
-    {transform:'rotate(0deg)'},
-    {transform:'rotate(81deg)',offset:.15,easing:'cubic-bezier(.15,.64,.19,1)'},
-    {transform:'rotate('+turn+'deg)'}
-  ],{duration:3200,delay:420,fill:'forwards'}).finished.then(()=>{
-    if(!dialog.open)return;
+  const hand=get('.wheel-hand'), start=get('.wheel-spin'), result=get('.wheel-result');
+  hand.hidden=true;
+  result.onclick=()=>{
+    result.hidden=true;
+    finish();
+    link.focus({preventScroll:true});
+  };
+  function landed(){
+    if(!dialog.open || dialog.classList.contains('finished'))return;
+    hand.hidden=true;
+    disc.style.transform='rotate('+turn+'deg)';
     title.textContent=label;
     dialog.classList.add('finished');
-    setTimeout(()=>{if(dialog.open)finish()},1050);
-  }).catch(()=>{if(dialog.open)finish()});
+    result.hidden=false;
+  }
+  function rotate(){
+    start.hidden=true;
+    if(!dialog.open)return;
+    if(!disc.animate)return landed();
+    try {
+      hand.hidden=false;
+      hand.animate([
+        {opacity:0,transform:'rotate(-73deg) scale(1.14)'},
+        {opacity:1,transform:'rotate(-55deg)',offset:.35},
+        {opacity:1,transform:'rotate(26deg)',offset:.75},
+        {opacity:0,transform:'rotate(49deg) scale(1.1)'}
+      ],{duration:1200,fill:'forwards'});
+      const animation=disc.animate([
+        {transform:'rotate(0deg)'},
+        {transform:'rotate(81deg)',offset:.15,easing:'cubic-bezier(.15,.64,.19,1)'},
+        {transform:'rotate('+turn+'deg)'}
+      ],{duration:3200,delay:420});
+      animation.onfinish=animation.oncancel=landed;
+    } catch {landed()}
+  }
+  // Con movimiento reducido el giro solo se reproduce a petición.
+  if(reduced.matches){
+    start.hidden=false;
+    start.onclick=rotate;
+    const skip=document.createElement('button');
+    skip.textContent='Ver resultado sin animación';
+    skip.onclick=()=>{start.hidden=true;skip.remove();landed()};
+    start.addEventListener('click',()=>skip.remove(),{once:true});
+    start.after(skip);
+  } else {
+    requestAnimationFrame(()=>requestAnimationFrame(rotate));
+  }
 }
 
 if(previewHost){

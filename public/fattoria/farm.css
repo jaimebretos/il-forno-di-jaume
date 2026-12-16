@@ -318,3 +318,5 @@ body:has(.reward-wheel[open]){overflow:hidden}
   .wheel-pass canvas{width:min(100%,32svh)}
   .wheel-pass strong{font-size:.84rem;margin:6px auto}
 }
+.reward-wheel .wheel-spin,.reward-wheel .wheel-result{display:block;width:100%;margin:24px auto 8px;background:var(--tomate);color:var(--crema);border-radius:24px}
+.reward-wheel .wheel-spin:enabled:hover,.reward-wheel .wheel-result:enabled:hover{background:var(--carbon)}

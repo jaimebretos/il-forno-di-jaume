@@ -1,6 +1,6 @@
 import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
-import { updateTicket, pendingTicket, showPass } from './ticket.js?v=24';
+import { updateTicket, pendingTicket, showPass } from './ticket.js?v=26';
 import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=23';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
@@ -518,7 +518,9 @@ function renderPrizes(container = el('prize-list')) {
       if (prize.type) {
         const qr = node('button', 'Ver mi QR');
         qr.onclick = () => showPass(prize);
-        card.append(qr);
+        const replay = node("button", "Volver a ver la ruleta", "wheel-replay");
+        replay.onclick = () => showPass(prize, true);
+        card.append(qr, replay);
       }
     }
     return card;
