@@ -297,6 +297,7 @@
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
 <link rel="stylesheet" href="/entrada.css"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+<link rel="stylesheet" href="/secreto/caso.css">
 </head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
@@ -347,7 +348,11 @@
       <h1>Tu próxima pizza<br> <em>empieza aquí.</em></h1>
       <p>Masa madre, 48 horas de paciencia y horno de piedra a 450 °C.</p>
     </div>
-    <div class="dish"><img src="/assets/cartoon/forno-portada.svg" alt="Margherita con albahaca fresca y borde tostado" width="430" height="430" fetchpriority="high"></div>
+    <div class="dish"><img src="/assets/cartoon/forno-portada.svg" alt="Margherita con albahaca fresca y borde tostado" width="430" height="430" fetchpriority="high">
+      <a class="pista-forno" href="https://jail.fornodijaume.com/" rel="noopener noreferrer" target="_blank" aria-label="¿Y esa piña? Investigar el caso del pizzero" aria-haspopup="dialog">
+        <span>¿Y esa piña?</span><img src="/secreto/pina.svg" alt="" width="68" height="68">
+      </a>
+    </div>
     <div class="choose">
       <a class="menu-link" href="#carta">Ver las pizzas <span>↓</span></a>
       <p>Para reservar necesitas invitación.</p>
@@ -2138,6 +2143,7 @@
     }
   </script>
   <script src="/dialogos.js"></script>
+  <script defer src="/secreto/caso.js"></script>
 </body>
 </html>
 
