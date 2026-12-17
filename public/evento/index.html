@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <title>Tu invitación · Il Forno di Jaume</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
 <style>
 *{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#123e32;color:#2b1b14;font:700 17px/1.45 Nunito,sans-serif;text-align:center}
-main,canvas{display:block;width:min(100%,440px);margin:auto}main{background:#fff4e0;border-radius:26px;padding:26px 18px;box-shadow:0 6px #291a14;border:3px solid #ffd379;overflow-wrap:anywhere}
+main,body>canvas{display:block;width:min(100%,440px);margin:auto}main{background:#fff4e0;border-radius:26px;padding:26px 18px;box-shadow:0 6px #291a14;border:3px solid #ffd379;overflow-wrap:anywhere}
 [hidden]{display:none}h1{font:600 2.2rem/1.04 Fredoka,sans-serif;color:#b63223}header{font:600 1.4rem Fredoka,sans-serif}
 #menu{white-space:pre-line;border-block:2px dashed #c49251;padding:20px 0;line-height:1.9}
-button{color:#fff4e0;background:#b63223;font:600 1.2rem Fredoka,sans-serif;border:2px solid #291a14;border-radius:28px;min-height:50px;width:100%;cursor:pointer}
-#status{color:#185238}button:disabled{opacity:.65}canvas{margin-bottom:20px}
+main button{color:#fff4e0;background:#b63223;font:600 1.2rem Fredoka,sans-serif;border:2px solid #291a14;border-radius:28px;min-height:50px;width:100%;cursor:pointer}
+#status{color:#185238}main button:disabled{opacity:.65}body>canvas{margin-bottom:20px}
+#ev-play{margin-top:12px;background:#ffcd38;color:#301d1a}
 </style>
+<link rel="stylesheet" href="/movimiento.css">
 </head>
 <body>
 <canvas hidden aria-label="Ejemplo de la tarjeta de Navidad"></canvas>
@@ -25,6 +28,8 @@ button{color:#fff4e0;background:#b63223;font:600 1.2rem Fredoka,sans-serif;borde
 <p id="date"></p><p id="place"></p><p id="menu" hidden></p>
 <p role="status" id="status">Abriendo tu invitación…</p>
 <button hidden>Confirmar mi asistencia</button>
+<button id="ev-play" hidden>Jugar con mi invitación</button>
+<small id="game-status" role="status"></small>
 </main>
 <script type="module">
 import {day,paint,christmas} from './card.js';
@@ -32,8 +37,25 @@ const el=s=>document.querySelector(s),btn=el('button'),status=el('#status');
 const [id,ticket]=location.hash.slice(1).split('.');
 const example=location.hostname==='feature-fechas-especiales.il-forno-di-jaume.pages.dev' && (!id||id==='muestra');
 let event;
+const replay=el('#ev-play');
+async function playGame(){
+  if(replay.hidden||replay.disabled||btn.disabled)return;
+  replay.disabled=true;
+  const invitation=event;
+  try{
+    const {prepare}=await import('/juegos/festival.js');
+    const play=await prepare(invitation.game);
+    if(event!==invitation||btn.disabled||replay.hidden)return;
+    play({
+      eventInfo:[invitation.title,el('#date').textContent,invitation.place].filter(Boolean).join(' · '),
+      onExit:()=>btn.focus({preventScroll:true})
+    })
+  }catch{el('#game-status').textContent='No se pudo cargar el juego. Puedes confirmar tu asistencia igualmente.'}
+  finally{replay.disabled=false}
+}
+replay.onclick=playGame;
 async function load(action){
-  btn.disabled=true;
+  btn.disabled=true;replay.hidden=true;
   try{
     if(example){
       event={...christmas,open:true,confirmed:action==='confirm'};
@@ -63,10 +85,12 @@ async function load(action){
     btn.hidden=!event.open||event.confirmed;
     btn.textContent=example?'Simular confirmación':'Confirmar mi asistencia';
     btn.onclick=()=>load('confirm');
+    replay.hidden=btn.hidden||!event.game||event.game==='directo';
   }catch(error){
     status.textContent=error.message;
     btn.hidden=false;btn.textContent='Actualizar invitación';btn.onclick=()=>load('view');
   }finally{btn.disabled=false}
+  if(action==='view'&&!replay.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)playGame();
 }
 window.addEventListener('hashchange',()=>location.reload());
 load('view');

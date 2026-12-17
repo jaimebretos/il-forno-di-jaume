@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>La sala de juegos · Il Forno di Jaume</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="/juegos/festival.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#301d1a;background:#fff2d6;font:800 17px/1.35 Nunito,system-ui,sans-serif}
+    body:before{content:'';display:block;height:20px;background:repeating-linear-gradient(90deg,#c8321e 0 34px,#fffcf1 34px 68px);border-bottom:3px solid}
+    main{max-width:1180px;width:92%;margin:0 auto 30px;text-align:center}
+    main a{color:inherit;text-underline-offset:4px}
+    .logo{margin:24px auto 4px;display:inline-flex;align-items:center;font:600 19px Fredoka,system-ui;text-decoration:none;gap:7px}
+    h1{font:700 clamp(33px,6.6vw,66px)/1 Fredoka,system-ui;margin:9px auto 12px;letter-spacing:-.03em}
+    h1 em{color:#c8321e;font-style:normal}
+    main p{margin:0 auto 1em;text-wrap:balance}
+    .coleccion{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px;margin:28px auto;text-align:left}
+    .ficha{overflow:hidden;position:relative;background:#fffbef;border:3px solid #301d1a;border-radius:26px;box-shadow:0 6px #301d1a;display:flex;flex-direction:column}
+    .ficha canvas{width:100%;display:block;border-bottom:3px solid}
+    .ficha h2{margin:19px 16px 8px;font:600 clamp(25px,2.25vw,32px)/1.07 Fredoka,system-ui}
+    .ficha p{font-size:16px;margin:0 16px 17px;flex:1}
+    .ficha button{cursor:pointer;min-height:50px;border-radius:28px;border:2px solid #301d1a;color:white;background:var(--tinta);font:600 19px Fredoka,system-ui;box-shadow:0 3px #301d1a;margin:0 16px 20px}
+    .ficha button:active{box-shadow:none;transform:translateY(3px)}
+    .ficha small{position:absolute;top:14px;left:13px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;background:var(--papel);border-radius:24px;border:2px solid}
+    main.single{max-width:410px}
+    .single .coleccion{margin-top:16px}
+    .single h1,.single .sub{display:none}
+    footer{font-size:15px;margin-top:26px}
+  </style>
+<link rel="stylesheet" href="/movimiento.css">
+</head>
+<body>
+  <main>
+    <a class="logo" href="/"><img src="/favicon.svg" width="38" height="38" alt="">Il Forno di Jaume</a>
+    <h1>La sala de <em>juegos</em></h1>
+    <p class="sub">Elige tu aventura. Puedes probarlas todas sin invitación.</p>
+    <div class="coleccion"></div>
+    <p id="aviso" role="status"></p>
+    <footer><a href="/juegos/" hidden>Ver todos los juegos</a> <a href="/vicolo/">Jugar a El ticket dorado</a></footer>
+  </main>
+  <script type="module">
+    import {titles} from './catalogo.js';
+    import {art} from './arte.js';
+    import {editions,prepare} from './festival.js';
+    const descriptions={
+      navidad:'Sobrevuela Nápoles en trineo. Lanza una pizza cuando el borde de la chimenea se vuelva verde.',
+      doomsday:'Dos ciudades están a punto de chocar. Toca para alternar entre Sol y Luna y atravesar cada portal.',
+      nonna:'La Nonna te enseña sus recetas. Memoriza los ingredientes y tócalos en orden. ¡Ojo con la zapatilla!'
+    };
+    const selected=new URLSearchParams(location.search).get('juego');
+    const single=Object.hasOwn(editions,selected);
+    if(single){
+      document.querySelector('main').className='single';
+      document.querySelector('footer a').hidden=false;
+      document.querySelector('footer a:last-child').hidden=true
+    }
+    const notice=document.querySelector('#aviso');
+    for(const [id,edition] of Object.entries(editions)){
+      if(single&&id!==selected)continue;
+      const card=document.createElement('article');
+      card.className='ficha';
+      card.style.setProperty('--tinta',edition.color);
+      card.style.setProperty('--papel',edition.paper);
+      card.innerHTML=`<canvas aria-hidden="true" width="390" height="290"></canvas><small>${edition.tag}</small>
+        <h2>${titles[id]}</h2><p>${descriptions[id]}</p><button aria-label="Jugar a ${titles[id]}">Jugar ahora →</button>`;
+      document.querySelector('.coleccion').append(card);
+      const button=card.querySelector('button');
+      if(single)button.id='start';
+      const canvas=card.querySelector('canvas');
+      const g=art(canvas,390,290);
+      edition.load().then(mod=>{
+        g.c.translate(0,-96);mod[id](g,true).poster()
+      }).catch(()=>{notice.textContent='No se ha podido cargar una ilustración. Prueba a recargar.'});
+      button.onclick=async()=>{
+        button.disabled=true;
+        try{const play=await prepare(id);button.disabled=false;play(null)}
+        catch{button.disabled=false;notice.textContent='No se pudo abrir la demo. Vuelve a intentarlo.'}
+      }
+    }
+  </script>
+</body>
+</html>

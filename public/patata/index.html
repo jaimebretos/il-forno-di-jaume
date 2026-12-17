@@ -145,10 +145,16 @@
             <h3 class="text-sm font-bold">Historial de invitaciones</h3>
             <button data-panel="loadTokens" class="text-xs text-[#6E6E73]">↻ Actualizar</button>
           </div>
+          <form id="buscar-invitacion" class="flex flex-wrap gap-2 mb-4">
+            <input id="buscar-codigo" aria-label="Código de invitación completo" placeholder="Código completo" maxlength="128">
+            <button type="submit">Buscar</button><button type="reset">Ver recientes</button>
+          </form>
+          <p class="text-xs mb-4">El juego se guarda al elegirlo, también para los QR ya enviados. Automático asigna uno de los cuatro juegos a cada código. <a href="/juegos/" target="_blank" rel="noopener noreferrer">Probar juegos ↗</a></p>
+          <p id="aviso-juego" role="status" class="text-sm mb-4"></p>
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="border-b border-black/10 text-[#6E6E73]">
-                <th class="pb-2">Código</th><th class="pb-2">Estado</th><th class="pb-2">Máx.</th><th class="pb-2">Etiqueta / Uso</th><th class="pb-2 text-right">Acciones</th>
+                <th class="pb-2">Código</th><th class="pb-2">Estado</th><th class="pb-2">Máx.</th><th class="pb-2">Etiqueta / Uso</th><th class="pb-2">Minijuego</th><th class="pb-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody id="tokens-tbody" class="divide-y divide-black/5"></tbody>

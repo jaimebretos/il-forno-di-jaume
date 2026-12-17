@@ -1,3 +1,4 @@
+import {modes,resolveGame} from '../../public/juegos/catalogo.js';
 import {json,errorJson,isAdminAuthorized} from './_utils.js';
 
 const prefix='event:';
@@ -19,6 +20,10 @@ function clean(input){
     new Date(event.date).toISOString().slice(0,10)!==event.date||
     (event.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(event.time)))return;
   if(!Number.isInteger(input.capacity)||input.capacity<0||input.capacity>500)return;
+  if(input.game_mode!==undefined){
+    if(!modes.includes(input.game_mode))return;
+    event.game_mode=input.game_mode;
+  }
   return {...event,capacity:input.capacity,open:input.open===true};
 }
 export async function onRequest({request,env}){
@@ -46,7 +51,10 @@ export async function onRequest({request,env}){
   const expired=e=>e.date+'T'+(e.time||'23:59')<=madrid();
   const view=()=>{
     const {title,date,time,place,menu,theme,open}=current;
-    return json({title,date,time,place,menu,theme,open:open&&!expired(current),confirmed:!!person.confirmed});
+    const accepting=open&&!expired(current);
+    const mode=person.game_mode??current.game_mode??'directo';
+    const game=accepting&&!person.confirmed?resolveGame(person.ticket,mode):'directo';
+    return json({title,date,time,place,menu,theme,open:accepting,confirmed:!!person.confirmed,game});
   };
   if(guest){
     if(!person)return errorJson('Esta invitación ya no está disponible.',404);
@@ -69,6 +77,11 @@ export async function onRequest({request,env}){
       if(people.length>=current.capacity)return errorJson('Todas las plazas tienen invitación.');
       if(typeof input.name!=='string'||!input.name.trim()||input.name.length>48)return errorJson('Escribe un nombre o referencia.');
       people.push({name:input.name.trim(),ticket:token(),confirmed:null});
+    }else if(action==='game'&&person){
+      if(person.confirmed)return errorJson('Esta persona ya ha confirmado su asistencia.',409);
+      if(input.game_mode==='heredar')delete person.game_mode;
+      else if(modes.includes(input.game_mode))person.game_mode=input.game_mode;
+      else return errorJson('Selecciona un juego válido.');
     }else if(action==='revoke'&&person){
       people.splice(people.indexOf(person),1);
     }else return errorJson('Acción no válida.');

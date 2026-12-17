@@ -1,3 +1,4 @@
+import {titles} from '/juegos/catalogo.js';
 import {christmas,paint} from '/evento/card.js';
 const root=document.querySelector('#special');
 const sample=location.hostname==='feature-fechas-especiales.il-forno-di-jaume.pages.dev' && location.pathname==='/evento/editor';
@@ -13,6 +14,8 @@ root.innerHTML=`
 <label>Nombre del evento<input name="title" maxlength="44" required></label>
 <div class="ev-pair"><label>Fecha<input type="date" name="date" required></label><label>Hora de Pamplona<input name="time" type="time"></label></div>
 <div class="ev-pair"><label>Aforo<input type="number" placeholder="Personas" name="capacity" min="1" max="500"></label><label>Diseño<select name="theme"><option value="navidad">Navidad</option><option value="forno">Clásico</option></select></label></div>
+<label>Juego del evento<select name="game_mode"></select></label>
+<small>Al guardar, también se aplica a los QR pendientes que usen el juego del evento. En la lista puedes cambiarlo por persona.</small>
 <label>Lugar (opcional)<input name="place" maxlength="70"></label>
 <label>Menú · hasta tres líneas<textarea name="menu" maxlength="160" rows="3" required></textarea></label>
 <label><input name="open" type="checkbox"> Abrir confirmaciones</label>
@@ -29,6 +32,11 @@ root.innerHTML=`
 <div id="ev-list"></div>`;
 const q=id=>root.querySelector('#ev-'+id), edit=q('edit'), issue=q('issue'), picker=q('picker');
 const canvas=root.querySelector('canvas'), msg=t=>q('msg').textContent=t;
+function gameOptions(select,inherit=false){
+  const options={...(inherit?{heredar:'Usar juego del evento'}:{}),directo:'Sin juego',auto:'Automático',...titles};
+  for(const [id,title] of Object.entries(options))select.add(new Option(title,id));
+}
+gameOptions(edit.elements.game_mode);
 let events=[],active={},selected,url,busy=false,dirty=false;
 const fields=()=>({...Object.fromEntries(new FormData(edit)),open:edit.elements.open.checked,capacity:Number(edit.elements.capacity.value)});
 const address=g=>location.origin+'/evento/#'+(sample?'muestra':active.id+'.'+g.ticket);
@@ -48,6 +56,7 @@ function show(event,guest){
   for(const field of edit.elements){
     if(!field.name)continue;
     if(field.name==='open')field.checked=!!event.open;
+    else if(field.name==='game_mode')field.value=event.game_mode||'directo';
     else field.value=event[field.name]||'';
   }
   const people=event.guests||[];
@@ -60,7 +69,21 @@ function show(event,guest){
     view.textContent='Ver QR';remove.textContent='Anular';
     view.onclick=()=>{if(dirty)return msg('Guarda los cambios antes de ver el QR.');preview(g);canvas.scrollIntoView({block:'center'})};
     remove.onclick=()=>{if(!dirty&&confirm('¿Anular la invitación de '+g.name+' y liberar su plaza?'))sync({action:'revoke',ticket:g.ticket})};
-    row.append(label,view,remove);return row;
+    row.append(label);
+    if(!g.confirmed){
+      const game=document.createElement('select');
+      game.setAttribute('aria-label','Juego de '+g.name);
+      gameOptions(game,true);
+      game.value=g.game_mode||'heredar';
+      game.onchange=async()=>{
+        const choice=game.value;
+        game.value=g.game_mode||'heredar';
+        if(dirty)return msg('Guarda los cambios del evento antes de cambiar el juego.');
+        await sync({action:'game',ticket:g.ticket,game_mode:choice})
+      };
+      row.append(game)
+    }
+    row.append(view,remove);return row;
   }));
   preview(guest);
 }
@@ -115,6 +138,7 @@ function simulate(payload){
     item.id??=crypto.randomUUID();
   }
   if(payload.action==='issue')item.guests.push({name:payload.name,ticket:crypto.randomUUID()});
+  if(payload.action==='game')item.guests.find(g=>g.ticket===payload.ticket).game_mode=payload.game_mode;
   if(payload.action==='revoke')item.guests=item.guests.filter(g=>g.ticket!==payload.ticket);
   return item;
 }

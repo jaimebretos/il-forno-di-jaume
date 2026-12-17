@@ -15,6 +15,10 @@ test('Eventos privados: última plaza, confirmación única, anulación y aislam
    const request=new Request('https://example.org/api/events',{method:body?'POST':'GET',headers:admin?{Authorization:'Bearer test'}:{},body:JSON.stringify(body)});
    const response=await onRequest({request,env});
    const data=await response.json();
+   if(Array.isArray(status)){
+     assert.ok(status.includes(response.status),JSON.stringify(data));
+     return {status:response.status,data}
+   }
    assert.equal(response.status,status,JSON.stringify(data));return data;
  }
  await api(undefined,false,401);
@@ -24,13 +28,17 @@ test('Eventos privados: última plaza, confirmación única, anulación y aislam
  await api({...e,action:'save',open:true},true,400);
  const saved=await api({...e,action:'save',time:'14:30',open:true,capacity:1},true);
  const issue={action:'issue',name:'Persona privada',id:e.id,revision:saved.revision};
- const [r1,r2]=await Promise.all([api(issue,true),api(issue,true,409)]);
+ // La autorización asíncrona puede invertir el orden de las solicitudes.
+ const results=await Promise.all([api(issue,true,[200,409]),api(issue,true,[200,409])]);
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+ const [{data:r1},{data:r2}]=results.sort((a,b)=>a.status-b.status);
  assert.ok(r2.error);
  await api({...issue,revision:r1.revision},true,400);
  const view={id:e.id,ticket:r1.guests[0].ticket,action:'view'};
  await api({...view,ticket:'a'.repeat(32)},false,404);
  const details=await api(view);
  assert.equal(details.confirmed,false);
+ assert.equal(details.game,'directo');
  assert.equal(details.guests,undefined);
  const answer={...view,action:'confirm',date:details.date,time:details.time};
  assert.equal((await api(answer)).confirmed,true);

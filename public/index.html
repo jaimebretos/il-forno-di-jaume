@@ -67,8 +67,8 @@
   <script src="/recoger/pizza.js"></script>
   <script src="/recoger/pedido.js?v=2"></script>
   <style>
-    #vicolo-jugar[hidden]{display:none}
-    #vicolo-jugar{background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
+    #vicolo-jugar[hidden],#jugar-bolsa[hidden]{display:none}
+    #vicolo-jugar,#jugar-bolsa{min-height:44px;background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
     :root {
       --crema: #FFF4E0;
       --crema-horneada: #F6DFB5;
@@ -357,7 +357,7 @@
       <a class="menu-link" href="#carta">Ver las pizzas <span>↓</span></a>
       <p>Para reservar necesitas invitación.</p>
       <div><a id="play-link" href="/fattoria/">Prueba suerte en la granja</a><button onclick="openInviteModal()">Ya tengo código</button></div>
-      <button id="vicolo-jugar" type="button" hidden>Perseguir al ladrón del ticket</button>
+      <button id="vicolo-jugar" type="button" hidden>Jugar con mi invitación</button>
     </div></div>
   </section>
   <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Personalizar →</a></div>
@@ -755,6 +755,7 @@
           <button onclick="openInviteModal()">Invitación QR<strong id="checkout-token-status">Sin código</strong></button>
           <button onclick="openAuthModal()">Cuenta opcional<strong id="checkout-user-status">Pedir como invitado</strong></button>
         </div>
+        <button id="jugar-bolsa" type="button" hidden>Jugar con mi invitación</button>
       </section>
       <section data-paso="1" hidden>
         <p>Elige el día y la hora de recogida.</p>
@@ -854,10 +855,10 @@
     <div onclick="closeInviteModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Código de Invitación QR</h3>
+        <h3 class="text-base font-bold">Tu invitación</h3>
         <button aria-label="Cerrar" onclick="closeInviteModal()" class="w-7 h-7 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
-      <input id="invite-code-input" type="text" placeholder="IFJ-XXXX-XXXX" class="w-full px-4 py-3 rounded-xl bg-[var(--crema-horneada)] font-mono uppercase outline-none" />
+      <input id="invite-code-input" type="text" placeholder="Código o enlace de invitación" aria-label="Código o enlace de invitación" class="w-full px-4 py-3 rounded-xl bg-[var(--crema-horneada)] font-mono uppercase outline-none" />
       <p id="invite-modal-msg" class="text-xs hidden"></p>
       <button onclick="validateInviteFromInput()" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white text-sm font-bold">Validar código</button>
     </div>
@@ -1445,26 +1446,31 @@
     }
 
     // ---- INVITE & AUTH ----
+    let validationId = 0;
     async function validateInviteCode(code) {
+      const current = ++validationId;
       const clean = (code || "").trim().toUpperCase();
       if (!clean) return false;
       try {
         const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
         const data = await res.json();
+        if (current !== validationId) return null;
         if (res.ok && data.valid) {
-          state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
+          state.invite = { code: data.code, valid: true, game: data.game || 'vicolo', maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
           sessionStorage.setItem("ifj_invite_code", data.code);
-          updateInviteUI(); showToast(`🎟️ Invitación ${data.code} activa`);
+          updateInviteUI(); showToast("🎟️ Invitación activa");
           return true;
         }
       } catch {}
+      if (current !== validationId) return null;
+      sessionStorage.removeItem("ifj_invite_code");
       state.invite = { code: null, valid: false, maxPizzas: 4 };
       updateInviteUI(); return false;
     }
 
     function updateInviteUI() {
-      document.getElementById('vicolo-jugar').hidden = !state.invite.valid ||
-        !qrCode || state.invite.code !== qrCode.trim().toUpperCase() || params.has('manage');
+      chase.hidden = bagGame.hidden = !state.invite.valid ||
+        state.invite.game === 'directo' || params.has('manage');
       const have=document.querySelector('.choose button');
       have.textContent=state.invite.valid?'Código activo ✓':'Ya tengo código';
       document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
@@ -1480,12 +1486,31 @@
       }
     }
 
-    function openInviteModal() { document.getElementById("invite-code-input").value = state.invite.code || ""; document.getElementById("invite-modal").classList.remove("hidden"); }
+    function openInviteModal() { document.getElementById("invite-modal-msg").classList.add("hidden"); document.getElementById("invite-code-input").value = state.invite.code || ""; document.getElementById("invite-modal").classList.remove("hidden"); }
     function closeInviteModal() { document.getElementById("invite-modal").classList.add("hidden"); }
     async function validateInviteFromInput() {
-      const ok = await validateInviteCode(document.getElementById("invite-code-input").value);
+      let code = document.getElementById('invite-code-input').value.trim();
+      // Los enlaces privados de eventos se mantienen en el fragmento, fuera de la URL de la API de pedidos.
+      if (/^https?:/i.test(code)) {
+        let link;
+        try { link = new URL(code); } catch {}
+        if (link && (link.origin === location.origin || link.origin === 'https://fornodijaume.com')) {
+          if (/^\/evento\/?$/.test(link.pathname)) code = link.hash.slice(1);
+          else code = link.searchParams.get('codigo') || link.searchParams.get('code') || '';
+        } else code = '';
+      }
+      if (/^[a-f0-9]{32}\.[a-f0-9]{32}$/i.test(code)) {
+        location.assign('/evento/#'+code.toLowerCase());
+        return;
+      }
+      const ok = await validateInviteCode(code);
       const msg = document.getElementById("invite-modal-msg");
-      if (ok) closeInviteModal();
+      if (ok === null || document.getElementById('invite-modal').classList.contains('hidden')) return;
+      if (ok) {
+        closeInviteModal();
+        // Dentro de la bolsa se ofrece el botón sin interrumpir el pedido.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startChase();
+      }
       else { msg.textContent = "Código no válido o ya utilizado."; msg.className = "text-xs text-red-600"; }
     }
 
@@ -2112,26 +2137,33 @@
     const qrCode = params.get("codigo") || params.get("code");
     const urlCode = qrCode || sessionStorage.getItem("ifj_invite_code");
     const chase = document.getElementById('vicolo-jugar');
+    const bagGame = document.getElementById('jugar-bolsa');
+    document.getElementById('invite-code-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); validateInviteFromInput(); }
+    });
     async function startChase() {
       if (chase.hidden || chase.disabled || document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) return;
-      chase.disabled = true;
+      const invitation = state.invite;
+      chase.disabled = bagGame.disabled = true;
       try {
-        const game = await import('/vicolo/carrera.js');
-        if (!chase.hidden && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
-          game.play({max:state.invite.maxPizzas,address:CFG.direccion});
+        const {prepare} = await import('/juegos/festival.js');
+        const play = await prepare(invitation.game);
+        if (state.invite === invitation && !chase.hidden && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
+          play({max:invitation.maxPizzas,address:CFG.direccion});
         }
       } catch {
         showToast('No se pudo abrir el juego. Tu invitación sigue activa.');
-      } finally { chase.disabled = false; }
+      } finally { chase.disabled = bagGame.disabled = false; }
     }
     chase.onclick = startChase;
+    bagGame.onclick = () => { closeCart(); startChase(); };
     if (urlCode) validateInviteCode(urlCode).then(valid => {
-      if (!valid || chase.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!qrCode || !valid || chase.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const cookies = new MutationObserver(launch);
       function launch() {
         if (document.querySelector('#cookie-banner:not(.hidden),#cookie-settings-modal:not(.hidden)')) return;
         cookies.disconnect();
-        if (scrollY < 100 && !location.hash) startChase();
+        if (state.invite.code === qrCode.trim().toUpperCase() && scrollY < 100 && !location.hash) startChase();
       }
       for (const id of ['cookie-banner','cookie-settings-modal']) {
         cookies.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});

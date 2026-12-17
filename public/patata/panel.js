@@ -254,19 +254,33 @@ function renderQRCards(tokens) {
   });
 }
 
+const lookup=document.getElementById('buscar-codigo');
+const gameNotice=document.getElementById('aviso-juego');
+lookup.form.addEventListener('submit',e=>{ e.preventDefault(); loadTokens() });
+lookup.form.addEventListener('reset',()=>{lookup.value=''; loadTokens()});
+let tokenRequest=0;
 async function loadTokens() {
-  const res = await fetch("/api/tokens", { headers: apiHeaders() });
+  const requestId=++tokenRequest;
+  const {titles}=await import('/juegos/catalogo.js');
+  const res = await fetch('/api/tokens?buscar='+encodeURIComponent(lookup.value.trim()), { headers: apiHeaders() });
   const data = await res.json();
   if (!data.ok) return;
+  if(requestId!==tokenRequest)return;
+  gameNotice.textContent=data.tokens.length?'':'No hay invitaciones que coincidan.';
   document.getElementById("tokens-tbody").innerHTML = (listedTokens = data.tokens).map((t,index) => {
     const badge = t.status === "active" ? `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Activo</span>`
       : t.status === "used" ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold">Usado</span>`
       : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-semibold">Revocado</span>`;
+    const options={auto:'Automático · '+(titles[t.automatic_game]||'Sorpresa'),...titles,directo:'Sin juego'};
+    const selector=t.status==='active'?`<select style="min-width:0;width:100%;text-overflow:ellipsis" aria-label="Juego de ${FornoArt.esc(t.code)}" data-game-index="${index}">
+      ${Object.entries(options).map(([id,title])=>`<option value="${id}" ${id===t.game_mode?'selected':''}>${title}</option>`).join('')}
+    </select>`:'—';
     return `<tr>
       <td data-title="Código" class="py-2 font-mono font-bold">${FornoArt.esc(t.code)}</td>
       <td data-title="Estado" class="py-2">${badge}</td>
       <td data-title="Máximo" class="py-2">${t.max_pizzas_allowed}<br><small>${t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Carta"}</small></td>
       <td data-title="Uso" class="py-2 text-[#6E6E73]">${FornoArt.esc(t.label || "")} ${t.used_by_email ? `(${FornoArt.esc(t.used_by_email)})` : ""}</td>
+      <td data-title="Minijuego">${selector}</td>
       <td data-title="Acciones" class="py-2 text-right space-x-1 whitespace-nowrap">
         <button data-panel="preview" data-key="${index}" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Ver QR</button>
         <button data-panel="link" data-key="${index}" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Enlace</button>
@@ -277,6 +291,25 @@ async function loadTokens() {
     </tr>`;
   }).join("");
 }
+
+document.getElementById('tokens-tbody').addEventListener('change',async ({target})=>{
+  if(!target.matches('select[data-game-index]'))return;
+  const token=listedTokens[target.dataset.gameIndex];
+  target.disabled=true;
+  gameNotice.textContent='Guardando juego…';
+  try {
+    const res=await fetch('/api/tokens',{method:'PATCH',headers:apiHeaders(),
+      body:JSON.stringify({code:token.code,game_mode:target.value})});
+    const result=await res.json();
+    if(!res.ok || !result.ok)throw Error(result.error||'No se pudo guardar el juego.');
+    token.game_mode=result.game_mode;
+    gameNotice.textContent='Juego guardado para '+token.code+'. El QR sigue siendo el mismo.';
+    if(!target.isConnected)loadTokens();
+  } catch(error) {
+    target.value=token.game_mode||'auto';
+    gameNotice.textContent=error.message;
+  } finally {target.disabled=false}
+});
 
 async function setTokenStatus(code, status) {
   const result = await fetch("/api/tokens", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify({ code, status }) });

@@ -2,6 +2,10 @@
 
 Proyecto completo listo para desplegar en **Cloudflare Pages + Cloudflare D1** (0 €/mes).
 
+## Minijuegos de invitación
+
+[Hoja de ruta y guía para Gemini](docs/minijuegos.md) · [Sala de demos](public/juegos/index.html) · [Pruebas de los juegos y los códigos](tests/juegos.test.mjs)
+
 ## Qué incluye este repositorio
 - **`public/index.html`**: Web interactiva estilo Apple + videojuego (5 Clásicas + estudio "Crea la tuya" con base tomate/blanca, queso libre de cupo, oleadas de pedazos, máx. 2 dosis/ingrediente y 5 totales, Piña Imperial Oro 24k de 500 €, masa Con/Sin Gluten, optimización móvil, lectura automática de `?code=` desde QR, login Google/Apple/Email y envío de pedido por WhatsApp).
 - **`public/patata/index.html`**: Panel de control oculto protegido por clave maestra (`ADMIN_SECRET`) y bloqueado para buscadores (`noindex`). Permite generar lotes de códigos de un solo uso con **QR imprimibles**, habilitar fechas con cupo de masa madre y antelación mínima, y gestionar/cancelar pedidos.

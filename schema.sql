@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS available_dates (
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Preferencias del panel, descuentos, juegos asignados y eventos.
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value_json TEXT NOT NULL,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS invite_tokens (
   code TEXT PRIMARY KEY,                    -- Ej: 'IFJ-8K2M-9P4Q'
   status TEXT NOT NULL DEFAULT 'active',    -- 'active' | 'used' | 'revoked'
