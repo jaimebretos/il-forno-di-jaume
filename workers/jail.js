@@ -1,3 +1,4 @@
+import {prison, gamePage, startGame} from './fuga.js';
 // Señuelo independiente de Pages. Sin bindings, formularios, scripts de cliente ni peticiones externas.
 const bricks = Array.from({length:10},(_,i)=>Array.from({length:8},(_,j)=>{
   const x = j*84-65+(i%2)*42, y=i*43;
@@ -107,7 +108,8 @@ input:checked~svg .dark{opacity:.79}
 </svg>
 <strong>Delito 404 · Piña de contrabando</strong>
 <p>El pizzero cumple condena.<br>Le han caído 48 horas de fermentación.</p>
-<a href="https://fornodijaume.com/">Volver a la pizzería&nbsp; →</a>
+<a href="/fuga/">Iniciar la fuga&nbsp; →</a>
+<a style="background:none;color:#f9ddba;border:none;box-shadow:none;font-size:14px" href="https://fornodijaume.com/">Volver a la pizzería</a>
 <label for="switch"><span class="off">☾ &nbsp;Apagar la luz</span><span class="on">☀ &nbsp;Encender la luz</span></label>
 </main></html>`;
 
@@ -125,6 +127,14 @@ export default {
     };
     if(hostname!=='jail.fornodijaume.com')return new Response(null,{status:404,headers});
     if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405,headers:{...headers,Allow:'GET, HEAD'}});
+    if(pathname==='/fuga')return Response.redirect('https://jail.fornodijaume.com/fuga/',302);
+    if(pathname==='/fuga/' || pathname==='/fuga/game.js'){
+      const js=pathname.endsWith('.js');
+      headers['Content-Security-Policy']+="; script-src 'self'";
+      if(js)headers['Content-Type']='application/javascript; charset=utf-8';
+      const asset=js ? prison.toString()+'\n('+startGame.toString()+')();' : gamePage;
+      return new Response(request.method==='HEAD'?null:asset,{headers});
+    }
     if(pathname==='/robots.txt')return new Response(request.method==='GET'?'User-agent: *\nDisallow: /\n':null,{headers:{...headers,'Content-Type':'text/plain'}});
     return new Response(request.method==='GET'?html:null,{status:pathname==='/'?200:404,headers});
   }
