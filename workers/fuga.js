@@ -1,3 +1,4 @@
+import {campaign} from './campaign.js';
 // Cada sala contiene la planta, seguida de los trayectos de ida y vuelta de las patrullas.
 export function prison(){
  const levels=[
@@ -30,14 +31,26 @@ export function prison(){
  ['El último túnel','Tras esa puerta hay un local vacío. Y un horno que aún funciona.','Recupera el recetario, activa ambas placas y sal al amanecer.',
  'K..#..E/......./..B.T../.#.F.#./..T.B../......./S..#..P',[0,7,8,9,10,11,12,13,6],[35,36,37,38,39,40,41]]
  ];
+ const {chapters,jobs}=campaign();
+ for(const [name,story,item,map,...paths] of jobs){
+   const tip=map.includes('L')?'Toca el timbre para levantar la persiana.':
+     map.includes('O')?'Entra en un horno para salir por el otro.':
+     levels.length>=28?'Recoge las piezas en orden, empezando por el 1.':
+     map.includes('I')?'Reúne todo el botín y ve a la puerta verde.':'Recoge el botín y llega a la puerta verde.';
+   levels.push([name,story,tip,map,...paths]);
+ }
  const dirs=[-7,1,7,-1];
  function room(n){
  const [title,story,tip,raw,...paths]=levels[n],map=raw.replaceAll('/','');
  const all=c=>Array.from(map,(v,i)=>v===c?i:-1).filter(i=>i>=0);
+ const chapter=chapters.findIndex(c=>n<c.end);
+ const loot=jobs[n-14]?.[2]||(n===13?'book':'key');
+ const items=['K','I','J'].map(c=>map.indexOf(c)).filter(i=>i>=0);
+ const ordered=chapter>=2, ovens=all('O'),locked=map.includes('L');
  const routes=paths.map(p=>p.concat(p.slice(1,-1).reverse()));
- const init={p:map.indexOf('S'),b:all('B'),t:0,patrol:routes.map(()=>0),k:false,pie:false,f:0,used:false};
+ const init={p:map.indexOf('S'),b:all('B'),t:0,patrol:routes.map(()=>0),k:false,bag:0,bell:!locked,pie:false,f:0,used:false};
  const valid=(x,y)=>y>=0&&y<49&&map[y]!=='#'&&Math.abs(y%7-x%7)<=1;
- const plates=all('T'),open=s=>s.k&&plates.every(i=>s.b.includes(i));
+ const plates=all('T'),open=s=>s.bell&&s.k&&plates.every(i=>s.b.includes(i));
  // Cada patrulla tiene su propio índice en el trayecto de ida y vuelta.
  // El índice simétrico representa la misma casilla en sentido contrario.
  function guards(s){return routes.map((route,i)=>{
@@ -50,31 +63,35 @@ export function prison(){
    const delta=next===cell?route[forward]-cell:next-cell;
    const sight=[];
    for(let x=cell,i=0;i<2;i++){
-     if(!valid(x,x+delta)||s.b.includes(x+delta))break;
+     if(!valid(x,x+delta)||(!s.bell&&map[x+delta]==='D')||s.b.includes(x+delta))break;
      x+=delta;sight.push(x);
    }
    return {cell,next,nextIndex,delta,sight};
  })}
  function move(s,d){
- const y=s.p+d;
- if(!valid(s.p,y))return;
+ let y=s.p+d;
+ if(!valid(s.p,y)||(!s.bell&&map[y]==='D'))return;
+ const entry=y;
+ if(d&&map[y]==='O')y=ovens[0]===y?ovens[1]:ovens[0];
  const b=s.b.slice(),j=b.indexOf(y);
  if(j>=0){
  const z=y+d;
- if(!valid(y,z)||b.includes(z))return;
+ if(!valid(y,z)||b.includes(z)||map[z]==='O'||(!s.bell&&map[z]==='D'))return;
  b[j]=z;b.sort((a,b)=>a-b);
  }
  const flour=map[y]==='F'&&!s.used;
- const a={p:y,b,t:s.t+1,k:s.k||map[y]==='K',pie:s.pie||map[y]==='P',f:flour?4:Math.max(0,s.f-1),used:s.used||flour};
+ const item=items.indexOf(y);
+ const bag=item>=0&&(!ordered||s.bag===(1<<item)-1)?s.bag|(1<<item):s.bag;
+ const a={p:y,b,t:s.t+1,k:bag===(1<<items.length)-1,bag,bell:s.bell||map[y]==='L',pie:s.pie||map[y]==='P',f:flour?4:Math.max(0,s.f-1),used:s.used||flour};
  // Resolver con las cajas ya empujadas. Una caja no puede ocupar la
  // casilla de un guardia, pero sí puede interrumpir su recorrido.
  const g=guards({...s,b});
  if(g.some(h=>b.includes(h.cell)))return;
  a.patrol=g.map(h=>h.nextIndex);
- if(g.some(h=>h.next===y||(h.cell===y&&h.next===s.p))||(!a.f&&guards(a).some(h=>h.sight.includes(y))))return {...a,caught:true};
+ if(g.some(h=>h.next===y||h.next===entry||(h.cell===entry&&h.next===s.p))||(!a.f&&guards(a).some(h=>h.sight.includes(y))))return {...a,caught:true};
  return {...a,won:open(a)&&map[y]==='E'};
  }
- return {title,story,tip,map,init,plates,routes,guards,move,open,valid};
+ return {title,story,tip,map,init,plates,routes,guards,move,open,valid,chapter,loot,items,ordered,ovens,locked};
  }
  // Guardamos solo el instante de recarga completa. Gastar otra carga no
  // reinicia el tiempo que ya ha transcurrido para la primera.
@@ -88,12 +105,12 @@ export function prison(){
      afterUse:missing<max?now+pending+interval:null
    };
  }
- return {levels,room,dirs,undoStock};
+ return {levels,room,dirs,undoStock,chapters};
 }
 
 export const gamePage=`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fuga del Forno · La fuga</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#ffedcd;background:radial-gradient(ellipse at 50% 36%,#503043,#211c2b 59%,#151420);font:600 15px/1.35 ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;overscroll-behavior:none}
+*{box-sizing:border-box}html{background:#151420}#entrada:target{display:block!important;background:#1a141c}body.cinema{position:fixed;inset:0;overflow:hidden}#entrada{position:fixed;inset:0;z-index:10;overflow:hidden}body{margin:0;color:#ffedcd;background:radial-gradient(ellipse at 50% 36%,#503043,#211c2b 59%,#151420);font:600 15px/1.35 ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;overscroll-behavior:none}
 body,main,main *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 main{--top:max(9px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom));width:min(100%,520px);padding:var(--top) 14px var(--bottom);display:grid;gap:9px}
 main svg{-webkit-user-drag:none}button svg{pointer-events:none}
@@ -121,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffbd51}
 #pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
 aside,section{display:grid;gap:10px;min-width:0}#keyboard{display:none}dialog{border:2px solid #85617a;border-radius:26px;background:#2c2337;color:inherit;width:min(92%,395px);text-align:center;padding:24px;box-shadow:0 12px 0 #140e19}
 dialog::backdrop{background:#100c19cf}dialog button,dialog a{margin:5px}dialog p{color:#e8d1c5}dialog .primary{width:95%}
-#rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}#rooms button{margin:0;padding:0;font-size:14px}
+#rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}#rooms button{margin:0;padding:0;font-size:14px}
 #rooms .done{background:#27534c}#rooms .selected{outline:2px solid #ffca60}
 .hero,.cop{transition:transform .15s ease-out}.float{animation:hop 1.65s ease-in-out infinite alternate}.glimmer{animation:shine 1.8s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-3px)}}@keyframes shine{to{opacity:.64}}
@@ -155,6 +172,25 @@ dialog::backdrop{background:#100c19cf}dialog button,dialog a{margin:5px}dialog p
  .row h1{font-size:21px}#tip{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body[data-chapter="1"]{background:radial-gradient(ellipse at 50% 36%,#674033,#33252b 60%,#1d1720)}
+body[data-chapter="2"]{background:radial-gradient(ellipse at 50% 36%,#384d5a,#222a39 60%,#16131f)}
+body[data-chapter="3"]{background:radial-gradient(ellipse at 50% 36%,#523768,#2b1f3a 60%,#151420)}
+.row>div{min-width:0}.row h1{line-height:1.04;text-wrap:balance}.row small{letter-spacing:1px}
+#rooms button{flex-direction:column;gap:0;line-height:1.1;min-height:48px;border-radius:12px}
+#rooms span{font-size:11px;color:#ffcb54;letter-spacing:-.7px}
+dialog{max-height:92svh;overscroll-behavior:contain}
+dialog .shop{width:100%;display:block;margin:10px auto}
+dialog:has(#rooms){width:min(96%,440px);padding:16px}
+dialog:has(#rooms) p{margin:4px 0 10px}
+#chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#chapters button{font-size:12px;padding:3px;margin:0;display:grid;gap:1px;line-height:1.16;min-height:55px}
+#chapters span{font:700 16px Georgia,serif}
+#chapters [aria-pressed=true]{color:#2c1e31;background:#ffca60}
+dialog h3{margin:12px 0 3px;font-size:16px}
+.subtitle,.result{font-size:14px;color:#e8d1c5}
+.score,.result{color:#ffdc91}.result{margin:10px 0}
+.reward svg{width:68px;height:68px}
+@media(max-width:359px){.status,#help{font-size:12px}.row h1{font-size:18px}.row small{font-size:10px}#stats svg{width:18px}dialog:has(#rooms){padding:10px}}
 </style>
 <main><header><a href="/" aria-label="Volver al calabozo">←</a><b>Fuga del Forno</b><button id="map">▦ Salas</button></header>
 <aside><div class="row"><div><small id="level"></small><h1></h1></div><button id="undo" aria-label="Deshacer" title="Deshacer · Una carga cada 10 minutos, máximo 3" disabled>
@@ -172,11 +208,14 @@ dialog::backdrop{background:#100c19cf}dialog button,dialog a{margin:5px}dialog p
 <dialog id="modal"></dialog><script src="/fuga/game.js"></script></html>`;
 
 export function startGame(){
- const {levels,room,dirs,undoStock}=prison(),$=s=>document.querySelector(s),board=$('#board'),dlg=$('dialog');
+ const {levels,room,dirs,undoStock,chapters}=prison(),$=s=>document.querySelector(s),board=$('#board'),dlg=$('dialog');
  const saveKey='ifj_fuga_1';
  let data={best:{},last:0},storage=true;
  try{const x=JSON.parse(localStorage.getItem(saveKey));if(x?.best&&levels[x.last])data=x}catch{storage=false}
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{storage=false}}
+ // La versión de 14 salas guardaba la última como destino al terminar.
+ if(!data.campaign&&data.best[13]&&data.last===13)data.last=14;
+ data.campaign=2;
  const chargeKey='ifj_fuga_undo_1';
  let fullAt=0;
  function refreshUndo(){
@@ -213,6 +252,7 @@ export function startGame(){
  const eyes='<path d="M20 31v2m20-2v2" stroke-width="5.6"/><path d="M19 30h.1m20 0h.1" stroke="#fff" stroke-width="1.7"/>';
  const shadow='<ellipse cx="30" cy="53" rx="25" ry="5" fill="#211829" opacity=".5" stroke="none"/>';
  const art={
+ ...fornoArt(),
  key:shadow+'<g transform="rotate(42 30 30)"><path d="M25 25H35V41H43V51H35V56H25Z" fill="#ffb932"/><circle cx="30" cy="19" r="15" fill="#ffdc61"/><path d="M30 26Q19 18 25 15Q28 13 30 16Q32 13 35 15Q41 18 30 26Z" stroke-width="2.5" fill="#9e5531"/><path d="M20 15q3-6 10-6" fill="none" stroke="#fffaca"/></g>'+twinkle,
  pie:shadow+'<g transform="rotate(20 30 30)"><path d="M6 17 26 52Q30 60 34 52L54 17Q30 1 6 17Z" fill="#ffcb4b"/><path d="M7 17Q30 3 53 17" stroke="#35202a" stroke-width="14" fill="none"/><path d="M7 17Q30 3 53 17" stroke="#ee8a3c" stroke-width="8" fill="none"/><path d="M11 14Q20 9 28 9" stroke="#ffd28a" stroke-width="3"/><g stroke="none" fill="#db472d"><circle cx="19" cy="21" r="4.3"/><circle cx="37" cy="19" r="5"/><circle cx="30" cy="43" r="3.5"/></g><path d="M22 30v1m16-1v1" stroke-width="4.5"/><path d="M27 33q3 5 6 0" stroke-width="2.5" fill="none"/></g>'+twinkle,
  plate:'<rect x="5" y="12" width="50" height="43" rx="11" fill="#945333"/><rect x="5" y="6" width="50" height="43" rx="11" fill="#ffc75b"/><path d="M15 27L30 14 45 27 30 41Z" fill="#895335"/><path d="M11 17q2-6 9-6" stroke="#fff4b7" fill="none"/>',
@@ -277,8 +317,22 @@ export function startGame(){
    ['#735560','#815d6a','#d89b6f','#a5685b',{2:'books',15:'lamp',19:'books',33:'sprout',46:'books'}],
    ['#745371','#86617b','#e6a078','#b66a57',{3:'sprout',22:'lamp',26:'lamp',45:'oven'}]
  ];
+ function district(id){
+   const quarter=id<21?0:id<28?1:id<38?2:id<48?3:id<58?4:5;
+   const [floor,alt,brick,edge,details]=[
+     ['#57746b','#638577','#e8af83','#a66852',['sprout','pan','linen']],
+     ['#825561','#956671','#e69d73','#b46551',['lamp','oven','sprout']],
+     ['#4c6578','#56768b','#d0a5b2','#986579',['books','pan','sprout']],
+     ['#735168','#865b72','#efbd8e','#be7959',['books','window','lamp']],
+     ['#5a5278','#635d86','#af94c8','#75659e',['oven','lamp','window']],
+     ['#3b4966','#465878','#7da6bf','#4c6e9a',['snow','window','books']]
+   ][quarter];
+   const decor={};let offset=id;
+   for(let i=0;i<49;i++)if(r.map[i]==='#'&&offset++%2===0)decor[i]=details[Math.floor(offset/2)%details.length];
+   return [floor,alt,brick,edge,decor];
+ }
  function tiles(id){
-   const [floor,alternate,brick,edge,decor]=themes[id];
+   const [floor,alternate,brick,edge,decor]=themes[id]||district(id);
    const ground=(color)=>`<rect x="1" y="1" width="58" height="58" rx="9" fill="${color}"/>
      <path d="M4 48Q4 57 13 57H47Q56 57 56 48" fill="none" stroke="#1b2032" stroke-width="3" opacity=".16"/>
      <path d="M6 10q0-5 8-5h32" fill="none" stroke="#ffe3c3" opacity=".19" stroke-width="3"/>`;
@@ -297,7 +351,9 @@ export function startGame(){
  let n,r,s,hist,clean;
  function load(id){
  n=id;r=room(n);s=r.init;hist=[];clean=true;data.last=n;save();
- $('h1').textContent=r.title;$('#level').textContent='LA FUGA  /  '+String(n+1).padStart(2,'0')+' DE 14';
+ $('h1').textContent=r.title;$('#level').textContent=chapters[r.chapter].name.toUpperCase()+' · '+String(n+1).padStart(2,'0')+'/'+levels.length;
+ document.title=r.title+' · Fuga del Forno';
+ document.body.dataset.chapter=r.chapter;
  board.innerHTML='<defs>'+Object.entries(art).map(([k,v])=>'<g id="'+k+'">'+v+'</g>').join('')+'<pattern id="danger" width="12" height="12" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#832c48" opacity=".55"/><rect width="5" height="12" fill="#ff8577" opacity=".8"/></pattern></defs>'+
  '<rect x="2" y="2" width="468" height="468" rx="34" fill="#160f1d"/><rect x="7" y="7" width="458" height="458" rx="29" fill="#9e6053" stroke="#f6bf80" stroke-width="3"/><rect x="15" y="15" width="442" height="442" rx="19" fill="#40273f" stroke="#673840" stroke-width="3"/><rect x="23" y="22" width="426" height="428" rx="12" fill="#34273e"/>'+
  [19,453].map(x=>[19,453].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffcf8a" stroke="#633647" stroke-width="2"/>').join('')).join('')+
@@ -305,15 +361,42 @@ export function startGame(){
  '<g stroke="#271827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><g id="bits"></g>'+r.routes.map((_,j)=>'<g class="cop" id="cop'+j+'">'+use('cop')+'<path class="facing" d="M19 4L30 -7 41 4Z" fill="#ffa68c"/></g>').join('')+'<g class="hero"><circle cx="30" cy="30" r="29" fill="#ffcb64" stroke="#ffeca9"/><g class="float">'+use('hero')+'</g></g></g>';
  draw();
  }
+ function countBag(){return r.items.filter((_,i)=>s.bag&(1<<i)).length}
+ function tipText(){
+   if(r.open(s))return '¡Puerta abierta! Llega al arco verde.';
+   if(!s.t)return r.tip;
+   if(!s.bell)return 'Toca el timbre dorado para subir la persiana.';
+   if(!s.k&&r.ordered)return 'Busca la pieza '+(countBag()+1)+' de '+r.items.length+'.'+(r.ovens.length?' Los hornos violetas están conectados.':'');
+   if(!s.k&&r.chapter===1)return 'Recoge el botín. La porción es opcional.';
+   if(!s.k)return n===13?'Recoge el recetario familiar.':'Busca la llave dorada. La porción es opcional.';
+   return 'Cubre las placas doradas con cajas.';
+ }
+ function itemArt(i){
+   const slot=r.items.indexOf(i);
+   if(slot===-1||s.bag&(1<<slot))return '';
+   const index=r.ordered?'<g stroke-width="2.5"><circle cx="45" cy="13" r="13" fill="'+(slot===countBag()?'#ffe185':'#f3edff')+'"/><text x="45" y="20" text-anchor="middle" font-weight="900" font-size="20" stroke="none" fill="#261b2e">'+(slot+1)+'</text></g>':'';
+   return '<g class="float">'+use(r.loot)+index+'</g>';
+ }
+ function shop(){
+   const count=levels.filter((_,i)=>data.best[i]).length;
+   const stars=levels.reduce((sum,_,i)=>sum+rating(i),0);
+   return shopScene(Math.max(0,count-14),stars);
+ }
+ function rating(i){
+   const best=data.best[i];
+   return best?1+Number(!!best.pie)+Number(!!best.clean):0;
+ }
  function draw(msg){
  const gs=r.guards(s),open=r.open(s);
  const targets=r.plates.filter(i=>s.b.includes(i)).length;
- const key=n===13?'book':'key';
+ const key=r.loot;
  $('#bits').innerHTML=Array.from(r.map,(v,i)=>{
- let c='';
+ let c=itemArt(i);
+ if(v==='O')c=use('portal');
+ if(v==='L'&&!s.bell)c='<g class="float">'+use('bell')+'</g>';
+ if(v==='D'&&!s.bell)c=use('shutter');
  if(v==='T')c=use('plate');
  if(v==='E')c=use('gate')+(open?'':'<path d="M12 30H48V53H12Z" fill="#36283a"/><path d="M19 30V53M30 30V53M41 30V53" stroke="#998993"/>');
- if(v==='K'&&!s.k)c='<g class="float">'+use(key)+'</g>';
  if(v==='F'&&!s.used)c=use('flour');
  if(v==='P'&&!s.pie)c=use('pie');
  if(s.b.includes(i))c=use('box')+(v==='T'?'<circle cx="30" cy="27" r="16" fill="#28665d"/><path d="M20 26l7 7 13-14" fill="none" stroke="#baffae" stroke-width="5"/>':'');
@@ -322,18 +405,41 @@ export function startGame(){
  }).join('');
  paint($('.hero'),s.p);gs.forEach((g,j)=>{let el=$('#cop'+j);paint(el,g.cell);el.querySelector('path.facing').setAttribute('transform','rotate('+dirs.indexOf(g.delta)*90+' 30 30)')});
  const stat=(k,ok,t)=>'<span class="'+(ok?'yes':'')+'">'+icon(k)+t+'</span>';
- $('#stats').innerHTML=stat(key,s.k,s.k?'✓':'–')+(r.plates.length?stat('plate',targets===r.plates.length,targets+'/'+r.plates.length):'')+stat('pie',s.pie,s.pie?'✓':'–');
+ $('#stats').innerHTML=stat(key,s.k,s.k?'✓':r.items.length>1?countBag()+'/'+r.items.length:'–')+(r.plates.length?stat('plate',targets===r.plates.length,targets+'/'+r.plates.length):'')+stat('pie',s.pie,s.pie?'✓':'–');
  $('#turn').textContent='Turno '+s.t;refreshUndo();
- $('#tip').textContent=msg||(s.f?'Harina · '+(s.f-1)+' pasos más a cubierto. Evita chocar con los guardias.':open?'¡Puerta abierta! Llega al arco verde.':!s.t?r.tip:!s.k?(n===13?'Recoge el recetario familiar.':'Busca la llave dorada. La porción es opcional.'):'Cubre las placas doradas con cajas.');
+ $('#tip').textContent=msg||(s.f?'Harina · '+(s.f-1)+' pasos más a cubierto. Evita chocar con los guardias.':tipText());
  }
  function popup(name,desc,buttons,extra=''){
  dlg.innerHTML='<small>FUGA DEL FORNO</small><h2>'+name+'</h2><p>'+desc+'</p>'+extra;
  buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(!i&&!dlg.querySelector('.primary'))b.className='primary';b.onclick=()=>{dlg.close();fn?.()};dlg.append(b)});
  if(!dlg.open)dlg.showModal()
  }
- function rooms(){
- popup('Plan de fuga','Elige una sala. Las estrellas cuentan tus logros.',['Volver'].map(x=>[x]),'<div id="rooms"></div>');
- levels.forEach(([title],i)=>{let b=document.createElement('button'),v=data.best[i];b.className=(v?'done ':'')+(i===n?'selected':'');b.disabled=i>0&&!data.best[i-1];b.setAttribute('aria-label',(i+1)+' '+title);b.textContent=(i+1)+(v?' '+'★'.repeat(1+Number(v.pie)+Number(v.clean)):'');b.onclick=()=>{dlg.close();load(i)};$('#rooms').append(b)})
+ function rooms(which=r.chapter){
+   const page=chapters[which],locked=which>0&&!data.best[page.first-1];
+   const totals=levels.reduce((sum,_,i)=>sum+rating(i),0);
+   let count=0;
+   for(let i=page.first;i<page.end;i++)if(data.best[i])count++;
+   const progress=count+' / '+(page.end-page.first)+' salas';
+   popup('Tu aventura','<span class="score">★ '+totals+' / '+(levels.length*3)+'</span>',[['Volver al juego']],
+     shop()+'<div id="chapters"></div><h3>'+page.name+' · '+progress+'</h3><div class="subtitle">'+page.subtitle+
+     (locked?' Termina la sala '+page.first+' para entrar.':'')+'</div><div id="rooms"></div>');
+   chapters.forEach((c,i)=>{
+     const btn=document.createElement('button');
+     btn.innerHTML='<span>'+['I','II','III','IV'][i]+'</span>'+c.name;
+     btn.setAttribute('aria-pressed',String(i===which));
+     btn.onclick=()=>{rooms(i);$('#chapters button[aria-pressed=true]').focus({preventScroll:true})};
+     $('#chapters').append(btn);
+   });
+   for(let i=page.first;i<page.end;i++){
+     const btn=document.createElement('button');
+     btn.className=(data.best[i]?'done ':'')+(i===n?'selected':'');
+     btn.disabled=i>0&&!data.best[i-1];
+     btn.setAttribute('aria-label',(i+1)+' · '+levels[i][0]+' · '+rating(i)+' estrellas');
+     btn.innerHTML=(i+1)+'<span>'+(btn.disabled?'–':'★'.repeat(rating(i))+'☆'.repeat(3-rating(i)))+'</span>';
+     btn.onclick=()=>{dlg.close();load(i)};
+     $('#rooms').append(btn);
+   }
+   dlg.scrollTop=0;
  }
  function retry(){load(n)}
  function undo(){
@@ -343,7 +449,7 @@ export function startGame(){
  if(dlg.open)return;
  if(s.won)return finish();
  let a=r.move(s,d);
- if(!a)return draw('Paso bloqueado. Prueba otra dirección.');
+ if(!a)return draw(!s.bell&&r.map[s.p+d]==='D'?'Busca el timbre dorado para abrir la persiana.':'Paso bloqueado. Prueba otra dirección.');
  if(a.caught){
    clean=false;
    popup('¡Alto, pizzero!','¡Miau! Te han descubierto. Usa una carga para deshacer el paso o reinicia la sala.',[['Reintentar',retry]],'<button id="escape-capture" class="primary">Deshacer</button>');
@@ -352,20 +458,43 @@ export function startGame(){
    refreshUndo();
    return;
  }
- hist.push(s);s=a;draw();
+ const entry=s.p+d;
+ const wrong=r.ordered&&r.items.indexOf(a.p)>countBag();
+ const msg=wrong?'Sigue el orden. Busca la pieza '+(countBag()+1)+'.':
+   !s.bell&&a.bell?'¡Persiana abierta!':entry!==a.p?'¡Has cruzado la chimenea!':
+   !s.pie&&a.pie?'¡Porción secreta!':null;
+ hist.push(s);s=a;draw(msg);
+ if(entry!==a.p){const player=$('.hero');player.style.transition='none';player.getBoundingClientRect();player.style.removeProperty('transition')}
  if(s.won)finish();
  }
  function finish(){
- const best=data.best[n]||{};
- data.best[n]={clean:clean||!!best.clean,pie:s.pie||!!best.pie,turns:Math.min(best.turns||Infinity,s.t)};
- data.last=Math.min(n+1,levels.length-1);save();
- popup(n===13?'¡Libertad!':'¡Sala superada!',(n===13?'Con el recetario bajo el brazo llegas a un local vacío. En la puerta cuelga un cartel. «Se traspasa». Fin de la primera fase.':'Siguiente sala · '+levels[n+1][0])+'<br><br>'+s.t+' turnos · Récord '+data.best[n].turns+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas'+(storage?'':'<br>El navegador no permite guardar.'),[[n===13?'Ver las salas':'Siguiente sala',n===13?rooms:()=>load(n+1)],['Repetir',retry]]);
+   const best=data.best[n]||{};
+   data.best[n]={clean:clean||!!best.clean,pie:s.pie||!!best.pie,turns:Math.min(best.turns||Infinity,s.t)};
+   const chapter=chapters[r.chapter],last=n===levels.length-1,change=n+1===chapter.end;
+   data.last=Math.min(n+1,levels.length-1);save();
+   const title=change?chapter.final:r.chapter?'¡Encargo cumplido!':'¡Sala superada!';
+   const message=change?chapter.ending:'<strong>Siguiente sala · '+levels[n+1][0]+'</strong><br>'+levels[n+1][1];
+   const primary=last?'Ver la aventura':change?'Empezar · '+chapters[r.chapter+1].name:'Siguiente sala';
+   const trophy=change||r.chapter===1?shop():'<div class="reward">'+icon(r.loot)+'</div>';
+   popup(title,message+(!storage?'<br>El navegador no permite guardar.':''),
+     [[primary,last?()=>rooms():()=>load(n+1)],['Repetir',retry]],
+     trophy+'<div class="result">'+s.t+' turnos · Récord '+data.best[n].turns+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas</div>');
  }
- function hint(){popup(r.title,r.story+'<br><br>'+r.tip+'<br><br>Desliza o pulsa una flecha por paso. Los gatos vigilan dos casillas y dan la vuelta si una caja les corta el paso. La harina protege de la vista, pero no de un choque. Las cajas se empujan de una en una. Toca al pizzero para dejar pasar un turno.<br><br>Deshacer recupera una carga cada 10 minutos, hasta 3. También puedes usarla si te atrapan.',[['Entendido']])}
+ function hint(){
+   const objectives=[
+     r.ordered?'Reúne las piezas en orden, del 1 al '+r.items.length+'.':r.chapter?'Reúne el botín en cualquier orden.':'',
+     r.locked?'Pisa el timbre para subir la persiana azul.':'',
+     r.ovens.length?'Los hornos violetas son un atajo de ida y vuelta.':'',
+     r.plates.length?'Empuja las cajas de una en una hasta las placas.':'',
+     r.routes.length?'Los gatos vigilan dos casillas y dan la vuelta ante una caja. Toca al pizzero para pasar un turno.':'',
+     r.map.includes('F')?'La harina te oculta durante tres pasos. Evita los choques.':''
+   ];
+   popup(r.title,r.story+'<br><br>'+[...new Set([r.tip,...objectives.filter(Boolean)])].join(' ')+'<br><br>Deshacer recupera una carga cada 10 minutos, hasta 3.',[['Entendido']]);
+ }
  dlg.oncancel=e=>{if($('#escape-capture'))e.preventDefault()};
  $('main').onselectstart=e=>e.preventDefault();
  $('main').oncontextmenu=e=>e.preventDefault();
- $('#help').onclick=hint;$('#map').onclick=rooms;$('#undo').onclick=undo;
+ $('#help').onclick=hint;$('#map').onclick=()=>rooms();$('#undo').onclick=undo;
  $('#retry').onclick=()=>popup('¿Reiniciar la sala?','Conservarás tus logros anteriores.',[['Reiniciar',retry],['Seguir jugando']]);
  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>step(+b.dataset.dir));
  document.addEventListener('keydown',e=>{
@@ -389,6 +518,7 @@ export function startGame(){
  step(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):7*Math.sign(dy));
  };
  load(data.last);
+ enterForno(board,art.hero);
  setInterval(()=>{if(!document.hidden&&$('#clock').textContent)refreshUndo()},1000);
  window.addEventListener('storage',e=>{if(e.key===chargeKey)refreshUndo()});
  document.addEventListener('visibilitychange',refreshUndo);

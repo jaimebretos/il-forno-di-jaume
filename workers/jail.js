@@ -1,3 +1,6 @@
+import {fornoArt,shopScene} from './forno-art.js';
+import {campaign} from './campaign.js';
+import {enterForno} from './entrance.js';
 import {prison, gamePage, startGame} from './fuga.js';
 // Señuelo independiente de Pages. Sin bindings, formularios, scripts de cliente ni peticiones externas.
 const bricks = Array.from({length:10},(_,i)=>Array.from({length:8},(_,j)=>{
@@ -93,7 +96,7 @@ input:checked~svg .dark{opacity:.79}
 <text x="417" y="152" text-anchor="middle" stroke="none" fill="#fff5ce" font-family="sans-serif" font-weight="900" font-size="18">CLAUSURADO</text></g>
 <g class="spider"><path d="M57 121v130" stroke="#85746d" stroke-width="2"/><path d="M43 248l-8 7m10 3-10 9m35-19 8 7m-9 3 10 9"/><circle cx="57" cy="256" r="13"/><path d="M52 255h1m7 0h1" stroke="#fff1d2"/></g>
 <path d="M29 393H471L491 417H9Z" fill="#523239"/>
-<g transform="translate(239 373) rotate(-8)"><path d="M7 14V-4a14 14 0 0 1 28 0v18" stroke="#171118" stroke-width="14" fill="none"/><path d="M7 14V-4a14 14 0 0 1 28 0v18" stroke="#ac8a69" stroke-width="6" fill="none"/><rect width="42" height="34" y="6" rx="7" fill="#efaa32"/><path d="M21 21v8" stroke-width="7"/></g>
+<g class="lock" transform="translate(239 373) rotate(-8)"><path d="M7 14V-4a14 14 0 0 1 28 0v18" stroke="#171118" stroke-width="14" fill="none"/><path d="M7 14V-4a14 14 0 0 1 28 0v18" stroke="#ac8a69" stroke-width="6" fill="none"/><rect width="42" height="34" y="6" rx="7" fill="#efaa32"/><path d="M21 21v8" stroke-width="7"/></g>
 <g transform="translate(322 378) rotate(6)"><path d="M0 26L84-6 102 37Z" fill="#ffca48"/><path d="M84-6Q105 1 103 36" fill="none" stroke-width="19"/><path d="M84-6Q105 1 103 36" fill="none" stroke="#dc7c39" stroke-width="10"/><path d="M30 22l13-6 4 9-14 4ZM62 11l14-6 5 10-14 6Z" fill="#ffe576" stroke-width="3" stroke="#924216"/><circle cx="69" cy="29" r="7" fill="#c92f1a" stroke-width="2"/></g>
 </g>
 <g class="swing"><path d="M250 5V55" stroke="#0f0d13" stroke-width="7"/>
@@ -108,10 +111,17 @@ input:checked~svg .dark{opacity:.79}
 </svg>
 <strong>Delito 404 · Piña de contrabando</strong>
 <p>El pizzero cumple condena.<br>Le han caído 48 horas de fermentación.</p>
-<a href="/fuga/">Iniciar la fuga&nbsp; →</a>
+<a href="/fuga/#entrada">Iniciar la fuga&nbsp; →</a>
 <a style="background:none;color:#f9ddba;border:none;box-shadow:none;font-size:14px" href="https://fornodijaume.com/">Volver a la pizzería</a>
 <label for="switch"><span class="off">☾ &nbsp;Apagar la luz</span><span class="on">☀ &nbsp;Encender la luz</span></label>
 </main></html>`;
+
+// Compartir la misma ilustración evita una segunda descarga al iniciar.
+// El árbol de sombra aísla estilos e identificadores de ambos SVG.
+const menuCopy=html.slice(html.indexOf('<style>'),html.indexOf('</main>')+7)
+  .replace('body{',':host{').replace('main{','main{background:#1a141c;');
+const intro='<div id="entrada" style="display:none"></div><template id="menu-copy">'+menuCopy+'</template>';
+const playPage=gamePage.replace('<script src=',intro+'<script src=');
 
 export default {
   fetch(request) {
@@ -132,7 +142,7 @@ export default {
       const js=pathname.endsWith('.js');
       headers['Content-Security-Policy']+="; script-src 'self'";
       if(js)headers['Content-Type']='application/javascript; charset=utf-8';
-      const asset=js ? prison.toString()+'\n('+startGame.toString()+')();' : gamePage;
+      const asset=js ? [campaign,prison,fornoArt,shopScene,enterForno].map(fn=>fn.toString()).join('\n')+'\n('+startGame.toString()+')();' : playPage;
       return new Response(request.method==='HEAD'?null:asset,{headers});
     }
     if(pathname==='/robots.txt')return new Response(request.method==='GET'?'User-agent: *\nDisallow: /\n':null,{headers:{...headers,'Content-Type':'text/plain'}});

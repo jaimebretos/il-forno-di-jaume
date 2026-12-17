@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prison} from '../workers/fuga.js';
+import {fornoArt} from '../workers/forno-art.js';
 import jail from '../workers/jail.js';
 
 const paths=[
@@ -18,9 +19,103 @@ const paths=[
   'LLULLDLLUURRRRUUULLUDRRURR',
   'LULRRRURURRUUUDLLLDDLLLUUU',
   'UUUUUURDDRRDDRDDRRUULLLRRRUUUU',
+  'LLLLUUUUURURRR',
+  'URRRRRRDDDLRUUULLDLLDDRLUUURRRR',
+  'URUUUULDRRRRRDDRLUULUU',
+  'ULUUUDLLLDDRDRDLDLLL',
+  'URUUUDRDDRDDRRRUUUUULL',
+  'UDULLDDDLLLUULRDDDDLURURRRDD',
+  'UUUUURRRRRDDDDDRUULULLUURRR',
+  'UDRDDRURRDURUUUULLLLDLURRU',
+  'LDDLLLRRURURUUULULDDDLLUULU',
+  'DDLDDDURRRURRUUUDDDDDDLLLUURURRUUULRRDD',
+  'RURUULLLUURULRRRRRDDDDUDRULUUR',
+  'RUUUUUUDDRURDURRDDDDDLRRU',
+  'RLDDRRRLDDRDDUULLDLLLDL',
+  'RDULDLLDDLDDLLRRRDLLRRR',
+  'LLULUUURRRRURRDDLLLLLLDUURUUL',
+  'LUUULLLDDRDUDUDLDDRRLLULURRULUUUR',
+  'DDDLLLLLUUUULRDDDDRRRRRUDDDLULULLLUUL',
+  'LUURUULLLDLDLDLDDDRLUUURUULUDRRURR',
+  'UUDRRRUDDDRRLDLLDDLRUUUUURRRURDLLLDDDDRRR',
+  'LRLDDDDDLDRLLULUUUUURLRLDDLUDDRDDRRUUURUDDDLDDL',
+  'URLDDRRRRRUUUDLLDDDLUURUULUURLDDRRRR',
+  'UUUUUDUDLLDDLDLDLDRLUURURURUULLLRRR',
+  'RURDDDDLLRRUURRRUURUULDLLDLLURRRLDLDDRRRR',
+  'URRUDLLDDDRRRRURUUUULDLDDDDRRD',
+  'LLDDUURRRDDRDDLLLDRRRRRDU',
+  'RUURLUUURRRDRDDDDLURRUUULLUURRD',
+  'DDDDDDUUULUULRRRRRRDDLLDDD',
+  'RDDRRURDLLLULLDLRDDRRRRDDR',
+  'DUDUDUDRDDDDDUUUURRURURDUDDLLLLULLRRDRRRDRDUUU',
+  'RLLLLDLUDDRRRRRLDDDDLULRRD',
+  'UUURDDDDLDDRRUULUURDRRUURRDDDDUUUUUL',
+  'DUDDDDDLUUURRRURRDDDULLULLUUDDDDDLDLUUUURRRRDRRDDDLUUURU',
+  'RDUDDLDDRDDLULDURRULUURRRUUDDDRDDDUUURU',
+  'RDDRRUDLLDDRDLLDRUUUUUUDDDDRDRD',
+  'DDDRRUDLDDDUUUUULRDDDDRD',
+  'LLRRUULLLLLRLRLDURRRRRDR',
+  'DDLLDDRRDUDDUULULDURDDULRRDDLDDDL',
+  'RDUDRRULRRRDDLLLLLUURRRRRRDLLDL',
+  'URRULUDDLRRDDDDDLRUUULUURDDDDLUR',
+  'DUDLLLLLLLRRRRRRRLLLLLLDLLLLLRRRR',
+  'DRURUUUDLLDDDDDDLUUUULUUDDRRD',
+  'RRUDDDUUDDDLLRRUULDUUUURL',
+  'RRRDDLLULLDLLURUDRRDRRRRDRLLUULLDDL',
+  'UUURRLDUDDDDDDRUURULDLUURULU',
+  'LDLDRRDDRRRRLUDLLLLLRRRRURRDDDLL',
+  'URRDUDLDRDDDDLRUUULLDLDDDDURUU',
+  'RRDDRRRUULRDDLDDRDRDUULLLRRRDDL',
+  'LUURLDDLUDLLUULRDDLDDDRRURDLLLULRDD',
+  'RRDRRDDURDLUUULLLUDRRRDDDRRDRURD',
+  'RRDDDDDUUULLDDDUUULRDDLDDDLDRUUUUUR',
+  'UUUUUURDRRURRDULLDLLDDLUURRRDRUURR',
+  'DUDULLLLLLRRRRRDDDDDDLRURULLLLLDL',
+  'RLLLLDDLDDDRDDLURLLURUUUURRLLLRDDDDRRRD',
+  'LUUUURRDDDUURRRRLUUDDDDDLUUUUUUDRR',
+  'DUDLLRRRRDDLLLLLLRURURRLLLDRRD',
+  'DDDUUUUUDRRUUDDDRRRDRURRDDLLUDDL',
+  'DLLUDUDLUDDLLRRRRRDDUDRDLLDRUULLU',
+  'RLDDLLULLDRRRRUUDDRUDDDRDDDLDLRUURUDLRL',
 ];
-const {room,levels,dirs,undoStock}=prison();
+const {room,levels,dirs,undoStock,chapters}=prison();
 assert.equal(paths.length,levels.length);
+test('La campaña tiene cuatro capítulos y todos los objetivos son visibles',()=>{
+  assert.deepEqual(chapters.map(c=>c.end-c.first),[14,14,30,14]);
+  const art=fornoArt();
+  for(const i of levels.keys()){
+    const r=room(i);
+    assert.ok(['key','book'].includes(r.loot)||art[r.loot],r.title);
+    assert.equal(r.map.match(/[KIJ]/g).length,r.items.length);
+    assert.equal(r.map.includes('D'),r.locked);
+    assert.ok(r.ovens.length===0||r.ovens.length===2);
+    assert.ok(!r.routes.flat().some(p=>'DO#'.includes(r.map[p])));
+  }
+});
+
+test('Recetas en orden, persianas cerradas y paso por las dos chimeneas',()=>{
+  const rooms=levels.map((_,i)=>room(i));
+  // Aislar el efecto de una casilla sin tener que recorrer la sala entera.
+  function onto(r,y,state={}){
+    const d=dirs.find(d=>r.valid(y,y-d)&&!r.init.b.includes(y-d));
+    assert.ok(d);
+    return r.move({...r.init,...state,p:y-d},d);
+  }
+  const recipe=rooms.find(r=>r.ordered&&r.items.length===3);
+  assert.equal(onto(recipe,recipe.items[1]).bag,0);
+  assert.equal(onto(recipe,recipe.items[1],{bag:1}).bag,3);
+  assert.ok(onto(recipe,recipe.items[2],{bag:3}).k);
+  const door=rooms.find(r=>r.locked);
+  assert.equal(onto(door,door.map.indexOf('D')),undefined);
+  const {bell}=onto(door,door.map.indexOf('L'));
+  assert.ok(bell&&onto(door,door.map.indexOf('D'),{bell}));
+  const portals=rooms.find(r=>r.ovens.length);
+  for(const [i,y] of portals.ovens.entries()){
+    const s=onto(portals,y);
+    assert.equal(s.p,portals.ovens[1-i]);
+    assert.equal(portals.move(s,0).p,s.p);
+  }
+});
 paths.forEach((path,id)=>test('Fuga con porción solo con las flechas · '+levels[id][0],()=>{
   const r=room(id);
   assert.equal(r.map.length,49);
