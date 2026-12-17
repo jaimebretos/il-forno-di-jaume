@@ -14,14 +14,15 @@ function iniciarRecogida(state, pizzaCount) {
     return '<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#291a14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+art+'</svg>';
   }
   function carta(){
-    $('menu-cards').innerHTML=getActiveFeatured().map((p,i)=>{
+    const pizzas=getActiveFeatured();
+    $('menu-cards').innerHTML=pizzas.map((p,i)=>{
       const src=miniaturaForno(p);
       const art=src && src!==p.img ? '<img alt="" loading="lazy">' : pizza(p,MENU.INGREDIENTS);
       return '<article><div class="art">'+art+(p.badge?'<small>'+esc(p.badge)+'</small>':'')+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="buy">'+money(p.price)+'<span data-pizza="'+i+'"></span></div></article>';
     }).join('') || '<p>Ahora mismo no hay pizzas destacadas disponibles.</p>';
     $('menu-cards').querySelectorAll('article').forEach((el,i)=>{
       const img=el.querySelector('.art>img');
-      if(img) img.src=miniaturaForno(getActiveFeatured()[i]);
+      if(img) img.src=miniaturaForno(pizzas[i]);
     });
     $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<h2>'+group+'</h2><div class="extras">'+
       IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small>'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div>').join('');
@@ -98,6 +99,7 @@ function iniciarRecogida(state, pizzaCount) {
     }));
   }
   function paso(n){
+    panel.style.setProperty('--paso-x',n<current?'-16px':'16px');
     current=n;
     $('aviso-paso').textContent='';
     panel.querySelectorAll('[data-paso]').forEach(s=>s.hidden=Number(s.dataset.paso)!==n);

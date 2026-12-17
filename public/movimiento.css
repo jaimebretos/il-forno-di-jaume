@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) {animation: salidaForno 140ms ease-in both}
+  ::view-transition-new(root) {animation: entradaForno 280ms cubic-bezier(.2,.8,.2,1) both}
+  @keyframes salidaForno {to {opacity:0; transform:translateY(-6px)}}
+  @keyframes entradaForno {from {opacity:0; transform:translateY(14px)}}
+  @keyframes abrirForno {
+    from {opacity:0;transform:translateY(20px) scale(.98)}
+    75% {transform:translateY(-2px)}
+  }
+  body > [role=dialog][id$="-modal"]:not(.hidden) > div:last-child {animation:abrirForno 310ms cubic-bezier(.2,.75,.3,1)}
+  #panel-classics:not(.hidden), #panel-custom:not(.hidden),
+  #vicolo-jugar:not([hidden]) {animation:entradaForno 240ms ease-out}
+  #recogida [data-paso]:not([hidden]) {animation:pasoForno 250ms cubic-bezier(.2,.8,.2,1)}
+  @keyframes pasoForno {from {opacity:0;transform:translateX(var(--paso-x,16px))}}
+}

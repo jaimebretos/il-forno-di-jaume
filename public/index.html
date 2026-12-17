@@ -52,21 +52,23 @@
     }
   }
   </script>
+  <link rel="preload" as="image" href="/assets/cartoon/forno-portada.svg" fetchpriority="high">
   <!-- Tipografía: Fredoka (títulos) y Nunito (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/config.js"></script>
-  <script src="/auth-client.js"></script>
+  <script src="/auth-client.js?v=2"></script>
   <script src="/menu-config.js?v=261215b"></script>
   <script src="/miniaturas.js"></script>
   <script src="/complementos.js"></script>
   <script src="/recoger/pizza.js"></script>
-  <script src="/recoger/pedido.js"></script>
+  <script src="/recoger/pedido.js?v=2"></script>
   <style>
+    #vicolo-jugar[hidden]{display:none}
+    #vicolo-jugar{background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
     :root {
       --crema: #FFF4E0;
       --crema-horneada: #F6DFB5;
@@ -294,7 +296,8 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css"><link rel="stylesheet" href="/recoger/pedido.css"></head>
+<link rel="stylesheet" href="/entrada.css"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+</head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
   <!-- CABECERA SIEMPRE VISIBLE (position: sticky, top: 0, safe-area-inset-top) -->
@@ -349,6 +352,7 @@
       <a class="menu-link" href="#carta">Ver las pizzas <span>↓</span></a>
       <p>Para reservar necesitas invitación.</p>
       <div><a id="play-link" href="/fattoria/">Prueba suerte en la granja</a><button onclick="openInviteModal()">Ya tengo código</button></div>
+      <button id="vicolo-jugar" type="button" hidden>Perseguir al ladrón del ticket</button>
     </div></div>
   </section>
   <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Personalizar →</a></div>
@@ -1074,14 +1078,14 @@
       panel.scrollIntoView({block:'start', behavior:'instant'});
     }
 
-    function switchMode(mode) {
+    function switchMode(mode, classicId = state.selectedClassicId) {
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
       document.getElementById('panel-classics').classList.toggle('hidden', !isC);
       document.getElementById('panel-custom').classList.toggle('hidden', isC);
       document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
-      if (isC) selectClassic(state.selectedClassicId); else syncCustomPizzaVisuals();
+      if (isC) selectClassic(classicId); else syncCustomPizzaVisuals();
     }
 
     function setDough(t) {
@@ -1108,7 +1112,13 @@
           generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
         }
       }
-      renderToppingsDOM(); renderClassicsList(); updateSummaryUI();
+      renderToppingsDOM();
+      for (const card of document.getElementById('classics-list').children) {
+        const selected = card.dataset.classic === id;
+        card.classList.toggle('ring-2', selected);
+        card.classList.toggle('ring-[var(--carbon)]', selected);
+      }
+      updateSummaryUI();
     }
 
     function setBase(bId, collapse = true) {
@@ -1273,13 +1283,12 @@
 
     function addClassicDirect(id) {
       cancelCartEdit();
-      switchMode('classics');
-      selectClassic(id);
+      switchMode('classics', id);
       addCurrentPizzaToCart();
     }
     function renderClassicsList() {
       document.getElementById('classics-list').innerHTML = getActiveFeatured().map(c => `
-        <div onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
+        <div data-classic="${c.id}" onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
           <div class="flex items-center justify-between gap-3">
             <img src="${miniaturaForno(c)}" alt="Ilustración cenital de pizza ${FornoArt.esc(c.name)}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
             <div class="min-w-0 flex-1">
@@ -1449,6 +1458,8 @@
     }
 
     function updateInviteUI() {
+      document.getElementById('vicolo-jugar').hidden = !state.invite.valid ||
+        !qrCode || state.invite.code !== qrCode.trim().toUpperCase() || params.has('manage');
       const have=document.querySelector('.choose button');
       have.textContent=state.invite.valid?'Código activo ✓':'Ya tengo código';
       document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
@@ -2040,6 +2051,7 @@
         const res = await fetch('/api/menu-settings');
         const data = await res.json();
         if (!data.ok) return;
+        const before = JSON.stringify(getActiveFeatured());
         if (Array.isArray(data.custom_ingredients) && data.custom_ingredients.length > 0) {
           data.custom_ingredients.filter(ci => /^[a-zA-Z0-9_-]+$/.test(ci?.id)).forEach(ci => {
             if (!MENU.INGREDIENTS.some(x => x.id === ci.id)) MENU.INGREDIENTS.push(ci);
@@ -2060,15 +2072,17 @@
           if(m)item.price=(c?c.price:MENU.PRICES.customBasePizza+(getBaseObj(m.base).price||0)+(m.cheese===2?MENU.PRICES.extraCheeseDose:0)+Object.entries(m.toppings||{}).reduce((sum,[id,n])=>sum+(getIngObj(id)?.price||0)*n,0))+(m.dough==='nogluten'?MENU.PRICES.glutenFreeExtra:0);
         });
         updateCartUI();
-        renderClassicsList();
-        renderIngredientsByCategory();
-        if (state.mode === 'classics' && activeList.length > 0) {
+        const changed = before !== JSON.stringify(activeList) || data.custom_ingredients?.length;
+        if (changed) renderClassicsList();
+        if (data.custom_ingredients?.length || data.disabled_ingredients?.length) renderIngredientsByCategory();
+        if (changed && state.mode === 'classics' && activeList.length > 0) {
           selectClassic(state.selectedClassicId);
         }
       } catch {}
     }
 
     // INIT
+    renderClassicsList();
     selectClassic('margherita');
     renderBasesGrid();
     renderIngredientsByCategory();
@@ -2090,8 +2104,35 @@
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
     const params = new URLSearchParams(window.location.search);
-    const urlCode = params.get("codigo") || params.get("code") || sessionStorage.getItem("ifj_invite_code");
-    if (urlCode) validateInviteCode(urlCode);
+    const qrCode = params.get("codigo") || params.get("code");
+    const urlCode = qrCode || sessionStorage.getItem("ifj_invite_code");
+    const chase = document.getElementById('vicolo-jugar');
+    async function startChase() {
+      if (chase.hidden || chase.disabled || document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) return;
+      chase.disabled = true;
+      try {
+        const game = await import('/vicolo/carrera.js');
+        if (!chase.hidden && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
+          game.play({max:state.invite.maxPizzas,address:CFG.direccion});
+        }
+      } catch {
+        showToast('No se pudo abrir el juego. Tu invitación sigue activa.');
+      } finally { chase.disabled = false; }
+    }
+    chase.onclick = startChase;
+    if (urlCode) validateInviteCode(urlCode).then(valid => {
+      if (!valid || chase.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cookies = new MutationObserver(launch);
+      function launch() {
+        if (document.querySelector('#cookie-banner:not(.hidden),#cookie-settings-modal:not(.hidden)')) return;
+        cookies.disconnect();
+        if (scrollY < 100 && !location.hash) startChase();
+      }
+      for (const id of ['cookie-banner','cookie-settings-modal']) {
+        cookies.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
+      }
+      launch();
+    });
     if (params.get("manage") && params.get("token")) {
       openManageModalByParams(params.get("manage"), params.get("token"));
     }
