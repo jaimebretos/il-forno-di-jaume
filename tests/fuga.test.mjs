@@ -9,19 +9,19 @@ const paths=[
   'URRUUUUUDUDULLRRDDLLRRDRRUUURR',
   'UUULLUUURRDRRURR',
   'UDLLLUURRRUURRRUUDDLLUULLDDLLUU',
-  'UURRULULUWUDDRDRRRRRUUU',
-  'LLULLDLLUUUWURUULRDRRURRR',
+  'UURUDRULULUUDDRDRRRRRUUU',
+  'UULLDLLDLLUUUURUULRDRRURRR',
   'RRRRRUULULLDLURURRUURRLLDLLULL',
-  'UURRURUUDLLUUDULRDDRRDLRLDDRRDURUUUWLLUURRR',
-  'UUUUUURDLDDDDRRRUWUURURULRRDDDDDD',
-  'UUDRRRULUURWRUURRDDLDDRDDUULUULLLUULL',
+  'UURRDRRDULLUUULUUDULRDDRRUURRDDLLUURRR',
+  'UUUUUURDLDDDDRRRUURRRUUULLRRDDDDDD',
+  'UURLDRRRRDRRULUUURUUDDLLLLUULL',
   'LLULLDLLUURRRRUUULLUDRRURR',
   'LULRRRURURRUUUDLLLDDLLLUUU',
   'UUUUUURDDRRDDRDDRRUULLLRRRUUUU',
 ];
-const {room,levels,dirs}=prison();
+const {room,levels,dirs,undoStock}=prison();
 assert.equal(paths.length,levels.length);
-paths.forEach((path,id)=>test('Fuga con porción · '+levels[id][0],()=>{
+paths.forEach((path,id)=>test('Fuga con porción solo con las flechas · '+levels[id][0],()=>{
   const r=room(id);
   assert.equal(r.map.length,49);
   for(const route of r.routes){
@@ -30,6 +30,7 @@ paths.forEach((path,id)=>test('Fuga con porción · '+levels[id][0],()=>{
       assert.ok(r.valid(cell,next)&&dirs.includes(next-cell));
     });
   }
+  assert.match(path,/^[UDLR]+$/);
   let s=r.init;
   assert.ok(!r.open(s));
   for(const step of path){
@@ -49,4 +50,32 @@ test('Juego independiente, solo recursos propios',async()=>{
   assert.match(js.headers.get('content-type'),/javascript/);
   assert.match(await js.text(),/function prison\(/);
   assert.doesNotMatch(await (await get('/')).text(),/<script/);
+});
+
+test('Deshacer conserva el tiempo acumulado y regenera una carga cada 10 min',()=>{
+  const now=1730000000000;
+  let full=0;
+  assert.equal(undoStock(full,now).count,3);
+  full=undoStock(full,now).afterUse;
+  assert.equal(undoStock(full,now).seconds,600);
+  full=undoStock(full,now+90_000).afterUse;
+  assert.equal(undoStock(full,now+90_000).seconds,510);
+  full=undoStock(full,now+91_000).afterUse;
+  assert.deepEqual(undoStock(full,now+599_999),{count:0,seconds:1,afterUse:null});
+  assert.equal(undoStock(full,now+600_000).count,1);
+  assert.equal(undoStock(full,now+1_200_000).count,2);
+  assert.deepEqual(undoStock(full,now+1_800_000),{count:3,seconds:0,afterUse:now+2_400_000});
+  assert.equal(undoStock(full,now+86_400_000).count,3);
+});
+
+test('El mando solo tiene cuatro flechas y la pista se encuentra en la barra superior',async()=>{
+  const html=await (await jail.fetch(new Request('https://jail.fornodijaume.com/fuga/'))).text();
+  const pad=html.split('<div id="pad">')[1].split('</div>')[0];
+  assert.equal(pad.match(/<button/g).length,4);
+  assert.doesNotMatch(html,/data-dir="0"/);
+  for(const id of ['help','turn','undo','retry','stats']){
+    assert.ok(html.indexOf('id="'+id+'"')>0&&html.indexOf('id="'+id+'"')<html.indexOf('id="pad"'));
+  }
+  assert.match(html,/-webkit-user-select:none/);
+  assert.match(html,/-webkit-touch-callout:none/);
 });

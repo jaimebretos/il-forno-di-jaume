@@ -5,7 +5,7 @@ export function prison(){
  '##...#E/#P.#.../..###../#..K..#/#.###.#/......#/S.##..#'],
  ['La lavandería','Una montaña de ropa es un escondite estupendo.','Empuja la caja hasta que cubra la placa dorada.',
  'E.#..P./..#.#../#...###/..#...K/.#..#../..B.T.#/S...###'],
- ['Cambio de turno','Un paso tuyo, otro suyo. El guardia no mira atrás.','Evita las rayas rojas al acabar cada turno. Usa Esperar.',
+ ['Cambio de turno','Un paso tuyo, otro suyo. El guardia no mira atrás.','Evita las rayas rojas. Toca al pizzero para dejar pasar un turno.',
  'K..#..E/##.#.##/P..#.../......./##.###./...#.../S#...##',[21,22,23,24,25,26,27]],
  ['El tendedero','Dicen que tras la última sábana se esconde una cena.','Las cajas tapan la vista del guardia.',
  '.P.#..E/.#...#./K##.#../...B.../.#.#.#./...#.../##S..##',[6,13,20,27,34,41]],
@@ -18,7 +18,7 @@ export function prison(){
  ['La enfermería','En la receta del médico solo pone reposo. ¿O eran 48 horas?','Hay dos placas. Las dos deben quedar cubiertas.',
  'E..#..P/##...##/.T...T./..B.B../#..#..#/..###../S..K...'],
  ['Cocina de noche','De fondo huele a leña. Cada vez estamos más cerca.','Al girar una esquina, mira primero el recorrido de la ronda.',
- 'P.#...E/..#.#.#/..T.B../##..#../...##F./.#....#/S..#K..',[0,7,14,15,16,17]],
+ 'P.#...E/..#.#.#/..T.B../##..#../...##F./.#....#/S..#K..',[17,16,15,14,7,0]],
  ['La cámara fría','Hace tanto frío que hasta la mozzarella tirita.','Cruza la cámara y vuelve con la llave.',
  'K..#P../...#.../.#...#./...F.../.#...#./..B.T../S..#..E',[2,9,16,23,30],[4,11,18,25]],
  ['La sala de calderas','El túnel se abre con dos contrapesos.','Deja espacio para rodear las cajas antes de empujar.',
@@ -62,59 +62,138 @@ export function prison(){
  }
  return {title,story,tip,map,init,plates,routes,guards,move,open,valid};
  }
- return {levels,room,dirs};
+ // Guardamos solo el instante de recarga completa. Gastar otra carga no
+ // reinicia el tiempo que ya ha transcurrido para la primera.
+ function undoStock(fullAt,now){
+   const interval=10*60*1000,max=3;
+   const pending=Math.min(max*interval,Math.max(0,fullAt-now));
+   const missing=Math.ceil(pending/interval);
+   return {
+     count:max-missing,
+     seconds:missing?Math.ceil((pending-(missing-1)*interval)/1000):0,
+     afterUse:missing<max?now+pending+interval:null
+   };
+ }
+ return {levels,room,dirs,undoStock};
 }
 
 export const gamePage=`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fuga del Forno · La fuga</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#ffedcd;background:radial-gradient(ellipse at 50% 36%,#503043,#211c2b 59%,#151420);font:600 15px/1.35 ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;overscroll-behavior:none}
-main{width:min(100%,520px);padding:max(9px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px}
-header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
+body,main,main *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+main{--top:max(9px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom));width:min(100%,520px);padding:var(--top) 14px var(--bottom);display:grid;gap:9px}
+main svg{-webkit-user-drag:none}button svg{pointer-events:none}
+header,.row,.status{display:flex;align-items:center;justify-content:space-between;gap:7px}
 header{border-bottom:1px solid #ffffff24;padding-bottom:7px}b,h1,h2{font-family:Georgia,serif;letter-spacing:-.04em}b{font-size:23px}h1,h2{margin:0;font-size:clamp(25px,6.8vw,33px);line-height:1.15}small{font-size:11px;font-weight:900;color:#ffc563;letter-spacing:1.6px}
 button,a{color:inherit;cursor:pointer;background:#382d42;border:1px solid #69536a;border-radius:15px;min-width:44px;min-height:44px;font:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation;gap:6px;padding:0 12px}
 button:active{transform:translateY(2px)}button:disabled{opacity:.42;cursor:default}
 button:focus-visible,a:focus-visible{outline:3px solid #ffbd51}
 .primary{color:#351923;background:#ffca60;border-color:#ffe698;box-shadow:0 4px #a95a34}
-#board{display:block;width:min(100%,max(270px,100svh - 354px));margin:auto;touch-action:none;user-select:none;filter:drop-shadow(0 8px 0 #16101f);cursor:pointer}
-#stats{display:flex;gap:4px}#stats span{display:flex;align-items:center;gap:3px;background:#1a1524;border-radius:13px;padding:6px;color:#cbbacc;font-size:13px}#stats .yes{color:#ffdc80;background:#563b2c}#stats svg{width:24px;height:24px}
-#tip{font-size:14px;min-height:42px;text-align:center;display:grid;align-content:center;color:#fae3c9;margin:6px auto}
-#pad{display:grid;gap:5px;grid-template-columns:repeat(3,1fr);margin:0 auto;width:min(100%,320px)}
+#board{display:block;width:min(100%,max(192px,100svh - 384px - var(--top) - var(--bottom)));margin:auto;touch-action:none;user-select:none;filter:drop-shadow(0 8px 0 #16101f);cursor:pointer}
+.row{min-height:57px}.row>div{flex:1}.row h1{font-size:clamp(20px,5.75vw,26px)}
+.row button,#help{height:44px;padding:0 10px;border-radius:14px}
+.row button{padding:0 8px;color:#ffdd97}.row #retry{color:#f3ded4}
+.row button svg,#help svg{width:21px;height:21px}
+#undo:disabled{opacity:1;color:#c7b5c3;background:#302738;border-color:#514358}
+#undo span{display:grid;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.16}
+#undo time{color:#f7ce8c;font-size:11px}
+.status{font-size:14px;min-height:44px}
+#turn{font-variant-numeric:tabular-nums;white-space:nowrap}
+#help{color:#ffdc8a;font-size:14px;gap:4px}
+#stats{display:flex;gap:4px}#stats span{display:flex;align-items:center;gap:3px;background:#1a1524;border-radius:13px;padding:5px;color:#cbbacc;font-size:13px}#stats .yes{color:#ffdc80;background:#563b2c}#stats svg{width:21px;height:21px}
+#tip{font-size:14px;min-height:46px;text-align:center;display:grid;align-content:center;color:#fae3c9;margin:0 auto}
+#pad{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:0 auto;width:min(100%,320px)}
 #pad button{font-size:24px;font-weight:900;border-radius:16px;box-shadow:0 3px #140f1d;min-height:49px}
-#pad .wait{font-size:14px;color:#ffce78}nav button{font-size:13px;flex:1;padding:0 6px}
-aside,section{display:grid;gap:10px}#keyboard{display:none}dialog{border:2px solid #85617a;border-radius:26px;background:#2c2337;color:inherit;width:min(92%,395px);text-align:center;padding:24px;box-shadow:0 12px 0 #140e19}
+#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+aside,section{display:grid;gap:10px;min-width:0}#keyboard{display:none}dialog{border:2px solid #85617a;border-radius:26px;background:#2c2337;color:inherit;width:min(92%,395px);text-align:center;padding:24px;box-shadow:0 12px 0 #140e19}
 dialog::backdrop{background:#100c19cf}dialog button,dialog a{margin:5px}dialog p{color:#e8d1c5}dialog .primary{width:95%}
 #rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}#rooms button{margin:0;padding:0;font-size:14px}
 #rooms .done{background:#27534c}#rooms .selected{outline:2px solid #ffca60}
 .hero,.cop{transition:transform .15s ease-out}.float{animation:hop 1.65s ease-in-out infinite alternate}.glimmer{animation:shine 1.8s infinite alternate}
 @keyframes hop{to{transform:translateY(-3px)}}@keyframes shine{to{opacity:.35}}
-@media(min-width:730px) and (orientation:landscape), (min-width:1024px),(min-width:600px) and (max-height:490px){main{width:min(96%,1020px);grid-template-columns:1.5fr 1fr;gap:24px;align-items:center}header{grid-column:1/-1}section{grid-column:1;grid-row:2}aside{grid-column:2;grid-row:2;gap:20px}#board{width:min(100%,100svh - 118px)}#keyboard{display:block;text-align:center;font-size:13px;color:#cbbacc}#tip{font-size:17px}#pad button{min-height:60px}}
-@media(max-height:700px){main,section,aside{gap:5px}#pad button{min-height:44px}#keyboard{display:none}#tip{margin:3px 0}header{padding-bottom:2px}#board{width:min(100%,max(240px,100svh - 300px))}}
-@media(max-height:490px) and (min-width:600px){#board{width:min(100%,100svh - 85px)}main{padding:4px}h1{font-size:22px}}
 @media(max-width:729px){
-.row{min-height:70px}h1{font-size:clamp(20px,5.6vw,26px)}#stats span{padding:4px}#stats svg{width:20px;height:20px}
-#tip{min-height:54px;font-size:13px;margin:0}#board{width:min(100%,max(215px,100svh - 400px))}
+ #tip{font-size:13px;min-height:53px}
+ #stats span{padding:4px}#stats svg{width:20px;height:20px}
 }
-@media(max-width:729px) and (max-height:700px){#board{width:min(100%,max(206px,100svh - 339px))}.row{min-height:62px}#tip{min-height:53px}main{padding:5px 9px max(6px,env(safe-area-inset-bottom))}}
-@media(max-height:490px) and (min-width:600px){#board{width:min(100%,100svh - 85px)}.row{min-height:58px}}
+@media(max-width:359px){
+ main{padding-inline:9px}.row,.status{gap:4px}b{font-size:19px}
+ #stats{gap:2px}#stats span{gap:1px;font-size:12px;padding:4px 3px}
+ #help{padding:0 6px}.status,#help{font-size:13px}
+}
+@media(max-width:1023px) and (orientation:portrait), (max-width:729px) and (min-height:491px),(max-width:599px){
+ aside{display:contents}section{grid-row:4}#pad{width:min(100%,340px)}
+}
+@media(min-width:730px) and (orientation:landscape), (min-width:1024px),(min-width:600px) and (max-height:490px){
+ main{width:min(96%,1020px);grid-template-columns:1.5fr minmax(288px,1fr);gap:24px;align-items:center}
+ header{grid-column:1/-1}section{grid-column:1;grid-row:2}aside{grid-column:2;grid-row:2;gap:18px}
+ #board{width:min(100%,100svh - 98px - var(--top) - var(--bottom))}
+ #keyboard{display:block;text-align:center;font-size:13px;color:#cbbacc}
+ #tip{font-size:16px;min-height:65px}#pad button{min-height:60px}
+}
+@media(max-height:700px){
+ main{--top:max(5px,env(safe-area-inset-top));--bottom:max(7px,env(safe-area-inset-bottom))}
+ main,section,aside{gap:5px}#pad button{min-height:44px}#keyboard{display:none}header{padding-bottom:2px}
+ .row{min-height:53px}#tip{min-height:40px;font-size:13px}
+ #board{width:min(100%,max(184px,100svh - 334px - var(--top) - var(--bottom)))}
+}
+@media(max-height:700px) and (min-width:730px), (max-height:490px) and (min-width:600px){
+ main{padding-inline:4px}#board{width:min(100%,100svh - 65px - var(--top) - var(--bottom))}
+ .row h1{font-size:21px}#tip{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:1023px) and (orientation:portrait), (max-width:729px) and (min-height:491px),(max-width:599px){aside{display:contents}section{grid-row:3}#pad{width:min(100%,340px)}}
 </style>
 <main><header><a href="/" aria-label="Volver al calabozo">←</a><b>Fuga del Forno</b><button id="map">▦ Salas</button></header>
-<aside><div class="row"><div><small id="level"></small><h1></h1></div><div id="stats"></div></div>
+<aside><div class="row"><div><small id="level"></small><h1></h1></div><button id="undo" aria-label="Deshacer" title="Deshacer · Una carga cada 10 minutos, máximo 3" disabled>
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg>
+<span><span id="charges"></span><time id="clock"></time></span></button>
+<button id="retry" aria-label="Reiniciar sala" title="Reiniciar sala">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4v6h-6M21 10a9 9 0 1 0 0 5"/></svg></button></div>
+<div class="status"><span id="turn">Turno 0</span><div id="stats"></div>
+<button id="help"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 20h4m-3 3h2M10 8l2 2 2-2"/></svg>Pista</button></div>
 <p id="tip" role="status"></p>
-<div id="pad"><button id="undo" aria-label="Deshacer">↶</button><button class="primary" data-dir="-7" aria-label="Arriba"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path transform="rotate(0 12 12)" d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="retry" aria-label="Reiniciar sala">⟳</button>
+<div id="pad"><button class="primary" data-dir="-7" aria-label="Arriba"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path transform="rotate(0 12 12)" d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="primary" data-dir="-1" aria-label="Izquierda"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path transform="rotate(270 12 12)" d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="primary" data-dir="7" aria-label="Abajo"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path transform="rotate(180 12 12)" d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="primary" data-dir="1" aria-label="Derecha"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path transform="rotate(90 12 12)" d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<nav><button id="help">? Pista</button><button data-dir="0" class="wait">Ⅱ Esperar</button><button id="turn">Turno 0</button></nav>
 <div id="keyboard">Flechas o WASD · Espacio para esperar · Z para deshacer</div></aside>
 <section><svg id="board" viewBox="0 0 472 472" role="img" aria-label="Tablero de la fuga, siete por siete"></svg></section></main>
 <dialog id="modal"></dialog><script src="/fuga/game.js"></script></html>`;
 
 export function startGame(){
- const {levels,room,dirs}=prison(),$=s=>document.querySelector(s),board=$('#board'),dlg=$('dialog');
+ const {levels,room,dirs,undoStock}=prison(),$=s=>document.querySelector(s),board=$('#board'),dlg=$('dialog');
  const saveKey='ifj_fuga_1';
  let data={best:{},last:0},storage=true;
  try{const x=JSON.parse(localStorage.getItem(saveKey));if(x?.best&&levels[x.last])data=x}catch{storage=false}
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{storage=false}}
+ const chargeKey='ifj_fuga_undo_1';
+ let fullAt=0;
+ function refreshUndo(){
+   try{
+     const saved=Number(localStorage.getItem(chargeKey));
+     if(Number.isSafeInteger(saved)&&saved>=0)fullAt=saved;
+   }catch{}
+   const stock=undoStock(fullAt,Date.now());
+   const {count,seconds}=stock;
+   const time=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'';
+   const label='Deshacer · '+count+' de 3 cargas'+(time?' · Siguiente en '+time:'');
+   if($('#undo').getAttribute('aria-label')!==label){
+     $('#charges').textContent=count+'/3';
+     $('#clock').textContent=time;
+     $('#undo').setAttribute('aria-label',label);
+   }
+   $('#undo').disabled=!hist.length||!count||s.won;
+   const back=dlg.open&&$('#escape-capture');
+   if(back){
+     back.disabled=!count;
+     back.textContent=count?'Deshacer · '+count+'/3':'Sin cargas · '+time;
+   }
+   return stock;
+ }
+ function spendUndo(){
+   const {afterUse}=refreshUndo();
+   if(afterUse===null)return false;
+   fullAt=afterUse;
+   try{localStorage.setItem(chargeKey,String(fullAt))}catch{storage=false}
+   return true;
+ }
  const art={
  key:'<circle cx="30" cy="31" r="26" fill="#ffc346" stroke="none" opacity=".23"/><g transform="rotate(42 30 30)" fill="#ffcd49"><path d="M25 25H35V41H43V51H25Z"/><circle cx="30" cy="19" r="14"/><circle cx="30" cy="19" r="5" fill="#684129"/><path d="M21 16q3-7 11-6" fill="none" stroke="#fff4af"/></g>',
  pie:'<g transform="rotate(22 30 30)"><path d="M8 16L32 54 53 16Q30 2 8 16Z" fill="#ffcf54"/><path d="M9 16Q30 5 52 16" stroke="#35202a" stroke-width="14" fill="none"/><path d="M9 16Q30 5 52 16" stroke="#e98437" stroke-width="8" fill="none"/><path d="M25 24h1m11 1h1m-8 12h1" stroke="#c13826" stroke-width="7"/></g>',
@@ -161,12 +240,12 @@ export function startGame(){
  paint($('.hero'),s.p);gs.forEach((g,j)=>{let el=$('#cop'+j);paint(el,g.cell);el.querySelector('path.facing').setAttribute('transform','rotate('+dirs.indexOf(g.delta)*90+' 30 30)')});
  const stat=(k,ok,t)=>'<span class="'+(ok?'yes':'')+'">'+icon(k)+t+'</span>';
  $('#stats').innerHTML=stat(key,s.k,s.k?'✓':'–')+(r.plates.length?stat('plate',targets===r.plates.length,targets+'/'+r.plates.length):'')+stat('pie',s.pie,s.pie?'✓':'–');
- $('#turn').textContent='Turno '+s.t;$('#undo').disabled=!hist.length;
+ $('#turn').textContent='Turno '+s.t;refreshUndo();
  $('#tip').textContent=msg||(s.f?'Harina · '+(s.f-1)+' pasos más a cubierto. Evita chocar con los guardias.':open?'¡Puerta abierta! Llega al arco verde.':!s.t?r.tip:!s.k?(n===13?'Recoge el recetario familiar.':'Busca la llave dorada. La porción es opcional.'):'Cubre las placas doradas con cajas.');
  }
  function popup(name,desc,buttons,extra=''){
  dlg.innerHTML='<small>FUGA DEL FORNO</small><h2>'+name+'</h2><p>'+desc+'</p>'+extra;
- buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(!i)b.className='primary';b.onclick=()=>{dlg.close();fn?.()};dlg.append(b)});
+ buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(!i&&!dlg.querySelector('.primary'))b.className='primary';b.onclick=()=>{dlg.close();fn?.()};dlg.append(b)});
  if(!dlg.open)dlg.showModal()
  }
  function rooms(){
@@ -174,13 +253,22 @@ export function startGame(){
  levels.forEach(([title],i)=>{let b=document.createElement('button'),v=data.best[i];b.className=(v?'done ':'')+(i===n?'selected':'');b.disabled=i>0&&!data.best[i-1];b.setAttribute('aria-label',(i+1)+' '+title);b.textContent=(i+1)+(v?' '+'★'.repeat(1+Number(v.pie)+Number(v.clean)):'');b.onclick=()=>{dlg.close();load(i)};$('#rooms').append(b)})
  }
  function retry(){load(n)}
- function undo(){if(hist.length){s=hist.pop();draw()}}
+ function undo(){
+   if(!dlg.open&&!s.won&&hist.length&&spendUndo()){s=hist.pop();draw()}
+ }
  function step(d){
  if(dlg.open)return;
  if(s.won)return finish();
  let a=r.move(s,d);
- if(!a)return draw('Paso bloqueado. Prueba otra dirección o deshaz el último paso.');
- if(a.caught){clean=false;return popup('¡Alto, pizzero!','La patrulla te ha visto. El triángulo indica hacia dónde avanza. Haz que pase de largo.',[['Volver un turno',()=>draw()],['Reintentar',retry]])}
+ if(!a)return draw('Paso bloqueado. Prueba otra dirección.');
+ if(a.caught){
+   clean=false;
+   popup('¡Alto, pizzero!','La patrulla te ha visto. Puedes gastar una carga para volver al turno anterior o reiniciar la sala.',[['Reintentar',retry]],'<button id="escape-capture" class="primary">Deshacer</button>');
+   const back=$('#escape-capture');
+   back.onclick=()=>{if(spendUndo()){dlg.close();draw()}};
+   refreshUndo();
+   return;
+ }
  hist.push(s);s=a;draw();
  if(s.won)finish();
  }
@@ -190,14 +278,18 @@ export function startGame(){
  data.last=Math.min(n+1,levels.length-1);save();
  popup(n===13?'¡Libertad!':'¡Sala superada!',(n===13?'Con el recetario bajo el brazo llegas a un local vacío. En la puerta cuelga un cartel. «Se traspasa». Fin de la primera fase.':'Siguiente sala · '+levels[n+1][0])+'<br><br>'+s.t+' turnos · Récord '+data.best[n].turns+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas'+(storage?'':'<br>El navegador no permite guardar.'),[[n===13?'Ver las salas':'Siguiente sala',n===13?rooms:()=>load(n+1)],['Repetir',retry]]);
  }
- function hint(){popup(r.title,r.story+'<br><br>'+r.tip+'<br><br>Desliza o pulsa una flecha por paso. Cada guardia avanza contigo y mira dos casillas. La harina protege de la vista, pero no de un choque. Las cajas se empujan de una en una.',[['Entendido']])}
- $('#turn').onclick=hint;$('#help').onclick=hint;$('#map').onclick=rooms;$('#undo').onclick=undo;
+ function hint(){popup(r.title,r.story+'<br><br>'+r.tip+'<br><br>Desliza o pulsa una flecha por paso. Cada guardia avanza contigo y mira dos casillas. La harina protege de la vista, pero no de un choque. Las cajas se empujan de una en una. Toca al pizzero para dejar pasar un turno.<br><br>Deshacer recupera una carga cada 10 minutos, hasta 3. También puedes usarla si te atrapan.',[['Entendido']])}
+ dlg.oncancel=e=>{if($('#escape-capture'))e.preventDefault()};
+ $('main').onselectstart=e=>e.preventDefault();
+ $('main').oncontextmenu=e=>e.preventDefault();
+ $('#help').onclick=hint;$('#map').onclick=rooms;$('#undo').onclick=undo;
  $('#retry').onclick=()=>popup('¿Reiniciar la sala?','Conservarás tus logros anteriores.',[['Reiniciar',retry],['Seguir jugando']]);
  document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>step(+b.dataset.dir));
  document.addEventListener('keydown',e=>{
  if(dlg.open||e.altKey||e.ctrlKey||e.metaKey)return;
  const key=e.key.toLowerCase(),d={arrowup:-7,w:-7,arrowdown:7,s:7,arrowleft:-1,a:-1,arrowright:1,d:1,' ':0}[key];
- if(key==='z')return undo();
+ if(key==='z'){if(!e.repeat)undo();return}
+ if(key===' '&&e.target.closest('button,a'))return;
  if(d!==undefined){e.preventDefault();if(!e.repeat)step(d)}
  });
  let start;
@@ -214,4 +306,7 @@ export function startGame(){
  step(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):7*Math.sign(dy));
  };
  load(data.last);
+ setInterval(()=>{if(!document.hidden&&$('#clock').textContent)refreshUndo()},1000);
+ window.addEventListener('storage',e=>{if(e.key===chargeKey)refreshUndo()});
+ document.addEventListener('visibilitychange',refreshUndo);
 }
