@@ -79,3 +79,37 @@ test('El mando solo tiene cuatro flechas y la pista se encuentra en la barra sup
   assert.match(html,/-webkit-user-select:none/);
   assert.match(html,/-webkit-touch-callout:none/);
 });
+
+test('Cocina de noche · la caja en la placa no bloquea el turno 18',()=>{
+  const r=room(8);
+  let s=r.init;
+  for(const key of 'UURRDRRDURUUULLRRU'){
+    s=r.move(s,({U:-7,R:1,D:7,L:-1})[key]);
+    assert.ok(s&&!s.caught);
+  }
+  assert.deepEqual([s.t,s.p,s.b,s.k,s.pie],[18,12,[16],true,false]);
+  const [guard]=r.guards(s);
+  assert.deepEqual([guard.cell,guard.next,guard.sight],[15,14,[14]]);
+  const up=r.move(s,-7);
+  assert.equal(r.guards(up)[0].cell,14);
+  assert.equal(r.guards(s)[0].cell,15); // El historial conserva la posición anterior.
+  assert.ok(r.move(up,1).won);
+});
+
+test('La ronda se detiene si no hay salida y se reanuda al retirar la caja',()=>{
+  const r=room(8);
+  const s={...r.init,b:[16]};
+  const a=r.move(s,-7);
+  assert.equal(a.t,1);
+  assert.equal(r.guards(a)[0].cell,17);
+  assert.deepEqual(r.guards(a)[0].sight,[]);
+  const free=r.move({...a,b:[18]},-7);
+  assert.equal(r.guards(free)[0].cell,16);
+});
+
+test('Una caja en el camino de una patrulla no detiene la segunda',()=>{
+  const r=room(9);
+  const a=r.move({...r.init,b:[9]},-7);
+  assert.deepEqual(r.guards(a).map(g=>g.cell),[2,11]);
+  assert.deepEqual(r.guards(r.init).map(g=>g.cell),[2,4]);
+});

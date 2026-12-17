@@ -17,7 +17,7 @@ export function prison(){
  'K.#...E/#...#.#/......./.##F##./......./.#...#./P..#..S',[14,15,16,17,18,19,20],[34,33,32,31,30,29,28]],
  ['La enfermería','En la receta del médico solo pone reposo. ¿O eran 48 horas?','Hay dos placas. Las dos deben quedar cubiertas.',
  'E..#..P/##...##/.T...T./..B.B../#..#..#/..###../S..K...'],
- ['Cocina de noche','De fondo huele a leña. Cada vez estamos más cerca.','Al girar una esquina, mira primero el recorrido de la ronda.',
+ ['Cocina de noche','De fondo huele a leña. Cada vez estamos más cerca.','Si una caja le corta el paso, el guardia da media vuelta.',
  'P.#...E/..#.#.#/..T.B../##..#../...##F./.#....#/S..#K..',[17,16,15,14,7,0]],
  ['La cámara fría','Hace tanto frío que hasta la mozzarella tirita.','Cruza la cámara y vuelve con la llave.',
  'K..#P../...#.../.#...#./...F.../.#...#./..B.T../S..#..E',[2,9,16,23,30],[4,11,18,25]],
@@ -35,14 +35,25 @@ export function prison(){
  const [title,story,tip,raw,...paths]=levels[n],map=raw.replaceAll('/','');
  const all=c=>Array.from(map,(v,i)=>v===c?i:-1).filter(i=>i>=0);
  const routes=paths.map(p=>p.concat(p.slice(1,-1).reverse()));
- const init={p:map.indexOf('S'),b:all('B'),t:0,k:false,pie:false,f:0,used:false};
+ const init={p:map.indexOf('S'),b:all('B'),t:0,patrol:routes.map(()=>0),k:false,pie:false,f:0,used:false};
  const valid=(x,y)=>y>=0&&y<49&&map[y]!=='#'&&Math.abs(y%7-x%7)<=1;
  const plates=all('T'),open=s=>s.k&&plates.every(i=>s.b.includes(i));
- function guards(s){return routes.map(r=>{
- const cell=r[s.t%r.length],next=r[(s.t+1)%r.length],delta=next-cell;
- const sight=[];
- for(let x=cell,i=0;i<2;i++){if(!valid(x,x+delta)||s.b.includes(x+delta))break;x+=delta;sight.push(x)}
- return {cell,next,delta,sight}
+ // Cada patrulla tiene su propio índice en el trayecto de ida y vuelta.
+ // El índice simétrico representa la misma casilla en sentido contrario.
+ function guards(s){return routes.map((route,i)=>{
+   const length=route.length;
+   const index=s.patrol[i],cell=route[index];
+   const forward=(index+1)%length,reverse=(length-index+1)%length;
+   let nextIndex=s.b.includes(route[forward])?reverse:forward;
+   if(s.b.includes(route[nextIndex]))nextIndex=index;
+   const next=route[nextIndex];
+   const delta=next===cell?route[forward]-cell:next-cell;
+   const sight=[];
+   for(let x=cell,i=0;i<2;i++){
+     if(!valid(x,x+delta)||s.b.includes(x+delta))break;
+     x+=delta;sight.push(x);
+   }
+   return {cell,next,nextIndex,delta,sight};
  })}
  function move(s,d){
  const y=s.p+d;
@@ -55,8 +66,11 @@ export function prison(){
  }
  const flour=map[y]==='F'&&!s.used;
  const a={p:y,b,t:s.t+1,k:s.k||map[y]==='K',pie:s.pie||map[y]==='P',f:flour?4:Math.max(0,s.f-1),used:s.used||flour};
- const g=guards(s);
- if(g.some(h=>b.includes(h.next)||b.includes(h.cell)))return;
+ // Resolver con las cajas ya empujadas. Una caja no puede ocupar la
+ // casilla de un guardia, pero sí puede interrumpir su recorrido.
+ const g=guards({...s,b});
+ if(g.some(h=>b.includes(h.cell)))return;
+ a.patrol=g.map(h=>h.nextIndex);
  if(g.some(h=>h.next===y||(h.cell===y&&h.next===s.p))||(!a.f&&guards(a).some(h=>h.sight.includes(y))))return {...a,caught:true};
  return {...a,won:open(a)&&map[y]==='E'};
  }
@@ -103,14 +117,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffbd51}
 #stats{display:flex;gap:4px}#stats span{display:flex;align-items:center;gap:3px;background:#1a1524;border-radius:13px;padding:5px;color:#cbbacc;font-size:13px}#stats .yes{color:#ffdc80;background:#563b2c}#stats svg{width:21px;height:21px}
 #tip{font-size:14px;min-height:46px;text-align:center;display:grid;align-content:center;color:#fae3c9;margin:0 auto}
 #pad{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:0 auto;width:min(100%,320px)}
-#pad button{font-size:24px;font-weight:900;border-radius:16px;box-shadow:0 3px #140f1d;min-height:49px}
+#pad button{font-size:24px;font-weight:900;border-radius:16px;box-shadow:inset 0 3px #ffe699,inset 0 -4px #e99542,0 4px #140f1d;min-height:49px}
 #pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
 aside,section{display:grid;gap:10px;min-width:0}#keyboard{display:none}dialog{border:2px solid #85617a;border-radius:26px;background:#2c2337;color:inherit;width:min(92%,395px);text-align:center;padding:24px;box-shadow:0 12px 0 #140e19}
 dialog::backdrop{background:#100c19cf}dialog button,dialog a{margin:5px}dialog p{color:#e8d1c5}dialog .primary{width:95%}
 #rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}#rooms button{margin:0;padding:0;font-size:14px}
 #rooms .done{background:#27534c}#rooms .selected{outline:2px solid #ffca60}
-.hero,.cop{transition:transform .15s ease-out}.float{animation:hop 1.65s ease-in-out infinite alternate}.glimmer{animation:shine 1.8s infinite alternate}
-@keyframes hop{to{transform:translateY(-3px)}}@keyframes shine{to{opacity:.35}}
+.hero,.cop{transition:transform .15s ease-out}.float{animation:hop 1.65s ease-in-out infinite alternate}.glimmer{animation:shine 1.8s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-3px)}}@keyframes shine{to{opacity:.64}}
 @media(max-width:729px){
  #tip{font-size:13px;min-height:53px}
  #stats span{padding:4px}#stats svg{width:20px;height:20px}
@@ -194,32 +208,101 @@ export function startGame(){
    try{localStorage.setItem(chargeKey,String(fullAt))}catch{storage=false}
    return true;
  }
+ const twinkle='<path class="glimmer" d="M48 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#fff6ae" stroke="none"/>';
+ const blush='<g fill="#f78878" stroke="none"><ellipse cx="14" cy="37" rx="4" ry="2.6"/><ellipse cx="46" cy="37" rx="4" ry="2.6"/></g>';
+ const eyes='<path d="M20 31v2m20-2v2" stroke-width="5.6"/><path d="M19 30h.1m20 0h.1" stroke="#fff" stroke-width="1.7"/>';
+ const shadow='<ellipse cx="30" cy="53" rx="25" ry="5" fill="#211829" opacity=".5" stroke="none"/>';
  const art={
- key:'<circle cx="30" cy="31" r="26" fill="#ffc346" stroke="none" opacity=".23"/><g transform="rotate(42 30 30)" fill="#ffcd49"><path d="M25 25H35V41H43V51H25Z"/><circle cx="30" cy="19" r="14"/><circle cx="30" cy="19" r="5" fill="#684129"/><path d="M21 16q3-7 11-6" fill="none" stroke="#fff4af"/></g>',
- pie:'<g transform="rotate(22 30 30)"><path d="M8 16L32 54 53 16Q30 2 8 16Z" fill="#ffcf54"/><path d="M9 16Q30 5 52 16" stroke="#35202a" stroke-width="14" fill="none"/><path d="M9 16Q30 5 52 16" stroke="#e98437" stroke-width="8" fill="none"/><path d="M25 24h1m11 1h1m-8 12h1" stroke="#c13826" stroke-width="7"/></g>',
- plate:'<rect x="7" y="12" width="46" height="41" rx="9" fill="#945333"/><rect x="7" y="7" width="46" height="41" rx="9" fill="#ffc75b"/><path d="M16 28L30 15 44 28 30 40Z" fill="#895335"/>',
- box:'<rect x="5" y="7" width="50" height="49" rx="6" fill="#a25132"/><rect x="6" y="3" width="48" height="46" rx="5" fill="#ec9f50"/><path d="M13 10H47V42H13Z" fill="#ad613d"/><path d="M14 11L46 41M46 11L14 41" stroke="#ffbf6a" stroke-width="6"/><path d="M11 7H48" stroke="#ffdb92"/>',
- flour:'<path d="M24 17L18 6H42L36 17Q62 52 40 54H20Q-2 52 24 17Z" fill="#90dbf5"/><path d="M21 17H39"/><path d="M18 42l8-10 5 5 5-9 7 14Z" fill="white" stroke="none"/>',
- gate:'<path d="M5 55V26A25 24 0 0 1 55 26V55Z" fill="#61c69a"/><path d="M12 55V26A18 17 0 0 1 48 26V55Z" fill="#164542"/><path d="M30 43V20m-10 10 10-10 10 10" fill="none" stroke="#a9ffb8" stroke-width="6"/>',
- book:'<rect x="9" y="6" width="42" height="49" rx="6" fill="#e8623e"/><path d="M17 7V53"/><circle cx="34" cy="29" r="10" fill="#ffcf54"/>',
- hero:'<ellipse cx="30" cy="53" rx="23" ry="6" fill="#191727" stroke="none"/><path d="M12 54V43Q30 28 48 43V54Z" fill="#fff1d2"/><path d="M19 44L30 54 41 44" fill="#e6432a"/><rect x="8" y="14" width="44" height="32" rx="15" fill="#ffb675"/><path d="M19 29v2m22-2v2" stroke-width="5"/><path d="M30 37q-6-5-14 3 9 5 14 0 5 5 14 0-8-8-14-3" fill="#48222a"/><path d="M12 21L11 15C0 10 8-4 19 1 23-8 38-8 42 1 54-3 60 12 49 15L48 21Z" fill="#fff6de"/><path d="M18 15H42" stroke="#e2bb8a"/>',
- cop:'<path d="M10 55V44Q30 25 50 44V55Z" fill="#557ca4"/><rect x="9" y="13" width="42" height="33" rx="13" fill="#df966c"/><path d="M16 28L25 31M44 28L35 31M25 39H35"/><path d="M10 17Q-5 5 30 1 65 5 50 17L44 22H16Z" fill="#446492"/><path d="M22 8H38L30 17Z" fill="#ffce56"/>'
+ key:shadow+'<g transform="rotate(42 30 30)"><path d="M25 25H35V41H43V51H35V56H25Z" fill="#ffb932"/><circle cx="30" cy="19" r="15" fill="#ffdc61"/><path d="M30 26Q19 18 25 15Q28 13 30 16Q32 13 35 15Q41 18 30 26Z" stroke-width="2.5" fill="#9e5531"/><path d="M20 15q3-6 10-6" fill="none" stroke="#fffaca"/></g>'+twinkle,
+ pie:shadow+'<g transform="rotate(20 30 30)"><path d="M6 17 26 52Q30 60 34 52L54 17Q30 1 6 17Z" fill="#ffcb4b"/><path d="M7 17Q30 3 53 17" stroke="#35202a" stroke-width="14" fill="none"/><path d="M7 17Q30 3 53 17" stroke="#ee8a3c" stroke-width="8" fill="none"/><path d="M11 14Q20 9 28 9" stroke="#ffd28a" stroke-width="3"/><g stroke="none" fill="#db472d"><circle cx="19" cy="21" r="4.3"/><circle cx="37" cy="19" r="5"/><circle cx="30" cy="43" r="3.5"/></g><path d="M22 30v1m16-1v1" stroke-width="4.5"/><path d="M27 33q3 5 6 0" stroke-width="2.5" fill="none"/></g>'+twinkle,
+ plate:'<rect x="5" y="12" width="50" height="43" rx="11" fill="#945333"/><rect x="5" y="6" width="50" height="43" rx="11" fill="#ffc75b"/><path d="M15 27L30 14 45 27 30 41Z" fill="#895335"/><path d="M11 17q2-6 9-6" stroke="#fff4b7" fill="none"/>',
+ box:shadow+'<rect x="4" y="6" width="52" height="51" rx="9" fill="#9d5030"/><rect x="4" y="3" width="52" height="48" rx="8" fill="#f5a655"/><path d="M12 11H48V43H12Z" fill="#ae613c"/><path d="M13 11L47 43M47 11L13 43" stroke="#ffc37b" stroke-width="6"/><path d="M11 7H43" stroke="#ffdb92"/><path d="M10 10h.2M50 10h.2M10 44h.2M50 44h.2" stroke="#643733"/>',
+ flour:shadow+'<path d="M21 16 15 6Q23 1 29 6Q37 0 45 6L39 16Q67 54 41 54H19Q-7 54 21 16Z" fill="#abebff"/><path d="M20 16h20" stroke="#384768" stroke-width="6"/><path d="M20 16h20" stroke="#679ade" stroke-width="2.5"/><path d="M19 32v1m22-1v1" stroke-width="4.5"/><path d="M27 35q3 5 6 0" fill="none" stroke-width="2.5"/><path d="M14 47Q21 39 28 46Q38 41 46 47" fill="#fff" stroke="#fff"/>',
+ gate:'<path d="M4 55V27A26 24 0 0 1 56 27V55Z" fill="#6eddaf"/><path d="M11 55V27A19 17 0 0 1 49 27V55Z" fill="#194345"/><path d="M30 43V20m-10 10 10-10 10 10" fill="none" stroke="#baffcc" stroke-width="6"/><path d="M6 55H54" stroke="#c1ffd9" stroke-width="4"/>',
+ book:'<rect x="9" y="6" width="42" height="49" rx="6" fill="#e8623e"/><path d="M17 7V53"/><circle cx="34" cy="29" r="10" fill="#ffcf54"/>'+twinkle,
+ hero:shadow+`
+  <path d="M14 54V45Q30 28 46 45V54Z" fill="#fff1d2"/>
+  <path d="M17 44L30 54 43 44" fill="#ef5340" stroke="#ad3836"/>
+  <rect x="7" y="13" width="46" height="34" rx="16" fill="#ffca91"/>
+  ${blush}${eyes}
+  <path d="M30 37q-5-5-13 3 8 6 13 1 5 5 13-1-8-8-13-3" fill="#5b302c" stroke-width="2.4"/>
+  <path d="M10 22V16C-1 11 8-5 18 1 22-8 38-8 42 1 55-4 61 12 50 16V22Q30 26 10 22Z" fill="#fff8df"/>
+  <path d="M18 10l2 8m20-8-2 8M15 19h30" fill="none" stroke="#ecc89e" stroke-width="3"/>
+  <path d="M21 3q5-7 14-4" stroke="#fff" fill="none"/>`,
+ cop:shadow+`
+  <path d="M11 54V44Q30 25 49 44V54Z" fill="#557dc9"/>
+  <path d="M23 46l7 6 7-6" fill="#ffd75e" stroke-width="2"/>
+  <path d="M7 27 5 6Q5 2 10 4L24 15H36L50 4Q55 2 55 6L53 27C63 56-3 56 7 27Z" fill="#e9b181"/>
+  <path d="M10 20 9 10 16 17m34 3 1-10-7 7" fill="#ee8786" stroke="none"/>
+  <path d="M16 40Q30 27 44 40Q31 51 16 40" fill="#fff1d5" stroke="none"/>
+  ${blush}${eyes}
+  <path d="M28 34h4l-2 2Zm-4 4q3 4 6-1 3 5 6 1M9 34l-6-2m6 6-6 2m48-6 6-2m-6 6 6 2" fill="none" stroke-width="2.2"/>
+  <path d="M14 19 10 9Q30-4 50 9L46 19Z" fill="#6696e6"/>
+  <path d="M13 18H47Q45 27 30 24Q15 27 13 18Z" fill="#3c507c"/>
+  <path d="M24 9H36L34 16 30 19 26 16Z" stroke-width="2.5" fill="#ffda60"/>`
  };
  const use=k=>'<use href="#'+k+'"/>';
  const icon=k=>'<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#281827" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+art[k]+'</g></svg>';
  const xy=i=>[26+i%7*60,26+Math.floor(i/7)*60];
  const at=(i,c)=>'<g transform="translate('+xy(i).join(' ')+')">'+c+'</g>';
  const paint=(el,i)=>el.style.transform='translate('+xy(i).join('px,')+'px)';
+ // Adornos fijos sobre los muros. Los caminos se mantienen despejados.
+ const ornaments={
+   window:`<path d="M13 40V21a17 16 0 0 1 34 0V40Z" fill="#383556"/><path d="M16 38V23Q30 32 44 23V38Z" fill="#57588a" stroke="none"/>
+    <path d="M31 10a9 9 0 1 0 10 12Q30 23 31 10" fill="#ffe59e" stroke="none"/><path d="M20 20v1m14 10v.3" stroke="#fff1bb"/><path d="M10 41h40" stroke="#422b40" stroke-width="7"/><path d="M10 40h40" stroke="#e8b288"/>`,
+   sprout:`<path d="M18 26H42L39 45H21Z" fill="#c66950"/><path d="M17 29H43" stroke="#693942" stroke-width="8"/><path d="M17 28H43" stroke="#ffa26e" stroke-width="4"/>
+    <path d="M29 24Q13 30 10 11Q29 10 29 24" fill="#82bf89"/><path d="M30 26Q25 6 48 5Q47 27 30 26" fill="#acd985"/><path d="M31 24 39 15" stroke="#46836a" stroke-width="2.5"/>`,
+   lamp:`<path d="M30 2V12" stroke-width="5"/><rect x="18" y="14" width="24" height="29" rx="10" fill="#ed9562"/><rect class="glimmer" x="22" y="18" width="16" height="19" rx="6" fill="#fff5a9" stroke="none"/><path d="M15 16 25 7H35L45 16ZM19 41h22" fill="#804555"/>`,
+   pan:`<path d="M25 29 43 7" stroke-width="10"/><path d="M25 29 43 7" stroke="#e5a078" stroke-width="4"/><circle cx="24" cy="30" r="15" fill="#514059"/><path d="M14 30q2-9 10-10" fill="none" stroke="#b0a7c8"/>`,
+   linen:`<path d="M2 7Q30 20 58 7" fill="none"/><path d="M14 11 31 14 28 32Q28 43 15 40L9 37 10 30 15 30Z" fill="#f2aaa1"/><path d="M35 14 49 11 50 31 55 32 54 38Q35 45 36 32Z" fill="#a2cde1"/><path d="M22 8v9m20-9v9" stroke="#ffd893"/>`,
+   books:`<rect x="10" y="10" width="11" height="30" rx="2" fill="#dd7d65"/><rect x="21" y="5" width="12" height="35" rx="2" fill="#83b7a3"/><path d="M33 15 44 11 52 37 42 40Z" fill="#f2b862"/><path d="M14 17h3m8-3h4" stroke="#ffe0a2"/><path d="M8 41h44" stroke-width="6"/>`,
+   oven:`<path d="M8 41V29a22 22 0 0 1 44 0V41Z" fill="#b95b45"/><path d="M16 41V30a14 14 0 1 1 28 0V41Z" fill="#402239"/><path d="M29 19Q50 40 30 40Q16 40 23 27L27 31Z" class="glimmer" fill="#ffad46" stroke="none"/><path d="M6 43h48" stroke-width="6"/>`,
+   heart:`<rect x="12" y="8" width="36" height="34" rx="9" fill="#fff2dd"/><path d="M30 36Q10 19 23 16Q27 15 30 20Q33 15 37 16Q50 19 30 36Z" fill="#e9656c" stroke="none"/>`,
+   snow:`<path d="M30 7V42M14 15 46 34M14 34 46 15M24 10l6 5 6-5M24 40l6-5 6 5" fill="none" stroke="#e2ffff" stroke-width="4"/>`
+ };
+ // Una paleta y unos detalles propios para cada sala, de la celda al túnel.
+ const themes=[
+   ['#735267','#835e72','#d88773','#a45155',{0:'window',5:'sprout',17:'lamp',34:'sprout'}],
+   ['#566781','#637691','#98a6d9','#656da0',{2:'linen',11:'linen',20:'sprout',29:'lamp',47:'linen'}],
+   ['#575673','#696285','#cb907d','#995f68',{3:'window',7:'lamp',13:'lamp',31:'sprout'}],
+   ['#66708a','#737e97','#daa4a0','#ac747a',{3:'linen',8:'linen',12:'sprout',31:'linen',48:'sprout'}],
+   ['#745759','#886363','#e3a167','#ad6d47',{1:'pan',5:'sprout',22:'books',26:'lamp'}],
+   ['#755569','#845f76','#d38b72','#965265',{4:'pan',9:'books',19:'sprout',31:'lamp',48:'pan'}],
+   ['#426660','#4c786d','#91bd91','#527e74',{2:'lamp',7:'sprout',13:'lamp',23:'lamp',26:'sprout',45:'lamp'}],
+   ['#58637e','#667693','#caa6c7','#997d9c',{3:'heart',7:'sprout',13:'sprout',31:'heart',38:'books'}],
+   ['#425973','#4e6a80','#b0838b','#835369',{2:'window',11:'pan',13:'lamp',21:'sprout',25:'oven',36:'pan',41:'sprout'}],
+   ['#536585','#5e7698','#97c1da','#6084ab',{3:'snow',15:'snow',19:'snow',45:'lamp'}],
+   ['#744955','#865460','#da8868','#ac5341',{3:'lamp',21:'oven',24:'oven',27:'oven',45:'pan'}],
+   ['#594b6a','#695879','#bc8a77','#834f5d',{3:'window',8:'books',12:'books',24:'lamp',36:'books',40:'books'}],
+   ['#735560','#815d6a','#d89b6f','#a5685b',{2:'books',15:'lamp',19:'books',33:'sprout',46:'books'}],
+   ['#745371','#86617b','#e6a078','#b66a57',{3:'sprout',22:'lamp',26:'lamp',45:'oven'}]
+ ];
+ function tiles(id){
+   const [floor,alternate,brick,edge,decor]=themes[id];
+   const ground=(color)=>`<rect x="1" y="1" width="58" height="58" rx="9" fill="${color}"/>
+     <path d="M4 48Q4 57 13 57H47Q56 57 56 48" fill="none" stroke="#1b2032" stroke-width="3" opacity=".16"/>
+     <path d="M6 10q0-5 8-5h32" fill="none" stroke="#ffe3c3" opacity=".19" stroke-width="3"/>`;
+   const wall=`<rect x="1" y="0" width="58" height="59" rx="9" fill="${edge}" stroke="#342234" stroke-width="3"/>
+     <rect x="1" y="-3" width="58" height="51" rx="9" fill="${brick}" stroke="#432b42" stroke-width="3"/>
+     <path d="M3 22H57M20 23V46M41-1V21" stroke="#45273f" opacity=".46" stroke-width="4"/>
+     <path d="M7 8Q7 2 15 2H34M47 2h3M26 27H49" fill="none" stroke="#ffdfa1" opacity=".52" stroke-width="3"/>`;
+   const paw='<g fill="#251e35" opacity=".22" transform="translate(17 16) rotate(-23 12 12)"><ellipse cx="12" cy="17" rx="8" ry="6"/><circle cx="3" cy="9" r="3"/><circle cx="12" cy="5" r="3.5"/><circle cx="21" cy="9" r="3"/></g>';
+   const definitions='<defs><g id="wall">'+wall+'</g><g id="tile0">'+ground(floor)+'</g><g id="tile1">'+ground(alternate)+'</g><g id="paw">'+paw+'</g></defs>';
+   return definitions+Array.from(r.map,(v,i)=>{
+     if(v==='#')return at(i,use('wall')+(decor[i]?'<g stroke="#402a40" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">'+ornaments[decor[i]]+'</g>':''));
+     const detail=v==='.'&&(i+id)%11===0?use('paw'):i%4?'':'<path d="M9 45h6m2-4h3" stroke="#30263a" opacity=".25" stroke-width="3"/>';
+     return at(i,use('tile'+(i%2))+detail);
+   }).join('');
+ }
  let n,r,s,hist,clean;
  function load(id){
  n=id;r=room(n);s=r.init;hist=[];clean=true;data.last=n;save();
  $('h1').textContent=r.title;$('#level').textContent='LA FUGA  /  '+String(n+1).padStart(2,'0')+' DE 14';
- const colors=[['#695363','#735966','#b36a53','#8a4b45'],['#46546a','#4e5e75','#777393','#515371'],['#456160','#4f6b68','#698885','#43625f'],['#624457','#715067','#a65149','#81403f']][Math.floor(n/4)];
- board.innerHTML='<defs>'+Object.entries(art).map(([k,v])=>'<g id="'+k+'">'+v+'</g>').join('')+'<pattern id="danger" width="10" height="10" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#ff8972" opacity=".55"/></pattern></defs><rect x="2" y="2" width="468" height="468" rx="32" fill="#160f1d"/><rect x="7" y="7" width="458" height="458" rx="27" fill="#82504a" stroke="#c98c5c" stroke-width="3"/><rect x="20" y="20" width="432" height="432" rx="11" fill="#2a2033"/>'+
- Array.from(r.map,(v,i)=>at(i,v==='#'?
- '<rect width="60" height="60" rx="5" fill="#352437"/><rect x="1" y="-3" width="58" height="55" rx="5" fill="'+colors[3]+'"/><rect x="1" y="-5" width="58" height="46" rx="5" fill="'+colors[2]+'"/><path d="M6 0H53" stroke="#ffda9d" opacity=".45" stroke-width="4"/><path d="M1 18H59M19 18V41M41 -4V18" stroke="#372339" opacity=".52" stroke-width="4"/>':
- '<rect x="1" y="1" width="58" height="58" rx="6" fill="'+colors[i%2]+'"/><path d="M7 4h43" stroke="#fff" opacity=".1" stroke-width="3"/>'+(i%3?'':'<path d="M6 48h6m2-4h5" stroke="#200f20" opacity=".3" stroke-width="3"/>'))).join('')+
- '<g stroke="#271827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><g id="bits"></g>'+r.routes.map((_,j)=>'<g class="cop" id="cop'+j+'">'+use('cop')+'<path class="facing" d="M20 5L30 -5 40 5Z" fill="#ff7966"/></g>').join('')+'<g class="hero"><circle cx="30" cy="30" r="29" fill="#ffcb64" stroke="#ffeca9"/><g class="float">'+use('hero')+'</g></g></g>';
+ board.innerHTML='<defs>'+Object.entries(art).map(([k,v])=>'<g id="'+k+'">'+v+'</g>').join('')+'<pattern id="danger" width="12" height="12" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#832c48" opacity=".55"/><rect width="5" height="12" fill="#ff8577" opacity=".8"/></pattern></defs>'+
+ '<rect x="2" y="2" width="468" height="468" rx="34" fill="#160f1d"/><rect x="7" y="7" width="458" height="458" rx="29" fill="#9e6053" stroke="#f6bf80" stroke-width="3"/><rect x="15" y="15" width="442" height="442" rx="19" fill="#40273f" stroke="#673840" stroke-width="3"/><rect x="23" y="22" width="426" height="428" rx="12" fill="#34273e"/>'+
+ [19,453].map(x=>[19,453].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffcf8a" stroke="#633647" stroke-width="2"/>').join('')).join('')+
+ tiles(n)+
+ '<g stroke="#271827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><g id="bits"></g>'+r.routes.map((_,j)=>'<g class="cop" id="cop'+j+'">'+use('cop')+'<path class="facing" d="M19 4L30 -7 41 4Z" fill="#ffa68c"/></g>').join('')+'<g class="hero"><circle cx="30" cy="30" r="29" fill="#ffcb64" stroke="#ffeca9"/><g class="float">'+use('hero')+'</g></g></g>';
  draw();
  }
  function draw(msg){
@@ -233,7 +316,7 @@ export function startGame(){
  if(v==='K'&&!s.k)c='<g class="float">'+use(key)+'</g>';
  if(v==='F'&&!s.used)c=use('flour');
  if(v==='P'&&!s.pie)c=use('pie');
- if(s.b.includes(i))c=use('box')+(v==='T'?'<path d="M17 25l9 9 17-18" fill="none" stroke="#baffae" stroke-width="7"/>':'');
+ if(s.b.includes(i))c=use('box')+(v==='T'?'<circle cx="30" cy="27" r="16" fill="#28665d"/><path d="M20 26l7 7 13-14" fill="none" stroke="#baffae" stroke-width="5"/>':'');
  if(gs.some(g=>g.sight.includes(i)))c='<rect x="2" y="2" width="56" height="56" rx="6" stroke="#ffa18c" fill="url(#danger)" opacity="'+(s.f?'.25':'1')+'"/>'+c;
  return c?at(i,c):'';
  }).join('');
@@ -263,7 +346,7 @@ export function startGame(){
  if(!a)return draw('Paso bloqueado. Prueba otra dirección.');
  if(a.caught){
    clean=false;
-   popup('¡Alto, pizzero!','La patrulla te ha visto. Puedes gastar una carga para volver al turno anterior o reiniciar la sala.',[['Reintentar',retry]],'<button id="escape-capture" class="primary">Deshacer</button>');
+   popup('¡Alto, pizzero!','¡Miau! Te han descubierto. Usa una carga para deshacer el paso o reinicia la sala.',[['Reintentar',retry]],'<button id="escape-capture" class="primary">Deshacer</button>');
    const back=$('#escape-capture');
    back.onclick=()=>{if(spendUndo()){dlg.close();draw()}};
    refreshUndo();
@@ -278,7 +361,7 @@ export function startGame(){
  data.last=Math.min(n+1,levels.length-1);save();
  popup(n===13?'¡Libertad!':'¡Sala superada!',(n===13?'Con el recetario bajo el brazo llegas a un local vacío. En la puerta cuelga un cartel. «Se traspasa». Fin de la primera fase.':'Siguiente sala · '+levels[n+1][0])+'<br><br>'+s.t+' turnos · Récord '+data.best[n].turns+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas'+(storage?'':'<br>El navegador no permite guardar.'),[[n===13?'Ver las salas':'Siguiente sala',n===13?rooms:()=>load(n+1)],['Repetir',retry]]);
  }
- function hint(){popup(r.title,r.story+'<br><br>'+r.tip+'<br><br>Desliza o pulsa una flecha por paso. Cada guardia avanza contigo y mira dos casillas. La harina protege de la vista, pero no de un choque. Las cajas se empujan de una en una. Toca al pizzero para dejar pasar un turno.<br><br>Deshacer recupera una carga cada 10 minutos, hasta 3. También puedes usarla si te atrapan.',[['Entendido']])}
+ function hint(){popup(r.title,r.story+'<br><br>'+r.tip+'<br><br>Desliza o pulsa una flecha por paso. Los gatos vigilan dos casillas y dan la vuelta si una caja les corta el paso. La harina protege de la vista, pero no de un choque. Las cajas se empujan de una en una. Toca al pizzero para dejar pasar un turno.<br><br>Deshacer recupera una carga cada 10 minutos, hasta 3. También puedes usarla si te atrapan.',[['Entendido']])}
  dlg.oncancel=e=>{if($('#escape-capture'))e.preventDefault()};
  $('main').onselectstart=e=>e.preventDefault();
  $('main').oncontextmenu=e=>e.preventDefault();
