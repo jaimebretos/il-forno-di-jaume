@@ -1,0 +1,57 @@
+/* La esquina es el único punto que captura el arrastre en móvil. */
+#menu-cards .pegatina {
+  --corte:158%; --giro:-5deg;
+  position:relative;width:min(96%,170px);aspect-ratio:1;transform:rotate(var(--giro));
+  filter:drop-shadow(0 3px 1px #5a331844) drop-shadow(0 8px 7px #71341524);
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none
+}
+#menu-cards article:nth-child(even) .pegatina{--giro:5deg}
+#menu-cards .anverso,#menu-cards .papel{position:absolute;inset:0;border-radius:50%;background:#fffdf6;padding:4%;display:grid;place-items:center;pointer-events:none}
+#menu-cards .anverso>:is(svg,img){width:100%;height:auto;max-width:none;filter:none}
+#menu-cards .secreta{background:url(pina.svg) center/60% no-repeat}
+#menu-cards .secreta .anverso{clip-path:polygon(0 0,var(--corte) 0,0 var(--corte))}
+#menu-cards .papel{--rev:calc(200% - var(--corte));transform:translate(calc(var(--corte) - 100%),calc(var(--corte) - 100%));clip-path:polygon(0 0,var(--rev) 0,0 var(--rev));background:linear-gradient(135deg,#fff 2%,#dccdb4 10%,#fffdf9 17%,#fff 65%,#f2dfbd)}
+#menu-cards .tirador{position:absolute;bottom:0;right:0;width:44%;height:44%;min-width:44px;background:transparent;border:none;touch-action:none;cursor:grab}
+#menu-cards .tirador:focus-visible{outline:3px dashed var(--albahaca)}
+#menu-cards .pegatina:not(.tirando) .anverso,#menu-cards .pegatina:not(.tirando) .papel{transition:transform .3s ease-out,clip-path .3s ease-out}
+#menu-cards .secreta:not(.tirando):is(.aviso,:focus-within){--corte:139%}
+#menu-cards .aviso:after{content:'Tira o toca otra vez';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%) rotate(-5deg);background:#2b1b14;color:white;font:700 11px Nunito,system-ui;white-space:nowrap;padding:4px 8px;border-radius:13px;pointer-events:none}
+@media(min-width:730px){#menu-cards .pegatina{width:min(72%,170px)}}
+@media(hover:hover){#menu-cards .secreta:not(.tirando):hover{--corte:139%}}
+@media(prefers-reduced-motion:no-preference){
+ #menu-cards .pegatina:not(.secreta):active{animation:bote .38s}
+ #menu-cards .secreta:not(.tirando,.aviso,:focus-within) .papel{animation:pista 13s 1s infinite}
+ .vaho{animation:vaho 2.4s infinite ease-out}
+ .pruebas img{animation:observar 3.2s ease-in-out alternate infinite;transform-origin:50% 90%}
+}
+@media(prefers-reduced-motion:reduce){#menu-cards .pegatina *{transition:none!important}}
+@keyframes observar{to{transform:rotate(-8deg)}}
+@keyframes vaho{to{transform:translateY(-42px);opacity:0}}
+@keyframes bote{50%{transform:rotate(0) scale(.91)}}
+@keyframes pista{0%,8%,100%{translate:0}4%{translate:-4% -4%}}
+.expediente,.caso{background:radial-gradient(ellipse at 50% 36%,#503043,#211c2b 59%,#151420);color:#fff2d6;font:600 16px/1.45 ui-rounded,system-ui,sans-serif;margin:0;text-align:center}
+.expediente main,.caso section{margin:auto;box-sizing:border-box;min-height:100svh;width:min(100%,460px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 18px max(24px,env(safe-area-inset-bottom))}
+.expediente h1,.caso h2{color:#fff2d6;font:900 clamp(29px,7vw,39px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:26px 0 0}
+.expediente p,.caso p{margin:12px auto 20px;max-width:330px;color:#ffe9cd}
+.expediente a,.caso a,.caso button{background:#ffcb60;border:0;border-radius:19px;color:#311f28;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 22px;text-decoration:none;font:800 16px system-ui;box-shadow:0 4px #a95a34}
+.expediente #investigar,.caso button{background:none;box-shadow:none;color:#ffdb98;margin-top:8px;font-size:15px}
+.expediente .rotulo,.caso .rotulo{text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#ffcc71}
+.pruebas,.arresto{width:min(100%,365px);position:relative;margin:20px auto}
+.pruebas svg{display:block;width:100%}.pruebas img{position:absolute;right:0;bottom:7%;width:57%}
+.pruebas span{position:absolute;bottom:0;left:0;right:0;rotate:-6deg;letter-spacing:2px;background:#ffca60;color:#2b1923;font:900 12px system-ui;padding:7px 0;border-block:3px solid}
+html:has(.caso[open]){overflow:hidden}
+dialog.caso{box-sizing:border-box;position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:auto;padding:0;border:0;overscroll-behavior:contain}
+.caso::backdrop{background:#191420}
+.caso section{position:relative}
+.caso .arresto{aspect-ratio:1.55;isolation:isolate}
+.arresto img{position:absolute;bottom:7%}
+.arresto .agente{right:1%;width:68%}
+.arresto .fruta{left:2%;width:32%}
+.arresto b{position:absolute;left:8%;bottom:-6%;font:1000 clamp(24px,7vw,38px)/1.2 system-ui;letter-spacing:2px;color:#b72921;background:#ffeed3;rotate:-9deg;border:4px solid;box-shadow:0 0 0 4px #ffeed3;border-radius:10px;padding:1px 9px}
+.arresto i,.arresto em{position:absolute;inset:0;pointer-events:none;border-radius:18px}
+.arresto i{z-index:-1;background:linear-gradient(105deg,#fe564999,transparent 48%,#5775ff96);filter:blur(20px)}
+.arresto em{background:repeating-linear-gradient(90deg,#1d1727 0 4px,#76637b 5px 9px,#3a3042 9px 14px,transparent 14px 18%);box-shadow:inset 0 8px #2c2031,inset 0 -8px #2c2031}
+/* El pliegue transformado no debe convertir la ficha en una zona desplazable. */
+#menu-cards article{overflow:clip}
+#menu-cards .secreta{clip-path:inset(-12%);overflow:clip;overflow-clip-margin:15px}
+#menu-cards .tirador:hover{background:transparent}

@@ -17,10 +17,12 @@ function iniciarRecogida(state, pizzaCount) {
     $('menu-cards').innerHTML=getActiveFeatured().map((p,i)=>{
       const src=miniaturaForno(p);
       const art=src && src!==p.img ? '<img alt="" loading="lazy">' : pizza(p,MENU.INGREDIENTS);
-      return '<article><div class="art">'+art+(p.badge?'<small>'+esc(p.badge)+'</small>':'')+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="buy">'+money(p.price)+'<span data-pizza="'+i+'"></span></div></article>';
+      const secret=p.id==='quattro';
+      const peel=secret?'<span class="papel"></span><button type="button" class="tirador" aria-label="Despegar la Quattro Formaggi" title="Tira de esta esquina"></button>':'';
+      return '<article><div class="art"><div class="pegatina'+(secret?' secreta':'')+'"><div class="anverso">'+art+'</div>'+peel+'</div>'+(p.badge?'<small>'+esc(p.badge)+'</small>':'')+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="buy">'+money(p.price)+'<span data-pizza="'+i+'"></span></div></article>';
     }).join('') || '<p>Ahora mismo no hay pizzas destacadas disponibles.</p>';
     $('menu-cards').querySelectorAll('article').forEach((el,i)=>{
-      const img=el.querySelector('.art>img');
+      const img=el.querySelector('.anverso>img');
       if(img) img.src=miniaturaForno(getActiveFeatured()[i]);
     });
     $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<h2>'+group+'</h2><div class="extras">'+

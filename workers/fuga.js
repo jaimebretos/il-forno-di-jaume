@@ -192,7 +192,7 @@ dialog h3{margin:12px 0 3px;font-size:16px}
 .reward svg{width:68px;height:68px}
 @media(max-width:359px){.status,#help{font-size:12px}.row h1{font-size:18px}.row small{font-size:10px}#stats svg{width:18px}dialog:has(#rooms){padding:10px}}
 </style>
-<main><header><a href="/" aria-label="Volver al calabozo">←</a><b>Fuga del Forno</b><button id="map">▦ Salas</button></header>
+<main><header><a href="/" aria-label="Volver al calabozo">←</a><b>Fuga del Forno</b><button id="casaLink" hidden>Mi local</button><button id="map">▦ Salas</button></header>
 <aside><div class="row"><div><small id="level"></small><h1></h1></div><button id="undo" aria-label="Deshacer" title="Deshacer · Una carga cada 10 minutos, máximo 3" disabled>
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 0 12h-2"/></svg>
 <span><span id="charges"></span><time id="clock"></time></span></button>
@@ -349,6 +349,13 @@ export function startGame(){
    }).join('');
  }
  let n,r,s,hist,clean;
+ const casa=createCasa({data,art,dlg,load,save,rooms,room,levels,icon,current:()=>({n,won:s.won})});
+ function unlockHome(){
+   const unlocked=!!data.best[13];
+   $('#casaLink').hidden=!unlocked;
+   $('header b').hidden=unlocked;
+ }
+ $('#casaLink').onclick=()=>casa.home();
  function load(id){
  n=id;r=room(n);s=r.init;hist=[];clean=true;data.last=n;save();
  $('h1').textContent=r.title;$('#level').textContent=chapters[r.chapter].name.toUpperCase()+' · '+String(n+1).padStart(2,'0')+'/'+levels.length;
@@ -410,6 +417,7 @@ export function startGame(){
  $('#tip').textContent=msg||(s.f?'Harina · '+(s.f-1)+' pasos más a cubierto. Evita chocar con los guardias.':tipText());
  }
  function popup(name,desc,buttons,extra=''){
+ dlg.className='';
  dlg.innerHTML='<small>FUGA DEL FORNO</small><h2>'+name+'</h2><p>'+desc+'</p>'+extra;
  buttons.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;if(!i&&!dlg.querySelector('.primary'))b.className='primary';b.onclick=()=>{dlg.close();fn?.()};dlg.append(b)});
  if(!dlg.open)dlg.showModal()
@@ -468,16 +476,25 @@ export function startGame(){
  if(s.won)finish();
  }
  function finish(){
+   const previous=localProgress(data).stars;
+   const first=!data.best[n];
    const best=data.best[n]||{};
    data.best[n]={clean:clean||!!best.clean,pie:s.pie||!!best.pie,turns:Math.min(best.turns||Infinity,s.t)};
    const chapter=chapters[r.chapter],last=n===levels.length-1,change=n+1===chapter.end;
    data.last=Math.min(n+1,levels.length-1);save();
    const title=change?chapter.final:r.chapter?'¡Encargo cumplido!':'¡Sala superada!';
    const message=change?chapter.ending:'<strong>Siguiente sala · '+levels[n+1][0]+'</strong><br>'+levels[n+1][1];
-   const primary=last?'Ver la aventura':change?'Empezar · '+chapters[r.chapter+1].name:'Siguiente sala';
-   const trophy=change||r.chapter===1?shop():'<div class="reward">'+icon(r.loot)+'</div>';
+   const primary=last?'Ver mi local':change?'Empezar · '+chapters[r.chapter+1].name:'Siguiente sala';
+   if(n>=13){
+     unlockHome();
+     const stats=s.t+' turnos · Récord '+Number(data.best[n].turns)+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas';
+     casa.result({title,message:message+(!storage?'<br>El navegador no permite guardar.':''),primary,
+       stats,first,number:n+1,previous});
+     return;
+   }
+   const trophy='<div class="reward">'+icon(r.loot)+'</div>';
    popup(title,message+(!storage?'<br>El navegador no permite guardar.':''),
-     [[primary,last?()=>rooms():()=>load(n+1)],['Repetir',retry]],
+     [[primary,()=>load(n+1)],['Repetir',retry]],
      trophy+'<div class="result">'+s.t+' turnos · Récord '+data.best[n].turns+'<br>★ Salida · '+(s.pie?'★':'☆')+' Porción · '+(clean?'★':'☆')+' Sin capturas</div>');
  }
  function hint(){
@@ -518,7 +535,12 @@ export function startGame(){
  step(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):7*Math.sign(dy));
  };
  load(data.last);
- enterForno(board,art.hero);
+ unlockHome();
+ if(data.best[13]){
+   $('#entrada').remove();
+   if(location.hash==='#entrada')history.replaceState(null,'',location.pathname+location.search);
+   casa.home(data.last===14&&!data.best[14]&&!data.localName);
+ }else enterForno(board,art.hero);
  setInterval(()=>{if(!document.hidden&&$('#clock').textContent)refreshUndo()},1000);
  window.addEventListener('storage',e=>{if(e.key===chargeKey)refreshUndo()});
  document.addEventListener('visibilitychange',refreshUndo);

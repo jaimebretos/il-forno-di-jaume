@@ -1,3 +1,5 @@
+import {localProgress,localScene} from './local.js';
+import {createCasa,casaCSS} from './casa.js';
 import {fornoArt,shopScene} from './forno-art.js';
 import {campaign} from './campaign.js';
 import {enterForno} from './entrance.js';
@@ -121,7 +123,7 @@ input:checked~svg .dark{opacity:.79}
 const menuCopy=html.slice(html.indexOf('<style>'),html.indexOf('</main>')+7)
   .replace('body{',':host{').replace('main{','main{background:#1a141c;');
 const intro='<div id="entrada" style="display:none"></div><template id="menu-copy">'+menuCopy+'</template>';
-const playPage=gamePage.replace('<script src=',intro+'<script src=');
+const playPage=gamePage.replace('</style>',casaCSS+'</style>').replace('<script src=',intro+'<script src=');
 
 export default {
   fetch(request) {
@@ -142,7 +144,7 @@ export default {
       const js=pathname.endsWith('.js');
       headers['Content-Security-Policy']+="; script-src 'self'";
       if(js)headers['Content-Type']='application/javascript; charset=utf-8';
-      const asset=js ? [campaign,prison,fornoArt,shopScene,enterForno].map(fn=>fn.toString()).join('\n')+'\n('+startGame.toString()+')();' : playPage;
+      const asset=js ? [campaign,prison,fornoArt,shopScene,enterForno,localProgress,localScene,createCasa].map(fn=>fn.toString()).join('\n')+'\n('+startGame.toString()+')();' : playPage;
       return new Response(request.method==='HEAD'?null:asset,{headers});
     }
     if(pathname==='/robots.txt')return new Response(request.method==='GET'?'User-agent: *\nDisallow: /\n':null,{headers:{...headers,'Content-Type':'text/plain'}});
