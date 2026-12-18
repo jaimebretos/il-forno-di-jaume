@@ -23,7 +23,7 @@ export function arresto(root, dialog, bag, reduced, fijar=[]){
     return;
   }
   const {ruta,guardia}=sorteo(fijar);
-  const [name,excuse,reply]=elenco[guardia];
+
   let replay;
   if(location.hostname.endsWith('.pages.dev') || location.hostname==='127.0.0.1'){
     replay=document.createElement('button');
@@ -33,6 +33,16 @@ export function arresto(root, dialog, bag, reduced, fijar=[]){
     replay.onclick=()=>arresto(root,dialog,bag,matchMedia('(prefers-reduced-motion: reduce)').matches);
     find('label').after(replay);
   }
+  rodaje(root,dialog,{ruta,guardia,replay});
+}
+
+// El obrador entra por aquí una vez preparada su propia portada. El decorado,
+// el reparto y el tiempo de viaje cambian. La reja y el menú son los mismos.
+export function rodaje(root,dialog,{ruta,guardia,replay,caso='404',titular='¡Han detenido al pizzero!',
+  protagonista='El pizzero',texto=elenco[guardia],agente,prueba,viaje,limpiar}){
+  const find=s=>root.querySelector(s);
+  const main=find('main'), play=find('a'), back=find('.back'), light=find('#switch');
+  const [name,excuse,reply]=texto;
   const cover=find('.scene'), scene=cover.cloneNode(true);
   scene.setAttribute('aria-hidden','true');
   scene.dataset.ruta=ruta;
@@ -54,12 +64,12 @@ export function arresto(root, dialog, bag, reduced, fijar=[]){
     overlays.push([el,box]);
     return label;
   }
-  const brand=overlay(find('.brand'),'Brigada del Forno · Caso 404','kicker');
-  const header=overlay(find('h1'),'¡Han detenido al pizzero!','headline');
+  const brand=overlay(find('.brand'),`Brigada del Forno · Caso ${caso}`,'kicker');
+  const header=overlay(find('h1'),titular,'headline');
   const quote=overlay(find('p'),'','quote');
   quote.innerHTML=`<span>«${excuse}»</span><span>«${reply}»</span>`;
   const speaker=overlay(find('strong'),'','speaker');
-  speaker.innerHTML=`<span>El pizzero</span><span>${name}</span>`;
+  speaker.innerHTML=`<span>${protagonista}</span><span>${name}</span>`;
   const skip=document.createElement('button');
   skip.type='button';
   skip.className='skip';
@@ -98,6 +108,7 @@ export function arresto(root, dialog, bag, reduced, fijar=[]){
     done=true;
     dialog.removeEventListener('close',end);
     for(const track of tracks)track.cancel();
+    limpiar?.();
     if(!dialog.open)return;
     const keepFocus=[back,play,light].includes(root.activeElement);
     scene.replaceWith(cover);
@@ -114,8 +125,8 @@ export function arresto(root, dialog, bag, reduced, fijar=[]){
   skip.onclick=end;
   dialog.addEventListener('close',end,{once:true});
   try{
-    stage(scene,guardia);
-    take(scene,tracks,header,brand,speaker,quote,overlays,find('label'),end,ruta,guardia);
+    stage(scene,guardia,agente,prueba);
+    take(scene,tracks,header,brand,speaker,quote,overlays,find('label'),end,ruta,guardia,viaje);
   }catch(error){
     console.warn('Se abre el calabozo sin la escena.',error);
     end();
@@ -130,7 +141,7 @@ function group(name,markup=''){
   return g;
 }
 
-function stage(svg,guardia){
+function stage(svg,guardia,agente=dibujo(guardia),prueba='<image href="/secreto/pina.svg" x="-60" y="-60" width="120" height="120"/>'){
   const q=s=>svg.querySelector(s);
   q('defs').insertAdjacentHTML('beforeend',`
     <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#b84936"/><stop offset="1" stop-color="#ffbf64"/></linearGradient>
@@ -209,8 +220,8 @@ function stage(svg,guardia){
   q('.step').setAttribute('stroke-linejoin','round');
   q('.step').setAttribute('stroke','#1a1119');
   q('.step').setAttribute('stroke-width',5);
-  const agent=group('agent',dibujo(guardia));
-  const fruit=group('fruit','<image href="/secreto/pina.svg" x="-60" y="-60" width="120" height="120"/>');
+  const agent=group('agent',agente);
+  const fruit=group('fruit',prueba);
   q('.swing').before(agent,fruit);
   const fx=group('fx',`
     <g class="alarm" stroke="#2b1922" stroke-width="4" fill="#ffda66" stroke-linejoin="round">
@@ -235,13 +246,14 @@ function stage(svg,guardia){
 
 // Todos los tiempos son absolutos, en ms. La geometría está en las unidades
 // del viewBox de la portada, también si se gira el móvil durante el traslado.
-function take(svg, tracks, title, brand, who, speech, overlays, lightToggle, end, ruta, guardia){
+function take(svg, tracks, title, brand, who, speech, overlays, lightToggle, end, ruta, guardia, viaje){
   const q=s=>typeof s==='string'?svg.querySelector(s):s;
+  let offset=0;
   function motion(target,frames){
     const from=frames[0][0], ms=frames.at(-1)[0]-from;
     const a=q(target).animate(frames.map(([t,props,easing='ease-in-out'])=>({
       offset:(t-from)/ms,easing,...props
-    })),{duration:ms,delay:from,fill:'both'});
+    })),{duration:ms,delay:from+offset,fill:'both'});
     tracks.push(a);
     return a;
   }
@@ -262,6 +274,49 @@ function take(svg, tracks, title, brand, who, speech, overlays, lightToggle, end
       move(spark,0,0,[t,x+dx*18,y+dy*18,i*45,0],[t+100,x+dx*40,y+dy*40,i*45,size],[t+355,x+dx*67,y+dy*67,i*45+18,0]);
     }
   }
+  const camara={svg,q,motion,move,fade,burst,group,title,brand,who,speech};
+  if(viaje){
+    // Cada toma entrega a Jaume al umbral y devuelve el tiempo extra en ms.
+    offset=viaje(camara);
+  }else{
+    traslado404(camara,ruta,guardia);
+  }
+  // 3. La reja cae, la lámpara oscila, las manos agarran los barrotes.
+  move('.gate',0,0,[4090,0,-296,0,1,1,'ease-in'],[4470,0,0],[4550,0,-17],[4630,0,0]);
+  move(svg,0,0,[4390,0,0],[4470,0,6],[4530,2,-4],[4590,-2,2],[4660,0,0]);
+  for(const [name,delay] of [['.left',0],['.right',110]]){
+    move(name,0,0,[4570+delay,0,51],[4720+delay,0,-6],[4840+delay,0,0]);
+    fade(name,[4570+delay,0],[4690+delay,1]);
+  }
+  move('.padlock',260,392,[4540,0,-55,19,0],[4720,0,-19,-9,1.35],[4830,0,2,4,.9],[4950,0,0]);
+  move('.sign',424,94,[4270,0,-232,-17],[4500,0,0,21],[4770,0,0,-6],[5060,0,0,14],[5330,0,0,4],[5500,0,0,6]);
+  for(const light of svg.querySelectorAll('.swing .light')){
+    fade(light,[0,.9],[1830,.8],[2200,.19],[3940,.32],[4460,.38],[4510,0],[4670,1]);
+  }
+  move('.clack',0,0,[4770,214,386,-25,0],[4900,155,364,-13,1.16],[5010,153,366,-13,1],[5220,131,354,-16,0]);
+  move('.glint',0,0,[4800,277,373,0,0],[4990,277,373,86,1.1],[5320,277,373,160,0]);
+  move('.gold',0,0,[4850,250,404,0,0],[4990,244,405,31,.6],[5220,239,409,100,0]);
+  burst(99,365,4450,'#ffd392',.63);
+  burst(392,365,4450,'#ffd392',.63);
+  for(const [el,box] of overlays){
+    const t=el.matches('.brand,h1')?4230:el.matches('a')?5090:4530;
+    fade(el,[t,0],[t+370,1]);
+    if(el.matches('a')){
+      const action=box.lastElementChild;
+      fade(action,[4850,1],[5090,0]).onfinish=()=>{
+        // La descarga del juego se activa en cuanto aparece su botón.
+        el.inert=false;
+        el.removeAttribute('aria-hidden');
+        action.hidden=true;
+      };
+    }
+  }
+  fade(lightToggle,[5090,0],[5460,1]);
+  const last=fade(q('.fx'),[5300,1],[5500,0]);
+  last.onfinish=end;
+}
+
+function traslado404({svg,q,move,fade,burst,title,brand,who,speech},ruta,guardia){
   // 1. La prueba, la placa y el sello.
   fade(svg,[0,0],[205,1]);
   fade('.sirena-r',[260,0],[580,1],[950,.1],[1330,.8],[1790,0]);
@@ -334,44 +389,11 @@ function take(svg, tracks, title, brand, who, speech, overlays, lightToggle, end
   if(q('.tail'))move('.tail',61,174,[620,0,0,-32],[1310,0,0,8],[1820,0,0,-29],[2290,0,0,15],[2830,0,0,-22],[3330,0,0,23],[3590,0,0,-23],[3960,0,0,12]);
   move('.badge',151,163,[600,0,0,43],[906,-4,-16,-15],[1180,0,-4,-7],[1790,0,0],[2190,-7,8,13],[3570,-7,8,13],[3950,0,0],[4410,0,-17,-14]);
   move('.eyes',110,99,[1750,0,0],[1840,0,0,0,1,.08],[1920,0,0],[3430,0,0],[3590,0,0,0,1,.08],[3730,0,0]);
-  // 3. La reja cae, la lámpara oscila, las manos agarran los barrotes.
-  move('.gate',0,0,[4090,0,-296,0,1,1,'ease-in'],[4470,0,0],[4550,0,-17],[4630,0,0]);
-  move(svg,0,0,[4390,0,0],[4470,0,6],[4530,2,-4],[4590,-2,2],[4660,0,0]);
-  for(const [name,delay] of [['.left',0],['.right',110]]){
-    move(name,0,0,[4570+delay,0,51],[4720+delay,0,-6],[4840+delay,0,0]);
-    fade(name,[4570+delay,0],[4690+delay,1]);
-  }
-  move('.padlock',260,392,[4540,0,-55,19,0],[4720,0,-19,-9,1.35],[4830,0,2,4,.9],[4950,0,0]);
-  move('.sign',424,94,[4270,0,-232,-17],[4500,0,0,21],[4770,0,0,-6],[5060,0,0,14],[5330,0,0,4],[5500,0,0,6]);
-  move('.swing',250,12,[0,0,0,-3],[1120,0,0,6],[1910,0,0,-6],[3020,0,0,9],[3910,0,0,-6],
-    [4450,0,0,2],[4680,0,0,-13],[5100,0,0,8],[5500,0,0,-4]);
-  for(const light of svg.querySelectorAll('.swing .light')){
-    fade(light,[0,.9],[1830,.8],[2200,.19],[3940,.32],[4460,.38],[4510,0],[4670,1]);
-  }
-  move('.clack',0,0,[4770,214,386,-25,0],[4900,155,364,-13,1.16],[5010,153,366,-13,1],[5220,131,354,-16,0]);
-  move('.glint',0,0,[4800,277,373,0,0],[4990,277,373,86,1.1],[5320,277,373,160,0]);
-  move('.gold',0,0,[4850,250,404,0,0],[4990,244,405,31,.6],[5220,239,409,100,0]);
-  burst(99,365,4450,'#ffd392',.63);
-  burst(392,365,4450,'#ffd392',.63);
   for(const el of [speech,who]){
     fade(el.firstElementChild,[0,0],[280,1],[1700,1],[1890,0]);
     fade(el.lastElementChild,[1940,0],[2130,1],[4060,1],[4400,0]);
   }
   for(const el of [brand,title])fade(el,[0,0],[235,1],[3870,1],[4230,0]);
-  for(const [el,box] of overlays){
-    const t=el.matches('.brand,h1')?4230:el.matches('a')?5090:4530;
-    fade(el,[t,0],[t+370,1]);
-    if(el.matches('a')){
-      const action=box.lastElementChild;
-      fade(action,[4850,1],[5090,0]).onfinish=()=>{
-        // La descarga del juego se activa en cuanto aparece su botón.
-        el.inert=false;
-        el.removeAttribute('aria-hidden');
-        action.hidden=true;
-      };
-    }
-  }
-  fade(lightToggle,[5090,0],[5460,1]);
-  const last=fade(q('.fx'),[5300,1],[5500,0]);
-  last.onfinish=end;
+  move('.swing',250,12,[0,0,0,-3],[1120,0,0,6],[1910,0,0,-6],[3020,0,0,9],[3910,0,0,-6],
+    [4450,0,0,2],[4680,0,0,-13],[5100,0,0,8],[5500,0,0,-4]);
 }

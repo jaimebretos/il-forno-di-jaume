@@ -1,198 +1,212 @@
-// El caso 112 tiene un reparto y unas calles propios. Las distancias están en
-// coordenadas del mundo, de modo que ambos pisan los mismos obstáculos.
-const routes = {
-  mercado: ['El mercado', '¡Cuidado con los tomates!', '¡Por aquí no se reparte!'],
-  canal: ['El puente del canal', '¡Por el puente gano tiempo!', '¡Tengo la manguera más larga!'],
-  tejados: ['Los tejados', '¡Arriba no hay tráfico!', '¡También subimos escaleras!']
-};
-let previous;
-export function choose(request, random = Math.random) {
-  if(Object.hasOwn(routes,request))return request;
-  try { previous=sessionStorage.getItem('ifj_112') || previous; } catch {}
-  const options=Object.keys(routes).filter(key=>key!==previous);
+import { rodaje } from '../secreto/traslado.js';
+import { mercado, canal, tejados } from './barrios.js';
+
+const rutas={mercado,canal,tejados};
+let anterior;
+export function choose(request,random=Math.random){
+  if(Object.hasOwn(rutas,request))return request;
+  try {anterior=sessionStorage.getItem('ifj_112')||anterior;} catch {}
+  const options=Object.keys(rutas).filter(key=>key!==anterior);
   return options[Math.floor(random()*options.length)];
 }
-const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-const clamp=x=>Math.min(1,Math.max(0,x));
-const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const arch=x=>4*clamp(x)*(1-clamp(x));
-const hues=['#df884f','#efbd79','#c56850','#f3ac68'];
-const windowArt=`<rect width="43" height="65" rx="13" fill="#87432e"/>
- <rect x="6" y="6" width="31" height="53" rx="9" fill="#ffdb7a" stroke-width="2"/>
- <path d="M22 5v54M6 32h31"/><path d="M-5 63h54" stroke-width="8"/>`;
-function awning(n,color){
-  return repeat(n,i=>`<path d="M${i*32} 0h32v29a16 16 0 0 1-32 0Z" fill="${i%2?'#fff1c8':color}"/>`);
-}
-function facade(i){
-  return `<g transform="translate(${i*165} ${75+i%3*25})">
-    <rect width="165" height="290" fill="${hues[i%4]}"/>
-    <path d="M-7 0 83-47 172 0v9H-7Z" fill="#ac4934"/>
-    <use href="#arc" x="30" y="39"/><use href="#arc" x="96" y="39"/>
-    <path d="M18 115h127M29 166h29m10 17h20" stroke="#98432d"/>
-  </g>`;
-}
-const boxes=[570,905,1250];
-const stacks=[690,1005,1320];
-function street(route){
-  if(route==='mercado')return `
-    ${repeat(4,i=>`<g transform="translate(${400+268*i} 165)">
-      <path d="M6 165V0H219v165" stroke-width="10"/>
-      ${awning(7,i%2?'#427961':'#e45335')}
-      <rect x="2" y="114" width="218" height="56" fill="#aa623c"/>
-      ${repeat(9,j=>`<circle cx="${19+23*j}" cy="${106-j%2*10}" r="14" fill="${['#f5ba31','#e04928','#93af42'][j%3]}"/>`)}
-    </g>`)}
-    ${boxes.map(x=>`<g transform="translate(${x} 345)">
-      ${repeat(3,i=>`<use href="#tom" x="${i*23-23}" y="-33"/>`)}
-      <path d="M-40 0v-32h80V0Z" fill="#eb9c4a"/><path d="M-38-16h76M-27-24h1m52 16h1"/>
-    </g>`).join('')}`;
-  if(route==='canal')return `
-    <path d="M396 264h1080v154H396Z" fill="#35849b"/>
-    ${repeat(18,i=>`<path d="M${417+55*i} ${278+i%4*32}h33" stroke="#8fdadd"/>`)}
-    <path d="M390 345H470Q895 93 1320 345h155v57h-235Q895 132 550 402H390Z" fill="#ffcd88"/>
-    <path d="M470 345Q895 93 1320 345M470 305Q895 53 1320 305" stroke-width="9"/>
-    ${repeat(11,i=>`<path d="M${470+85*i} ${345-126*arch(i/10)}v-40"/>`)}
-    <g transform="translate(915 368)"><path d="M-70-15Q0 3 70-15L53 8H-49Z" fill="#673a2c"/>
-    <path d="M0-15v-74l42 65H0" fill="#fff5ce"/></g>
-    ${[455,1330].map(x=>`<g transform="translate(${x} 332)"><path d="M0 0v-149" stroke-width="9"/><rect x="-14" y="-180" width="28" height="42" rx="7" fill="#ffe478"/><path d="m-20-180 20-18 20 18Z" fill="#573341"/></g>`).join('')}`;
-  return `
-    ${repeat(8,i=>`<g transform="translate(${390+22*i} ${333-12*i})"><rect width="24" height="${14+i*12}" fill="#fcb561"/><rect x="${988-44*i}" width="24" height="${14+i*12}" fill="#fcb561"/></g>`)}
-    <path d="M566 249h812v162H566Z" fill="#be5439"/>
-    ${repeat(3,j=>`<g transform="translate(566 ${249+j*45})">${awning(25,j===1?'#cf5934':'#e78240')}</g>`)}
-    ${stacks.map(x=>`<g transform="translate(${x} 249)"><rect x="-21" y="-49" width="42" height="49" fill="#984128"/><rect x="-29" y="-55" width="58" height="15" rx="3" fill="#ffad6a"/></g>`).join('')}`;
-}
-function elevation(route,x){
-  if(route==='canal')return 126*arch((x-470)/850);
-  const roof=route==='tejados';
-  const base=roof?96*(clamp((x-378)/176)-clamp((x-1378)/176)):0;
-  return base+(roof?stacks:boxes).reduce((h,c)=>h+(roof?96:84)*arch((x-c+104)/208),0);
-}
-function runner(chef,face,helmet){
-  const suit=chef?'#fff2cd':'#2e4965';
-  return `<g class="${chef?'runner':'firefighter'}">
-   ${repeat(2,i=>`<g class="leg${i}"><path d="M0-46V-9" stroke-width="21"/><path d="M0-46V-12" stroke="${suit}" stroke-width="12"/><path d="M-9-13H8q21 2 17 13H-9Z" fill="#624134"/></g>`)}
-   <g class="upper">
-    <path d="M-32-37v-41q34-30 64 0v41Z" fill="${suit}"/>
-    ${chef?'<path d="M-17-37v-41l17 11 18-11v41Z" fill="#d23824"/>':'<path d="M-28-49h56" stroke="#ffdf54" stroke-width="8"/>'}
-    <g class="reach"><path d="M-13-68 17-44" stroke-width="22"/><path d="M-13-68 17-44" stroke="${suit}" stroke-width="13"/><circle cx="20" cy="-41" r="11" fill="#ffb881"/></g>
-    ${chef?`<g transform="translate(-71 -175) scale(.63)" fill="#ffbc82" stroke-width="6">${face}</g><path d="M-57-143q-22 26-4 26t4-26Z" fill="#75deff"/>`:
-      `<g transform="translate(0 -11) scale(1.19)">${helmet}</g>`}
-   </g>
-  </g>`;
-}
-export function frame(route,face,helmet){
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="scene chase" viewBox="0 0 500 410" fill="none" stroke="#2b1920" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Jaume sale de la pizzería perseguido por un bombero">
-   <defs>
-    <linearGradient id="sky112" x2="0" y2="1"><stop stop-color="#343658"/><stop offset="1" stop-color="#f49163"/></linearGradient>
-    <g id="arc">${windowArt}</g>
-    <g id="tom"><circle r="14" fill="#ee4326"/><path d="m-7-13 6 4 6-7" stroke="#356637"/></g>
-   </defs>
-   <rect width="500" height="410" fill="url(#sky112)"/>
-   <circle cx="399" cy="51" r="30" fill="#ffe29a" stroke="none"/>
-   <g class="distant" opacity=".8">${repeat(6,i=>`<path d="M${i*150} 285v-${152+i%3*28}l75-36 75 36v260Z" fill="#70506a"/>`)}</g>
-   <g class="street">
-    ${repeat(12,facade)}
-    <rect y="319" width="2050" height="94" fill="#c37e52"/>
-    ${repeat(36,i=>`<path d="M${i*53} ${367+i%3*16}h24" stroke="#854536"/>`)}
-    <g transform="translate(0 53)">
-     <rect width="350" height="276" fill="#ffbe63"/>
-     <path d="M60 282V165a68 68 0 0 1 136 0v117Z" fill="#41202b"/>
-     <use href="#arc" x="237" y="150"/>
-     <rect width="352" height="54" rx="12" fill="#285944"/>
-     <text x="176" y="38" text-anchor="middle" fill="#fff2bc" stroke="none" font-family="Georgia,serif" font-size="32" font-weight="bold">Il Forno di Jaume</text>
-     <g transform="translate(0 56)">${awning(11,'#cc3922')}</g>
-    </g>
-    ${street(route)}
-    <g transform="translate(1545 59)">
-      <rect width="468" height="267" fill="#61404a"/>
-      <path d="M116 285V120Q116 43 219 43T322 120V285Z" fill="#281927"/>
-      <rect x="91" y="10" width="257" height="54" rx="9" fill="#b53e2b"/>
-      <text x="218" y="46" font-family="system-ui" font-weight="900" font-size="26" text-anchor="middle" stroke="none" fill="#ffeab8">CALABOZO</text>
-      <use href="#arc" x="30" y="110"/><use href="#arc" x="366" y="110"/>
-    </g>
-   </g>
-   <g class="pursuit">${runner(false,face,helmet)}${runner(true,face,helmet)}</g>
-   <g class="grille">${repeat(6,i=>`<rect x="${146+39*i}" y="98" width="13" height="273" rx="4" fill="#78636d"/>`)}
-    <path d="M130 95h240v19H130Zm0 259h240v19H130Z" fill="#544553"/>
-    <rect x="228" y="335" width="44" height="44" rx="8" fill="#ffab31"/><path d="M250 352v10" stroke-width="8"/>
-   </g>
-  </svg>`;
+
+// Mismos apoyos y pivotes que el resto de la Brigada. El casco, la visera y
+// el distintivo son los del compañero que acaba de bajar del camión.
+const bombero=`<g stroke="#28161d" stroke-width="6" fill="#ffbc82" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse class="sombra" cx="113" cy="197" rx="85" ry="10" fill="#1b0e22" stroke="none" opacity=".37"/>
+ <rect x="29" y="106" width="48" height="76" rx="20" fill="#b66036"/>
+ <path d="M37 121h24m-23 42h24" stroke="#ffd04f" stroke-width="9"/>
+ <path d="M50 187q-4-69 64-69 65 0 62 69Z" fill="#294461"/>
+ <path d="M58 167h110m-53-24v38" stroke="#ffda59" stroke-width="11"/>
+ <path class="botin1" fill="#433141" d="M59 197v-14h28q14-1 16 14Z"/>
+ <path class="botin2" fill="#433141" d="M133 197v-14h29q15 0 16 14Z"/>
+ <g class="brazo"><path d="M151 146l43-8 9 23-45 13" fill="#294461"/>
+  <path d="M178 143l5 21" stroke="#ffda59" stroke-width="9"/>
+  <circle cx="205" cy="149" r="15" fill="#c77539"/>
+  <path d="M211 147l7 3" stroke-width="4"/></g>
+ <g class="cabeza">
+  <circle cx="52" cy="110" r="15"/><circle cx="177" cy="110" r="15"/>
+  <rect x="47" y="36" width="136" height="113" rx="51"/>
+  <path d="M48 91v19m134-19v19" stroke-width="12"/>
+  <path d="M78 92l23 5m57-5-21 6" fill="none" stroke-width="7"/>
+  <g class="mirada"><path d="M98 109v6m48-6v6" stroke-width="12"/><path d="M96 108h.1m48 0h.1" stroke="#fff" stroke-width="4"/></g>
+  <path d="M67 122h10m82 0h8" stroke="#f2805d" stroke-width="11"/>
+  <path d="M110 135q11-8 22 0" fill="none" stroke-width="5"/>
+  <g class="casco">
+   <path d="M37 73Q38 11 113 10q73 1 77 63Z" fill="#e84429"/>
+   <path d="M63 44q6-13 25-16" stroke="#ffa666" stroke-width="8" fill="none"/>
+   <path d="M102 57V18q1-18 17-17 14 0 14 15v41" fill="#fa6641"/>
+   <rect x="24" y="61" width="183" height="21" rx="10" fill="#ffb434"/>
+   <path d="M96 46l22-9 22 9v20q0 11-22 18-22-9-22-18Z" fill="#ffe66c" stroke-width="5"/>
+   <path d="M117 73c-13-3-9-15-6-18l3 5q6-4 4-13 20 24-1 26" fill="#db4326" stroke="none"/>
+  </g>
+ </g>
+ <g class="manga">
+  <path d="M63 152Q14 151 21 175q5 14 27 9l26-13" fill="#294461"/>
+  <path d="M48 155l4 24" stroke="#ffda59" stroke-width="9"/>
+  <path d="M24 162q-20-5-17 14 6 22 24 6l1-11Z" fill="#c77539"/>
+ </g>
+</g>`;
+
+// Copia inerte del instante del disparo. Entra por el tamaño y la posición
+// reales de la ilustración, incluso si el horno sólo ocupa media pantalla.
+function enlace(origin,root,dialog){
+  if(!origin)return {};
+  const rect=origin.getBoundingClientRect();
+  const copy=document.createElement('div');
+  copy.inert=true;
+  copy.setAttribute('aria-hidden','true');
+  copy.style.cssText='position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;pointer-events:none;z-index:2';
+  copy.style.width=rect.width+'px';
+  copy.style.height=rect.height+'px';
+  for(const node of origin.querySelectorAll('img,.obrador-arte')){
+    const part=node.cloneNode(true);
+    part.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+    copy.append(part);
+  }
+  root.append(copy);
+  dialog.classList.add('desde-obrador');
+  root.host.style.background='transparent';
+  return {
+    entrar({svg,motion}){
+      const target=svg.getBoundingClientRect(), scale=target.width/rect.width;
+      const start='translate('+rect.x+'px,'+rect.y+'px) scale(1)';
+      const finish='translate('+target.x+'px,'+(target.y+target.width*.139)+'px) scale('+scale+')';
+      motion(dialog,[[0,{backgroundColor:'rgba(26,20,28,0)'}],[580,{backgroundColor:'#1a141c'}]]);
+      motion(copy,[[0,{opacity:1,transform:start,borderRadius:'0px'}],
+        [480,{opacity:1,transform:finish,borderRadius:'18%'}],
+        [850,{opacity:0,transform:finish,borderRadius:'36%'}]]).onfinish=()=>copy.remove();
+    },
+    limpiar(){
+      copy.remove();
+      dialog.classList.remove('desde-obrador');
+      root.host.style.background='';
+    }
+  };
 }
 
-function actor(svg,selector){
-  const body=svg.querySelector(selector);
-  return {body,upper:body.querySelector('.upper'),arm:body.querySelector('.reach'), legs:[...body.querySelectorAll('.leg0,.leg1')]};
+export function chase(root,dialog,origin,requested){
+  const ruta=choose(requested);
+  anterior=ruta;
+  try {sessionStorage.setItem('ifj_112',ruta);} catch {}
+  const {titulo,frases,prueba,decorar,paso}=rutas[ruta];
+  const recuerdo=root.querySelector('.slice');
+  recuerdo.innerHTML=prueba;
+  recuerdo.setAttribute('transform','translate(391 391) rotate(8) scale(.8)');
+  const {entrar,limpiar}=enlace(origin,root,dialog);
+  rodaje(root,dialog,{
+    ruta,guardia:'bombero',caso:'112',titular:titulo,protagonista:'Jaume',
+    texto:['El bombero',...frases],agente:bombero,prueba,limpiar,
+    viaje(camara){
+      entrar?.(camara);
+      inicio(camara);
+      decorar(camara);
+      carrera(camara,paso);
+      llegada(camara);
+      return 3100;
+    }
+  });
 }
-function pose(person,route,x,camera,amount,scale,lift){
-  const swing=Math.sin(x/16)*amount;
-  const bounce=Math.abs(swing)*10;
-  const y=345+lift-elevation(route,x)-bounce;
-  person.body.setAttribute('transform',`translate(${x-camera} ${y}) scale(${scale})`);
-  person.upper.setAttribute('transform',`rotate(${9*amount+swing*3} 0 -45)`);
-  person.arm.setAttribute('transform',`rotate(${swing*53} -13 -68)`);
-  person.legs.forEach((leg,i)=>leg.setAttribute('transform',`rotate(${(i?1:-1)*(swing*52+8)} 0 -43)`));
-}
-export function chase(root,dialog,face,helmet,requested){
-  const route=choose(requested);
-  previous=route;
-  try {sessionStorage.setItem('ifj_112',route);} catch {}
-  const get=s=>root.querySelector(s);
-  const scene=get('.scene'),title=get('h1'),speaker=get('strong'),speech=get('p');
-  const originals=[title,speaker,speech].map(el=>el.textContent);
-  const controls=[get('a'),get('label'),get('input')];
-  const skip=document.createElement('button');
-  skip.type='button';
-  skip.textContent='Saltar escena →';
-  skip.style.cssText='background:#ffcb54;color:#271822;padding:0 24px';
-  const [name,excuse,reply]=routes[route];
-  scene.insertAdjacentHTML('beforebegin',frame(route,face,helmet));
-  const svg=get('.chase');
-  svg.style.cssText='overflow:hidden;border-radius:22px;border:3px solid #41232b';
-  const street=svg.querySelector('.street'),sky=svg.querySelector('.distant'),gate=svg.querySelector('.grille');
-  const chef=actor(svg,'.runner'),fire=actor(svg,'.firefighter');
-  scene.remove();
-  controls.forEach(el=>el.style.display='none');
-  controls[0].before(skip);
-  title.textContent=name;
-  let raf,started,finished=false;
-  function end(){
-    if(finished)return;
-    finished=true;
-    cancelAnimationFrame(raf);
-    dialog.removeEventListener('close',end);
-    if(!dialog.open)return;
-    svg.replaceWith(scene);
-    skip.remove();
-    controls.forEach(el=>el.style.removeProperty('display'));
-    [title,speaker,speech].forEach((el,i)=>el.textContent=originals[i]);
-    get('main').focus({preventScroll:true});
+
+function inicio({svg,q,group,fade,move,title,brand,who,speech}){
+  const pan=q('.pan');
+  pan.replaceChildren(pan.firstElementChild);
+  fade(svg,[0,0],[220,.25],[640,1]);
+  fade('.sirena-r',[240,0],[720,.9],[970,.2],[1290,.68],[1880,0]);
+  fade('.sirena-b',[360,0],[910,.95],[1330,.1],[1610,.83],[2080,0]);
+  // Vapor del horno delante de la ventana del primer plano.
+  const vaho=group('vaho');
+  pan.append(vaho);
+  for(let i=0;i<6;i++){
+    const nube=group('humo','<path d="M-46 6Q-60-29-24-30-10-60 17-34 61-39 49-6 69 21 30 27 12 48-15 30-58 43-46 6" fill="#39303b" stroke="#211823"/>');
+    vaho.append(nube);
+    const t=i*120;
+    move(nube,0,0,[t,80,273,0,.4],[t+580,106+i*16,167,-25,1.3],[t+1180,70+i*21,28,20,1.65]);
+    fade(nube,[t,.9],[t+485,.74],[t+1180,0]);
   }
-  skip.onclick=end;
-  dialog.addEventListener('close',end,{once:true});
-  function draw(t){
-    const progress=clamp(t/5.65);
-    const x=128+1636*progress;
-    const cam=Math.min(1514,Math.max(0,x-294+44*smooth((t-5)/.65)));
-    const pursuit=clamp((t-.53)/5.25);
-    const fx=128+1518*pursuit;
-    const lift=route==="tejados"?72*(smooth((x-385)/220)-smooth((fx-1340)/240)):0;
-    street.setAttribute("transform","translate("+(-cam)+" "+lift+")");
-    sky.setAttribute('transform','translate('+(-cam*.19)+' 0)');
-    pose(chef,route,x,cam,1-smooth((t-5.45)/.2),.53+.47*smooth(t/.48),lift);
-    pose(fire,route,fx,cam,1-smooth((t-5.58)/.2),smooth((t-.43)/.28)*1.12,lift);
-    gate.setAttribute('transform','translate(0 '+(-400+400*smooth((t-5.75)/.36))+')');
-    const line=t<2.8?excuse:t<5.7?reply:'¡Fin de la carrera!';
-    if(speech.textContent!==line){
-      speaker.textContent=t<2.8?'Jaume':'El bombero';
-      speech.textContent=line;
+  move('.alarm',0,0,[680,424,191,0,0],[920,433,129,14,1.04],[1060,429,137,9,.94],[1480,450,105,24,0]);
+  move('.sweat',335,195,[720,0,-15,0,0],[960,0,12,0,1.16],[1480,0,44,0,0]);
+  move('.twinkle',0,0,[710,126,242,0,0],[920,135,229,68,1.1],[1250,133,227,138,0]);
+  for(const el of [brand,title])fade(el,[340,0],[780,1],[6770,1],[7230,0]);
+  for(const el of [speech,who]){
+    fade(el.firstElementChild,[490,0],[850,1],[3240,1],[3490,0]);
+    fade(el.lastElementChild,[3530,0],[3800,1],[6830,1],[7220,0]);
+  }
+  const main=svg.closest('main');
+  for(const el of main.querySelectorAll('.back,.skip'))fade(el,[400,0],[750,1]);
+  move('.swing',250,12,[0,0,0,-6],[1350,0,0,8],[2870,0,0,-9],[4200,0,0,9],[5620,0,0,-7],
+    [7010,0,0,6],[7550,0,0,2],[7780,0,0,-13],[8200,0,0,8],[8600,0,0,-4]);
+}
+
+// El recorrido suministra altura, inclinación, compresión y ritmo por actor.
+// Ambos esquivan cada obstáculo al llegar a él, con medio paso de diferencia.
+function carrera({move,fade},paso){
+  const marcha=[],persecucion=[],zancada=[[],[]],punos=[[],[]],sombra=[];
+  for(let i=0;i<=42;i++){
+    const t=1400+i*110;
+    for(let n=0;n<2;n++){
+      const {x=0,y=0,giro=0,ritmo=1,apoyo=0}=paso(t,n);
+      const pie=Math.sin(i*Math.PI/2+n*Math.PI)*ritmo;
+      const salto=10*Math.abs(pie);
+      const inclina=(n?7:9)+pie*3+giro;
+      const s=(n?1.02:.82),alto=s-apoyo;
+      const vertical=y-salto+apoyo*(n?94:164);
+      if(n){
+        persecucion.push([t,10+x,203+vertical,inclina,s+apoyo/2,alto,'linear']);
+      }else{
+        marcha.push([t,98+x,18+vertical,inclina,s+apoyo/2,alto,'linear']);
+        sombra.push([t,98+x,0,0,Math.max(.22,.88+y*.004)-salto*.012,1]);
+      }
+      zancada[n].push([t,16*pie,-13*Math.max(0,pie),-14*pie]);
+      punos[n].push([t,4*pie,-13-22*pie,29*pie]);
     }
   }
-  function tick(now){
-    started??=now;
-    const t=(now-started)/1000;
-    if(t>=6.55)return end();
-    draw(t);
-    raf=requestAnimationFrame(tick);
+  move('.walk',250,250,[0,94,-2,7,.99],[600,94,0,6,.96],[860,82,-23,-10,.97],
+    [1070,69,32,-6,.98,.78],[1240,66,21,-4,.92,.81],...marcha,
+    [6160,122,31,-16,.94,.76],[6310,103,9,-9,.9],[6500,91,26,10,.89,.76],
+    [6710,55,-32,-14,.85],[7000,4,-33,-8,.66],[7180,0,14,4,.71,.62],
+    [7310,0,4,0,.68],[7570,0,0,0,.76],[7820,0,-2,0,1.02],[8000,0,0]);
+  move('.shade',250,403,[0,87,0],[1140,73,0],...sombra,[6360,99,0],[6930,0,0,0,0]);
+  move('.agent',114,104,[0,-6,230,-12,.74],[550,0,214,-3,.88],[860,24,176,12,1.1],
+    [1080,26,214,-4,1.1,.94],[1240,20,196,-4,1.07],...persecucion,
+    [6240,37,205,-5,1.1,.99],[6460,46,216,9,1.11,.88],[6640,70,169,17,1.1],
+    [6920,21,209,-6,1.04,.98],[7270,-22,192,6,1.06],[7570,-65,207,-8,1],
+    [7800,-89,189,4,1],[8150,-261,206,-14,1]);
+  for(let n=0;n<2;n++){
+    const pos=n+1;
+    move('.shoe'+pos,n?294:210,367,...zancada[n],[6120,0,0],[6660,0,-8,n?32:-30],[7100,0,0]);
+    move('.botin'+pos,n?152:80,180,...zancada[1-n],[6240,0,0],[6660,0,-8,n?25:-19],[6920,0,0],
+      ...zancada[n].slice(0,9).map(([t,...k])=>[t+5860,...k]));
+    move('.arm'+pos,n?330:168,349,[0,0,-61],[800,0,-62,n?-32:32],[1200,0,-13],...punos[n],
+      [6200,0,-48,n?23:-24],[6550,0,-15],[6790,0,-59,n?-20:24],[7180,0,0]);
   }
-  draw(0);
-  raf=requestAnimationFrame(tick);
+  move('.manga',60,154,...punos[0],[6430,0,0],[6700,0,0,-48],[6900,0,0]);
+  move('.brazo',152,151,[650,0,0],[1050,0,-11,-26],...punos[1],
+    [6230,0,5,23],[6480,0,0,11],[6660,5,-4,-27,1.48,1],[6990,0,0],[7460,0,0,-38],[7670,0,0,10]);
+  move('.cabeza',115,142,[710,0,0,-10],[1060,0,0,7],[1350,0,0,-6],[6210,0,0,-7],[6680,0,0,9],[7020,0,0,-8],[7510,0,0,4]);
+  move('.casco',115,55,[580,0,-15,-9],[1000,0,0,3],[1190,0,-6,-2],[1340,0,0],
+    [6240,0,0],[6570,0,-21,-14],[6850,0,0,3],[7000,0,0]);
+  move('.quiff',114,52,[580,0,0],[860,-6,-9,-8],[1130,0,0],[1570,-8,0,-11],
+    [6050,-8,0,-11],[6240,0,-13,15],[6480,0,0],[6800,4,-7,11],[7080,0,0]);
+  move('.specs',114,96,[620,0,0],[910,0,-6,-6],[1180,0,7,4],[1380,0,0],
+    [5920,0,0],[6130,0,10,8],[6420,0,1],[7000,0,0],[7240,0,9,3],[7460,0,0]);
+  move('.walk .eyes',114,96,[470,11,0],[750,0,0],[1020,0,0,0,1,.05],[1100,0,0],[1400,12,0],
+    [3030,12,0],[3300,1,-3],[4350,1,-3],[4680,11,-4],[6040,11,0],[6310,-2,0],
+    [6830,3,0],[7180,4,0,0,1,.05],[7380,4,0],[7830,0,0]);
+  move('.mirada',114,112,[1070,0,0],[1170,0,0,0,1,.08],[1270,0,0],[6350,0,0],[6610,0,0,0,1,.08],[6830,0,0]);
+  fade('.arms',[7260,1],[7530,0]);
+  fade('.boots',[7380,1],[7590,0]);
+}
+
+function llegada({move,fade,burst}){
+  fade('.front',[7010,0],[7030,1]);
+  fade('.room',[6050,1],[6760,0]);
+  fade('.spider',[5810,0],[6600,1]);
+  move('.spider',0,0,[6100,0,-146],[6780,0,-17],[7060,0,-28],[7550,0,-28],[7740,0,9],[8180,0,-33],[8600,0,-28]);
+  move('.seal',243,375,[6340,0,-4,18,2.1],[6520,0,3,-1,.88],[6630,0,0,0,1.05],[6710,0,0],[7040,0,0],[7240,-26,100,-13,.8]);
+  fade('.seal',[6340,0],[6490,1],[7020,1],[7240,0]);
+  burst(237,299,6630,'#ffecab',.68);
+  // El último bote deja una pista distinta al pie del candado.
+  move('.pizza',391,391,[7180,0,0,-22,0],[7350,0,-12,8,1.12],[7460,0,1,-2,.94],[7590,0,0]);
+  burst(391,391,7230,'#ffcb64',.8);
 }
