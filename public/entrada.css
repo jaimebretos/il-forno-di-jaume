@@ -27,11 +27,108 @@
 #menu-cards p{font-size:.86rem;line-height:1.35;margin:7px 0}
 #menu-cards button,.visits strong{background:var(--crema-horneada);border:1.5px solid var(--carbon);border-radius:40px;font-size:.88rem;font-weight:900;min-height:44px;padding:8px 16px}
 #menu-cards button:hover,.visits a:hover strong{background:var(--mantequilla)}
-.visits{margin-bottom:24px}.visits>a{display:flex;flex-direction:column}.visits>a>div{padding:21px}.visits .farm-visit{background:#e3efc0}.visits .story-visit{background:#ffdd93}.visits .book-visit{flex-direction:row;align-items:center;justify-content:space-between}.book-visit img{width:28%;max-width:165px}
+.visits{margin-bottom:24px}.visits>a{display:flex;flex-direction:column}.visits>a>div{padding:21px}.visits .farm-visit{background:#e3efc0}.visits .story-visit{background:#ffdd93}
 .visits .frames{display:flex;align-items:center;justify-content:space-evenly;padding:0;aspect-ratio:3}.frames img{width:27%;height:88%;object-fit:contain}
 .visits h2{margin:6px 0 10px}.visits strong{margin-top:16px;background:var(--crema)}
 #order-dock>div{gap:6px}#order-dock a{font-size:.88rem}#order-dock button{padding-inline:14px}#bottom-bar-count{display:none}#bottom-bar-total{font-size:.94rem}
-@media(min-width:730px){.welcome{grid-template-columns:54% 46%;text-align:left;padding:38px 0}.dish{grid-column:2;grid-row:1/3;width:100%}.copy{align-self:end}.copy p{margin:20px 0;font-size:1.2rem}.choose{align-self:start}.choose div{justify-content:start;gap:24px}.visits,#menu-cards{grid-template-columns:1fr 1fr}.book-visit{grid-column:1/-1}.visits>a>div{padding:30px}#bottom-bar-count{display:block}#menu-cards article{padding:20px}#menu-cards h3{font-size:1.5rem}}
+@media(min-width:730px){.welcome{grid-template-columns:54% 46%;text-align:left;padding:38px 0}.dish{grid-column:2;grid-row:1/3;width:100%}.copy{align-self:end}.copy p{margin:20px 0;font-size:1.2rem}.choose{align-self:start}.choose div{justify-content:start;gap:24px}.visits,#menu-cards{grid-template-columns:1fr 1fr}.visits>a>div{padding:30px}#bottom-bar-count{display:block}#menu-cards article{padding:20px}#menu-cards h3{font-size:1.5rem}}
 @media(prefers-reduced-motion:no-preference){.dish img{animation:floatPizza 4s ease-in-out 2 alternate}.frames img{animation:floatPizza 2s ease-in-out alternate 2}.frames img:nth-child(2){animation-delay:-1s}@keyframes floatPizza{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-4px)}}}
 #menu-cards img{filter:drop-shadow(0 4px 0 #7a411729);max-width:170px;justify-self:center}
 #classics-list img{flex:none;object-fit:contain}
+
+/* El escaparate ocupa la primera fila después de la carta. */
+#la-bottega {
+  width:min(1100px,92%); margin:clamp(28px,4vw,48px) auto 0;
+  display:grid; overflow:hidden; isolation:isolate; scroll-margin-top:84px;
+  color:var(--carbon); border:2px solid; border-radius:24px;
+  background:#fffaec; box-shadow:0 5px var(--carbon);
+}
+#la-bottega a {color:inherit;text-decoration:none;touch-action:manipulation}
+#la-bottega a:focus-visible {outline:3px solid #126179;outline-offset:3px}
+.bt-scene {
+  position:relative; isolation:isolate; width:100%; align-self:center;
+  aspect-ratio:720/510; background:#bde1cf;
+}
+.bt-front,.bt-front img {display:block;width:100%;height:100%}
+.bt-front {position:absolute;inset:0;overflow:hidden}
+#la-bottega .bt-front:focus-visible {outline-offset:-5px}
+.bt-scene svg {display:block;overflow:visible}
+.bt-door {
+  position:absolute; width:18.8889%;top:42.55%;left:60.1389%;
+  transform-origin:right center; transform:perspective(460px) rotateY(0);
+}
+.bt-cat {position:absolute;left:32%;top:51.9%;width:25%;border-radius:50%;cursor:pointer}
+.bt-cat svg {width:100%;height:auto}
+.bt-invite {
+  background-color:#fffaec;
+  background-image:linear-gradient(#b271280d 1px,transparent 1px),linear-gradient(90deg,#b271280d 1px,transparent 1px);
+  background-size:24px 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:clamp(22px,6.1vw,36px) clamp(13px,5vw,36px) 13px;
+  border-top:2px solid var(--carbon);
+}
+.bt-invite h2 {font:600 clamp(1.7rem,8.35vw,2.85rem)/1.08 Fredoka,system-ui;letter-spacing:-.03em}
+.bt-invite em {position:relative;font-style:normal;color:var(--tomate);white-space:nowrap}
+.bt-invite em svg {position:absolute;bottom:-.06em;left:-9%;width:124%;height:auto}
+.bt-label {
+  display:flex;gap:12px;align-items:center;justify-content:center;
+  font:800 .76rem/1.2 Nunito,system-ui;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--corteza);margin-bottom:10px;
+}
+.bt-label::before,.bt-label::after {content:"";width:31px;height:2px;background:#d39753;border-radius:4px}
+.bt-invite p {margin:14px auto 18px;font:700 clamp(.96rem,3.8vw,1.14rem)/1.45 Nunito,system-ui;max-width:31ch;text-wrap:balance}
+#la-bottega .bt-enter {
+  display:inline-flex;justify-content:center;align-items:center;gap:clamp(10px,4vw,24px);
+  max-width:100%;min-height:50px;padding:12px clamp(16px,5vw,26px);
+  color:#fff9e9;background:var(--tomate);border:2px solid var(--carbon);border-radius:40px;
+  box-shadow:0 4px var(--carbon);font:600 clamp(1.03rem,4.7vw,1.26rem)/1.2 Fredoka,system-ui;
+}
+.bt-enter svg {width:1.13em;flex:none}
+.bt-fast {display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,19px);margin-top:14px}
+.bt-fast::before {content:"";height:5px;width:5px;background:#b0784a;border-radius:50%}
+.bt-fast a {display:flex;align-items:center;gap:6px;min-height:44px;font:800 clamp(.84rem,3.55vw,.98rem)/1.2 Nunito,system-ui}
+.bt-fast a:first-child {order:-1}
+.bt-fast svg {width:1.42em;height:auto;flex:none}
+#la-bottega .bt-fast a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+#la-bottega .bt-enter:active {transform:translateY(3px);box-shadow:0 1px var(--carbon)}
+@media(min-width:750px) {
+  #la-bottega {grid-template-columns:55% minmax(0,1fr)}
+  .bt-invite {border-top:none;border-left:2px solid var(--carbon);padding:16px 21px 8px}
+  .bt-invite h2 {font-size:clamp(1.8rem,4.1vw,3rem)}
+  .bt-invite p {font-size:clamp(.95rem,1.7vw,1.18rem);margin-block:clamp(10px,1.4vw,17px) clamp(12px,2vw,24px)}
+  .bt-fast {margin-top:clamp(10px,1.45vw,18px)}
+  #la-bottega .bt-enter {font-size:clamp(1.04rem,1.85vw,1.3rem);padding:10px 24px;min-height:clamp(46px,4.85vw,57px)}
+}
+@media(min-width:750px) and (max-width:950px){
+  .bt-label {display:none}
+  .bt-invite {padding:10px 12px 3px}
+  .bt-fast {margin-top:7px;gap:12px}
+  .bt-fast a {font-size:.87rem}
+}
+@media(max-width:365px) {
+  .bt-label {font-size:.7rem}
+  .bt-fast {gap:9px}
+  .bt-fast a {gap:4px}
+  #la-bottega .bt-enter {padding-inline:13px;font-size:1rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bt-tail {transform-origin:60px -10px;animation:bt-tail 2.7s ease-in-out infinite alternate}
+  .bt-eyes {transform-origin:-37px -33px;animation:bt-blink 4.8s linear infinite}
+  .bt-sparks {animation:bt-glimmer 4.8s ease-in-out infinite}
+  .bt-face {transform-origin:-39px -7px;transition:transform .32s var(--spring)}
+  .bt-aperto {transform-origin:68px 48px;animation:bt-sway 3s ease-in-out infinite alternate}
+  .bt-door {transition:transform .42s ease-in-out}
+  .bt-enter svg {transition:transform .24s var(--spring)}
+  #la-bottega .bt-enter:hover svg {transform:translateX(4px)}
+  .bt-cat:is(:hover,:focus-visible) .bt-face,.bt-found .bt-face {transform:translateY(-8px) rotate(-8deg)}
+  .bt-found .bt-sparks {animation:none;fill:#fff29f}
+  .bt-found .bt-tail {animation-duration:.25s}
+  @media(hover:hover) {
+    .bt-front:hover .bt-door,#la-bottega:has(.bt-enter:hover) .bt-door {transform:perspective(460px) rotateY(-27deg)}
+  }
+  #la-bottega.bt-opening .bt-door {transform:perspective(460px) rotateY(-83deg);transition:transform .44s ease-out}
+  @keyframes bt-tail {to{transform:rotate(-9deg)}}
+  @keyframes bt-sway {from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}
+  @keyframes bt-blink {0%,30%,34%,80%,84%,100%{transform:scaleY(1)}32%,82%{transform:scaleY(.08)}}
+  @keyframes bt-glimmer {0%,24%,60%,100%{opacity:0}38%,46%{opacity:1}}
+}

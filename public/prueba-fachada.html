@@ -1,0 +1,880 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prueba de anchos</title><style>body{display:flex;gap:8px;margin:0;background:#555}iframe{border:0;flex:none}</style><iframe title="390" width="390" height="840" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;es&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;base href=&quot;/&quot;&gt;  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot; /&gt;&lt;style&gt;html {line-height:1.5}body,h2,p{margin:0}svg,img{display:block}
+    #vicolo-jugar[hidden]{display:none}
+    #vicolo-jugar{background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
+    :root {
+      --crema: #FFF4E0;
+      --crema-horneada: #F6DFB5;
+      --tomate: #C8321E;
+      --brasa: #F29B26;
+      --mantequilla: #FFC93C;
+      --albahaca: #2F6B3A;
+      --carbon: #2B1B14;
+      --corteza: #8A4B24;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--crema);
+      color: var(--carbon);
+      font-family: &quot;Nunito&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+      margin: 0;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: &quot;Fredoka&quot;, &quot;Nunito&quot;, ui-rounded, system-ui, sans-serif;
+    }
+
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Cabecera fija crema semitransparente con desenfoque y safe-area */
+    .forno-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(255, 244, 224, 0.88);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 2px solid rgba(43, 27, 20, 0.12);
+    }
+
+    .apple-glass {
+      background: rgba(255, 244, 224, 0.92);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+    }
+
+    .apple-card {
+      background: #FFFBF2;
+      border-radius: 24px;
+      box-shadow: 0 6px 22px rgba(43, 27, 20, 0.06);
+      border: 2px solid rgba(138, 75, 36, 0.22);
+    }
+
+    .tap-btn {
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      user-select: none;
+      min-height: 44px;
+    }
+    .tap-btn:active { transform: scale(0.96); }
+
+    /* Botón principal &quot;Haz tu pedido&quot; (píldora tomate, borde carbón 2px, brillo suave + rebote) */
+    .btn-haz-pedido {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      background-color: var(--tomate);
+      color: var(--crema);
+      border: 2px solid var(--carbon);
+      font-family: &quot;Fredoka&quot;, ui-rounded, system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 0 var(--carbon);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-haz-pedido:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 5px 0 var(--carbon);
+    }
+    .btn-haz-pedido:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 0 var(--carbon);
+    }
+    .btn-haz-pedido::after {
+      content: &quot;&quot;;
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 244, 224, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: ctaSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaSheen {
+      0%, 72% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+      78% { opacity: 1; }
+      94% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+      100% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+    }
+
+    /* Botón secundario (contorno carbón + fondo crema) */
+    .btn-secondary-forno {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      background-color: var(--crema);
+      color: var(--carbon);
+      border: 2px solid var(--carbon);
+      font-weight: 700;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-secondary-forno:hover { background-color: var(--crema-horneada); }
+    .btn-secondary-forno:active { transform: scale(0.96); }
+
+    /* Flecha rebote suave en scroll 0 */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+    .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
+
+    /* Configurador de Pizza (intacto) */
+    .pizza-stage {
+      position: relative; width: 158px; height: 158px; border-radius: 50%; margin: 0;
+      user-select: none; transition: transform 0.35s var(--spring), filter 0.5s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) { .pizza-stage { width: 196px; height: 196px; } }
+    @media (min-width: 1024px) { .pizza-stage { width: 270px; height: 270px; } }
+    .pizza-stage.baking { animation: ovenPulse 1.4s ease-in-out; }
+    @keyframes ovenPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      45% { transform: scale(1.05); filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 26px rgba(242, 155, 38, 0.75)); }
+      100% { transform: scale(1); filter: brightness(0.97) saturate(1.12); }
+    }
+
+    .pizza-crust {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F3D19E 0%, #E2B370 62%, #C99149 88%, #A87130 100%);
+      box-shadow: 0 14px 32px rgba(43, 27, 20, 0.18), inset 0 3px 10px rgba(255, 255, 255, 0.55), inset 0 -8px 18px rgba(138, 75, 36, 0.45);
+      transition: background 0.5s ease;
+    }
+    .pizza-crust.baked { background: radial-gradient(circle at 35% 30%, #E7BA7A 0%, #CE944A 64%, #9B5E22 90%, #5B3310 100%); }
+    .pizza-crust.gluten-free { background: radial-gradient(circle at 35% 30%, #F6DFB6 0%, #E7C48B 65%, #D2A35E 92%, #B5833E 100%); }
+
+    .crust-blisters {
+      position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0.45;
+      background-image:
+        radial-gradient(circle at 14% 25%, #6B3E14 0 4px, transparent 5px),
+        radial-gradient(circle at 84% 22%, #5C330E 0 5px, transparent 6px),
+        radial-gradient(circle at 89% 68%, #6B3E14 0 5px, transparent 6px),
+        radial-gradient(circle at 22% 84%, #5C330E 0 6px, transparent 7px);
+    }
+    .pizza-crust.baked .crust-blisters { opacity: 0.9; }
+
+    .pizza-sauce {
+      position: absolute; inset: 10.5%; border-radius: 50%;
+      transition: background-color 0.4s ease;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .pizza-cheese { position: absolute; inset: 12.5%; border-radius: 50%; pointer-events: none; }
+
+    .topping-piece {
+      position: absolute; transform: translate(-50%, -50%) scale(0); pointer-events: none;
+      animation: pieceDrop 0.42s var(--spring) forwards;
+      filter: drop-shadow(0 2px 3px rgba(43, 27, 20, 0.25));
+    }
+    @keyframes pieceDrop {
+      0% { opacity: 0; transform: translate(-50%, -85%) scale(1.5) rotate(var(--rot)); }
+      75% { opacity: 1; transform: translate(-50%, -48%) scale(0.92) rotate(var(--rot)); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot)); }
+    }
+
+    .vip-gold-card { background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%); border: 2px solid var(--brasa); }
+    .pizza-stage.golden-aura {
+      box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 38px 12px rgba(242, 155, 38, 0.72), 0 0 70px 20px rgba(255, 201, 60, 0.35);
+      animation: goldenPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes goldenPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 34px 10px rgba(242, 155, 38, 0.65); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 201, 60, 0.55), 0 0 54px 18px rgba(242, 155, 38, 0.9); }
+    }
+    .float-badge {
+      position: absolute; pointer-events: none; font-weight: 700; font-size: 12px;
+      padding: 4px 10px; border-radius: 999px; background: var(--carbon);
+      color: var(--crema); white-space: nowrap; z-index: 60; animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
+    }
+    .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .invite-notice {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.85rem;font-weight:700}
+    .invite-notice a,.underlined-order {text-decoration:underline;text-underline-offset:.2em}
+    .invite-notice a:not([hidden]),.underlined-order {display:inline-flex;align-items:center;min-height:44px}
+    .historia:not([data-act=&quot;0&quot;]) .intro-actions {display:none}
+    .historia .invite-notice {justify-content:center}
+    @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
+    #daily-quota-pill[aria-busy=&quot;true&quot;] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
+  &lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/entrada.css?v=bottega2&quot;&gt;&lt;body&gt;&lt;section id=&quot;la-bottega&quot; aria-labelledby=&quot;bt-heading&quot;&gt;
+    &lt;div class=&quot;bt-scene&quot;&gt;
+      &lt;a class=&quot;bt-front&quot; href=&quot;/bottega/&quot; aria-label=&quot;Abrir la puerta de La Bottega&quot;&gt;
+        &lt;img src=&quot;/assets/cartoon/escaparate.svg&quot; width=&quot;720&quot; height=&quot;510&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;&quot;&gt;
+        &lt;svg class=&quot;bt-door&quot; viewBox=&quot;0 0 136 220&quot; fill=&quot;none&quot; stroke=&quot;#321c15&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;path d=&quot;M2 2H134V218H2Z&quot; fill=&quot;#287156&quot;/&gt;
+          &lt;path d=&quot;M7 210V8h121&quot; stroke=&quot;#589873&quot;/&gt;
+          &lt;path d=&quot;M17 130V18h102v112Z&quot; fill=&quot;#ffb550&quot;/&gt;
+          &lt;path d=&quot;M23 122V24h90v98Z&quot; fill=&quot;#f1a043&quot; stroke=&quot;#8f502d&quot; stroke-width=&quot;3&quot;/&gt;
+          &lt;path d=&quot;M25 25h84L25 109Zm28 96 58-58V50l-69 71Z&quot; fill=&quot;#ffd574&quot; stroke=&quot;none&quot;/&gt;
+          &lt;path d=&quot;M69 18v111M18 72h101&quot; stroke-width=&quot;6&quot;/&gt;
+          &lt;path d=&quot;M18 150h100v51H18Z&quot; fill=&quot;#1e5c4c&quot;/&gt;
+          &lt;path d=&quot;M25 193h86v-36&quot; stroke=&quot;#438969&quot; stroke-width=&quot;5&quot;/&gt;
+          &lt;g class=&quot;bt-aperto&quot;&gt;
+            &lt;path d=&quot;M32 79 68 48 105 79&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;circle cx=&quot;68&quot; cy=&quot;48&quot; r=&quot;4&quot; fill=&quot;#ffd250&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;g transform=&quot;rotate(-7 68 89)&quot;&gt;
+              &lt;rect x=&quot;22&quot; y=&quot;71&quot; width=&quot;92&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#fff1cd&quot;/&gt;
+              &lt;text x=&quot;68&quot; y=&quot;96&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; font-family=&quot;Fredoka, sans-serif&quot; fill=&quot;#9d2b1d&quot; text-anchor=&quot;middle&quot; stroke=&quot;none&quot;&gt;APERTO&lt;/text&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          &lt;circle cx=&quot;113&quot; cy=&quot;141&quot; r=&quot;10&quot; fill=&quot;#ef982d&quot;/&gt;&lt;path d=&quot;M109 138q0-2 4-2&quot; stroke=&quot;#ffe28d&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+      &lt;a class=&quot;bt-cat&quot; href=&quot;/bottega/#estanteria&quot; aria-label=&quot;Seguir al gato hasta la biblioteca&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 218 194&quot; fill=&quot;none&quot; stroke=&quot;#2b1814&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;g transform=&quot;translate(95 103)&quot;&gt;
+            &lt;g class=&quot;bt-tail&quot;&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke-width=&quot;23&quot;/&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke=&quot;#dc7530&quot; stroke-width=&quot;14&quot;/&gt;
+              &lt;path d=&quot;M93 25l12-3m-9 20 13-1M86 72l-6-5&quot; stroke=&quot;#8d422b&quot; stroke-width=&quot;7&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-32-9Q-41-57 14-64 70-76 86-25 96 4 61 2H-23Z&quot; fill=&quot;#ec8a3c&quot;/&gt;
+            &lt;path d=&quot;M11-62 16-43 22-63M39-61 37-41 50-57&quot; fill=&quot;#9c472b&quot; stroke=&quot;#9c472b&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;path d=&quot;M-13 0q15-36 50-12Q57 3 27 2Z&quot; fill=&quot;#ffd89a&quot;/&gt;
+            &lt;g class=&quot;bt-face&quot;&gt;
+              &lt;path d=&quot;M-79-35l3-40 24 17q14-5 31 0L2-77 3-33q10 35-41 34-51 1-41-36Z&quot; fill=&quot;#ffa74a&quot;/&gt;
+              &lt;path d=&quot;m-70-61 12 9-13 5m65-14-12 10 13 4&quot; fill=&quot;#b54f38&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;M-49-58l5 14 7-14m5 1 3 10 6-11&quot; fill=&quot;#aa4a28&quot; stroke=&quot;none&quot;/&gt;
+              &lt;g class=&quot;bt-eyes&quot; fill=&quot;#fff6d8&quot; stroke-width=&quot;3&quot;&gt;
+                &lt;circle cx=&quot;-60&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;-18&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;
+                &lt;g fill=&quot;#21131c&quot; stroke=&quot;none&quot;&gt;&lt;circle cx=&quot;-58&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;circle cx=&quot;-16&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;/g&gt;
+                &lt;path d=&quot;M-56-34h.2M-14-34h.2&quot; stroke=&quot;white&quot; stroke-width=&quot;3.5&quot;/&gt;
+              &lt;/g&gt;
+              &lt;path d=&quot;M-62-13q6-13 23-8 21-5 25 10-5 8-25 8t-23-10&quot; fill=&quot;#ffdda6&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;m-43-21 4 3 4-3m-4 3q-4 7-9 3m9-3q4 7 9 3m-43-4-17-3m17 10-15 4M-6-18l16-4M-6-12l16 5&quot; stroke-width=&quot;3.5&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-78-7q13-8 23 0 8 13-8 14t-15-14Zm57 1q14-11 23-1Q9 7-8 8T-21-6Z&quot; fill=&quot;#ffdda6&quot; stroke-width=&quot;4&quot;/&gt;
+          &lt;/g&gt;
+          &lt;g class=&quot;bt-sparks&quot; fill=&quot;#ffdc61&quot; stroke-width=&quot;3&quot;&gt;
+            &lt;path d=&quot;M116 24q3 19 17 20-14 3-17 19-1-16-16-19 15-3 16-20ZM142 9q1 10 10 12-9 2-10 13-2-11-11-13 10-2 11-12Z&quot;/&gt;
+          &lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;bt-invite&quot;&gt;
+      &lt;h2 id=&quot;bt-heading&quot;&gt;&lt;span class=&quot;bt-label&quot;&gt;La Bottega&lt;/span&gt;Hoy amasas &lt;em&gt;tú&lt;svg viewBox=&quot;0 0 72 12&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9Q29 0 69 5&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&lt;/em&gt;&lt;/h2&gt;
+      &lt;p&gt;Mis recetas, una calculadora de masas y un secreto que solo conoce el gato.&lt;/p&gt;
+      &lt;a class=&quot;bt-enter&quot; href=&quot;/bottega/&quot;&gt;Entrar en La Bottega &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12h17m-7-7 7 7-7 7&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+      &lt;nav class=&quot;bt-fast&quot; aria-label=&quot;Accesos directos a La Bottega&quot;&gt;
+        &lt;a href=&quot;/bottega/#recetas&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 5q6-2 12 2 6-4 12-2v18q-6-2-12 1-6-3-12-1Z&quot; fill=&quot;#ffe5ab&quot;/&gt;&lt;path d=&quot;M14 7v17M6 10l5 1m-5 4 5 1m6-5 5-1m-5 6 5-1&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;Recetario&lt;/a&gt;
+        &lt;a href=&quot;/bottega/#calculadora&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;2&quot; width=&quot;20&quot; height=&quot;24&quot; rx=&quot;4&quot; fill=&quot;#b7d6a1&quot;/&gt;&lt;path d=&quot;M8 6h12v5H8Z&quot; fill=&quot;#fff4e0&quot;/&gt;&lt;path d=&quot;M9 16h.1m5 0h.1m5 0h.1M9 21h.1m5 0h.1m5 0h.1&quot;/&gt;&lt;/svg&gt;Calculadora&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;&lt;script src=&quot;/bottega/escaparate.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><iframe title="320" width="320" height="840" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;es&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;base href=&quot;/&quot;&gt;  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot; /&gt;&lt;style&gt;html {line-height:1.5}body,h2,p{margin:0}svg,img{display:block}
+    #vicolo-jugar[hidden]{display:none}
+    #vicolo-jugar{background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
+    :root {
+      --crema: #FFF4E0;
+      --crema-horneada: #F6DFB5;
+      --tomate: #C8321E;
+      --brasa: #F29B26;
+      --mantequilla: #FFC93C;
+      --albahaca: #2F6B3A;
+      --carbon: #2B1B14;
+      --corteza: #8A4B24;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--crema);
+      color: var(--carbon);
+      font-family: &quot;Nunito&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+      margin: 0;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: &quot;Fredoka&quot;, &quot;Nunito&quot;, ui-rounded, system-ui, sans-serif;
+    }
+
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Cabecera fija crema semitransparente con desenfoque y safe-area */
+    .forno-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(255, 244, 224, 0.88);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 2px solid rgba(43, 27, 20, 0.12);
+    }
+
+    .apple-glass {
+      background: rgba(255, 244, 224, 0.92);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+    }
+
+    .apple-card {
+      background: #FFFBF2;
+      border-radius: 24px;
+      box-shadow: 0 6px 22px rgba(43, 27, 20, 0.06);
+      border: 2px solid rgba(138, 75, 36, 0.22);
+    }
+
+    .tap-btn {
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      user-select: none;
+      min-height: 44px;
+    }
+    .tap-btn:active { transform: scale(0.96); }
+
+    /* Botón principal &quot;Haz tu pedido&quot; (píldora tomate, borde carbón 2px, brillo suave + rebote) */
+    .btn-haz-pedido {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      background-color: var(--tomate);
+      color: var(--crema);
+      border: 2px solid var(--carbon);
+      font-family: &quot;Fredoka&quot;, ui-rounded, system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 0 var(--carbon);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-haz-pedido:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 5px 0 var(--carbon);
+    }
+    .btn-haz-pedido:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 0 var(--carbon);
+    }
+    .btn-haz-pedido::after {
+      content: &quot;&quot;;
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 244, 224, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: ctaSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaSheen {
+      0%, 72% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+      78% { opacity: 1; }
+      94% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+      100% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+    }
+
+    /* Botón secundario (contorno carbón + fondo crema) */
+    .btn-secondary-forno {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      background-color: var(--crema);
+      color: var(--carbon);
+      border: 2px solid var(--carbon);
+      font-weight: 700;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-secondary-forno:hover { background-color: var(--crema-horneada); }
+    .btn-secondary-forno:active { transform: scale(0.96); }
+
+    /* Flecha rebote suave en scroll 0 */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+    .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
+
+    /* Configurador de Pizza (intacto) */
+    .pizza-stage {
+      position: relative; width: 158px; height: 158px; border-radius: 50%; margin: 0;
+      user-select: none; transition: transform 0.35s var(--spring), filter 0.5s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) { .pizza-stage { width: 196px; height: 196px; } }
+    @media (min-width: 1024px) { .pizza-stage { width: 270px; height: 270px; } }
+    .pizza-stage.baking { animation: ovenPulse 1.4s ease-in-out; }
+    @keyframes ovenPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      45% { transform: scale(1.05); filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 26px rgba(242, 155, 38, 0.75)); }
+      100% { transform: scale(1); filter: brightness(0.97) saturate(1.12); }
+    }
+
+    .pizza-crust {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F3D19E 0%, #E2B370 62%, #C99149 88%, #A87130 100%);
+      box-shadow: 0 14px 32px rgba(43, 27, 20, 0.18), inset 0 3px 10px rgba(255, 255, 255, 0.55), inset 0 -8px 18px rgba(138, 75, 36, 0.45);
+      transition: background 0.5s ease;
+    }
+    .pizza-crust.baked { background: radial-gradient(circle at 35% 30%, #E7BA7A 0%, #CE944A 64%, #9B5E22 90%, #5B3310 100%); }
+    .pizza-crust.gluten-free { background: radial-gradient(circle at 35% 30%, #F6DFB6 0%, #E7C48B 65%, #D2A35E 92%, #B5833E 100%); }
+
+    .crust-blisters {
+      position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0.45;
+      background-image:
+        radial-gradient(circle at 14% 25%, #6B3E14 0 4px, transparent 5px),
+        radial-gradient(circle at 84% 22%, #5C330E 0 5px, transparent 6px),
+        radial-gradient(circle at 89% 68%, #6B3E14 0 5px, transparent 6px),
+        radial-gradient(circle at 22% 84%, #5C330E 0 6px, transparent 7px);
+    }
+    .pizza-crust.baked .crust-blisters { opacity: 0.9; }
+
+    .pizza-sauce {
+      position: absolute; inset: 10.5%; border-radius: 50%;
+      transition: background-color 0.4s ease;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .pizza-cheese { position: absolute; inset: 12.5%; border-radius: 50%; pointer-events: none; }
+
+    .topping-piece {
+      position: absolute; transform: translate(-50%, -50%) scale(0); pointer-events: none;
+      animation: pieceDrop 0.42s var(--spring) forwards;
+      filter: drop-shadow(0 2px 3px rgba(43, 27, 20, 0.25));
+    }
+    @keyframes pieceDrop {
+      0% { opacity: 0; transform: translate(-50%, -85%) scale(1.5) rotate(var(--rot)); }
+      75% { opacity: 1; transform: translate(-50%, -48%) scale(0.92) rotate(var(--rot)); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot)); }
+    }
+
+    .vip-gold-card { background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%); border: 2px solid var(--brasa); }
+    .pizza-stage.golden-aura {
+      box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 38px 12px rgba(242, 155, 38, 0.72), 0 0 70px 20px rgba(255, 201, 60, 0.35);
+      animation: goldenPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes goldenPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 34px 10px rgba(242, 155, 38, 0.65); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 201, 60, 0.55), 0 0 54px 18px rgba(242, 155, 38, 0.9); }
+    }
+    .float-badge {
+      position: absolute; pointer-events: none; font-weight: 700; font-size: 12px;
+      padding: 4px 10px; border-radius: 999px; background: var(--carbon);
+      color: var(--crema); white-space: nowrap; z-index: 60; animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
+    }
+    .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .invite-notice {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.85rem;font-weight:700}
+    .invite-notice a,.underlined-order {text-decoration:underline;text-underline-offset:.2em}
+    .invite-notice a:not([hidden]),.underlined-order {display:inline-flex;align-items:center;min-height:44px}
+    .historia:not([data-act=&quot;0&quot;]) .intro-actions {display:none}
+    .historia .invite-notice {justify-content:center}
+    @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
+    #daily-quota-pill[aria-busy=&quot;true&quot;] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
+  &lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/entrada.css?v=bottega2&quot;&gt;&lt;body&gt;&lt;section id=&quot;la-bottega&quot; aria-labelledby=&quot;bt-heading&quot;&gt;
+    &lt;div class=&quot;bt-scene&quot;&gt;
+      &lt;a class=&quot;bt-front&quot; href=&quot;/bottega/&quot; aria-label=&quot;Abrir la puerta de La Bottega&quot;&gt;
+        &lt;img src=&quot;/assets/cartoon/escaparate.svg&quot; width=&quot;720&quot; height=&quot;510&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;&quot;&gt;
+        &lt;svg class=&quot;bt-door&quot; viewBox=&quot;0 0 136 220&quot; fill=&quot;none&quot; stroke=&quot;#321c15&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;path d=&quot;M2 2H134V218H2Z&quot; fill=&quot;#287156&quot;/&gt;
+          &lt;path d=&quot;M7 210V8h121&quot; stroke=&quot;#589873&quot;/&gt;
+          &lt;path d=&quot;M17 130V18h102v112Z&quot; fill=&quot;#ffb550&quot;/&gt;
+          &lt;path d=&quot;M23 122V24h90v98Z&quot; fill=&quot;#f1a043&quot; stroke=&quot;#8f502d&quot; stroke-width=&quot;3&quot;/&gt;
+          &lt;path d=&quot;M25 25h84L25 109Zm28 96 58-58V50l-69 71Z&quot; fill=&quot;#ffd574&quot; stroke=&quot;none&quot;/&gt;
+          &lt;path d=&quot;M69 18v111M18 72h101&quot; stroke-width=&quot;6&quot;/&gt;
+          &lt;path d=&quot;M18 150h100v51H18Z&quot; fill=&quot;#1e5c4c&quot;/&gt;
+          &lt;path d=&quot;M25 193h86v-36&quot; stroke=&quot;#438969&quot; stroke-width=&quot;5&quot;/&gt;
+          &lt;g class=&quot;bt-aperto&quot;&gt;
+            &lt;path d=&quot;M32 79 68 48 105 79&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;circle cx=&quot;68&quot; cy=&quot;48&quot; r=&quot;4&quot; fill=&quot;#ffd250&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;g transform=&quot;rotate(-7 68 89)&quot;&gt;
+              &lt;rect x=&quot;22&quot; y=&quot;71&quot; width=&quot;92&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#fff1cd&quot;/&gt;
+              &lt;text x=&quot;68&quot; y=&quot;96&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; font-family=&quot;Fredoka, sans-serif&quot; fill=&quot;#9d2b1d&quot; text-anchor=&quot;middle&quot; stroke=&quot;none&quot;&gt;APERTO&lt;/text&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          &lt;circle cx=&quot;113&quot; cy=&quot;141&quot; r=&quot;10&quot; fill=&quot;#ef982d&quot;/&gt;&lt;path d=&quot;M109 138q0-2 4-2&quot; stroke=&quot;#ffe28d&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+      &lt;a class=&quot;bt-cat&quot; href=&quot;/bottega/#estanteria&quot; aria-label=&quot;Seguir al gato hasta la biblioteca&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 218 194&quot; fill=&quot;none&quot; stroke=&quot;#2b1814&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;g transform=&quot;translate(95 103)&quot;&gt;
+            &lt;g class=&quot;bt-tail&quot;&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke-width=&quot;23&quot;/&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke=&quot;#dc7530&quot; stroke-width=&quot;14&quot;/&gt;
+              &lt;path d=&quot;M93 25l12-3m-9 20 13-1M86 72l-6-5&quot; stroke=&quot;#8d422b&quot; stroke-width=&quot;7&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-32-9Q-41-57 14-64 70-76 86-25 96 4 61 2H-23Z&quot; fill=&quot;#ec8a3c&quot;/&gt;
+            &lt;path d=&quot;M11-62 16-43 22-63M39-61 37-41 50-57&quot; fill=&quot;#9c472b&quot; stroke=&quot;#9c472b&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;path d=&quot;M-13 0q15-36 50-12Q57 3 27 2Z&quot; fill=&quot;#ffd89a&quot;/&gt;
+            &lt;g class=&quot;bt-face&quot;&gt;
+              &lt;path d=&quot;M-79-35l3-40 24 17q14-5 31 0L2-77 3-33q10 35-41 34-51 1-41-36Z&quot; fill=&quot;#ffa74a&quot;/&gt;
+              &lt;path d=&quot;m-70-61 12 9-13 5m65-14-12 10 13 4&quot; fill=&quot;#b54f38&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;M-49-58l5 14 7-14m5 1 3 10 6-11&quot; fill=&quot;#aa4a28&quot; stroke=&quot;none&quot;/&gt;
+              &lt;g class=&quot;bt-eyes&quot; fill=&quot;#fff6d8&quot; stroke-width=&quot;3&quot;&gt;
+                &lt;circle cx=&quot;-60&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;-18&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;
+                &lt;g fill=&quot;#21131c&quot; stroke=&quot;none&quot;&gt;&lt;circle cx=&quot;-58&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;circle cx=&quot;-16&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;/g&gt;
+                &lt;path d=&quot;M-56-34h.2M-14-34h.2&quot; stroke=&quot;white&quot; stroke-width=&quot;3.5&quot;/&gt;
+              &lt;/g&gt;
+              &lt;path d=&quot;M-62-13q6-13 23-8 21-5 25 10-5 8-25 8t-23-10&quot; fill=&quot;#ffdda6&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;m-43-21 4 3 4-3m-4 3q-4 7-9 3m9-3q4 7 9 3m-43-4-17-3m17 10-15 4M-6-18l16-4M-6-12l16 5&quot; stroke-width=&quot;3.5&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-78-7q13-8 23 0 8 13-8 14t-15-14Zm57 1q14-11 23-1Q9 7-8 8T-21-6Z&quot; fill=&quot;#ffdda6&quot; stroke-width=&quot;4&quot;/&gt;
+          &lt;/g&gt;
+          &lt;g class=&quot;bt-sparks&quot; fill=&quot;#ffdc61&quot; stroke-width=&quot;3&quot;&gt;
+            &lt;path d=&quot;M116 24q3 19 17 20-14 3-17 19-1-16-16-19 15-3 16-20ZM142 9q1 10 10 12-9 2-10 13-2-11-11-13 10-2 11-12Z&quot;/&gt;
+          &lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;bt-invite&quot;&gt;
+      &lt;h2 id=&quot;bt-heading&quot;&gt;&lt;span class=&quot;bt-label&quot;&gt;La Bottega&lt;/span&gt;Hoy amasas &lt;em&gt;tú&lt;svg viewBox=&quot;0 0 72 12&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9Q29 0 69 5&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&lt;/em&gt;&lt;/h2&gt;
+      &lt;p&gt;Mis recetas, una calculadora de masas y un secreto que solo conoce el gato.&lt;/p&gt;
+      &lt;a class=&quot;bt-enter&quot; href=&quot;/bottega/&quot;&gt;Entrar en La Bottega &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12h17m-7-7 7 7-7 7&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+      &lt;nav class=&quot;bt-fast&quot; aria-label=&quot;Accesos directos a La Bottega&quot;&gt;
+        &lt;a href=&quot;/bottega/#recetas&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 5q6-2 12 2 6-4 12-2v18q-6-2-12 1-6-3-12-1Z&quot; fill=&quot;#ffe5ab&quot;/&gt;&lt;path d=&quot;M14 7v17M6 10l5 1m-5 4 5 1m6-5 5-1m-5 6 5-1&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;Recetario&lt;/a&gt;
+        &lt;a href=&quot;/bottega/#calculadora&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;2&quot; width=&quot;20&quot; height=&quot;24&quot; rx=&quot;4&quot; fill=&quot;#b7d6a1&quot;/&gt;&lt;path d=&quot;M8 6h12v5H8Z&quot; fill=&quot;#fff4e0&quot;/&gt;&lt;path d=&quot;M9 16h.1m5 0h.1m5 0h.1M9 21h.1m5 0h.1m5 0h.1&quot;/&gt;&lt;/svg&gt;Calculadora&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;&lt;script src=&quot;/bottega/escaparate.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><iframe title="430" width="430" height="840" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;es&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;base href=&quot;/&quot;&gt;  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot; /&gt;&lt;style&gt;html {line-height:1.5}body,h2,p{margin:0}svg,img{display:block}
+    #vicolo-jugar[hidden]{display:none}
+    #vicolo-jugar{background:var(--mantequilla);color:var(--carbon);border:2px solid;border-radius:24px;padding:6px 16px;text-decoration:none;margin-top:6px}
+    :root {
+      --crema: #FFF4E0;
+      --crema-horneada: #F6DFB5;
+      --tomate: #C8321E;
+      --brasa: #F29B26;
+      --mantequilla: #FFC93C;
+      --albahaca: #2F6B3A;
+      --carbon: #2B1B14;
+      --corteza: #8A4B24;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--crema);
+      color: var(--carbon);
+      font-family: &quot;Nunito&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+      margin: 0;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: &quot;Fredoka&quot;, &quot;Nunito&quot;, ui-rounded, system-ui, sans-serif;
+    }
+
+    input, select, textarea { font-size: 16px !important; }
+
+    /* Cabecera fija crema semitransparente con desenfoque y safe-area */
+    .forno-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(255, 244, 224, 0.88);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+      border-bottom: 2px solid rgba(43, 27, 20, 0.12);
+    }
+
+    .apple-glass {
+      background: rgba(255, 244, 224, 0.92);
+      backdrop-filter: saturate(160%) blur(14px);
+      -webkit-backdrop-filter: saturate(160%) blur(14px);
+    }
+
+    .apple-card {
+      background: #FFFBF2;
+      border-radius: 24px;
+      box-shadow: 0 6px 22px rgba(43, 27, 20, 0.06);
+      border: 2px solid rgba(138, 75, 36, 0.22);
+    }
+
+    .tap-btn {
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      user-select: none;
+      min-height: 44px;
+    }
+    .tap-btn:active { transform: scale(0.96); }
+
+    /* Botón principal &quot;Haz tu pedido&quot; (píldora tomate, borde carbón 2px, brillo suave + rebote) */
+    .btn-haz-pedido {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: 9999px;
+      background-color: var(--tomate);
+      color: var(--crema);
+      border: 2px solid var(--carbon);
+      font-family: &quot;Fredoka&quot;, ui-rounded, system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 0 var(--carbon);
+      transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-haz-pedido:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 5px 0 var(--carbon);
+    }
+    .btn-haz-pedido:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 1px 0 var(--carbon);
+    }
+    .btn-haz-pedido::after {
+      content: &quot;&quot;;
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 244, 224, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: ctaSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaSheen {
+      0%, 72% { transform: translateX(0) skewX(-20deg); opacity: 0; }
+      78% { opacity: 1; }
+      94% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+      100% { transform: translateX(460%) skewX(-20deg); opacity: 0; }
+    }
+
+    /* Botón secundario (contorno carbón + fondo crema) */
+    .btn-secondary-forno {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: 9999px;
+      background-color: var(--crema);
+      color: var(--carbon);
+      border: 2px solid var(--carbon);
+      font-weight: 700;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-secondary-forno:hover { background-color: var(--crema-horneada); }
+    .btn-secondary-forno:active { transform: scale(0.96); }
+
+    /* Flecha rebote suave en scroll 0 */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+    .bounce-arrow { animation: gentleBounce 1.8s ease-in-out infinite; }
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-haz-pedido::after,.bounce-arrow,.pizza-stage.golden-aura{animation:none!important}.btn-haz-pedido,.tap-btn{transition:none!important}}
+
+    /* Configurador de Pizza (intacto) */
+    .pizza-stage {
+      position: relative; width: 158px; height: 158px; border-radius: 50%; margin: 0;
+      user-select: none; transition: transform 0.35s var(--spring), filter 0.5s ease;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) { .pizza-stage { width: 196px; height: 196px; } }
+    @media (min-width: 1024px) { .pizza-stage { width: 270px; height: 270px; } }
+    .pizza-stage.baking { animation: ovenPulse 1.4s ease-in-out; }
+    @keyframes ovenPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      45% { transform: scale(1.05); filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 26px rgba(242, 155, 38, 0.75)); }
+      100% { transform: scale(1); filter: brightness(0.97) saturate(1.12); }
+    }
+
+    .pizza-crust {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F3D19E 0%, #E2B370 62%, #C99149 88%, #A87130 100%);
+      box-shadow: 0 14px 32px rgba(43, 27, 20, 0.18), inset 0 3px 10px rgba(255, 255, 255, 0.55), inset 0 -8px 18px rgba(138, 75, 36, 0.45);
+      transition: background 0.5s ease;
+    }
+    .pizza-crust.baked { background: radial-gradient(circle at 35% 30%, #E7BA7A 0%, #CE944A 64%, #9B5E22 90%, #5B3310 100%); }
+    .pizza-crust.gluten-free { background: radial-gradient(circle at 35% 30%, #F6DFB6 0%, #E7C48B 65%, #D2A35E 92%, #B5833E 100%); }
+
+    .crust-blisters {
+      position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0.45;
+      background-image:
+        radial-gradient(circle at 14% 25%, #6B3E14 0 4px, transparent 5px),
+        radial-gradient(circle at 84% 22%, #5C330E 0 5px, transparent 6px),
+        radial-gradient(circle at 89% 68%, #6B3E14 0 5px, transparent 6px),
+        radial-gradient(circle at 22% 84%, #5C330E 0 6px, transparent 7px);
+    }
+    .pizza-crust.baked .crust-blisters { opacity: 0.9; }
+
+    .pizza-sauce {
+      position: absolute; inset: 10.5%; border-radius: 50%;
+      transition: background-color 0.4s ease;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .pizza-cheese { position: absolute; inset: 12.5%; border-radius: 50%; pointer-events: none; }
+
+    .topping-piece {
+      position: absolute; transform: translate(-50%, -50%) scale(0); pointer-events: none;
+      animation: pieceDrop 0.42s var(--spring) forwards;
+      filter: drop-shadow(0 2px 3px rgba(43, 27, 20, 0.25));
+    }
+    @keyframes pieceDrop {
+      0% { opacity: 0; transform: translate(-50%, -85%) scale(1.5) rotate(var(--rot)); }
+      75% { opacity: 1; transform: translate(-50%, -48%) scale(0.92) rotate(var(--rot)); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot)); }
+    }
+
+    .vip-gold-card { background: linear-gradient(135deg, #FFFDF5 0%, #FDF3D0 50%, #F9E5A2 100%); border: 2px solid var(--brasa); }
+    .pizza-stage.golden-aura {
+      box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 38px 12px rgba(242, 155, 38, 0.72), 0 0 70px 20px rgba(255, 201, 60, 0.35);
+      animation: goldenPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes goldenPulse {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(255, 201, 60, 0.4), 0 0 34px 10px rgba(242, 155, 38, 0.65); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 201, 60, 0.55), 0 0 54px 18px rgba(242, 155, 38, 0.9); }
+    }
+    .float-badge {
+      position: absolute; pointer-events: none; font-weight: 700; font-size: 12px;
+      padding: 4px 10px; border-radius: 999px; background: var(--carbon);
+      color: var(--crema); white-space: nowrap; z-index: 60; animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -10px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
+    }
+    .bottom-sheet { border-top-left-radius: 28px; border-top-right-radius: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .invite-notice {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;font-size:.85rem;font-weight:700}
+    .invite-notice a,.underlined-order {text-decoration:underline;text-underline-offset:.2em}
+    .invite-notice a:not([hidden]),.underlined-order {display:inline-flex;align-items:center;min-height:44px}
+    .historia:not([data-act=&quot;0&quot;]) .intro-actions {display:none}
+    .historia .invite-notice {justify-content:center}
+    @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
+    #daily-quota-pill[aria-busy=&quot;true&quot;] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
+  &lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/entrada.css?v=bottega2&quot;&gt;&lt;body&gt;&lt;section id=&quot;la-bottega&quot; aria-labelledby=&quot;bt-heading&quot;&gt;
+    &lt;div class=&quot;bt-scene&quot;&gt;
+      &lt;a class=&quot;bt-front&quot; href=&quot;/bottega/&quot; aria-label=&quot;Abrir la puerta de La Bottega&quot;&gt;
+        &lt;img src=&quot;/assets/cartoon/escaparate.svg&quot; width=&quot;720&quot; height=&quot;510&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; alt=&quot;&quot;&gt;
+        &lt;svg class=&quot;bt-door&quot; viewBox=&quot;0 0 136 220&quot; fill=&quot;none&quot; stroke=&quot;#321c15&quot; stroke-width=&quot;4&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;path d=&quot;M2 2H134V218H2Z&quot; fill=&quot;#287156&quot;/&gt;
+          &lt;path d=&quot;M7 210V8h121&quot; stroke=&quot;#589873&quot;/&gt;
+          &lt;path d=&quot;M17 130V18h102v112Z&quot; fill=&quot;#ffb550&quot;/&gt;
+          &lt;path d=&quot;M23 122V24h90v98Z&quot; fill=&quot;#f1a043&quot; stroke=&quot;#8f502d&quot; stroke-width=&quot;3&quot;/&gt;
+          &lt;path d=&quot;M25 25h84L25 109Zm28 96 58-58V50l-69 71Z&quot; fill=&quot;#ffd574&quot; stroke=&quot;none&quot;/&gt;
+          &lt;path d=&quot;M69 18v111M18 72h101&quot; stroke-width=&quot;6&quot;/&gt;
+          &lt;path d=&quot;M18 150h100v51H18Z&quot; fill=&quot;#1e5c4c&quot;/&gt;
+          &lt;path d=&quot;M25 193h86v-36&quot; stroke=&quot;#438969&quot; stroke-width=&quot;5&quot;/&gt;
+          &lt;g class=&quot;bt-aperto&quot;&gt;
+            &lt;path d=&quot;M32 79 68 48 105 79&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;circle cx=&quot;68&quot; cy=&quot;48&quot; r=&quot;4&quot; fill=&quot;#ffd250&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;g transform=&quot;rotate(-7 68 89)&quot;&gt;
+              &lt;rect x=&quot;22&quot; y=&quot;71&quot; width=&quot;92&quot; height=&quot;38&quot; rx=&quot;6&quot; fill=&quot;#fff1cd&quot;/&gt;
+              &lt;text x=&quot;68&quot; y=&quot;96&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot; font-family=&quot;Fredoka, sans-serif&quot; fill=&quot;#9d2b1d&quot; text-anchor=&quot;middle&quot; stroke=&quot;none&quot;&gt;APERTO&lt;/text&gt;
+            &lt;/g&gt;
+          &lt;/g&gt;
+          &lt;circle cx=&quot;113&quot; cy=&quot;141&quot; r=&quot;10&quot; fill=&quot;#ef982d&quot;/&gt;&lt;path d=&quot;M109 138q0-2 4-2&quot; stroke=&quot;#ffe28d&quot;/&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+      &lt;a class=&quot;bt-cat&quot; href=&quot;/bottega/#estanteria&quot; aria-label=&quot;Seguir al gato hasta la biblioteca&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 218 194&quot; fill=&quot;none&quot; stroke=&quot;#2b1814&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;g transform=&quot;translate(95 103)&quot;&gt;
+            &lt;g class=&quot;bt-tail&quot;&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke-width=&quot;23&quot;/&gt;
+              &lt;path d=&quot;M60-10q49 16 43 60t-29 21&quot; stroke=&quot;#dc7530&quot; stroke-width=&quot;14&quot;/&gt;
+              &lt;path d=&quot;M93 25l12-3m-9 20 13-1M86 72l-6-5&quot; stroke=&quot;#8d422b&quot; stroke-width=&quot;7&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-32-9Q-41-57 14-64 70-76 86-25 96 4 61 2H-23Z&quot; fill=&quot;#ec8a3c&quot;/&gt;
+            &lt;path d=&quot;M11-62 16-43 22-63M39-61 37-41 50-57&quot; fill=&quot;#9c472b&quot; stroke=&quot;#9c472b&quot; stroke-width=&quot;3&quot;/&gt;
+            &lt;path d=&quot;M-13 0q15-36 50-12Q57 3 27 2Z&quot; fill=&quot;#ffd89a&quot;/&gt;
+            &lt;g class=&quot;bt-face&quot;&gt;
+              &lt;path d=&quot;M-79-35l3-40 24 17q14-5 31 0L2-77 3-33q10 35-41 34-51 1-41-36Z&quot; fill=&quot;#ffa74a&quot;/&gt;
+              &lt;path d=&quot;m-70-61 12 9-13 5m65-14-12 10 13 4&quot; fill=&quot;#b54f38&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;M-49-58l5 14 7-14m5 1 3 10 6-11&quot; fill=&quot;#aa4a28&quot; stroke=&quot;none&quot;/&gt;
+              &lt;g class=&quot;bt-eyes&quot; fill=&quot;#fff6d8&quot; stroke-width=&quot;3&quot;&gt;
+                &lt;circle cx=&quot;-60&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;&lt;circle cx=&quot;-18&quot; cy=&quot;-33&quot; r=&quot;12&quot;/&gt;
+                &lt;g fill=&quot;#21131c&quot; stroke=&quot;none&quot;&gt;&lt;circle cx=&quot;-58&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;circle cx=&quot;-16&quot; cy=&quot;-31&quot; r=&quot;7&quot;/&gt;&lt;/g&gt;
+                &lt;path d=&quot;M-56-34h.2M-14-34h.2&quot; stroke=&quot;white&quot; stroke-width=&quot;3.5&quot;/&gt;
+              &lt;/g&gt;
+              &lt;path d=&quot;M-62-13q6-13 23-8 21-5 25 10-5 8-25 8t-23-10&quot; fill=&quot;#ffdda6&quot; stroke=&quot;none&quot;/&gt;
+              &lt;path d=&quot;m-43-21 4 3 4-3m-4 3q-4 7-9 3m9-3q4 7 9 3m-43-4-17-3m17 10-15 4M-6-18l16-4M-6-12l16 5&quot; stroke-width=&quot;3.5&quot;/&gt;
+            &lt;/g&gt;
+            &lt;path d=&quot;M-78-7q13-8 23 0 8 13-8 14t-15-14Zm57 1q14-11 23-1Q9 7-8 8T-21-6Z&quot; fill=&quot;#ffdda6&quot; stroke-width=&quot;4&quot;/&gt;
+          &lt;/g&gt;
+          &lt;g class=&quot;bt-sparks&quot; fill=&quot;#ffdc61&quot; stroke-width=&quot;3&quot;&gt;
+            &lt;path d=&quot;M116 24q3 19 17 20-14 3-17 19-1-16-16-19 15-3 16-20ZM142 9q1 10 10 12-9 2-10 13-2-11-11-13 10-2 11-12Z&quot;/&gt;
+          &lt;/g&gt;
+        &lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;bt-invite&quot;&gt;
+      &lt;h2 id=&quot;bt-heading&quot;&gt;&lt;span class=&quot;bt-label&quot;&gt;La Bottega&lt;/span&gt;Hoy amasas &lt;em&gt;tú&lt;svg viewBox=&quot;0 0 72 12&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 9Q29 0 69 5&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;/svg&gt;&lt;/em&gt;&lt;/h2&gt;
+      &lt;p&gt;Mis recetas, una calculadora de masas y un secreto que solo conoce el gato.&lt;/p&gt;
+      &lt;a class=&quot;bt-enter&quot; href=&quot;/bottega/&quot;&gt;Entrar en La Bottega &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 12h17m-7-7 7 7-7 7&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+      &lt;nav class=&quot;bt-fast&quot; aria-label=&quot;Accesos directos a La Bottega&quot;&gt;
+        &lt;a href=&quot;/bottega/#recetas&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 5q6-2 12 2 6-4 12-2v18q-6-2-12 1-6-3-12-1Z&quot; fill=&quot;#ffe5ab&quot;/&gt;&lt;path d=&quot;M14 7v17M6 10l5 1m-5 4 5 1m6-5 5-1m-5 6 5-1&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;Recetario&lt;/a&gt;
+        &lt;a href=&quot;/bottega/#calculadora&quot;&gt;&lt;svg viewBox=&quot;0 0 28 28&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.1&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;2&quot; width=&quot;20&quot; height=&quot;24&quot; rx=&quot;4&quot; fill=&quot;#b7d6a1&quot;/&gt;&lt;path d=&quot;M8 6h12v5H8Z&quot; fill=&quot;#fff4e0&quot;/&gt;&lt;path d=&quot;M9 16h.1m5 0h.1m5 0h.1M9 21h.1m5 0h.1m5 0h.1&quot;/&gt;&lt;/svg&gt;Calculadora&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;&lt;script src=&quot;/bottega/escaparate.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
