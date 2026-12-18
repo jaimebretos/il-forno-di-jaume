@@ -14,7 +14,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:site_name" content="Il Forno di Jaume" />
   <meta property="og:title" content="Il Forno di Jaume — Pizza Artesanal · Masa Madre 48h" />
-  <meta property="og:description" content="Pizza artesanal por encargo en horno a 450 °C. Elige una clásica o diseña tu pizza paso a paso y reserva tu franja horaria." />
+  <meta property="og:description" content="Pizza artesanal por encargo en horno a 450 °C. Elige tu pizza artesanal de la carta y reserva tu franja horaria." />
   <meta property="og:url" content="https://fornodijaume.com/" />
   <meta property="og:image" content="https://fornodijaume.com/assets/cartoon/og-forno.png" />
   <meta property="og:image:width" content="1200" />
@@ -598,8 +598,8 @@
         <h2 class="text-lg font-extrabold text-[var(--carbon)] text-center sm:text-left mb-3">Cómo funciona</h2>
         <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
-            <strong class="block text-[var(--carbon)] mb-0.5">1. Elige o crea tu pizza</strong>
-            <span class="text-[var(--corteza)]">Escoge entre las 5 clásicas, la pizza dulce o diseña la tuya (máx. 5 dosis).</span>
+            <strong class="block text-[var(--carbon)] mb-0.5">1. Elige tu pizza</strong>
+            <span class="text-[var(--corteza)]">Escoge entre las pizzas artesanales disponibles en nuestra carta.</span>
           </li>
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
             <strong class="block text-[var(--carbon)] mb-0.5">2. Reserva tu franja</strong>
@@ -1408,7 +1408,7 @@
       bar.className = tot >= 5 ? 'h-full bg-amber-500 rounded-full transition-all duration-300' : 'h-full bg-[var(--tomate)] rounded-full transition-all duration-300';
       document.getElementById('dose-limit-banner').classList.toggle('hidden', tot < 5);
 
-      const hasPine = Boolean(state.customToppings['pineapple_vip']);
+      const hasPine = state.mode === 'custom' && Boolean(state.customToppings['pineapple_vip']);
       document.getElementById('polemic-badge').classList.toggle('hidden', !hasPine);
       document.getElementById('pizza-stage').classList.toggle('golden-aura', hasPine);
       const title = state.mode === 'classics'
@@ -1534,11 +1534,11 @@
       if (saved.isExample) return;
       state.cart = saved.items.map((it, idx) => {
         if(it.extra) return {...IFJ_EXTRAS.line(it.extra), id:Date.now()+idx};
-        const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || c.name===it.name);
+        const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || (!it.meta?.classicId && !it.meta?.toppings && c.name===it.name));
         const m=it.meta;
-        if(!m || (!c && !state.customPizzasEnabled))return null;
+        if(!m || (!c && (m.classicId || !state.customPizzasEnabled)))return null;
         const price=(c?c.price:MENU.PRICES.customBasePizza+(getBaseObj(m.base).price||0)+(m.cheese===2?MENU.PRICES.extraCheeseDose:0)+Object.entries(m.toppings||{}).reduce((sum,[id,doses])=>sum+(getIngObj(id)?.price||0)*doses,0))+(m.dough==='nogluten'?MENU.PRICES.glutenFreeExtra:0);
-        return {...it,price,id:Date.now()+idx};
+        return {...it,price,id:Date.now()+idx,...(c?{name:c.name,meta:{classicId:c.id,dough:m.dough,base:c.base,cheese:c.cheese,toppings:c.toppings||{}}}:{})};
       }).filter(Boolean);
       updateCartUI(); openCart(); showToast(state.cart.length < saved.items.length ? 'Pedido cargado sin pizzas que ya no están disponibles' : 'Último pedido cargado');
     }
