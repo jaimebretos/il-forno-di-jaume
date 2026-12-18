@@ -298,6 +298,14 @@
   </style>
 <link rel="stylesheet" href="/entrada.css"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
 <link rel="stylesheet" href="/secreto/caso.css">
+<style>
+    body:not(.custom-enabled) :is(#seg-custom,#panel-custom,#custom-hud-counter,#pedido,.menu-head a),
+    body:not(.custom-enabled):not(.editing-classic) #pizza-editor,
+    #panel-custom.hidden,#seg-custom.hidden,#custom-hud-counter.hidden { display:none!important }
+    #carta-options {max-width:38rem;margin:0 auto 1rem}
+    #carta-options:empty {display:none}
+    #carta-options .invite-notice {margin-bottom:.5rem}
+  </style>
 </head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
@@ -361,7 +369,7 @@
     </div></div>
   </section>
   <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Elegir pizza →</a></div>
-    <p id="next-bake"></p><div id="menu-cards"></div><div id="complementos"></div><p class="mt-5 text-sm">Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
+    <p id="next-bake"></p><div id="carta-options" class="space-y-3"></div><div id="menu-cards"></div><div id="complementos"></div><p class="mt-5 text-sm">Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
   </section>
   <section class="opening visits" aria-label="Descubre Il Forno">
     <a class="farm-visit" href="/fattoria/"><img src="/fattoria/art/valle.svg" width="720" height="240" alt="" loading="lazy"><div><small>LA FATTORIA</small><h2>Cultiva tu próxima visita</h2>
@@ -399,7 +407,7 @@
   </section>
 
   <!-- Main App Layout -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6">
+  <main id="pizza-editor" class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
 
       <!-- PIZZA STAGE COMPACTO MÓVIL (sin hueco superior, ingredientes a la izquierda, pizza a la derecha, precio en el botón) -->
@@ -454,6 +462,7 @@
       <!-- CONTROLS COLUMN -->
       <div class="lg:col-span-7 space-y-4">
 
+        <div id="order-options" class="space-y-3">
         <!-- Repetir último pedido -->
         <div id="repeat-order-box" class="hidden apple-card p-3.5 flex items-center justify-between gap-3 bg-[#F0FDF4] border border-green-200">
           <div class="min-w-0">
@@ -490,6 +499,7 @@
           </div>
         </div>
 
+        </div>
         <!-- PANEL A: 5 CLÁSICAS + PIZZA DULCE -->
         <div id="panel-classics" class="space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">Elige una clásica o la dulce</div>
@@ -1622,6 +1632,7 @@
     let editingItem=null;
     function cancelCartEdit() {
       editingItem = null;
+      syncOrderLayout();
       document.getElementById('pizza-action-label').textContent = '+ Añadir a tu pedido';
       document.getElementById('cancel-edit').hidden = true;
     }
@@ -1634,6 +1645,8 @@
       if(classic)selectClassic(classic.id);
       else {state.base=item.meta.base;state.cheeseDoses=item.meta.cheese;state.customToppings={...item.meta.toppings};syncCustomPizzaVisuals()}
       editingItem=id;
+      syncOrderLayout();
+      if (!state.customPizzasEnabled) document.getElementById('pizza-editor').scrollIntoView({block:'center'});
       document.getElementById('pizza-action-label').textContent = 'Guardar cambios';
       document.getElementById('cancel-edit').hidden = false;
     }
@@ -2022,7 +2035,7 @@
 
     function scrollToOrder(e) {
       if (e) e.preventDefault();
-      const target = document.getElementById('pedido');
+      const target = document.getElementById(state.customPizzasEnabled ? 'pedido' : 'carta');
       if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
 
@@ -2047,25 +2060,51 @@
 
     function observeConfigurator() {
       // Observar cuándo el configurador está visible para actualizar el botón de cabecera
-      const pedidoEl = document.getElementById('pedido');
+      const pedidoEl = document.getElementById('carta');
+      const visible = new Set();
       if (pedidoEl && 'IntersectionObserver' in window) {
         const io = new IntersectionObserver(entries => {
-          isConfiguratorInView = entries.some(en => en.isIntersecting);
+          for (const en of entries) en.isIntersecting ? visible.add(en.target) : visible.delete(en.target);
+          isConfiguratorInView = visible.size > 0;
           updateHeaderCta();
-        }, { threshold: 0.12 });
+        }, { threshold: 0 });
         io.observe(pedidoEl);
+        io.observe(document.getElementById('pizza-editor'));
       }
 
     }
 
+    const options = document.getElementById('order-options');
+    const notice = document.querySelector('#pedido .invite-notice');
+    const cartaOptions = document.getElementById('carta-options');
+    const editorOptions = options.parentNode;
+    const noticeHome = notice.parentNode;
+    function syncOrderLayout() {
+      const enabled = state.customPizzasEnabled;
+      const editing = editingItem != null;
+      document.body.classList.toggle('custom-enabled', enabled);
+      document.body.classList.toggle('editing-classic', editing && state.mode === 'classics');
+      const host = enabled || editing ? editorOptions : cartaOptions;
+      if (options.parentNode !== host) host.prepend(options);
+      if (enabled && notice.parentNode !== noticeHome) noticeHome.insertBefore(notice, document.getElementById('quick-tutorial'));
+      if (!enabled && notice.parentNode !== cartaOptions) cartaOptions.prepend(notice);
+      document.querySelector('.story-skip').href = enabled ? '#pedido' : '#carta';
+    }
+    function followOrderLink() {
+      if (location.hash === '#pedido') scrollToOrder();
+    }
+    window.addEventListener('hashchange', followOrderLink);
+    let menuRequest = 0;
     async function loadMenuSettings() {
+      const requestId = ++menuRequest;
       try {
-        const res = await fetch('/api/menu-settings');
+        const res = await fetch('/api/menu-settings', {cache:'no-store'});
         const data = await res.json();
-        if (!res.ok || !data.ok) return;
+        if (requestId !== menuRequest || !res.ok || !data.ok) return;
         state.customPizzasEnabled = data.custom_pizzas_enabled === true;
         document.getElementById('seg-custom').classList.toggle('hidden', !state.customPizzasEnabled);
         if (!state.customPizzasEnabled && state.mode === 'custom') { cancelCartEdit(); switchMode('classics'); }
+        syncOrderLayout();
         const before = JSON.stringify(getActiveFeatured());
         if (Array.isArray(data.custom_ingredients) && data.custom_ingredients.length > 0) {
           data.custom_ingredients.filter(ci => /^[a-zA-Z0-9_-]+$/.test(ci?.id)).forEach(ci => {
@@ -2113,7 +2152,11 @@
     syncQuota();
     initAuth();
     loadAvailableDates();
-    loadMenuSettings();
+    syncOrderLayout();
+    loadMenuSettings().finally(followOrderLink);
+    window.addEventListener('pageshow', event => { if (event.persisted) loadMenuSettings(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMenuSettings(); });
+    window.addEventListener('storage', event => { if (event.key === 'ifj_menu_updated') loadMenuSettings(); });
     initCookieBanner();
     observeConfigurator();
     if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
