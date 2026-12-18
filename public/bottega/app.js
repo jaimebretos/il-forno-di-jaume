@@ -1,145 +1,268 @@
-import {PRESETS,CATEGORIES,KNOWLEDGE} from './bottega-data.js';
-import {calculateDough} from './calculator.js';
+import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
+import {cover,diagram,sequence} from './dibujos.js';
+import {find,annotate} from './indexer.js';
+import {mountTool} from './tools.js';
+import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
+import {notebook} from './ensayo.js';
+import {story} from './ingegnere.js';
+import {icon,featured,configure} from './officina.js';
 
-const $=id=>document.getElementById(id);
-const form=$('dough-form'),fields=['pieces','weight','hydration','salt','oil','coldHours','roomHours'];
-const grams=value=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:value>0&&value<0.1?3:2}).format(value);
-const fermentNames={liquid:'Masa madre líquida al 100 %',stiff:'Masa madre sólida al 50 %',fresh:'Levadura fresca',dry:'Levadura seca'};
-let preset=PRESETS[0],lastFormula='',category='all',toastTimer;
-
-function node(tag,text,className) {
-  const element=document.createElement(tag);
-  if(text!==undefined)element.textContent=text;
-  if(className)element.className=className;
-  return element;
+const $=s=>document.querySelector(s);
+const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
+const aliases={biblioteca:'quaderno',calculadora:'TOOL-02',recetas:'ricettario',ddt:'TOOL-02/ddt'};
+let active,sub,space,current,group,filter='Todo',query='';
+const modeKey='ifj_bottega_ingeniero_v1';
+let engineer=false;
+try{engineer=localStorage.getItem(modeKey)==='on'}catch{}
+const progressKey='ifj_bottega_leidas_v1';
+let read=new Set(),temporary=false;
+try{read=new Set(JSON.parse(localStorage.getItem(progressKey)||'[]').filter(id=>byId.get(id)?.state==='published'))}catch{}
+const published=library.filter(e=>e.state==='published');
+const section=id=>library.filter(e=>e.group===id);
+const state=e=>`<span class="state ${e.state}">${states[e.state]}</span>`;
+const tag=e=>e.shelf||(e.tag?e.id+' · '+e.tag:e.id);
+const count=n=>n+(n===1?' ficha':' fichas');
+const mark=id=>read.has(id)?'<span aria-label="Leída" class="tick">✓</span>':'';
+const search=`<form class="search" role="search">
+  <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M16 16l5 5"/></svg>
+  <input id="search" type="search" placeholder="Busca harina, DDT, recetas…" aria-label="Buscar en toda La Bottega" autocomplete="off">
+  <button aria-label="Limpiar búsqueda" type="reset" hidden>×</button></form>
+  <div id="matches" hidden></div>`;
+function home(){
+  return `<section class="intro">
+    <div class="over">Il Forno di Jaume</div>
+    <h1>La Bottega</h1>
+    <p>Del primer amasado a la ciencia del horno.</p>
+    <div class="lookup">${search}</div>
+  </section>
+  <nav class="covers" aria-label="Espacios">${Object.entries(spaces).map(([id,s])=>`
+    <a class="volume ${id}" href="#${id}">
+      <div class="kicker">${s.n} // ${s.verb}</div>
+      ${cover(id)}
+      <h2>${s.title}</h2><p>${s.summary}</p>
+      <div class="openbook"><span>${({quaderno:'Abrir el cuaderno',laboratorio:'Abrir el laboratorio',officina:'Abrir el taller',ingegnere:'Leer mi historia'})[id]}</span><b>→</b></div>
+    </a>`).join('')}</nav>
+  <section class="start"><h2>¿Qué tienes entre manos?</h2>
+  ${[['REC-01','Quiero hacer pizza mañana','Masa directa · 24 h'],['TOOL-02','Necesito calcular cantidades','Calculadora'],['TOOL-04/encoge','La masa se me encoge','Diagnóstico'],['CAD-01','Quiero medir cuánto sube la masa','Diseño 3D']].map(([id,title,info])=>`<a href="#${id}">${title}<span>${info} ↗</span></a>`).join('')}</section>`
 }
-function toast(message) {
-  $('toast').textContent=message;
-  $('toast').classList.add('visible');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800);
+function progress(){
+  return `<div class="progress"><div><b>Mi progreso</b> ${read.size} / ${published.length}</div><progress aria-label="Fichas leídas" max="${published.length}" value="${read.size}"></progress><small>${temporary?'Solo durante esta sesión':'Lecturas en este dispositivo'}</small></div>`
 }
-function inputValues() {
-  const values=Object.fromEntries(fields.map(key=>[key,form.elements[key].valueAsNumber]));
-  values.ferment=form.elements.ferment.value;
-  return values;
+function index(){
+  return `<div class="inside"><a class="toc" href="#inicio">← La Bottega</a>${search}
+    <nav class="tree" aria-label="Biblioteca">${Object.entries(spaces).map(([k,s])=>`
+    <div class="${k}"><a class="space-link" href="#${k}" aria-current="${space===k}"><small>${s.n} //</small> ${s.title}</a>
+    ${space===k?s.groups.map(g=>`<a href="#${g}" aria-current="${g===group}">${groups[g]}</a>`).join(''):''}</div>`).join('')}</nav>
+    ${progress()}</div>`
 }
-function hours(value) {
-  const minutes=Math.round(value*60);
-  return minutes<60?minutes+' min':Math.floor(minutes/60)+' h'+(minutes%60?' '+minutes%60+' min':'');
+function attachSearch(){
+  const input=$('#search'),form=input.form,matches=$('#matches'),clear=form.querySelector('button');
+  const paint=()=>{
+    query=input.value.trim();
+    matches.hidden=clear.hidden=!query;
+    if(!query){matches.replaceChildren();return}
+    const result=find(query);
+    if(/^(jaume|sobre m[ií]|qui[eé]n soy|ingegnere|l.ingegnere|ingeniero|mi historia)$/i.test(query))
+      result.unshift({id:'ingegnere',title:'L’Ingegnere · Sobre mí'});
+    const route=e=>e.id==='TOOL-02'&&/ddt|temperatura del agua/i.test(query)?'TOOL-02/ddt':e.id;
+    matches.innerHTML=`<div role="status">${result.length?count(result.length):'Sin resultados. Prueba con «agua» o «horno».'}</div>`+result.map(e=>
+      `<a href="#${route(e)}"><small>${e.id==='ingegnere'?'04 // Jaume':spaces[owner(e.group)].title+' · '+tag(e)}</small>${e.title}</a>`).join('')
+  };
+  input.oninput=paint;
+  form.onreset=()=>{input.value='';paint();input.focus()};
+  form.onsubmit=e=>{e.preventDefault();matches.querySelector('a')?.click()};
+  input.onkeydown=e=>{if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();form.reset()}};
 }
-function updateFormula() {
-  fields.forEach(key=>form.elements[key].removeAttribute('aria-invalid'));
-  try {
-    const input=inputValues(),result=calculateDough(input);
-    $('formula-error').hidden=true;
-    $('formula-card').removeAttribute('aria-disabled');
-    $('copy-formula').disabled=false;
-    const rows=[['Harina a añadir',result.flour],['Agua a añadir',result.water],['Sal',result.salt],['Aceite de oliva',result.oil],[fermentNames[input.ferment],result.ferment]];
-    $('formula').replaceChildren(...rows.map(([name,value],i)=>{
-      const row=node('div',undefined,i===4?'ferment-row':undefined);
-      row.append(node('dt',name));
-      const amount=node('dd',grams(value)+' ');amount.append(node('small','g'));row.append(amount);
-      return row;
-    }));
-    $('yield').textContent=input.pieces+' '+(input.pieces===1?'pieza':'piezas')+' de '+grams(input.weight)+' g';
-    $('total-weight').textContent=grams(result.total)+' g de masa · '+grams(input.hydration)+' % de hidratación real';
-    $('starter-note').textContent=result.starterFlour
-      ? 'El fermento ya aporta '+grams(result.starterFlour)+' g de harina y '+grams(result.starterWater)+' g de agua. Ambos están descontados de lo que añades.'
-      : 'Los porcentajes se calculan sobre '+grams(result.totalFlour)+' g de harina total. El aceite no cuenta como agua.';
-    const steps=['Mezcla la harina, el agua y el fermento. Incorpora la sal'+(input.oil?' y el aceite':'')+' y trabaja hasta obtener una masa cohesionada.'];
-    if(input.roomHours)steps.push('Dedica aproximadamente '+hours(input.roomHours/4)+' al inicio a 22 °C, entre amasado, reposos y pliegues.');
-    if(input.coldHours)steps.push('Tapa bien y lleva al frigorífico a 4 °C durante '+hours(input.coldHours)+'. El enfriamiento del centro de la masa no es instantáneo.');
-    steps.push(preset.shaping);
-    if(input.roomHours)steps.push('Completa las '+hours(input.roomHours*3/4)+' restantes de ambiente tras el formado. Comprueba volumen y tacto antes de hornear.');
-    else steps.push('Has elegido 0 horas de ambiente. Comprueba la fermentación y adapta el atemperado y el formado a tu masa.');
-    $('process-steps').replaceChildren(...steps.map(step=>node('li',step)));
-    $('baking-note').textContent=preset.baking;
-    lastFormula=[
-      'LA BOTTEGA · IL FORNO DI JAUME',preset.name,
-      input.pieces+' piezas × '+grams(input.weight)+' g · '+grams(result.total)+' g de masa',
-      'Hidratación '+input.hydration+' % · sal '+input.salt+' % · aceite '+input.oil+' %','',
-      ...rows.map(([name,value])=>name+': '+grams(value)+' g'),'',
-      'Harina total (incluida la del fermento): '+grams(result.totalFlour)+' g',
-      'Frío a 4 °C: '+input.coldHours+' h · ambiente a 22 °C: '+input.roomHours+' h',
-      'Fermento orientativo; ajustar a la actividad del cultivo y a la temperatura real.','',
-      ...steps.map((step,i)=>(i+1)+'. '+step),preset.baking,'','https://fornodijaume.com/bottega/'
-    ].join('\n');
-  } catch(error) {
-    $('formula-error').textContent=error.message;
-    $('formula-error').hidden=false;
-    $('formula').replaceChildren();
-    $('yield').textContent='Revisa tu fórmula';
-    $('total-weight').textContent='';
-    $('starter-note').textContent='';
-    $('process-steps').replaceChildren();
-    $('baking-note').textContent='';
-    $('copy-formula').disabled=true;
-    $('formula-card').setAttribute('aria-disabled','true');
-    fields.forEach(key=>{if(!Number.isFinite(form.elements[key].valueAsNumber)||!form.elements[key].validity.valid)form.elements[key].setAttribute('aria-invalid','true')});
-    lastFormula='';
+function related(ids){
+  return ids.map(id=>{
+    const item=byId.get(id.split('/')[0]);
+    const section=owner(item.group);
+    const label=id.includes('/ddt')?'Temperatura del agua · DDT':id.includes('TOOL-04/')?'Diagnóstico para esta guía':item.title;
+    return `<a href="#${id}" class="${section}"><small>${spaces[section].title} · ${tag(item)}</small><b>${label} →</b></a>`
+  }).join('')
+}
+function crumbs(){
+  return `<nav class="crumbs" aria-label="Ruta"><a href="#inicio">La Bottega</a> /
+    <a href="#${space}">${spaces[space].title}</a>${group?` / <a href="#${group}">${groups[group]}</a>`:''}</nav>`
+}
+function tile(e){
+  const example=e.example?`<details><summary>Ejemplo práctico</summary><p>${e.example}</p><a href="#${e.links[0]}">Ver en ${spaces[owner(byId.get(e.links[0].split('/')[0]).group)].title} →</a></details>`:'';
+  return `<article class="tile">
+    <a href="#${e.id}"><div class="meta"><small>${tag(e)}</small>${mark(e.id)}${e.state==='published'?'':state(e)}<span class="arrow">→</span></div>
+    ${owner(e.group)==='officina'?icon(e):''}${e.image?`<img width="54" height="54" alt="" loading="lazy" src="${e.image}">`:''}<h3>${e.title}</h3>
+    <p>${e.summary}</p></a>${example}</article>`
+}
+function grid(list){return `<div class="grid">${list.map(tile).join('')}</div>`}
+function overview(){
+  if(space==='ingegnere')return crumbs()+story();
+  const s=spaces[space];
+  const quick={quaderno:['REC-01','GUI-03'],laboratorio:['TOOL-02','TOOL-04'],officina:['OFF-01','OFF-02']};
+  const cards=(list)=>list.map(g=>`<a href="#${g}"><small>${count(section(g).filter(e=>e.state!=='soon').length)} activas</small><h3>${groups[g]}</h3><span>→</span></a>`).join('');
+  return `${crumbs()}<section class="banner ${space}"><div><small>${s.n} // ${s.verb}</small><h1>${s.title}</h1><p>${s.summary}</p></div>${cover(space)}</section>
+    ${space==='officina'?workshop():space==='quaderno'?`<h2>El manual práctico</h2><div class="sections">${cards(s.groups.slice(0,3))}</div>
+      <a class="archive" href="#despensa">Despensa del obrador · ${count(section('despensa').length)} de harinas, fermentos y preparaciones →</a>`:
+    `<h2>Herramientas</h2>${grid(section('herramientas'))}<h2>La ciencia por fases</h2><div class="sections phases">${cards(s.groups.slice(1,5))}</div>
+      <a class="archive" href="#ensayos">Registro de ensayos · Ver pruebas y anotar resultados →</a>
+      <h2>Modelos de ingeniería</h2><div class="related">${related(library.filter(e=>e.modeloIngenieria).map(e=>e.id))}</div>`}
+    ${space==='officina'?'':`<h2>Para empezar</h2><div class="related">${related(quick[space])}</div>`}`
+}
+function filtered(items,options){
+  return `<div class="chips">${['Todo',...options].map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k}</button>`).join('')}</div>
+    ${grid(items.filter(e=>filter==='Todo'||e.tag===filter||e.shelf===filter))}`
+}
+function workshop(){
+  const visible=e=>filter==='Todo'||e.tag===filter;
+  const hero=byId.get('CAD-01');
+  const more=section('disenos').filter(e=>e!==hero&&visible(e)),gear=section('equipo').filter(visible);
+  return `<div class="chips" role="group" aria-label="Tipo de proyecto">${['Todo','Horno / Cocina','Otros diseños'].map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k}</button>`).join('')}</div>
+    ${visible(hero)?featured(hero):''}
+    ${gear.length?`<h2>Equipo del obrador</h2>${grid(gear)}`:''}
+    ${more.length?`<h2>En la mesa de dibujo</h2>${grid(more)}`:''}`
+}
+function groupView(){
+  const list=section(group);
+  const candidates=section('ensayos').filter(e=>e.id.startsWith('REC-')&&e.state==='lab').map(e=>e.id);
+  return `${crumbs()}<h1>${groups[group]}</h1>
+    ${group==='despensa'?filtered(list,CATEGORIES.slice(1).map(x=>x.name)):
+      group==='disenos'?filtered(list,['Horno / Cocina','Otros diseños']):grid(list)}
+    ${group==='ricettario'&&candidates.length?`<h2>Todavía en pruebas</h2><div class="related">${related(candidates)}</div>`:''}
+    ${group==='ensayos'?'<p class="note">Cada ensayo incluye un espacio para registrar tus propias mediciones y una foto en este dispositivo.</p>':''}`
+}
+function table(rows,text=x=>x){
+  return `<table>${rows.map((row,i)=>`<tr>${row.map(s=>i?`<td>${text(s)}</td>`:`<th scope="col">${text(s)}</th>`).join('')}</tr>`).join('')}</table>`
+}
+function design(e){
+  const d=e.design;
+  const generated=d.generator==='nivel';
+  const fields=[['Revisión',d.revision],['Uso',d.use],['Material',d.material||'Por definir'],['Boquilla',d.nozzle||'Por definir'],['Altura de capa',d.layer],['Orientación',d.orientation],['Tiempo de impresión',d.duration||'Pendiente de medir']];
+  return `${generated?'<div id="cad"></div>':''}
+    <div class="build-card"><h2>Ficha de fabricación</h2>${table([['Parámetro','Especificación'],...fields.filter(([,v])=>v)])}
+    ${d.photo?`<img alt="${e.title}" src="${d.photo}">`:''}
+    ${d.check?`<p class="note"><b>Pendiente de prueba física.</b> ${d.check}</p>`:''}
+    ${d.download?`<a class="pill" href="${d.download}" download>Descargar diseño</a>`:generated?'':'<p>Sin archivo publicado.</p>'}</div>`
+}
+function modeSwitch(){
+  return `<div class="mode">${current?.modeloIngenieria?'':`<a href="#LAB-2.3">Ejemplo resuelto →</a>`}<button type="button" id="engineering" aria-label="Modo Ingeniero" role="switch" aria-checked="${engineer}">Modo Ingeniero <span>${engineer?'ON':'OFF'}</span></button></div>`
+}
+function layers(e){
+  const m=e.modeloIngenieria;
+  return `<section class="bench"><small>01 // En la mesa</small><p>${annotate(e.enLaMesa)}</p></section>
+    <h2>02 · El mecanismo</h2>
+    <dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${annotate(k)}</dt><dd>${annotate(v)}</dd></div>`).join('')}</dl>
+    ${e.mecanismo.map(([title,text])=>`<h3>${title}</h3><p>${annotate(text)}</p>`).join('')}
+    ${e.table?table(e.table,annotate):''}
+    <details class="engine" ${engineer?'open':''}>
+      <summary>03 // Modelo de ingeniería</summary>
+      <small>${m.source}</small><h3>${m.name}</h3><div class="equation">${annotate(m.equation)}</div>
+      <ol class="steps">${m.steps.map(s=>`<li><div>${annotate(s)}</div></li>`).join('')}</ol>
+      <p>${annotate(m.limit)}</p><a class="archive" href="#${m.tool}">${m.label} →</a>
+    </details>`
+}
+function detail(e){
+  const lab=space==='laboratorio',tool=group==='herramientas',p=protocols[e.id];
+  const text=s=>lab?annotate(s):s;
+  const minutes=Math.max(1,Math.ceil(JSON.stringify(e).split(' ').length/145));
+  const links=[...e.links];
+  for(const entry of library){
+    if(entry.group==='ensayos'&&entry.links.includes(e.id)&&!links.includes(entry.id))links.push(entry.id)
   }
+  return `${crumbs()}<article class="sheet${e.design?.generator?' part':''}">
+    <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool||e.design?.generator?'Interactivo':e.state==='soon'?'Avance':minutes+' min'}</small></div>
+    <h1>${e.title}</h1><p class="lead">${text(e.summary)}</p>
+    ${e.group==='ricettario'&&!e.confirmed?'<p class="note">Fórmula de referencia del borrador. Pendiente de confirmar en el obrador.</p>':''}
+    ${e.id.startsWith('LOG-')&&e.state==='published'?'<p class="note">Ensayo del documento base · Resultados pendientes de contrastar con las mediciones del obrador.</p>':''}
+    ${e.modeloIngenieria?layers(e):''}
+    ${e.metrics&&!e.modeloIngenieria?`<dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('')}</dl>`:''}
+    ${e.example?`<h2>Ejemplo práctico</h2><p>${e.example}</p>`:''}
+    ${e.equation?`<div class="equation">${text(e.equation)}</div>`:''}
+    ${e.figure?diagram(e.figure):''}
+    ${e.guide?sequence(e.guide):''}
+    ${e.design?design(e):''}
+    ${p?`<h2>Fórmula panadera</h2><p>Harina 100 % · Agua ${p.hydration}${p.hydration!==p.max?'–'+p.max:''} % · Sal ${String(p.salt).replace('.',',')} % · Levadura fresca ${p.fresh.toLocaleString('es-ES')} % o instantánea ${p.dry.toLocaleString('es-ES')} %</p>`:''}
+    ${tool||p?'<div id="tool"></div>':''}
+    ${e.table&&!e.modeloIngenieria?table(e.table,text):''}
+    ${e.timeline?`<h2>Plan de trabajo</h2><ol class="timeline">${e.timeline.map(v=>`<li>${v}</li>`).join('')}</ol>`:''}
+    ${e.ingredients?`<h2>Ingredientes</h2><ul>${e.ingredients.map(v=>`<li>${v}</li>`).join('')}</ul>`:''}
+    ${e.steps?`<h2>Paso a paso</h2><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}
+    ${(e.sections||[]).map(([k,v])=>`<h2>${k}</h2><p>${text(v)}</p>`).join('')}
+    ${e.check?`<div class="check"><h3>Cómo saber si va bien</h3>${e.check}</div>`:''}
+    ${e.warning?`<div class="warning"><h3>Señal de alerta</h3>${e.warning} <a href="#${links[0]}">Ver diagnóstico →</a></div>`:''}
+    ${(e.sources||[]).map(s=>`<a class="source" href="${s.url}" target="_blank" rel="noopener">${s.label} ↗</a>`).join('')}
+    ${group==='ensayos'?'<div id="notebook"></div>':''}
+    ${e.state==='published'?`<button id="read" class="pill" aria-pressed="${read.has(e.id)}">${read.has(e.id)?'✓ Leída · Desmarcar':'Marcar como leída'}</button>`:''}
+    ${[...new Set(links.map(id=>owner(byId.get(id.split('/')[0]).group)))].map(area=>{
+      const title=area===space?'Sigue leyendo':{quaderno:'Llévalo a la práctica en Il Quaderno',laboratorio:'Ver la ciencia en Il Laboratorio',officina:'Ver el equipo en L’Officina'}[area];
+      const ids=links.filter(id=>owner(byId.get(id.split('/')[0]).group)===area);
+      return `<h2 class="next-title">${title}</h2><div class="related">${related(ids)}</div>`
+    }).join('')}
+  </article>`
 }
-function selectPreset(selected) {
-  preset=selected;
-  fields.forEach(key=>form.elements[key].value=selected[key]);
-  form.elements.ferment.value=selected.ferment;
-  [...$('presets').children].forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.preset===selected.id)));
-  updateFormula();
+function render(){
+  page.innerHTML=current?detail(current):group?groupView():space?overview():home();
+  if(space==='laboratorio'){
+    $('.crumbs').insertAdjacentHTML('afterend',modeSwitch());
+    $('#engineering').onclick=()=>{
+      engineer=!engineer;
+      try{localStorage.setItem(modeKey,engineer?'on':'off')}catch{}
+      $('#engineering').setAttribute('aria-checked',String(engineer));
+      $('#engineering span').textContent=engineer?'ON':'OFF';
+      for(const block of page.querySelectorAll('.engine'))block.open=engineer
+    }
+  }
+  if($('#cad'))configure($('#cad'),sub);
+  if($('#tool'))mountTool($('#tool'),active,sub);
+  if($('#notebook'))notebook($('#notebook'),current);
 }
-PRESETS.forEach(selected=>{
-  const button=node('button',selected.name);
-  button.type='button';button.dataset.preset=selected.id;
-  button.onclick=()=>selectPreset(selected);
-  $('presets').append(button);
+function route(){
+  let hash;
+  try{hash=decodeURIComponent(location.hash.slice(1))}catch{hash=''}
+  ;[active,sub]=(Object.hasOwn(aliases,hash)?aliases[hash]:hash).split('/');
+  current=byId.get(active);
+  group=current?.group||(Object.hasOwn(groups,active)?active:null);
+  space=group?owner(group):Object.hasOwn(spaces,active)?active:null;
+  filter='Todo';query='';
+  if(drawer.open)drawer.close();
+  if(definition.open)definition.close();
+  document.body.dataset.space=space||'home';
+  document.title=[current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
+  $('#volumes').innerHTML=Object.entries(spaces).map(([id,s])=>`<a class="${id}" aria-current="${id===space}" href="#${id}">${s.title}</a>`).join('');
+  rail.innerHTML=space?index():'';
+  render();attachSearch();
+  page.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function closeDrawer(){
+  if(rail.parentNode===drawer)page.before(rail)
+}
+drawer.onclose=closeDrawer;
+drawer.querySelector('.close').onclick=()=>drawer.close();
+$('#open').onclick=()=>{drawer.append(rail);drawer.showModal()};
+for(const d of [drawer,definition])d.onclick=e=>{if(e.target===d)d.close()};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(a&&a.hash&&a.hash===location.hash&&a.pathname===location.pathname){
+    if(drawer.open)drawer.close();if(definition.open)definition.close();window.scrollTo(0,0)
+  }
+  if(!e.target.closest('.lookup,.inside')&&query){const input=$('#search');if(input){input.value='';input.oninput()}}
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.dataset.term){
+    const t=byId.get(btn.dataset.term);
+    definition.innerHTML=`<button class="close">Cerrar ×</button><small>Il Quaderno · ${t.id}</small><h2 id="term-title">${t.title}</h2><p>${t.summary}</p><a href="#${t.id}">Ver ejemplo práctico →</a>`;
+    definition.querySelector('button').onclick=()=>definition.close();definition.showModal()
+  }
+  if(btn.dataset.filter){
+    filter=btn.dataset.filter;render();$('#page .chips [aria-pressed=true]').focus({preventScroll:true})
+  }
+  if(btn.id==='read'){
+    if(read.has(active))read.delete(active);else read.add(active);
+    try{localStorage.setItem(progressKey,JSON.stringify([...read]))}catch{temporary=true}
+    btn.setAttribute('aria-pressed',String(read.has(active)));
+    btn.textContent=read.has(active)?'✓ Leída · Desmarcar':'Marcar como leída';
+    $('.progress').outerHTML=progress()
+  }
 });
-form.addEventListener('input',updateFormula);
-form.addEventListener('change',updateFormula);
-form.onsubmit=event=>event.preventDefault();
-$('copy-formula').onclick=async()=>{
-  if(!lastFormula)return;
-  try {
-    await navigator.clipboard.writeText(lastFormula);
-    toast('Fórmula copiada. ¡Manos a la masa!');
-  } catch {toast('No se pudo copiar. Permite el acceso al portapapeles e inténtalo de nuevo.')}
-};
-
-const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function card(entry) {
-  const details=node('details',undefined,'knowledge-card');details.id=entry.id;
-  const summary=node('summary');
-  const img=node('img');img.src=entry.image;img.alt='';img.width=66;img.height=66;img.loading='lazy';
-  const copy=node('div',undefined,'summary-copy');
-  copy.append(node('span',CATEGORIES.find(c=>c.id===entry.category).name,'category-label'),node('h3',entry.title),node('p',entry.summary));
-  const toggle=node('span','+','card-toggle');toggle.setAttribute('aria-hidden','true');
-  summary.append(img,copy,toggle);
-  const detail=node('div',undefined,'card-detail'),metrics=node('dl',undefined,'metrics');
-  entry.metrics.forEach(([label,value])=>{const pair=node('div');pair.append(node('dt',label),node('dd',value));metrics.append(pair)});
-  detail.append(metrics);
-  if(entry.ingredients){detail.append(node('h4','Ingredientes'));const list=node('ul');entry.ingredients.forEach(text=>list.append(node('li',text)));detail.append(list)}
-  if(entry.steps){detail.append(node('h4','Paso a paso'));const list=node('ol');entry.steps.forEach(text=>list.append(node('li',text)));detail.append(list)}
-  entry.sections.forEach(([title,text])=>detail.append(node('h4',title),node('p',text)));
-  if(entry.sources){const source=node('div',undefined,'card-sources');entry.sources.forEach(({label,url})=>{const link=node('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';source.append(link)});detail.append(source)}
-  const cta=node('p','¿Sin tiempo para esperar 48 h? ','card-cta'),link=node('a','Reserva tu pizza recién hecha');link.href='/#pedido';cta.append(link);detail.append(cta);
-  details.append(summary,detail);
-  return details;
-}
-function renderLibrary() {
-  const query=normalize($('search').value.trim());
-  const list=KNOWLEDGE.filter(entry=>(category==='all'||category===entry.category)&&normalize([entry.title,entry.summary,...entry.metrics.flat(),...entry.sections.flat(),...(entry.ingredients||[])].join(' ')).includes(query));
-  $('knowledge-grid').replaceChildren(...list.map(card));
-  $('empty').hidden=list.length>0;
-  $('result-count').textContent=list.length+' '+(list.length===1?'ficha para tu cocina':'fichas para tu cocina');
-  [...$('filters').children].forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===category)));
-}
-CATEGORIES.forEach(item=>{
-  const button=node('button',item.name);
-  button.type='button';button.dataset.category=item.id;
-  button.onclick=()=>{category=item.id;renderLibrary()};
-  $('filters').append(button);
-});
-$('search').oninput=renderLibrary;
-$('reset-search').onclick=()=>{category='all';$('search').value='';renderLibrary();$('search').focus()};
+window.addEventListener('hashchange',route);
+route();
 const recipeGraph=KNOWLEDGE.filter(entry=>entry.ingredients&&entry.steps).map(entry=>({
   '@type':'Recipe','@id':'https://fornodijaume.com/bottega/#'+entry.id,
   url:'https://fornodijaume.com/bottega/#'+entry.id,name:entry.title,description:entry.summary,
@@ -148,9 +271,4 @@ const recipeGraph=KNOWLEDGE.filter(entry=>entry.ingredients&&entry.steps).map(en
   recipeIngredient:entry.ingredients,
   recipeInstructions:entry.steps.map(text=>({'@type':'HowToStep',text}))
 }));
-const schema=node('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@graph':recipeGraph});document.head.append(schema);
-selectPreset(preset);renderLibrary();
-if(location.hash){
-  const entry=document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if(entry?.classList.contains('knowledge-card')){entry.open=true;requestAnimationFrame(()=>entry.scrollIntoView({block:'start'}))}
-}
+const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@graph':recipeGraph});document.head.append(schema);

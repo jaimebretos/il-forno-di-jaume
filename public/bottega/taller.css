@@ -1,0 +1,159 @@
+/* Los cuatro volúmenes del obrador */
+.ingegnere{--tint:#ffd3bd;--accent:#833321;--shadow:#cc7255}
+#volumes{display:flex;align-items:center;gap:.45rem}
+#volumes a{display:flex;align-items:center;min-height:44px;padding:.45rem .66rem;border-radius:20px}
+#volumes a:hover,#volumes a[aria-current=true]{background:var(--tint);color:var(--accent)}
+@media(max-width:1180px){#volumes{display:none}}
+@media(min-width:1181px){
+  .mast nav{gap:1.05rem;font-size:.97rem}
+  .mast .back{display:none}
+}
+@media(min-width:981px){
+  .covers{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}
+  .volume{padding:1.3rem .85rem 1rem 1.65rem}
+  .volume h2{font-size:clamp(1.53rem,2.4vw,2.02rem)}
+  .volume .cover{width:98%;margin-block:.55rem .85rem}
+  .volume p{font-size:.98rem}
+  .openbook{font-size:.97rem}
+}
+@media(min-width:701px) and (max-width:980px){
+  .covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .volume .cover{width:61%;margin:0 auto}
+}
+@media(min-width:701px){
+  .volume:nth-child(4):hover .cover{transform:rotate(5deg) scale(1.04)}
+}
+/* Taller */
+.gear{width:62px;float:right;margin:.65rem 0 0 .4rem}
+.state.prototype{background:#d0e6ef;color:#194260}
+[data-space=officina] .banner{margin-bottom:2rem}
+[data-space=officina] .chips [aria-pressed=true]{background:#244a63;color:white}
+.featured,.build{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:20px;background:var(--card);overflow:hidden}
+.featured{box-shadow:0 4px #83a3b8;text-decoration:none;margin-bottom:2.1rem}
+.featured:hover{color:inherit;border-color:#235b81}
+.pitch{padding:1.55rem 1.35rem}
+.pitch small{color:#2c536f}
+.pitch h2{font:800 clamp(1.7rem,2.2vw,2.12rem)/1.07 var(--serif);letter-spacing:-.03em;margin:.55rem 0}
+.pitch .pill{display:inline-flex;align-items:center;margin:.45rem 0 0}
+.featured:hover .pill{background:#ffe9ad}
+.blueprint,.plan,.engine{background-color:#eaf4f7;background-image:linear-gradient(90deg,#6992b31c 1px,transparent 1px),linear-gradient(#6992b31c 1px,transparent 1px);background-size:18px 18px}
+.blueprint,.plan{display:grid;align-content:center;color:#224963}
+.blueprint{padding:.35rem}
+.tile .blueprint{border-radius:12px;margin:.45rem 0}
+.draft{width:100%;margin:auto}
+.draft text{font:700 12.5px var(--mono);letter-spacing:-.44px}
+.build{margin:1rem 0 .75rem;grid-template-columns:1.12fr 1fr}
+.plan{text-align:center;padding:1rem .25rem;gap:.8rem}
+.drawing{display:grid;align-items:center;aspect-ratio:360/236}
+.dims{font:700 .78rem/1.5 var(--mono);padding-inline:.5rem;letter-spacing:-.03em;min-height:1.5em}
+.viewbar{display:flex;justify-content:center;gap:.4rem}
+.viewbar button{font-weight:800;border:1px solid #6392a8;border-radius:26px;padding:.5rem .9rem;min-height:44px;background:#ffffffb8;font-size:.92rem}
+.viewbar [aria-pressed=true]{background:#224a64;color:white}
+.settings{padding:1.25rem;display:grid;align-content:center;gap:1rem;min-width:0}
+.sheet .settings h2{font-size:1.35rem;margin:0}
+.settings .fields{gap:.65rem}
+.settings label{display:block;font:800 .91rem/1.38 Nunito,system-ui,sans-serif}
+.settings label span{font-size:.76rem}
+.settings input{display:block;width:100%;margin:.3rem 0 0;min-height:44px;accent-color:#b74322}
+.settings input[type=number]{border:1px solid #b9926d;border-radius:9px;padding:.6rem;font-size:1rem}
+.settings input:invalid{border:2px solid var(--tomato)}
+.settings small{font-size:.75rem;letter-spacing:-.04em}
+.settings .rise{float:right;color:var(--tomato);font-family:var(--mono)}
+.reading{font-weight:800;font-size:.96rem;margin:0;line-height:1.45}
+.downloads{display:flex;gap:.75rem;flex-wrap:wrap}
+.downloads button{min-height:44px;font-size:.92rem}
+.downloads button:disabled{opacity:.55;cursor:not-allowed}
+.downloads button+button,.reset{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.reset{min-height:44px;font-size:.82rem;color:#76533e;margin:-.65rem auto}
+.how{border:0}
+@media(max-width:1080px) and (min-width:881px),(max-width:680px){
+  .featured,.build{grid-template-columns:minmax(0,1fr)}
+  .drawing,.blueprint .draft{width:min(100%,385px);margin:auto}
+  .pitch{padding:1.1rem 1.15rem 1.35rem}
+  .plan{padding:.75rem .25rem .55rem;gap:.3rem}
+  .settings{gap:.75rem;padding:1rem}
+  .settings .fields{gap:.55rem}
+  .dims{font-size:.7rem}
+  .draft text{font-size:13px}
+  .settings label{font-size:.85rem}
+  .settings label span{display:block}
+  .downloads button{font-size:.88rem}
+  .downloads .pill{padding:.5rem .8rem}
+}
+@media(max-width:355px){
+  .settings label{font-size:.8rem}
+  .settings label span{display:block}
+  .settings small{font-size:.67rem}
+  .downloads{justify-content:center;gap:.25rem}
+}
+/* L’Ingegnere */
+.letter{max-width:67ch;font-size:1.09rem;line-height:1.72}
+.letter p{margin:0 0 1.15rem}
+.letter h2{margin-top:2.2rem}
+.journey{list-style:none;padding:0;margin:1.5rem 0 0}
+.journey li{position:relative;padding:.4rem 0 1.4rem 3.65rem}
+.journey li:not(:last-child):before{content:"";position:absolute;left:20px;top:2.55rem;height:calc(100% - 2.4rem);border-left:2px dashed #bb805b}
+.journey span{position:absolute;top:0;left:0;display:grid;place-items:center;width:42px;height:42px;background:#ffd586;border:2px solid var(--ink);border-radius:50%;font:800 1rem var(--serif)}
+.journey h3{margin:.16rem 0 .55rem;font-size:1.35rem}
+.postscript{padding:1.55rem 1.8rem;border:1px solid #c79168;border-radius:4px 20px 20px 4px;box-shadow:0 4px #deb690;background:var(--card);border-left:8px solid var(--shadow)}
+.postscript small{color:var(--accent);text-transform:uppercase}
+.postscript p{margin-top:.6rem}
+.postscript strong{display:block;text-align:right;font:800 1.85rem var(--serif);color:var(--tomato);transform:rotate(-3deg)}
+@media(max-width:700px){.letter{font-size:1rem}.journey li{padding-left:3.2rem}.journey h3{font-size:1.19rem}.story .banner{margin-bottom:1.7rem}}
+/* Lectura en tres capas */
+.mode{display:flex;align-items:center;justify-content:flex-end;gap:.55rem;margin:-.4rem 0 .9rem;flex-wrap:wrap}
+.mode a{font-size:.85rem;color:var(--leaf);margin-right:auto;display:inline-flex;min-height:44px;align-items:center}
+#engineering{display:flex;align-items:center;gap:.65rem;font-size:.9rem;font-weight:800;min-height:44px;border-radius:25px;border:1px solid #baa17e;padding:0 .45rem 0 .88rem;background:var(--card)}
+#engineering span{padding:.28rem .52rem;font:700 .8rem var(--mono);background:#e8ddc8;border-radius:24px}
+#engineering[aria-checked=true] span{background:var(--leaf);color:white}
+.bench,.engine{border:1px solid #a1bfa1;padding:1.1rem 1.25rem;border-radius:16px;margin-block:1.4rem}
+.bench{background:#e6f0da}
+.bench small{text-transform:uppercase;color:#205234}
+.bench p{margin:.55rem 0 0}
+.engine{border-color:#7293a6}
+.engine summary{color:#204866;font:800 .94rem var(--mono);min-height:48px}
+.engine[open] summary{margin-bottom:.8rem}
+.engine h3{margin-top:.65rem}
+.engine .equation{background:var(--card)}
+.engine .steps li{gap:.65rem}
+.engine .archive{border-color:#8facbd}
+.sheet>h3{margin-top:1.15rem}
+@media(max-width:700px){
+  .mode:has(a){justify-content:space-between}
+  .mode a{font-size:.8rem}
+  #engineering{font-size:.81rem}
+  .engine,.bench{padding:.86rem}
+}
+
+.extra-actions{display:flex;justify-content:space-between;align-items:center;margin:-.65rem 0}
+.extra-actions button{margin:0;min-height:44px;font-size:.82rem;color:#76533e;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.extra-actions button:disabled{opacity:.55}
+.paper{display:none}
+@media print{
+  body:has(.part){background:white;font:11pt/1.26 system-ui;color:#281d13}
+  body:has(.part) :is(.mast,footer,#rail,.crumbs,.viewbar,.drawing,.settings,.how,.next-title,.related,.skip){display:none}
+  body:has(.part) .layout,.part .build,.part .plan{display:block;width:100%;margin:0;padding:0;border:0;background:white;max-width:none}
+  .part:before{content:'Il Forno di Jaume   /   L’Officina';display:block;font:800 13pt var(--serif);margin-bottom:3mm}
+  .part .paper{display:grid;grid-template-columns:1fr 1fr}
+  .part .paper p{grid-column:span 2;margin:.25rem auto;font-size:10pt}
+  .part .paper svg{width:100%;max-height:53mm}
+  .sheet.part h1{font-size:21pt;margin:3mm 0 1mm}
+  .sheet.part h2{font-size:13pt;margin:3.5mm 0 1.5mm}
+  .sheet.part .lead,.part p,.part li,.part td,.part th{font-size:10pt;line-height:1.26;max-width:none}
+  .part table,.part p,.part .steps{margin:1.5mm auto}
+  .part :is(th,td){padding:1.25mm}
+  .part .note{padding:1.5mm 0}
+  .part .steps li{padding:.8mm 0;gap:2mm}
+  .part .steps li:before{width:16px;height:16px;font-size:9pt}
+  .part .steps,.part table,.part .build{break-inside:avoid}
+}
+
+@media(max-width:390px){
+  .mast nav{flex-shrink:0;gap:.32rem}
+  #open,.mast .order{white-space:nowrap;flex-shrink:0}
+  .brand{max-width:49%;min-width:0}
+  .mode:has(a){gap:.25rem}
+  .mode a{font-size:.76rem}
+  .mode button#engineering{padding-left:.6rem;gap:.35rem}
+  .extra-actions button{font-size:.78rem}
+}
