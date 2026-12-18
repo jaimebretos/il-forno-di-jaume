@@ -7,6 +7,10 @@ import {notebook} from './ensayo.js';
 import {story} from './ingegnere.js';
 import {icon,featured,configure} from './officina.js';
 
+import {shelf,mountShelf} from './estanteria.js';
+
+let closeBook;
+window.addEventListener('pagehide',()=>closeBook?.());
 const $=s=>document.querySelector(s);
 const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
 const aliases={biblioteca:'quaderno',calculadora:'TOOL-02',recetas:'ricettario',ddt:'TOOL-02/ddt'};
@@ -42,6 +46,7 @@ function home(){
       <h2>${s.title}</h2><p>${s.summary}</p>
       <div class="openbook"><span>${({quaderno:'Abrir el cuaderno',laboratorio:'Abrir el laboratorio',officina:'Abrir el taller',ingegnere:'Leer mi historia'})[id]}</span><b>→</b></div>
     </a>`).join('')}</nav>
+  ${shelf()}
   <section class="start"><h2>¿Qué tienes entre manos?</h2>
   ${[['REC-01','Quiero hacer pizza mañana','Masa directa · 24 h'],['TOOL-02','Necesito calcular cantidades','Calculadora'],['TOOL-04/encoge','La masa se me encoge','Diagnóstico'],['CAD-01','Quiero medir cuánto sube la masa','Diseño 3D']].map(([id,title,info])=>`<a href="#${id}">${title}<span>${info} ↗</span></a>`).join('')}</section>`
 }
@@ -198,11 +203,10 @@ function detail(e){
   </article>`
 }
 function render(){
+  closeBook?.();
+  closeBook=null;
   page.innerHTML=current?detail(current):group?groupView():space?overview():home();
-  if (!space || space === 'quaderno') {
-    const secret=document.createElement('a'); secret.className='accademia-secret'; secret.href='/bottega/accademia/'; secret.setAttribute('aria-label','Abrir el misterioso libro rojo');
-    secret.innerHTML='<span aria-hidden="true">✦</span><svg viewBox="0 0 70 88" aria-hidden="true"><rect x="12" y="7" width="48" height="72" rx="5" fill="#8f3027" stroke="#34241a" stroke-width="3"/><path d="M20 8v70M26 17h27M26 66h27" stroke="#e6b866" stroke-width="2"/><path d="m39 29 4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1Z" fill="#f2cf80"/><path d="M17 79h42v-6H20" fill="#f5e1b8" stroke="#34241a" stroke-width="2"/></svg><small>Un libro fuera de lugar…</small>'; page.append(secret);
-  }
+  if ($('#estanteria')) closeBook=mountShelf($('#estanteria'));
   if(space==='laboratorio'){
     $('.crumbs').insertAdjacentHTML('afterend',modeSwitch());
     $('#engineering').onclick=()=>{
@@ -232,7 +236,9 @@ function route(){
   $('#volumes').innerHTML=Object.entries(spaces).map(([id,s])=>`<a class="${id}" aria-current="${id===space}" href="#${id}">${s.title}</a>`).join('');
   rail.innerHTML=space?index():'';
   render();attachSearch();
-  page.focus({preventScroll:true});window.scrollTo(0,0);
+  page.focus({preventScroll:true});
+  if(active==='estanteria') $('#estanteria')?.scrollIntoView({block:'center'});
+  else window.scrollTo(0,0);
 }
 function closeDrawer(){
   if(rail.parentNode===drawer)page.before(rail)
