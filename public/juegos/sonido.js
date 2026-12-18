@@ -42,12 +42,14 @@ export function soundtrack(id){
   }
   function tick(t){
     if(!enabled||!ctx||paused)return;
-    const next=Math.floor(t/(festive ? .33 : .234));
+    const next=festive?Math.floor(t/.33+Math.max(0,t-14)*.45+Math.max(0,t-30)*.62):Math.floor(t/.234);
     if(next===beat)return;
     beat=next;
     const i=next%16;
     if(festive){
       note(bells[i],0,.43,.048);
+      if(t>=30&&i%2===0)note(bells[i]+12,0,.26,.026);
+      if(t>=45&&i%4===0)note(bells[i]-12,.14,.56,.052,'triangle');
       if(i%4===0)note([52,55,48,50][i/4],0,1.15,.095,'triangle')
     }else{
       note(pulse[i],0,.32,.11,'triangle');

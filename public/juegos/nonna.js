@@ -156,6 +156,7 @@ export function nonna(a,reduced=false){
     score:()=>points+' / 4 recetas',end:'¡Bienvenido a la famiglia!',
     intro:t=>t<1.6?'«Antes de comer, aprende la receta»':'Recuerda el orden de los ingredientes',
     result:()=>[points===4&&!wrong?'Heredero de la receta':points>=2?'Orgullo de la famiglia':'Aprendiz de la Nonna',points+(points===1?' receta':' recetas')+' · '+wrong+(wrong===1?' zapatillazo':' zapatillazos')],
+    portrait(t){grandma(t,false,true)},
     poster(){kitchen();place(195,213,1.18,()=>grandma(.4,false,false));cloth();pizza(195,382,1.54)}
   }
 }

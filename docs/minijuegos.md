@@ -2,14 +2,14 @@
 
 **Estado** · Tres minijuegos jugables en revisión, una carrera anterior y 17 conceptos pendientes. Aquí se puede decidir qué prototipar sin leer conversaciones anteriores. Las duraciones de las propuestas son objetivos de juego. El coste es una estimación relativa al resto de la lista.
 
-[Abrir el catálogo de código](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs) · [Encargo para Gemini](#encargo-para-gemini)
+[Dirección de arte](direccion-artistica.md) · [Diseño de Navidad](operazione-babbo-natale.md) · [Abrir el catálogo de código](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs) · [Encargo para Gemini](#encargo-para-gemini)
 
 ## Experiencia que queremos conservar
 
 Alguien recibe una invitación a una pizzería artesanal, quizá mientras camina, con el móvil en una mano y el sonido apagado. El QR o el código le lleva directamente al juego que le ha tocado. En pocos segundos entiende qué hacer. Un fracaso debe provocar una sonrisa. Al final recupera su ticket con un rango personal y pasa a la carta o a la confirmación de asistencia.
 
-- El estilo combina formas redondeadas, ilustración plana, trazo carbón y la paleta de crema, tomate, mantequilla y albahaca. Fredoka en titulares, Nunito en texto. Reutilizar el universo de Nápoles, la Nonna, el horno y la piña fugitiva.
-- Apertura de 3 a 4 segundos que se pueda saltar. Una acción principal, botones de al menos 44 px y alternativa con teclado. Sin permisos de cámara, micrófono o movimiento.
+- El estilo combina formas redondeadas, ilustración plana, trazo carbón y la paleta de crema, tomate, mantequilla y albahaca. Fraunces en los títulos de portada, Fredoka en acciones y subtítulos, Nunito en texto. Reutilizar el universo de Nápoles, la Nonna, el horno y la piña fugitiva.
+- La portada propone una acción inmediata. Si hay introducción, debe poder saltarse y durar como máximo 3 o 4 segundos. Una acción principal, botones de al menos 44 px y alternativa con teclado. Sin permisos de cámara, micrófono o movimiento.
 - Distinguir ayudas y peligros por silueta y movimiento además del color. Dar tiempo para reaccionar. Variar la partida dentro de límites comprobables. Si hay un puzle, generarlo desde una solución.
 - Siempre se puede salir, repetir o llegar al ticket sin superar una puntuación. El rango es decorativo. Jugar no consume una invitación, confirma una plaza, altera una ventaja ni añade productos a la bolsa.
 - Las sesiones de cine usan personajes, escenarios y música propios. La inspiración puede venir del género, el ritmo o el dilema de la película.
@@ -18,22 +18,20 @@ Alguien recibe una invitación a una pizzería artesanal, quizá mientras camina
 
 | Juego | Cómo se juega | Qué cambia | Momento que conviene validar |
 |---|---|---|---|
-| [Operazione Babbo Natale](../public/juegos/navidad.js) · hasta 53 s | Elige tomate o albahaca al aparecer la flecha. Consigue entregas perfectas y enciende la plaza con una estrella fugaz. | Pedidos, viento, casas especiales, gatos y velocidad. | ¿Se entiende el pedido al salir de la ventisca? ¿Se distingue la estrella de las luces del árbol? |
+| [Operazione Babbo Natale](operazione-babbo-natale.md) · hasta 53 s | Toca o carga una pizza, supera la red de Ciro, consigue estrellas y enciende la plaza. | Cielo, ruta, viento, siesta, pedidos, Micio y cuatro desenlaces. | ¿Se aprende el tiro con la primera entrega? ¿Se entiende el doble toque de hielo? |
 | [Forno Doomsday](../public/juegos/doomsday.js) · 53 s | Pilota la Vespa entre Sol y Luna, salva los fragmentos e invoca a los guardianes. Devuelve tres rayos de Il Basilico para calentar el horno. | Tres actos entre cinco mundos, combinación de alturas y ritmo creciente. | ¿Se distingue el peligro del fragmento? ¿Se entiende cuándo tocar para devolver el rayo? |
 | [Nonna sabe más](../public/juegos/nonna.js) · hasta 55 s | Memoriza cuatro recetas de 2 a 5 ingredientes. Repite el orden. La Nonna te la vuelve a enseñar si fallas. | Recetas, delantal y posición de los botones en las rondas finales. | ¿La zapatilla se entiende como broma? Probar la piña fuera de turno. |
 | [El ticket dorado](../public/vicolo/carrera.js) · anterior | Corre por tres carriles detrás del scugnizzo. Desliza o pulsa izquierda y derecha. | Trazado, ambiente, obstáculos, premios y desenlace. | Comprobar que sigue disponible como opción al asignar un juego. |
 
 **Prueba sin códigos reales.** Desde la raíz se puede ejecutar `python3 -m http.server 8240 -d public` y abrir [la sala local](http://localhost:8240/juegos/). Para revisar una sola aventura se puede añadir `?juego=navidad`, `?juego=doomsday` o `?juego=nonna`. La carrera está en `/vicolo/`. El servidor estático sirve las demos. Para validar invitaciones se necesitan Pages Functions y D1 de pruebas.
 
-### Segunda versión de Navidad y Doomsday
+### Navidad y Doomsday en pruebas
 
-Cada partida dura menos de un minuto con la introducción de 3,2 s y el desenlace. La tecla P permite pausar. El sonido se sintetiza en el navegador al interactuar. Se puede silenciar y la preferencia dura toda la sesión. Al activar la reducción de movimiento se omite la introducción y se simplifican los efectos.
+La tecla P permite pausar. El sonido se sintetiza en el navegador al interactuar. Se puede silenciar y la preferencia dura toda la sesión. Al activar la reducción de movimiento se omite la introducción y se simplifican los efectos.
 
-**Operazione Babbo Natale** · [Escenario](../public/juegos/nochebuena.js)
+**Operazione Babbo Natale** · [Guion, mecánicas, finales y validación](operazione-babbo-natale.md) · [Ruta](../public/juegos/ruta-navidad.js) · [Escenario](../public/juegos/nochebuena.js)
 
-- De 0 a 14 s se aprende en Chiaia. Las primeras dos chimeneas aceptan cualquier pizza. Luego se pide tomate a la izquierda o albahaca a la derecha. Se puede usar la mitad de la pantalla, los botones, las flechas o A y D. Una entrega con el ingrediente equivocado suma una entrega y rompe la racha.
-- A los 14 s llega la ventisca. A los 30 s se acelera el trineo sobre el puerto. El lanzamiento dura 0,97 s y conserva el viento de salida. La flecha anticipa dónde estará la chimenea al aterrizar. Los gatos rescatan tiros cercanos y las chimeneas especiales dan una estrella por acierto perfecto.
-- Cada tres perfectas seguidas se puede activar la magia durante 4,4 s. Amplía la zona de acierto y admite ambos sabores. A los 45 s se llega a la plaza. Hay que tocar cuando la estrella fugaz cruza el círculo sobre el árbol. Si no se consigue, Babbo Natale enciende la plaza y deja la última caja. Con 14 perfectas y la estrella se consigue el rango Estrella de Nápoles.
+La portada es el primer gesto jugable. La aventura continúa sobre los tejados, atraviesa una ventisca y termina en la Piazza del Plebiscito. Las estrellas del reparto amplían la zona de acierto del último toque. Probar sin sonido y con un pulgar antes de publicar.
 
 **Forno Doomsday** · [Personajes](../public/juegos/basilico.js) · [Mundos](../public/juegos/mundos.js)
 
@@ -183,7 +181,7 @@ Cada partida dura menos de un minuto con la introducción de 3,2 s y el desenlac
 - [Catálogo](../public/juegos/catalogo.js) define identificadores y títulos. `auto` reparte los cuatro juegos de forma determinista por código, sin calendario. Una misma invitación recibe el mismo juego al escribir o escanear. Cada nueva partida vuelve a sortear la escena o sus reglas. `directo` omite el juego. Al ampliar el catálogo, revisar el reparto para que un cambio en el tamaño de la lista no reasigne por sorpresa los enlaces anteriores.
 - [Página principal](../public/index.html) valida tanto `?codigo=` y `?code=` como el texto del formulario. [API de invitaciones](../functions/api/tokens.js) devuelve `game` tras validar el estado. En [el historial de Patata](../public/patata/panel.js) buscar el código completo y seleccionar el juego. El panel hace `PATCH /api/tokens` con `code` y `game_mode`. D1 guarda la preferencia en `app_settings` bajo `invite_game:<código>`. Se mantiene el QR original.
 - [Fechas especiales](../public/patata/events.js) guarda el valor general del evento y permite cambiarlo para cada invitado pendiente. `heredar` retira la excepción. [API de eventos](../functions/api/events.js) aplica la preferencia individual, después la del evento y por defecto el acceso directo. [La invitación](../public/evento/index.html) conserva el enlace privado y devuelve al botón de confirmación. Solo ese botón confirma asistencia.
-- [Sala](../public/juegos/index.html), [motor común](../public/juegos/festival.js), [estilos](../public/juegos/festival.css), [dibujo](../public/juegos/arte.js) y [reglas](../public/juegos/reglas.js). Para ampliar, registrar una edición con carga diferida y crear un módulo que exporte una función con el mismo identificador. Implementar `intro`, `step`, `fire`, `render`, `hint`, `score`, `result`, `poster` y duración. Seguir `doomsday.js` para un botón, `navidad.js` para dos acciones que cambian en el final o `nonna.js` para una secuencia. Los efectos comunes están en [efectos.js](../public/juegos/efectos.js) y la música en [sonido.js](../public/juegos/sonido.js). La carrera conserva su motor.
+- [Sala](../public/juegos/index.html), [motor común](../public/juegos/festival.js), [estilos](../public/juegos/festival.css), [dibujo](../public/juegos/arte.js) y [reglas](../public/juegos/reglas.js). Para ampliar, registrar una edición con carga diferida y crear un módulo que exporte una función con el mismo identificador. Implementar `intro` o `start`, `step`, `fire`, `render`, `hint`, `score`, `result`, `poster` y duración. Seguir `doomsday.js` para un botón, `navidad.js` para dos acciones que cambian en el final o `nonna.js` para una secuencia. Los efectos comunes están en [efectos.js](../public/juegos/efectos.js) y la música en [sonido.js](../public/juegos/sonido.js). La carrera conserva su motor.
 - Verificación con Node 24 mediante `node --test tests/*.mjs`. Probar también en pantalla estrecha, horizontal, teclado, movimiento reducido, pausa y pestaña en segundo plano. Verificar entradas inválidas o ya usadas, juego forzado y automático, salida inmediata, fin sin puntos, repetición y vuelta al pedido o evento. Usar datos ficticios en un entorno de pruebas.
 
 ## Encargo para Gemini

@@ -4,7 +4,9 @@ Proyecto completo listo para desplegar en **Cloudflare Pages + Cloudflare D1** (
 
 ## Minijuegos de invitación
 
-[Hoja de ruta y guía para Gemini](docs/minijuegos.md) · [Sala de demos](public/juegos/index.html) · [Pruebas de los juegos y los códigos](tests/juegos.test.mjs)
+**Antes de diseñar una pantalla o personaje, consulta la [dirección de arte y las dos láminas aprobadas](docs/direccion-artistica.md).**
+
+[Hoja de ruta y guía para Gemini](docs/minijuegos.md) · [Operazione Babbo Natale](docs/operazione-babbo-natale.md) · [Sala de demos](public/juegos/index.html) · [Pruebas de los juegos y los códigos](tests/juegos.test.mjs)
 
 ## Qué incluye este repositorio
 - **`public/index.html`**: Web interactiva estilo Apple + videojuego (5 Clásicas + estudio "Crea la tuya" con base tomate/blanca, queso libre de cupo, oleadas de pedazos, máx. 2 dosis/ingrediente y 5 totales, Piña Imperial Oro 24k de 500 €, masa Con/Sin Gluten, optimización móvil, lectura automática de `?code=` desde QR, login Google/Apple/Email y envío de pedido por WhatsApp).

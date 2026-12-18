@@ -4,7 +4,7 @@ import {titles} from './catalogo.js';
 import {foods,names} from './reglas.js';
 
 export const editions={
-  navidad:{tag:'Nochebuena',greeting:'¡Buon Natale!',tip:'Pulsa tomate o albahaca al ver la flecha. Usa A y D con el teclado.',color:'#a41831',paper:'#ffefc7',load:()=>import('./navidad.js')},
+  navidad:{tag:'Nochebuena',greeting:'¡Buon Natale!',tip:'Mantén y suelta para lanzar. A para Diavola, D para Margherita. S activa el turbo, P pausa.',color:'#a41831',paper:'#ffefc7',load:()=>import('./navidad.js')},
   doomsday:{tag:'Batalla final',greeting:'¡Nápoles a salvo!',tip:'Toca para cambiar de altura. En el duelo toca al coincidir los aros.',color:'#00583e',paper:'#aaffce',load:()=>import('./doomsday.js')},
   nonna:{tag:'La famiglia',tip:'Repite la receta en el mismo orden',color:'#21604a',paper:'#ffe1a3',load:()=>import('./nonna.js')}
 };
@@ -21,7 +21,12 @@ export async function prepare(id){
     })
   }
   const make=(await edition.load())[id];
-  return invitation=>openGame(id,edition,make,invitation);
+  const {recibir}=id==='navidad'?await import('./portada.js'):{};
+  return invitation=>{
+    const play=()=>openGame(id,edition,make,invitation);
+    if(recibir&&invitation&&!document.querySelector('dialog[open]'))return recibir(invitation,play);
+    play()
+  };
 }
 
 function openGame(id,edition,make,invitation){
@@ -49,6 +54,7 @@ function openGame(id,edition,make,invitation){
         <button class="pausa" aria-label="Pausa"></button>
         <button class="salir">${invitation?'Ir a la carta':'Salir'}</button>
       </div>
+      <button class="turbo" aria-keyshortcuts="s ArrowDown" hidden></button>
       <div class="tiempo"><i></i></div>
       <div class="pie ${id==='nonna'?'cocina':''}">
         <div class="frase"></div>
@@ -87,14 +93,19 @@ function openGame(id,edition,make,invitation){
     let muted=false;
     try{muted=sessionStorage.getItem('ifj_mute')==='1'}catch{}
     if(muted)setAudio(audio.toggle());
-    else if(!invitation&&navigator.userActivation?.isActive)audio.unlock();
+    else if((!invitation||game.start)&&navigator.userActivation?.isActive)audio.unlock();
     on(button,'click',()=>{
       const enabled=audio.toggle();
       setAudio(enabled);
       try{sessionStorage.setItem('ifj_mute',enabled?'0':'1')}catch{}
     })
   }
-  let elapsed=0,intro=reduced?0:3.2,finish=0,frameId,previous,paused=false,done=false,layout;
+  const turbo=$('.turbo');
+  let pointer,press;
+  function reset(){
+    pointer=null;press=null;game.cancel?.()
+  }
+  let elapsed=0,intro=(reduced||game.start)?0:3.2,finish=0,frameId,previous,paused=false,done=false,layout;
   function close(){
     audio?.close();controller.abort();cancelAnimationFrame(frameId);box.close();box.remove()
   }
@@ -106,7 +117,9 @@ function openGame(id,edition,make,invitation){
   }
   function toggle(){
     if(done)return;
+    reset();
     paused=!paused;
+    turbo.inert=paused;
     audio?.pause(paused);
     $('.pie').inert=paused;
     $('.marcador').inert=paused;
@@ -133,11 +146,16 @@ function openGame(id,edition,make,invitation){
         keys.replaceChildren(...layout.map(id=>{
           const b=document.createElement('button'),icon=document.createElement('canvas');
           const index=foods.indexOf(id);
-          b.append(icon,names[index]);b.type='button';
+          const label=game.labels?.[id]||names[index];
+          b.append(icon,label);b.type='button';
           b.dataset.kind=id;
-          b.setAttribute('aria-label',names[index]);
+          b.setAttribute('aria-label',label);
           const g=art(icon,64,64);g.ingredient(id,32,33,1.14);
-          b.onclick=()=>fire(id);return b
+          if(game.hold){
+            b.setAttribute('aria-keyshortcuts',id===layout[0]?'a ArrowLeft':'d ArrowRight');
+            b.onclick=e=>{if(e.detail===0)fire(id)}
+          }else b.onclick=()=>fire(id);
+          return b
         }))
       }
       const lock=!!game.choices&&(!game.listening||intro>0);
@@ -154,7 +172,7 @@ function openGame(id,edition,make,invitation){
     }
     if(audio){
       keys.classList.toggle('intro',intro>0);
-      keys.classList.toggle('listo',!!game.ready&&!intro);
+      keys.classList.toggle('listo',!!game.ready&&!intro&&game.guide!==false);
       if(game.actions&&!intro){
         for(const b of keys.children)b.classList.toggle('pedido',!game.order||b.dataset.kind===game.order)
       }
@@ -169,6 +187,12 @@ function openGame(id,edition,make,invitation){
     const remaining=Math.max(0,1-elapsed/game.duration);
     bar.style.transform='scaleX('+remaining+')';
     if(keys.hidden!==Boolean(finish))keys.hidden=Boolean(finish);
+    if(game.turbo){
+      const hide=!!finish||!game.actions;
+      if(turbo.hidden!==hide)turbo.hidden=hide;
+      if(!hide&&turbo.textContent!==game.turboLabel)turbo.textContent=game.turboLabel;
+      if(hide&&(press||pointer))reset()
+    }
     controls()
   }
   function result(){
@@ -179,7 +203,9 @@ function openGame(id,edition,make,invitation){
       [invitation.max?'Hasta '+invitation.max+(Number(invitation.max)===1?' pizza.':' pizzas.'):'',invitation.address,'Elige fecha y hora al reservar.'].filter(Boolean).join(' '):
       'Partida de demostración · Sin canje');
     const postcard=$('.postal canvas');
-    postcard.getContext('2d').drawImage(scene,0,scene.height*.25,scene.width,scene.height*.36,0,0,postcard.width,postcard.height);
+    const christmas=id==='navidad';
+    if(christmas)$('.postal h3').textContent=game.end;
+    postcard.getContext('2d').drawImage(scene,0,scene.height*(christmas ? .24 : .25),scene.width,scene.height*.36,0,0,postcard.width,postcard.height);
     $('.pie').hidden=true;$('.marcador').hidden=true;$('.tiempo').hidden=true;
     $('.fin').hidden=false;$('.continuar').focus({preventScroll:true})
   }
@@ -212,8 +238,21 @@ function openGame(id,edition,make,invitation){
     if(e.repeat){if(e.code==='Space')e.preventDefault();return}
     if(e.key.toLowerCase()==='p'){toggle();return}
     if(paused)return;
-    if(game.actions&&!intro){
+    if(game.actions&&!intro&&!finish){
       const key=e.key.toLowerCase();
+      if(game.hold){
+        if(key==='s'||key==='arrowdown'){e.preventDefault();boost();return}
+        if(key==='h'){game.secret();return}
+        const side=['a','arrowleft','1'].includes(key)?0:['d','arrowright','2'].includes(key)?1:-1;
+        if(side>=0||e.code==='Space'&&e.target.tagName!=='BUTTON'){
+          e.preventDefault();
+          if(!press&&!pointer){
+            const kind=game.actions[Math.max(0,side)];
+            press={code:e.code,kind};game.hold(kind)
+          }
+          return
+        }
+      }
       if(['a','d','arrowleft','arrowright','1','2'].includes(key)){
         e.preventDefault();fire(game.actions[['a','arrowleft','1'].includes(key)?0:1]);return
       }
@@ -223,14 +262,47 @@ function openGame(id,edition,make,invitation){
       e.preventDefault();if(!game.choices||intro>0)fire()
     }
   });
+  function boost(){
+    if(!game.actions||done||paused||finish)return;
+    reset();audio?.unlock();game.turbo();refresh()
+  }
+  if(game.hold){
+    on(turbo,'click',boost);
+    on(box,'keyup',e=>{
+      if(press&&e.code===press.code){const {kind}=press;press=null;fire(kind)}
+    });
+    on(window,'blur',reset);
+    function begin(e){
+      if(!e.isPrimary||e.button!==0||press||pointer||paused||done||finish||!game.actions)return;
+      const btn=e.target.closest('[data-kind]');
+      if(!btn&&e.target!==scene)return;
+      const r=scene.getBoundingClientRect();
+      const x=390*(e.clientX-r.left)/r.width,y=760*(e.clientY-r.top)/r.height;
+      if(!btn&&game.secret(x,y))return;
+      const kind=btn?.dataset.kind||game.actions[x<195?0:1];
+      pointer={id:e.pointerId,y:e.clientY,kind};
+      e.currentTarget.setPointerCapture(e.pointerId);
+      game.hold(kind)
+    }
+    on(keys,'pointerdown',begin);
+    on(scene,'pointerdown',begin);
+    on(box,'pointerup',e=>{
+      if(pointer?.id!==e.pointerId)return;
+      const {kind,y}=pointer;pointer=null;
+      if(e.clientY-y>39)boost();else fire(kind)
+    });
+    on(box,'pointercancel',reset);
+    on(box,'lostpointercapture',e=>{if(pointer?.id===e.pointerId)reset()})
+  }
   on(scene,'pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||game.choices&&!intro)return;
+    if(!e.isPrimary||e.button!==0||game.choices&&!intro||game.hold&&game.actions)return;
     const side=e.offsetX<scene.clientWidth/2?0:1;
     fire(game.actions?.[side])
   });
   on(pause,'click',toggle);on($('.descanso button'),'click',toggle);
   on($('.salir'),'click',exit);on($('.continuar'),'click',exit);
   on($('.repetir'),'click',()=>{close();openGame(id,edition,make,invitation)});
+  game.start?.();
   refresh();
   document.body.append(box);box.showModal();
   frameId=requestAnimationFrame(frame)

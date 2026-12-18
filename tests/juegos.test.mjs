@@ -4,6 +4,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {modes,games,resolveGame} from '../public/juegos/catalogo.js';
 import {portals,recipes,foods,names} from '../public/juegos/reglas.js';
 import {navidad} from '../public/juegos/navidad.js';
+import {ruta} from '../public/juegos/ruta-navidad.js';
+import {flight,dropTime,roof} from '../public/juegos/reglas.js';
 import {doomsday} from '../public/juegos/doomsday.js';
 import {nonna} from '../public/juegos/nonna.js';
 import {onRequestGet,onRequestPatch} from '../functions/api/tokens.js';
@@ -96,20 +98,34 @@ test('Las tres partidas llegan al ticket incluso sin tocar la pantalla',()=>{
   }
 });
 
-test('Navidad permite acertar guiándose por la señal de la chimenea a 10, 30 y 60 fps',()=>{
-  for(const fps of [10,30,60]){
-    for(let n=0;n<12;n++){
-      const game=navidad({});
-      let last=-1;
-      for(let i=1;i<=game.duration*fps;i++){
-        const t=i/fps;
-        game.step(1/fps,t);
-        if(game.hint().startsWith('¡Ahora')&&t-last>.8){
-          game.fire();last=t
-        }
-      }
-      assert.ok(parseInt(game.score())>=17,game.score());
+test('La parábola cambia de alcance y altura, y llega al techo incluso con viento',()=>{
+  for(const wind of [-33,0,33]){
+    assert.equal(flight(dropTime,wind,1).y,roof);
+    assert.ok(flight(.28,wind,1).y<flight(.28,wind,0).y-40);
+    assert.equal(flight(dropTime,wind,1).x-flight(dropTime,wind,0).x,90)
+  }
+});
+
+test('El primer gesto ya entrega y la ruta se puede jugar a 10, 30 y 60 fps',()=>{
+  for(const fps of [10,30,60])for(let n=0;n<12;n++){
+    const game=ruta();
+    game.start();
+    assert.equal(game.drops.length,1);
+    for(let i=1;i<45*fps;i++){
+      const t=i/fps;
+      game.step(1/fps,t);
+      if(t===1)assert.equal(game.stats.score,1);
+      const net=game.houses.find(h=>h.net&&h.x>200&&h.x<388&&!h.hit&&!h.pending);
+      if(net&&!game.current.held)game.hold('basil');
+      if(game.ready)game.fire(game.order||'basil');
+      if(game.current.held&&!net)game.cancel()
     }
+    const {score,perfect,stars,cats,ice,mistakes}=game.stats;
+    assert.ok(score>=21,score);
+    assert.equal(mistakes,0);
+    assert.equal(perfect,score);
+    assert.ok(stars>=3&&cats>=3&&ice>=3);
+    assert.equal(game.ending(),'Tregua navideña')
   }
 });
 
@@ -130,31 +146,52 @@ test('Doomsday separa los portales, alterna símbolos y permite completar toda l
   assert.equal(collected,total)
 });
 
-test('Navidad distingue el ingrediente, la racha y la estrella final a varias velocidades',()=>{
-  for(const fps of [10,30,60]){
-    const game=navidad({});
-    let done=false,launches=0;
-    for(let i=1;i<=game.duration*fps&&!done;i++){
-      const t=i/fps;
-      done=game.step(1/fps,t);
-      if(!game.ready)continue;
-      if(t<45){
-        assert.deepEqual(game.actions,['tomato','basil']);
-        const food=game.hint().includes('Albahaca')?'basil':'tomato';
-        game.fire(food);
-        assert.equal(game.ready,false);
-        launches++
-      }else game.fire()
+test('El hielo acepta dos tiros, el humo y la red bloquean, y el turbo se agota',()=>{
+  const game=ruta(),{houses,stats}=game;
+  let tried=false,net=false;
+  for(let i=1;i<=440;i++){
+    game.step(.1,i/10);
+    const {target,danger}=game.forecast();
+    if(target?.type==='ice'&&game.ready)game.fire('basil');
+    if(danger==='smoke'&&!tried){
+      game.fire('basil');tried=true;
+      assert.equal(game.drops.at(-1).h,null)
     }
-    const {score,perfect,stars,best,starWon,shots}=game.stats;
-    assert.ok(score>=20&&stars>=4);
-    assert.equal(score,launches);
-    assert.equal(best,score);
-    assert.equal(perfect,score);
-    assert.ok(starWon&&done);
-    assert.equal(shots,1);
-    assert.match(game.result()[0],/Estrella/)
+    if(danger==='net'&&!net){
+      game.fire('basil');net=true
+    }
   }
+  assert.ok(tried&&net);
+  assert.equal(stats.interceptions,1);
+  assert.ok(stats.ice>=3&&stats.score>=3);
+  assert.ok(houses.filter(h=>h.type==='ice').every(h=>h.hit&&h.crack<h.hit));
+  const other=ruta();
+  other.hold('pepper');other.turbo();other.fire();other.turbo();
+  assert.ok(other.current.hot&&!other.current.held);
+  assert.equal(other.stats.turbos,1);
+  other.step(.8,.8);assert.equal(other.stats.points,200);
+  other.step(2.2,3);assert.equal(other.current.hot,false);
+  other.step(8,11);other.turbo();assert.equal(other.stats.turbos,2)
+});
+
+test('Siesta, panettone y estrella desbloquean a Jaume y se puede repetir sin arrastrar el estado',()=>{
+  const game=navidad({});
+  assert.equal(game.secret(),false);
+  for(let i=1;i<450;i++){
+    game.step(.1,i/10);
+    assert.equal(game.secret(301,503),false);
+    if(!game.stats.panettone)game.secret(84,190)
+  }
+  assert.equal(game.stats.taps,5);
+  assert.ok(game.stats.panettone&&game.stats.score>0);
+  game.step(.1,46);game.fire();
+  assert.ok(game.step(.1,47.6));
+  assert.equal(game.stats.shots,1);
+  assert.match(game.result()[0],/Jaume/);
+  const retry=navidad({});
+  retry.step(.1,53);
+  assert.equal(retry.stats.score,0);
+  assert.match(retry.result()[0],/turbulencias/)
 });
 
 test('Navidad cuenta una pizza distinta del pedido sin premiar la racha y permite reintentar la estrella',()=>{
@@ -162,7 +199,7 @@ test('Navidad cuenta una pizza distinta del pedido sin premiar la racha y permit
   for(let i=1;i<=450;i++){
     game.step(.1,i/10);
     if(game.ready&&game.order&&game.stats.score===0){
-      game.fire(game.order==='basil'?'tomato':'basil')
+      game.fire(game.order==='basil'?'pepper':'basil')
     }
   }
   assert.equal(game.stats.score,1);
@@ -172,7 +209,8 @@ test('Navidad cuenta una pizza distinta del pedido sin premiar la racha y permit
   assert.ok(!game.stats.starWon);
   game.step(.1,46);game.fire();
   assert.ok(game.stats.starWon);
-  assert.equal(game.stats.shots,2)
+  assert.equal(game.stats.shots,2);
+  assert.equal(game.result()[0],'Navidad salvada')
 });
 
 test('Doomsday genera escudos con los héroes, absorbe golpes y llega a 450 °C en el duelo',()=>{

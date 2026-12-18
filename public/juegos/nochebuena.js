@@ -3,14 +3,15 @@ import {efectos} from './efectos.js';
 
 const snow='#f7ffff',night='#111c40';
 const lights=['#ff5549','#fbd571','#60efbd','#fff6cb'];
-export function nochebuena(a,quiet){
+export function nochebuena(a,quiet,weather){
   const {c,line,place,box,oval,path,star}=a;
   const {layer,tint,halo,spark}=efectos(a,quiet);
   const flakes=Array.from({length:98},()=>[Math.random()*390,Math.random()*760,.3+Math.random()*2.2]);
   const nightSky=layer(b=>{
     const {sky,oval,path,star,box,line}=b;
     const {halo,tint}=efectos(b,quiet);
-    sky('#081233','#4069ae',415);
+    const [top,bottom]=weather==='aurora'?['#0b192e','#267778']:weather==='temporal'?['#17162f','#756298']:['#101932','#48669e'];
+    sky(top,bottom,415);
     box(0,273,390,193,tint(273,183,'#d58abe00','#ff9386','#ffc267'));
     halo(298,216,126,'#fed79a',.48);
     oval(298,216,55,55,tint(160,111,'#fffce2','#ffd47d'),1.8,'#fff1c8');
@@ -70,7 +71,7 @@ export function nochebuena(a,quiet){
     lastTime=t;
     drift+=dt*wind*.81;fall+=dt*(storm?81:32);
     for(const [x,y,r] of flakes){
-      const u=(x+t*18+r*drift+5000+6*Math.sin(t+y))%410-10;
+      const u=(x+r*drift+5000+6*Math.sin(t+y))%410-10;
       const v=(y+fall*r)%772-6;
       if(storm)line(u,v,u+wind*.14,v+4,'#ddfaffaa',r);
       else oval(u,v,r,r,'#ffffffcd')
@@ -106,11 +107,11 @@ export function nochebuena(a,quiet){
   function skyScene(t,dist,storm){
     nightSky();
     const shimmer=quiet?0:Math.sin(t*.6)*19;
-    place(0,155+shimmer,1,()=>{
+    if(weather==='aurora')place(0,155+shimmer,1,()=>{
       path('M-12 24Q78 -56 161 -1T403 -34V-118H-12Z',tint(-69,93,'#4ef5d900','#52ffcb66'),0);
       path('M-12 33Q78 -47 161 8T403 -25',null,4,'#6492e560')
     });
-    if(storm)box(0,0,390,490,tint(0,460,'#141744dd','#3447615e','#33445700'));
+    if(weather==='temporal'||storm)box(0,0,390,490,tint(0,460,'#141744dd','#3447615e','#33445700'));
     const shift=quiet?0:(dist*.19+184)%390;
     place(0,368,1,()=>{harbor(-shift,0);harbor(390-shift,0)});
     fairy(-12,63,414,27,t,17);

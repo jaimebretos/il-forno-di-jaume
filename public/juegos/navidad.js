@@ -1,133 +1,26 @@
-import {ink,paper,red,gold,green,pick,ease,clamp} from './arte.js';
-import {dropTime,roof,flight,landingError} from './reglas.js';
+import {ink,paper,red,gold,green,ease,clamp} from './arte.js';
+import {dropTime,roof,flight} from './reglas.js';
 import {efectos} from './efectos.js';
 import {nochebuena} from './nochebuena.js';
+import {personajes} from './reparto.js';
+import {invitados} from './invitados-navidad.js';
+import {ruta,parade,duration,flavors,labels,distance} from './ruta-navidad.js';
 
-const parade=45,duration=53;
-const toppings=['tomato','basil'];
-const names={tomato:'Tomate',basil:'Albahaca'};
-const colors=['#9f3447','#177866','#30618e','#b66a40'];
-// Calcular la distancia antes y después del vuelo mantiene la guía sincronizada
-// en los cambios de velocidad. El viento de cada pizza se fija al lanzarla.
-function distance(t){return 93*t+Math.max(0,t-14)*21+Math.max(0,t-30)*17}
-
+const white='#fff';
 export function navidad(a,reduced=false){
-  const {box,oval,line,path,star,place,text,face,pizza,ticket,ingredient}=a;
-  const {tree,gift,skyScene,snowing,fairy}=nochebuena(a,reduced);
+  const {box,oval,line,path,star,place,pizza,ticket,ingredient}=a;
+  const game=ruta(),{houses,drops,stats,canCatch,starX}=game;
+  const {tree,gift,skyScene,snowing,fairy}=nochebuena(a,reduced,game.sky);
   const {spark,halo,burst,tint,title,badge}=efectos(a,reduced);
-  const houses=[],gust=pick([-1,1]),offset=Math.random()*5;
-  let drops=[],cool=0,score=0,streak=0,stars=0,best=0,perfect=0,clock=0,until=0,response='',target;
-  let wind=0,glow=-1,mistakes=0,catSaves=0,shots=0,starWon=false,shoot=-2,sound=()=>{};
-  const final=()=>clock>=parade;
-  const starX=()=>195+143*Math.cos((clock-parade)*1.57);
-  const canCatch=()=>!starWon&&clock>parade+.5&&Math.abs(starX()-195)<52;
-  const width=()=>clock<glow?48:32;
-  for(let i=0,x=378;x<distance(parade)+162;i++,x+=157+Math.random()*40){
-    houses.push({world:x,x,color:pick(colors),special:i%4===2,cat:i%5===1,
-      snowman:i%4===0,pine:i%4===3,smoke:Math.random()<.42,
-      request:i<2?null:pick(toppings)})
-  }
-  function message(msg,seconds=.65){response=msg;until=clock+seconds}
-  function fire(id){
-    if(final()){
-      if(starWon||clock<parade+.45||(!canCatch()&&clock-shoot<.46))return;
-      shoot=clock;shots++;
-      if(canCatch()){
-        starWon=true;sound('super')
-      }else sound('miss');
-      return
-    }
-    if(cool>0||target?.sent||clock>parade-dropTime)return;
-    if(target)target.sent=true;
-    const kind=toppings.includes(id)?id:'tomato';
-    drops.push({start:clock,t:0,wind,kind,width:width(),magic:clock<glow});
-    cool=.44;sound('launch')
-  }
-  function land(d){
-    const x=flight(dropTime,d.wind).x+distance(d.start+dropTime);
-    const h=houses.find(h=>Math.abs(h.world-x)<=d.width+(h.cat?28:0));
-    if(!h){
-      streak=0;mistakes++;message('¡Por poco! Busca la flecha');sound('miss');return
-    }
-    d.done=true;
-    if(h.hit)return;
-    h.saved=Math.abs(h.world-x)>d.width;
-    if(h.saved)catSaves++;
-    h.hit=clock;score++;
-    h.bonus=!h.request||h.request===d.kind||d.magic;
-    if(h.bonus){
-      perfect++;streak++;best=Math.max(streak,best);
-      if(h.special)stars++;
-      if(streak%3===0&&clock>=glow){
-        glow=clock+4.4;message('¡Magia! Vale cualquier pizza',1.25);sound('super')
-      }else{
-        sound('hit');message(h.saved?'¡El gato la ha salvado!':h.special?'¡Estrella de Navidad!':streak>1?'¡Racha de '+streak+'!':'¡Buon Natale!')
-      }
-    }else{
-      streak=0;message('Entrega hecha · Revisa el pedido');sound('soft')
-    }
-  }
-  function step(dt,t){
-    clock=t;cool=Math.max(0,cool-dt);
-    if(final()&&!drops.length)return starWon&&t-shoot>=1.55;
-    wind=t<14?0:t<30?gust*(32+Math.sin(offset+t*.53)*9):36*Math.sin(offset+t*.63);
-    const speed=(distance(t+dropTime)-distance(t))/dropTime;
-    for(const h of houses)h.x=h.world-distance(t);
-    target=t<=parade-dropTime&&houses.find(h=>!h.hit&&Math.abs(landingError(h,wind,speed))<=width());
-    for(const d of drops){
-      const previous=d.t;d.t=t-d.start;
-      if(previous<dropTime&&d.t>=dropTime)land(d)
-    }
-    drops=drops.filter(d=>!d.done&&d.t<1.38);
-    for(const h of houses)if(!h.hit&&!h.closed&&h.x<68){
-      h.closed=true;streak=0
-    }
-  }
-  function sleigh(t){
-    // Carga de regalos, riendas y patas con fases opuestas.
-    if(!reduced)for(let i=0;i<16;i++){
-      const d=(t*128+i*43)%174;
-      star(-54-d,17+12*Math.sin(d*.06+i),7-d*.037,i%2?gold:paper)
-    }
-    gift(-59,0,.68,'#24755a');gift(-53,-24,.49,'#b52541');
-    line(12,2,69,-4,ink,4);line(12,2,69,-4,gold,2);
-    place(85,-4+Math.sin(6*t)*3,1,()=>{
-      for(const dir of [-1,1]){
-        const u=dir*13;
-        line(u,5,u+dir*11,15+Math.sin(t*9)*dir*6,ink,9);
-        line(u,5,u+dir*11,15+Math.sin(t*9)*dir*6,'#ac6337',4)
-      }
-      oval(0,0,25,14,'#bb703c',3);oval(-23,-6,6,4,paper,2);
-      path('M2 -9L10 9',null,6,red);oval(8,6,4,4,gold,1);
-      path('M12 -19L4 -39L4 -48M4 -39L-5 -43M20 -23L19 -46L25 -51M19 -41L14 -47',null,5);
-      oval(20,-19,16,15,'#c98048',3);oval(27,-14,13,9,'#ffdea2',2);
-      oval(22,-23,2.7,3.8,ink);oval(39,-17,9,9,'#ff624344');oval(39,-17,5,5,'#fe432b',2);
-      oval(38,-19,1.5,1.5,paper)
-    });
-    place(-11,-28,1,()=>{
-      oval(-37,18,23,26,green,3);
-      path('M-42 -2L-51 -15L-29 -14L-36 0Z',green);
-      box(-20,11,45,36,red,13,3);
-      oval(0,-2,26,26,'#ffc091',3);
-      path('M-26 -5Q-35 22 -12 23Q0 41 13 22Q32 21 27 -6L16 3L0 0L-16 4Z',paper,2.4);
-      face(0,-7,Math.sin(t*3)>.94);
-      oval(0,-1,6,4,'#ef8964',1.8);
-      path('M-25 -22Q-16 -57 34 -35L43 -22Q24 -35 24 -19Z',red);
-      box(-29,-25,58,11,paper,5,2.4);oval(42,-22,8,8,white,2.5);
-      place(25,21,1,()=>{line(0,0,13,-13,ink,15);line(0,0,13,-13,red,9);oval(14,-15,8,8,green,2)},Math.sin(t*5)*.24)
-    });
-    path('M-51 26L-47 38M17 25L21 38M-64 39H28Q47 39 40 29',null,5,gold);
-    path('M-76 -4L14 -1Q36 0 34 -14Q53 -9 36 11L23 27H-53Z',tint(-9,38,'#ff6252','#dd1e30','#920d34'),3.4);
-    line(-71,1,31,5,gold,5);star(-14,14,10,gold);
-    for(let j=0;j<3;j++){box(-62,4-j*8,34,8,'#e7ab62',2,1.8);line(-53,7-j*8,-38,7-j*8,red,2)}
-  }
-  const white='#fff';
-  function chimney(h,t,lit){
+  const {trineo,babbo,jaume,reno}=personajes(a,reduced);
+  const {ciro,gato,helicopter,panettone}=invitados(a);
+  function chimney(h,t,lit,clock,danger){
+    const smoky=game.smoke(h);
     place(h.x,roof,1,()=>{
       if(h.pine)tree(-79,182,.76,t,h.hit?4:2);
-      if(h.smoke&&!lit&&!h.hit)for(let i=0;i<5;i++){
+      if(smoky)for(let i=0;i<5;i++){
         const age=((reduced?0:t)+i*.35)%1.75;
-        oval(9+age*26,-16-age*56,6+age*7,8+age*7,'#ebdfee59')
+        oval(-3+age*10,-16-age*54,11+age*8,12+age*7,'#161321ef',2,'#786471')
       }
       box(-77,84,154,259,h.color,8,3);
       path('M-83 96L-55 38H55L83 96Z','#90443c',3);
@@ -147,57 +40,98 @@ export function navidad(a,reduced=false){
         box(-20,-19,42,9,red,4,2);box(-16,-54,30,14,ink,3);box(-22,-45,43,5,ink);
         oval(-5,-33,2.1,2.1,ink);oval(6,-33,2,2,ink);path('M0 -29L19 -26L0 -23Z','#ff8227',1)
       });
-      if(h.cat){
-        const leap=h.saved&&!reduced?Math.sin(Math.PI*clamp((clock-h.hit)/.54)):0;
-        place(48-16*leap,47-64*leap,1,()=>{
-          path('M9 10Q29 13 22 -6',null,7,'#162236');
-          path('M-16 16L-17 -18L-6 -11L6 -11L16 -19L16 16Z','#263548',2);
-          for(const d of [-1,1]){
-            oval(7*d,-3,3,4,gold);
-            oval(7*d,-3,1,3,ink);
-            oval(11*d,15-20*leap,5,4,paper,1.5)
-          }
-          path('M-3 1L0 4L3 1Z','#ff9c9b',1);
-          if(leap)star(8,-22,13*leap,paper)
-        },-.21*leap)
-      }
+      if(h.net&&!h.hit)place(53,42,.86,()=>ciro(t));
+      const frozen=h.ice&&!h.pending;
       box(-24,0,48,66,h.special?'#06765b':'#c75238',2,3);
-      for(let j=1;j<=3;j++){line(-22,j*15,23,j*15,'#ffb074',2);line(j%2?-8:8,j*15,j%2?-8:8,j*15+14,'#ffb074',2)}
+      for(let j=1;j<=3;j++){
+        line(-22,j*15,23,j*15,'#ffb074',2);line(j%2?-8:8,j*15,j%2?-8:8,j*15+14,'#ffb074',2)
+      }
       if(lit)halo(0,-8,73,'#83ff8d',.94);
       box(-37,-6,74,18,lit?'#4edf78':white,8,3);
       oval(0,0,29,6,'#472524',2);
+      if(frozen){
+        path('M-37 0L-29 -18L14 -23L34 -12L39 0L23 22L17 10H-4L-13 30L-18 10H-32Z','#8cdcf6',3,'#16416e');
+        path('M-22 -8L-11 -15M0 -3L13 -15',null,4,white)
+      }
+      if(h.crack)burst(0,-14,(clock-h.crack)/.56,'#9bffff',60);
       if(h.hit){
         const age=clock-h.hit;
         halo(0,-21,48,gold);
         burst(0,-24,age/.78,gold,87);
-        spark(0,-30,20,gold);
-        if(age<1)place(0,-63-17*clamp(age),1,()=>title(h.saved?'¡Miau!':h.bonus?'¡Perfecta!':'+1',0,0,18,white,110),0,1-ease((age-.6)/.4))
-      }else if(h.sent){
-        star(0,-29,13,paper)
+        if(h.leap){
+          place(0,-34-(reduced?0:Math.sin(Math.PI*clamp(age/.56))*33),.81,()=>gato(stats.cats>=3),.15)
+        }else if(h.bonus){
+          place(0,-30-(reduced?0:18*clamp(age)),1,()=>{
+            path('M0 10C-43 -11 -12 -32 0 -15C16 -34 39 -10 0 10Z','#f95f65',3,paper)
+          })
+        }else spark(0,-30,18,gold);
+        if(age<1)place(0,-85-17*clamp(age),1,()=>title(h.leap?'¡Miau! ×3':h.points?'+'+h.points:'¡Ups!',0,0,19,white,108),0,1-ease((age-.6)/.4))
       }else if(!h.closed){
-        const y=-73+(reduced?0:Math.sin(4*t+h.world)*3);
+        const y=-78+Math.sin(4*t+h.world)*3;
         if(h.special){halo(0,y,61,gold);star(-36,y,11,gold);star(36,y,11,gold)}
-        oval(0,y,29,29,h.special?'#fff1af':'#fff9ea',4,ink);
-        if(h.request)ingredient(h.request,0,y,.86);
-        else pizza(0,y,.44);
+        if(h.pending&&!h.ice){star(0,-28,13,paper);return}
+        oval(0,y,29,29,h.special?'#fff1af':smoky?'#321c23':frozen?'#c2faff':'#fff9ea',4,ink);
+        if(h.cat)place(0,y-3,.73,()=>gato(stats.cats>=3));
+        else if(h.request)ingredient(h.request,0,y,.92);
+        else if(smoky)title('×',0,y+12,39,'#ff7b5d');
+        else if(h.net)title('↑',0,y+11,34,gold);
+        else if(frozen)title('×2',0,y+8,23,white);
+        else pizza(0,y,.45);
         if(h.special)spark(23,y-21,11);
-        if(lit){
-          oval(0,y,33,33,null,4,'#67ff92');
+        if(lit||danger){
+          const col=lit?'#67ff92':'#ff6151';
+          oval(0,y,33,33,null,4,col);
           path('M-13 -33L0 -20L13 -33',null,10,ink);
-          path('M-13 -33L0 -20L13 -33',null,6,'#82ff9b')
+          path('M-13 -33L0 -20L13 -33',null,6,col)
         }
       }
     })
   }
-
-  function plaza(t,end){
+  function surprise(end){
+    const open=reduced?1:ease((end-.42)/.76);
+    const jaumeWon=stats.panettone&&stats.starWon,peace=!jaumeWon&&stats.cats>=3;
+    const crash=!peace&&!stats.starWon;
+    place(195,400,1,()=>{
+      halo(0,-40,159,gold,.75);
+      box(-110,-8,220,82,'#a32a34',10,4);
+      box(-112,-14-99*open,224,98,'#8e1732',11,4);
+      box(-104,-8-99*open,208,84,'#bd3c34',8,2,gold);
+      if(open<1)title('IL FORNO',0,45-99*open,20,gold);
+      place(0,-103*open,open,()=>{
+        if(jaumeWon){
+          box(-65,31,130,94,paper,35,5);box(-43,44,86,81,red,9,4);
+          path('M-49 41L-8 74L43 41Z',green,4);
+          jaume(end<1.6&&!reduced);place(84,4,.83,panettone,.2)
+        }else if(peace)place(0,39,2.1,()=>gato(true));
+        else if(crash){
+          place(-38,45,1.23,()=>reno(0),.18);
+          place(0,37,1,()=>path('M-122 71Q-114 1 -68 33Q-29 -11 9 23Q90 -12 119 71Z',white,3))
+        }else place(0,10,1.12,()=>babbo(0))
+      },crash?(1-open)*1.8:0);
+      box(-110,5,220,71,'#a12c2e',9,4);box(-106,17,212,11,gold);
+      place(0,37-30*open,1.48*open,()=>{
+        ticket(0,0,1,-.1);
+        if(peace){
+          oval(11,5,6,5,ink);
+          for(const d of [-1,0,1])oval(12+d*6,-3+d*d*2,2.4,2.7,ink)
+        }
+        if(crash)for(let i=0;i<4;i++)oval(32+i*4,-21+i*4,4,4,'#a12c2e')
+      },(1-open)*Math.PI);
+      if(open&&end<2.1)title(crash?'¡Era nieve!':'Buon Natale',0,60,22,paper,183,'#8e1732');
+      for(const d of [-1,1])spark(87*d,-67,13)
+    },(1-open)*.14)
+  }
+  function plaza(t,end,clock,shoot){
+    const {starWon}=stats;
     const dt=clock-parade,lit=starWon||end>0;
     const arrive=reduced?1:ease(dt/.64);
-    const show=reduced&&end?1:ease(end/.91);
     const age=starWon?clock-shoot+end:end;
     const power=reduced?1:ease(age/.95);
     // La cámara frena en la plaza. Cada fotograma cubre el anterior.
     skyScene(t,distance(parade)+200*arrive,false);
+    if(arrive<1)place(-174*arrive,145*arrive,1,()=>{
+      for(const h of houses)if(h.x>-110&&h.x<580)chimney(h,t,false,clock,false)
+    },0,1-arrive);
     place(0,90*(1-arrive),1,()=>{
       path('M-3 513Q90 477 204 504T395 497V768H-3Z',tint(487,244,'#fff9e7','#86b2cd','#224870'),0);
       const level=lit?1+Math.floor(3*power):1;
@@ -213,15 +147,17 @@ export function navidad(a,reduced=false){
       }
       for(let i=0;i<6;i++)gift(84+45*i,560-13*(i%2),1+i%3*.16,i%2?red:green);
       if(!lit){
-        const x=starX();
+        const x=starX(),r=game.radius();
         line(47,286,343,286,'#ffeeb97f',2);
-        oval(195,286,51,51,'#09162eaa',3,canCatch()?'#9affac':'#ffce61');
+        oval(195,286,r,46,'#09162eaa',3,canCatch()?'#9affac':'#ffce61');
+        for(let i=0;i<stats.stars;i++)spark(195+(i-(stats.stars-1)/2)*27,390,12,gold);
         spark(195,286,24,'#1d3e64');
         if(!reduced)for(let i=1;i<=9;i++){
           star(195+143*Math.cos((dt-i*.05)*1.57),286,13-i,paper)
         }
         halo(x,286,56,gold);spark(x,286,29);
-        place(105+95*arrive,214-49*arrive,.98-.13*arrive,()=>sleigh(t));
+        place(94+45*arrive,113+58*arrive,.69+.04*arrive,()=>trineo(t));
+        badge(stats.stars?'★ '+stats.stars+' · Diana ampliada':'Piazza del Plebiscito',195,560,196);
         if(clock-shoot<.38)line(195,512,x,286,'#fffae7',4)
       }else{
         for(let i=0;i<5;i++)burst(48+i*73,171+i%2*71,(age-i*.18)%1.3,lightsFor(i),98,29);
@@ -229,109 +165,88 @@ export function navidad(a,reduced=false){
       }
       snowing(t,8)
     });
-    if(end){
-      place(195,406,1.18*show,()=>{
-        const open=reduced?1:ease((end-.72)/.66);
-        halo(0,-24,160,gold);
-        box(-94,-45,188,119,'#f8cb7c',9,4);
-        pizza(0,14,1.02);
-        box(-96,-47-105*open,192,119,'#a51630',8,4);
-        box(-88,-39-105*open,176,103,'#b4172e',6,2,gold);
-        text('IL FORNO',0,1-105*open,20,paper);
-        if(!open)box(-96,15,192,14,gold);
-        place(0,22-53*open,1.55*open,()=>ticket(0,0,1,-.12));
-        if(open)title('Buon Natale',0,95,24,paper,170,'#8e1732');
-        for(const dir of [-1,1])star(dir*66,-74,12,gold)
-      },(1-show)*.36)
-    }
+    if(end)surprise(end)
   }
   function lightsFor(i){return [gold,'#ff5971','#60ffc5'][i%3]}
+  function projectile(d,clock){
+    const dt=clock-d.start,k=clamp(dt/d.time);
+    let x,y;
+    if(d.from){
+      x=d.from.x*(1-k)+d.h.x*k;y=roof-50*(1-k)-115*Math.sin(k*Math.PI)
+    }else if(d.rain){
+      x=86+(d.h.x-86)*k;y=180+298*k-100*Math.sin(k*Math.PI)
+    }else{
+      ({x,y}=flight(dt,d.wind,d.charge));
+      // La boca de una chimenea atrae el último tramo de la parábola.
+      if(d.h)x+=(d.h.world-distance(d.start+dropTime)-flight(dropTime,d.wind,d.charge).x)*ease(k)
+    }
+    place(x,y,.49,()=>{
+      halo(0,0,85,d.magic?gold:'#fff1cd',.76);
+      pizza(0,0,1,[]);ingredient(d.kind,0,0,1.3)
+    },reduced?0:dt*5)
+  }
   function render(t,intro,end){
     const time=reduced?0:t;
-    if(final()||end){
-      plaza(time,end);return
-    }
-    const storm=clock>=14&&clock<30,magic=clock<glow;
+    const {clock,wind,storm,hot,sleep,wake,rain,shoot,micio,held,final}=game.current;
+    if(final||end){plaza(time,end,clock,shoot);return}
+    const {target,charge,x,danger,ready}=game.forecast();
     skyScene(time,distance(clock),storm);
-    if(intro){
-      path('M-3 513Q90 477 204 504T395 497V768H-3Z',tint(487,244,'#fff9e7','#86b2cd','#224870'),0);
-      tree(74,552,1.45,time,4);
-      tree(347,540,1.1,time,4);
-      const u=ease(t/1.94);
-      place(-151+303*u,182+Math.sin(u*3.1)*105,1.35,()=>sleigh(time),.26-.44*u);
-      const drop=ease((t-1.6)/1.3);
-      place(180,266+127*drop,1.25*drop,()=>{
-        halo(0,0,80,gold);ticket(0,0,1.25,.25-drop*.45)
-      });
-      gift(50,583,1.38);gift(103,590,1,green);
-      snowing(time,6);
-      return
-    }
-    for(const h of houses)if(h.x>-130&&h.x<574)chimney(h,time,h===target);
-    if(magic){
-      halo(105,220,123,gold,.62);
-      for(let i=0;i<11;i++){
-        const angle=i*.571+time*2;
-        star(112+115*Math.cos(angle),210+64*Math.sin(angle),6+i%4,gold)
+    if(micio)place(301,210+Math.cos(time*3)*12,.88,()=>helicopter(time));
+    for(const h of houses)if(h.x>-101&&h.x<497)chimney(h,time,h===target&&ready,clock,h===target&&danger);
+    if(hot){
+      halo(124,211,137,gold,.57);
+      if(!reduced)for(let i=0;i<20;i++){
+        const d=(time*289+i*19)%188;
+        star(180-d,235+9*Math.sin(d*.06+i),9-d*.041,i%2?gold:paper)
       }
     }
-    if(!target?.sent&&clock<=parade-dropTime){
-      for(let j=1;j<=13;j++){
-        const {x,y}=flight(dropTime*j/13,wind);
-        oval(x,y,target?3.7:2.7,target?3.7:2.7,target?'#8cffb5':paper,1.3,ink)
+    // El arco se dibuja sobre el mapa actual del tejado. En vuelo el
+    // escenario se desplaza exactamente la distancia anticipada por los puntos.
+    if(clock<=parade-dropTime){
+      const color=danger?'#ff7156':ready?'#8cffb5':paper;
+      for(let j=1;j<=16;j++){
+        const dt=dropTime*j/16,p=flight(dt,wind,charge);
+        const size=held?4:3;
+        oval(p.x+distance(clock+dt)-distance(clock),p.y,size,size,color,1.3,ink)
       }
-      const x=flight(dropTime,wind).x;
-      oval(x,roof,width()*.83,6,null,3,target?'#64ffa4':paper)
+      oval(x,roof,28,8,null,5,ink);oval(x,roof,28,8,null,3,color);
+      if(held){
+        box(28,281,129,12,ink,6,1,paper);
+        box(31,284,123*charge,6,charge>=.34?gold:paper,3)
+      }
     }
-    for(const d of drops){
-      const p=flight(d.t,d.wind);
-      place(p.x,p.y,.56,()=>{
-        halo(0,0,75,d.magic?gold:'#fff1cd',.64);
-        pizza(0,0,1,[]);ingredient(d.kind,0,0,1.18)
-      },reduced?0:d.t*6)
+    const bob=4*Math.sin(time*3);
+    place(96,208+bob,.69,()=>trineo(time,{sleep,wake,hot,streak:stats.streak}),-.055+bob*.014);
+    if(sleep){
+      title('Z z z',159,163+5*Math.sin(time*3),18);
+      if(stats.taps)badge(stats.taps+' / 5',90,156,56)
     }
-    const bob=reduced?0:4*Math.sin(time*3);
-    place(105,214+bob,1.07,()=>sleigh(time),-.05+bob*.014);
+    if(rain<1.6){
+      burst(157,171,rain/1.6,gold,116);
+      place(154,178-(reduced?0:32*Math.sin(rain*2)),1.02,panettone,.15)
+    }
+    for(const d of drops)projectile(d,clock);
     snowing(time,wind,storm);
-    badge(storm?'Ventisca':clock<14?'Chiaia':'El puerto',74,119,118);
-    badge(magic?'★ Magia':wind===0?'Sin viento':(wind<0?'← ':'→ ')+Math.round(Math.abs(wind))+' km/h',311,119,123,wind?'#c2fffa':'#ffedac');
-    badge('★ '+stars+'   ·   Racha '+streak,195,565,178,magic?'#a1ffc0':'#ffebae')
+    badge(storm?'Ventisca':clock<14?'Chiaia':'El puerto',74,114,118);
+    badge(Math.abs(wind)<1?'Sin viento':(wind<0?'← ':'→ ')+Math.round(Math.abs(wind))+' km/h',311,114,123,wind?'#c2fffa':'#ffedac');
+    badge('★ '+stats.stars+'   ·   Racha '+stats.streak,99,560,170,hot?'#a1ffc0':'#ffebae')
   }
-  function hint(){
-    if(final()){
-      if(starWon)return '¡Deseo concedido!';
-      if(!canCatch()&&clock-shoot<.44)return 'Otro intento · Sigue la estrella';
-      return canCatch()?'¡Ahora! Enciende la plaza':'Pulsa al entrar en el círculo'
-    }
-    if(target?.sent)return '¡Pizza en camino!';
-    if(target)return '¡Ahora! '+(target.request&&clock>=glow?names[target.request]:'Cualquier pizza');
-    if(clock<until)return response;
-    if(clock>parade-dropTime)return 'Última parada · Piazza del Plebiscito';
-    if(clock<3.6)return 'Lanza cuando veas la flecha';
-    if(clock<glow)return '¡Magia! Vale cualquier pizza';
-    if(streak%3===2)return '¡Una perfecta más para la magia!';
-    return clock>=14&&clock<30?'¡Cuidado con el viento!':'Fíjate en el ingrediente'
-  }
+  const {start,fire,hold,cancel,secret,turbo,connect,step,hint}=game;
   return {
-    duration,fire,step,render,hint,finalSeconds:2.65,
-    connect(emit){sound=emit},
-    get ready(){return final()?canCatch():!!target&&!target.sent},
-    get order(){return !final()&&target&&clock>=glow?target.request:null},
-    get actions(){return final()?null:toppings},
-    get action(){return starWon?'¡Buon Natale!':'Encender la estrella'},
-    get stats(){return {score,perfect,stars,best,starWon,shots,catSaves,mistakes,streak}},
-    intro:t=>t<1.6?'Nochebuena en Nápoles':'¡La plaza se ha quedado sin luz!',
-    score:()=>score+(score===1?' entrega':' entregas'),
-    get end(){return starWon?'La última caja es para ti':'Babbo Natale trae la última caja'},
-    result:()=>[perfect>=14&&starWon?'Estrella de Nápoles':perfect>=8?'As de los tejados':'Ayudante de Babbo Natale',
-      (score?perfect+' de '+score+' perfectas · Racha de '+best+' · '+stars+' ★':'Babbo Natale terminó el reparto')+(starWon?' · Plaza encendida':'')],
-    poster(){
-      skyScene(.8,0,false);tree(340,438,.87,.3,4);tree(32,423,.71,.3,3);
-      place(153,238,1.35,()=>sleigh(.5),-.13);
-      gift(76,360,.94);gift(122,353,.81,green);
-      place(192,328,.68,()=>pizza(0,0),.35);
-      fairy(-5,96,400,29,.48,18);
-      for(let i=0;i<48;i++)star(i*79%390,90+i*61%292,1.5+i%4,white)
-    }
+    duration,labels,finalSeconds:2.55,stats,render,start,fire,hold,cancel,secret,turbo,connect,step,hint,
+    get turboLabel(){return game.turboLabel},
+    get ready(){return game.ready},
+    get guide(){return game.current.final||game.current.clock<5},
+    get order(){return game.order},
+    get actions(){return game.current.final?null:flavors},
+    get action(){return stats.starWon?'¡Buon Natale!':'Encender la estrella'},
+    score:()=>stats.points+' pts',
+    get end(){
+      if(stats.panettone&&stats.starWon)return '«Alguien tenía que hacer la masa»';
+      if(stats.cats>=3)return '«Firmado con la pata. Miau»';
+      return stats.starWon?'¡La última entrega es para ti!':'Rodolfo se ha comido la dirección'
+    },
+    result:()=>[game.ending(),stats.points+' pts · '+stats.score+(stats.score===1?' entrega':' entregas')+' · Mejor racha '+stats.best],
+    poster(){skyScene(.8,0,false);place(153,260,1,()=>trineo(.5),-.13)}
   }
 }

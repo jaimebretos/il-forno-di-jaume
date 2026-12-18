@@ -1,11 +1,8 @@
 // Modelo de vuelo usado también por la guía de puntería y las pruebas.
-export const dropTime=.97, startX=100, startY=249, roof=478;
-export function flight(t,wind){
-  const k=t/dropTime;
-  return {x:startX+73*k+wind*k*k,y:startY-38*k+(roof-startY+38)*k*k};
-}
-export function landingError(chimney,wind,speed){
-  return chimney.x-speed*dropTime-flight(dropTime,wind).x
+export const dropTime=.78, startX=93, startY=257, roof=478;
+export function flight(t,wind,power=0){
+  const k=t/dropTime, lift=24+220*power;
+  return {x:startX+(62+90*power)*k+wind*k*k,y:startY-lift*k+(roof-startY+lift)*k*k}
 }
 export const foods=['tomato','cheese','basil','olive','pepper','pina'];
 export const names=['Tomate','Mozzarella','Albahaca','Aceituna','Pepperoni','Piña'];
