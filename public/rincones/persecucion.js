@@ -122,10 +122,10 @@ function actor(svg,selector){
   const body=svg.querySelector(selector);
   return {body,upper:body.querySelector('.upper'),arm:body.querySelector('.reach'), legs:[...body.querySelectorAll('.leg0,.leg1')]};
 }
-function pose(person,route,x,camera,amount,scale){
+function pose(person,route,x,camera,amount,scale,lift){
   const swing=Math.sin(x/16)*amount;
   const bounce=Math.abs(swing)*10;
-  const y=345-elevation(route,x)-bounce;
+  const y=345+lift-elevation(route,x)-bounce;
   person.body.setAttribute('transform',`translate(${x-camera} ${y}) scale(${scale})`);
   person.upper.setAttribute('transform',`rotate(${9*amount+swing*3} 0 -45)`);
   person.arm.setAttribute('transform',`rotate(${swing*53} -13 -68)`);
@@ -174,10 +174,11 @@ export function chase(root,dialog,face,helmet,requested){
     const cam=Math.min(1514,Math.max(0,x-294+44*smooth((t-5)/.65)));
     const pursuit=clamp((t-.53)/5.25);
     const fx=128+1518*pursuit;
-    street.setAttribute('transform','translate('+(-cam)+' 0)');
+    const lift=route==="tejados"?72*(smooth((x-385)/220)-smooth((fx-1340)/240)):0;
+    street.setAttribute("transform","translate("+(-cam)+" "+lift+")");
     sky.setAttribute('transform','translate('+(-cam*.19)+' 0)');
-    pose(chef,route,x,cam,1-smooth((t-5.45)/.2),.53+.47*smooth(t/.48));
-    pose(fire,route,fx,cam,1-smooth((t-5.58)/.2),smooth((t-.43)/.28)*1.12);
+    pose(chef,route,x,cam,1-smooth((t-5.45)/.2),.53+.47*smooth(t/.48),lift);
+    pose(fire,route,fx,cam,1-smooth((t-5.58)/.2),smooth((t-.43)/.28)*1.12,lift);
     gate.setAttribute('transform','translate(0 '+(-400+400*smooth((t-5.75)/.36))+')');
     const line=t<2.8?excuse:t<5.7?reply:'¡Fin de la carrera!';
     if(speech.textContent!==line){
