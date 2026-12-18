@@ -147,7 +147,6 @@
 .place-secret {position:absolute;background:transparent;border:0;padding:0;touch-action:manipulation}
 .place-secret svg {width:100%;height:auto;pointer-events:none}
 .hen {width:27.2222%;top:55.3%;left:39%}
-.toss {width:30.5556%;left:57.5%;top:0;min-height:44px}
 .place-secret:is(:hover,:focus-visible) svg {filter:drop-shadow(0 0 5px #fff3a3)}
 .place-bubble {
   position:absolute;display:none;
@@ -155,9 +154,8 @@
   font:800 clamp(.8rem,2.7vw,1.08rem)/1.15 Nunito,sans-serif;color:var(--carbon);
   background:#fff8df;border:2px solid;border-radius:18px;padding:8px 11px;box-shadow:0 3px var(--carbon);
 }
-.toss .place-bubble {left:4%;bottom:auto;top:91%}
-.hen .egg,.toss .contraband {opacity:0}
-.place-secret[aria-pressed=true] :is(.egg,.contraband) {opacity:1}
+.hen .egg {opacity:0}
+.place-secret[aria-pressed=true] .egg {opacity:1}
 .place-secret[aria-pressed=true] .bird {transform:translate(50px,-2px);pointer-events:visiblePainted}
 .place-secret[aria-pressed=true] .place-bubble {display:block}
 @media(min-width:750px){
@@ -174,13 +172,9 @@
  .hen .head {transform-origin:122px 83px;animation:peck 5s infinite}
  .place-secret[aria-pressed=true] .egg {animation:hatch .45s var(--spring)}
  .place-secret[aria-pressed=true] .place-bubble {animation:pop-in .35s .15s var(--spring) both}
- .toss .disc {transform-origin:center;animation:toss 2.8s ease-in-out infinite}
- .place-secret[aria-pressed=true] .disc {animation:flip-disc .6s var(--spring)}
  @keyframes peck {0%,62%,82%,100%{transform:rotate(0)}70%,77%{transform:rotate(18deg)}74%{transform:rotate(6deg)}}
  @keyframes hatch {from{opacity:0;transform:translate(54px,8px)}}
  @keyframes pop-in {from{opacity:0;translate:0 9px}}
- @keyframes toss {0%,100%{transform:translateY(12px) rotate(3deg)}50%{transform:translateY(-3px) rotate(-17deg)}}
- @keyframes flip-disc {from{transform:scaleY(-1) rotate(-17deg)}}
 }
 
 /* Juegos de portada */
@@ -231,4 +225,28 @@ html:has(#place-game[open]) {overflow:hidden}
  #place-game[open],.crate.face img,.game-end {animation:pop-in .25s var(--spring)}
  .crate.pair img {animation:pair-hop .36s var(--spring)}
  @keyframes pair-hop{50%{transform:scale(1.12) rotate(8deg)}}
+}
+
+/* La escena y los dos controles comparten el encuadre 720 × 510. */
+#obrador-escena {overflow:hidden;container-type:inline-size}
+#obrador-escena .obrador-arte {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.obrador-toque {
+  position:absolute;display:block;touch-action:manipulation;cursor:pointer;
+  background:transparent;border:0;border-radius:46%;min-height:44px;
+}
+.obrador-toque[hidden] {display:none}
+.obrador-toque.piedra {left:0;top:13%;width:48%;height:55%}
+.obrador-toque.masa {left:44%;width:41%;top:75%;bottom:0}
+.obrador-toque[aria-disabled=true] {cursor:default}
+#obrador-escena .obrador-toque:focus-visible {outline-color:#fff8bb;outline-offset:-5px;box-shadow:inset 0 0 0 5px #452719}
+.obrador-aviso {
+  position:absolute;left:2.8%;top:4.2%;max-width:51%;pointer-events:none;
+  background:#fff6d8;color:var(--carbon);padding:.38em .74em;
+  font:600 clamp(.77rem,4cqw,1.42rem)/1.12 Fredoka,system-ui;
+  text-align:center;text-wrap:balance;border:2px solid;border-radius:1em;box-shadow:0 3px var(--carbon);
+}
+.obrador-aviso:empty {display:none}
+@media (hover:hover) {
+  #obrador-escena:has(.masa[aria-disabled=false]:hover) .disco,
+  #obrador-escena:has(.piedra[aria-disabled=false]:hover) .cocida {filter:drop-shadow(0 0 7px #fff3a7)}
 }

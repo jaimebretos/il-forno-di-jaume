@@ -296,7 +296,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css?v=rincones1"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+<link rel="stylesheet" href="/entrada.css?v=masa2"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
 <link rel="stylesheet" href="/secreto/caso.css">
 <style>
     body:not(.custom-enabled) :is(#seg-custom,#panel-custom,#custom-hud-counter,#pedido,.menu-head a),
@@ -478,33 +478,13 @@
     </div>
   </section>
   <section id="el-obrador" class="forno-place" aria-labelledby="oven-title">
-    <div class="bt-scene">
+    <div class="bt-scene" id="obrador-escena" role="group" aria-label="El obrador de Jaume">
       <a class="bt-front" href="/historia/" aria-label="Ver la historia del obrador">
-        <img src="/rincones/horno.svg" width="720" height="510" loading="lazy" decoding="async" alt="">
+        <img src="/rincones/horno.svg?v=masa" width="720" height="510" loading="lazy" decoding="async" alt="">
       </a>
-      <button class="place-secret toss" type="button" aria-label="Darle la vuelta a la masa" aria-pressed="false">
-        <svg viewBox="0 0 220 116" fill="none" stroke="#321c15" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <g class="disc">
-            <g transform="rotate(9 110 60)">
-              <ellipse cx="110" cy="60" rx="98" ry="36" fill="#efa652"/>
-              <ellipse cx="110" cy="52" rx="97" ry="33" fill="#ffdf96"/>
-              <path d="M35 48q32-20 92-17" stroke="#fff4cc" stroke-width="10"/>
-              <path d="M50 54q68 22 124-9" stroke="#f6bf66" stroke-width="5"/>
-              <g class="contraband">
-                <ellipse cx="110" cy="51" rx="83" ry="25" fill="#ed4424" stroke-width="4"/>
-                <path d="M46 56l28 1m21 6h17m24-12h25m-87-9h19" stroke="#fff5d5" stroke-width="11"/>
-                <g transform="translate(113 30) rotate(-16)" stroke-width="4">
-                  <path d="M-9-7-19-24l14 7 5-14 6 15 16-4L9-5" fill="#74ad42"/>
-                  <rect x="-18" y="-10" width="36" height="43" rx="16" fill="#ffcb34"/>
-                  <path d="M-14 1 12 25M-1-5l16 15m-28 11L13-1M-6 28l21-17" stroke-width="3"/>
-                </g>
-              </g>
-            </g>
-          </g>
-          <path d="m16 93 9 10m12-7 14 12m136-85 12 6" stroke="#fff5cc" stroke-width="5"/>
-        </svg>
-        <span class="place-bubble">¡Piña! Que no se entere la Brigada…</span>
-      </button>
+      <button type="button" class="obrador-toque piedra" hidden aria-label="Sacar la pizza del horno"></button>
+      <button type="button" class="obrador-toque masa" hidden aria-label="Lanzar la masa al aire"></button>
+      <span class="obrador-aviso" role="status" aria-atomic="true"></span>
     </div>
     <div class="bt-invite">
       <h2 id="oven-title"><span class="bt-label">El obrador</span>Así nace tu <em>pizza<svg viewBox="0 0 110 12" fill="none" aria-hidden="true"><path d="M3 9Q49 0 107 6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h2>
@@ -2344,6 +2324,7 @@
   </script>
   <script defer src="/bottega/escaparate.js"></script>
   <script defer src="/rincones/juegos.js"></script>
+  <script type="module" src="/rincones/obrador.js"></script>
   <script src="/dialogos.js"></script>
   <script defer src="/secreto/caso.js"></script>
 </body>
