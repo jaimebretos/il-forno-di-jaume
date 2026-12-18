@@ -73,7 +73,7 @@ const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" 
    <use href="#obr-pizza" y="-7"/>
  </g>
  ${repeat(2,i=>`<g class="arm-${i}">
-   <path class="outline" stroke-width="58"/>
+   <path class="sleeve-edge" stroke-width="58"/>
    <path class="sleeve" stroke-width="47" stroke="#fff5da"/>
    <g class="wrist"><rect width="51" height="19" x="-25" y="-31" rx="8" fill="#f5dca9" stroke-width="4"/><use href="#obr-hand"/></g>
  </g>`)}
@@ -85,6 +85,11 @@ const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" 
  <g class="dust" fill="#fff7dc" stroke="none">${repeat(22,()=>'<circle/>')}</g>
  <g class="shine"><use href="#obr-star" x="170" y="406"/><use href="#obr-star" x="277" y="393"/><use href="#obr-star" x="315" y="424"/></g>
  <g class="accident">
+   <g class="embers">
+     <path d="M57 324v-65q0-87 102-87t103 87v65Z" fill="#3b2a2a" stroke-width="7"/>
+     <path d="M62 317q22-23 45-11t37-3q28-20 57 4 22-16 56 10Z" fill="#5f514b" stroke="none"/>
+     <path d="M89 307l16-1m33 9h9m26-15 13 3m39 10h10" stroke="#f8772a"/>
+   </g>
    <g class="smoke" stroke="#211924" stroke-width="3">
      ${repeat(21,i=>`<path fill="${['#28212a','#41343a','#181720'][i%3]}" d="M-41 0Q-48-25-22-28-4-55 19-30 51-33 48-5 66 19 29 25 19 46-9 30-45 43-41 19-61 7-41 0Z"/>`)}
    </g>
@@ -117,12 +122,20 @@ const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" 
      <path d="M74 267h-2m24 74-8 6m88-91 8-8m9 87 5 7m-61-119-4-6" stroke="#e7fffb" stroke-width="10"/>
    </g>
  </g>
+ <g class="bars">
+   <path d="M0 0H720V510H0Z" fill="#190c21" opacity=".34" stroke="none"/>
+   ${repeat(8,i=>`<rect x="${26+90*i}" y="-14" width="21" height="542" fill="#554a5a"/>`)}
+   <path d="M0 80h720v28H0ZM0 389h720v28H0Z" fill="#6c5a5a"/>
+   <path d="M333 410v-30a27 27 0 0 1 54 0v30" stroke-width="15"/>
+   <rect x="320" y="406" width="80" height="61" rx="8" fill="#ffb138"/>
+   <path d="M360 426v18" stroke-width="12"/>
+ </g>
 </svg>`;
 scene.querySelector('a').insertAdjacentHTML('afterend', art);
 const rig = node('.face-rig'), gaze = node('.eyes'), glasses = node('.specs');
 const arms = [0,1].map(i=> {
   const part = node('.arm-' + i);
-  return {sleeve:part.querySelector('.sleeve'), outline:part.querySelector('.outline'), wrist:part.querySelector('.wrist')};
+  return {sleeve:part.querySelector('.sleeve'), outline:part.querySelector('.sleeve-edge'), wrist:part.querySelector('.wrist')};
 });
 const sparks = [...scene.querySelectorAll('.dust circle')];
 const puffs = [...scene.querySelectorAll('.smoke path')];
@@ -147,8 +160,9 @@ function arm(i,x,y,angle){
 const disc=node('.disco'), air=node('.air'), peel=node('.peel'), baked=node('.cocida');
 const served=node('.served'), shine=node('.shine'), dust=node('.dust'), steam=node('.vapor');
 const flour=node('.flour'), panic=node('.panic'), accident=node('.accident');
+const embers=node('.embers');
 const engine=node('.engine'), crew=node('.crew'), water=node('.water'), beacon=node('.beacon');
-const duration={throw:1.75,drop:3.3,clear:1.02,load:1.12,bake:2.1,serve:1.18,alarm:4.7};
+const duration={throw:1.75,drop:3.3,clear:1.02,load:1.12,bake:2.1,serve:1.18,alarm:4.7,cell:2.6};
 let phase='idle', elapsed=2, clock=0, full=true, plated=false;
 let visible=false, frame=0, previous=0;
 
@@ -175,6 +189,7 @@ function advance(){
     case 'bake': return begin('serve');
     case 'serve': full=false; plated=true; return begin('idle');
     case 'alarm': return prison();
+    case 'cell': full=true;plated=false;return begin('idle');
   }
 }
 function puff(x,y,t){
@@ -202,6 +217,7 @@ function rescue(t){
     cloud.style.opacity=clamp(4-4*f);
   });
   const spray=clamp((t-2.66)/.28);
+  embers.style.opacity=smooth((t-2.85)/.32);
   show(water,spray>0);
   water.setAttribute('transform',`translate(305 378) rotate(${Math.sin(t*13)*4}) scale(${spray}) translate(-305 -378)`);
   water.style.strokeDashoffset=-t*230;
@@ -211,8 +227,10 @@ function rescue(t){
 // Vuelo parabólico con un giro de muñeca. Al fallar cae sobre el pelo
 // y resbala por las gafas en vez de volver a la mesa.
 function paint(){
+  if(phase==='cell')return;
+  show(node('.bars'),false);
   const still=reduce.matches;
-  const t=still?({throw:.9,drop:1.93,clear:.54,load:.56,bake:1,serve:.65,alarm:3.05}[phase]||2):elapsed;
+  const t=still?({throw:.9,drop:1.54,clear:.54,load:.56,bake:1,serve:.65,alarm:3.18}[phase]||2):elapsed;
   const beat=still?0:Math.sin(clock*4.2), press=(beat+1)/2;
   const throwing=phase==='throw'||phase==='drop', miss=phase==='drop';
   const pulling=phase==='serve'||phase==='clear', loading=phase==='load', fire=phase==='alarm';
@@ -227,7 +245,7 @@ function paint(){
   show(baked,full&&!pulling);
   show(served,plated&&!pulling);
   show(shine,false);
-  show(disc,!loading&&phase!=='serve');
+  show(disc,!loading);
   move(disc,458,451,0,1+press*.17*knead,1-press*.12*knead);
   if(full)move(steam,0,beat*6);
   if(resting){
@@ -278,15 +296,16 @@ function paint(){
     move(air,x,y,angle,radius,sy);
   }
   if(loading||pulling){
-    const f=smooth((t-.08)/.88);
+    const f=smooth((t-.17)/.73);
     const distance=loading?1-f:f, tableX=loading?458:240;
     const x=mix(158,tableX,distance), y=mix(315,455,distance)-48*Math.sin(Math.PI*f);
     const scale=mix(.76,loading?1.12:.74,distance);
     const handleX=loading?Math.min(609,x+227*scale):x+236*scale;
     const handleY=y+(handleX-x)*.175;
-    move(peel,x,y,0,scale,mix(.55,loading?.94:.70,distance));
-    left=[handleX,handleY-5,-27];
-    right=[Math.min(657,handleX+63),handleY+6,25];
+    move(peel,x,y,0,scale,mix(.55,loading ? .94 : .70,distance));
+    const grip=smooth(t/.17)*smooth((duration[phase]-t)/.16);
+    left=[mix(left[0],handleX,grip),mix(left[1],handleY-5,grip),-27];
+    right=[mix(right[0],Math.min(657,handleX+63),grip),mix(right[1],handleY+6,grip),25];
     tilt=-8+4*distance;eyeX=-4;eyeY=1;
     if(phase==='clear')move(disc,458,451,0,1.22,1);
     if(phase==='serve'&&f>.92){
@@ -304,7 +323,7 @@ function paint(){
   }
   rig.setAttribute('transform',`translate(495 ${207+dy}) rotate(${tilt}) scale(1.23) translate(-114 -76)`);
   const blink=!still&&clock%4.6<.12;
-  gaze.setAttribute('transform',`translate(${eyeX} ${96+eyeY}) scale(1 ${blink?.14:1}) translate(0 -96)`);
+  gaze.setAttribute('transform',`translate(${eyeX} ${96+eyeY}) scale(1 ${blink ? .14 : 1}) translate(0 -96)`);
   glasses.setAttribute('transform',`translate(0 ${slip*9}) rotate(${slip*11} 114 96)`);
   arm(0,...left);arm(1,...right);
 }
@@ -322,7 +341,7 @@ function tick(now){
   previous=now;
   elapsed+=dt;
   if(!reduce.matches)clock+=dt;
-  if(phase!=='idle'&&elapsed>=duration[phase]*(reduce.matches?.55:1))advance();
+  if(phase!=='idle'&&elapsed>=duration[phase]*(reduce.matches ? .55 : 1))advance();
   else paint();
   schedule();
 }
@@ -352,9 +371,16 @@ paint();
 // Se personaliza exclusivamente esta copia, sin modificar el caso de la piña.
 function prison(){
   if(document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')){
-    begin('idle');
+    // Si hay otro panel abierto, la detención termina en la ilustración.
+    show(node('.bars'),true);
+    tell('¡48 horas entre rejas!');
+    phase='cell';
+    elapsed=0;
     return;
   }
+  openCell();
+}
+function openCell(){
   phase='prison';
   const modal=document.createElement('dialog');
   modal.className='caso';
