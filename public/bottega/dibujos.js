@@ -1,6 +1,24 @@
 // Trazos del obrador. Los tres objetos de portada comparten escala y contorno.
 const sparks='<path d="M37 33v18m-9-9h18m167 41v14m-7-7h14M80 9v8m-4-4h8" stroke-width="3"/><circle cx="200" cy="27" r="3" fill="#422716"/>';
 const drawings={
+  // El mismo perfil de Jaume que en las portadas del Forno.
+  ingegnere:`<g transform="translate(122 80) scale(.79)" stroke="#211619" stroke-width="5">
+  <path d="M-78 90Q-78 46-33 42H32Q78 45 78 90Z" fill="#ffefc9"/>
+  <path d="M-41 47L-33 79H33L40 47M-48 91V74H48V91Z" fill="#50819b"/>
+  <path d="M-26 50L0 71 26 50" fill="#cb4b31"/>
+  <g fill="#ffbb80"><ellipse cx="-46" cy="7" rx="10" ry="12"/><ellipse cx="46" cy="7" rx="10" ry="12"/><circle cy="3" r="47"/></g>
+  <path d="M-46 6Q-27 46 8 39Q34 37 45 14Q43 60 2 58Q-45 56 -46 6Z" fill="#45231f"/>
+  <path d="M-44 4Q-63-8-49-23Q-65-43-45-61Q-46-47-32-49Q-47-78-20-86Q-22-63-13-64Q-12-103 25-89Q4-76 7-64Q35-88 51-60Q34-60 30-48Q61-53 56-23L40-23 29-37Q25-22 5-29Q16-35 5-41Q-43-54-44 4Z" fill="#512e25"/>
+  <path d="M-9-63Q-8-91 16-89Q-4-74 1-55Z" fill="#864731" stroke="none"/>
+  <path d="M-47 0h12M35 0h11M-24-28l14 5m20 1 17-5M-5 0H5" fill="none"/>
+  <path d="M-39 14h10m58 0h10" stroke="#eb885f" stroke-width="8"/>
+  <g fill="#fff1d2"><circle cx="-19" cy="-2" r="17"/><circle cx="19" cy="-2" r="17"/></g>
+  <g fill="#211619" stroke-width="2"><ellipse cx="-16" rx="4" ry="7"/><ellipse cx="22" rx="4" ry="7"/>
+  <path d="M-4 14Q-21 14-25 23Q-12 24 0 20Q12 25 24 22Q22 15 4 14Z M-4 37H5L1 44Z"/></g>
+  <ellipse cy="8" rx="12" ry="8" fill="#f49553" stroke-width="3.5"/>
+  <path d="M-8 27Q1 35 10 26" fill="none" stroke-width="3.5"/>
+  <g transform="translate(-79 60) rotate(-23)"><rect x="-7" y="-25" width="14" height="54" rx="3" fill="#faca53"/><path d="M-7-25L0-44 7-25Z" fill="#fff1d2"/><path d="M0-41v5M-7 17H7"/></g>
+  <rect x="-85" y="71" width="25" height="20" rx="10" fill="#ffbb80"/></g>`,
   quaderno:`<g transform="rotate(-9 123 82)">
   <rect x="64" y="24" width="125" height="128" rx="10" fill="#a83720"/>
   <rect x="64" y="18" width="122" height="128" rx="8" fill="#fff1d2"/>

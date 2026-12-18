@@ -3,7 +3,8 @@ import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 export const spaces={
   quaderno:{n:'01',title:'Il Quaderno',verb:'Cocinar',summary:'Conceptos, recetas y técnicas para llevar la masa a la mesa.',groups:['glosario','ricettario','guias','despensa']},
   laboratorio:{n:'02',title:'Il Laboratorio',verb:'Experimentar',summary:'La ciencia de la pizza, calculadoras y ensayos del obrador.',groups:['herramientas','fase-1','fase-2','fase-3','fase-4','ensayos']},
-  officina:{n:'03',title:'L’Officina',verb:'Fabricar',summary:'Equipamiento, útiles de cocina y diseños para imprimir en 3D.',groups:['equipo','disenos']}
+  officina:{n:'03',title:'L’Officina',verb:'Fabricar',summary:'Útiles, planos y piezas para imprimir en 3D.',groups:['disenos','equipo']},
+  ingegnere:{n:'04',title:'L’Ingegnere',verb:'Conocer',summary:'De los circuitos a la cocina. La historia de Jaume.',groups:[]}
 };
 export const groups={
   glosario:'Fase 00 · Conceptos básicos',ricettario:'Ricettario',guias:'Guías de ejecución',despensa:'Despensa del obrador',
@@ -11,7 +12,7 @@ export const groups={
   'fase-3':'03 · Física del horno','fase-4':'04 · Parámetros avanzados',ensayos:'Registro de ensayos',
   equipo:'Equipamiento y útiles',disenos:'Diseños 3D'
 };
-export const states={published:'Publicado',lab:'En laboratorio',soon:'Próximamente'};
+export const states={published:'Publicado',lab:'En laboratorio',prototype:'Prototipo',soon:'Próximamente'};
 export const owner=group=>Object.keys(spaces).find(k=>spaces[k].groups.includes(group));
 const items=[];
 function add(id,group,title,summary,links,extra={}){
@@ -44,7 +45,7 @@ term(7,'Levadura fresca, seca y masa madre','Fresca e instantánea tienen distin
   'LAB-1.4 LAB-4.1 TOOL-02',['levadura fresca','levadura seca','masa madre','levadura'],[['Fresca','3 g'],['Instantánea','≈ 1 g'],['Cultivo','Sin equivalencia fija']]);
 term(8,'Temperatura final de la masa','La DDT es la temperatura objetivo al terminar de amasar. Ajustar la temperatura del agua ayuda a compensar el calor de la cocina y la amasadora.',
   'Mide el centro de la masa al terminar. Si la temperatura supera tu objetivo, apunta la diferencia y corrige el agua de la siguiente tanda.',
-  'TOOL-02/ddt GUI-01 LAB-2.3',['DDT','temperatura final de la masa'],[['Masa directa','23–25 °C'],['Objetivo inicial','24 °C']]);
+  'TOOL-02/ddt GUI-01 LAB-2.5',['DDT','temperatura final de la masa'],[['Masa directa','23–25 °C'],['Objetivo inicial','24 °C']]);
 
 export const protocols={
   'REC-01':{name:'Directa 24 h',hydration:66,max:66,weight:260,salt:2.8,fresh:.20,dry:.07,roomHours:5,coldHours:19},
@@ -104,8 +105,11 @@ for(const original of KNOWLEDGE){
     {...original,shelf:CATEGORIES.find(x=>x.id===original.category).name})
 }
 
+// En los capítulos por capas el mecanismo reutiliza los apartados de lectura.
+// Las fórmulas pasan al desplegable y el resumen sigue disponible en el índice.
 function science(id,title,summary,metrics,sections,links,extra={}){
-  add('LAB-'+id,'fase-'+id[0],title,summary,links,{metrics,sections,...extra})
+  const blocks=extra.modeloIngenieria?{mecanismo:sections}:{sections};
+  add('LAB-'+id,'fase-'+id[0],title,summary,links,{metrics,...blocks,...extra})
 }
 science('1.1','Del grano a la harina','El grado de refinado y la fuerza W responden a preguntas distintas. Una harina 00 puede ser débil o fuerte.',
  [['Endospermo','≈ 83 %'],['Salvado','≈ 14,5 %'],['Germen','≈ 2,5 %']],
@@ -141,12 +145,29 @@ science('2.3','Fermentación, tiempo y regla Q₁₀','Una subida de temperatura
  [['Modelo','Q₁₀ ≈ 2'],['Referencia','22 °C']],
  [['Equivalencia','En el intervalo templado del simulador, 26 °C frente a 16 °C representan el doble de ritmo teórico. La propia masa tarda en igualar la temperatura del aire.'],
  ['Fuera del intervalo','El frigorífico se trata aparte. A 4 °C el modelo computa una hora como 0,1 horas equivalentes de ambiente. Es un supuesto de la calculadora. Comprueba el crecimiento real de tu mezcla.']],
- 'Q-00.5 REC-01 TOOL-02',{equation:'ritmo relativo = 2^((T − 22) / 10)'});
+ 'Q-00.5 REC-01 TOOL-02 CAD-01 OFF-03',{
+  enLaMesa:'Si hoy hace más calor, echa un vistazo a la masa antes de la hora de ayer. Marca el nivel inicial en la caja y compara el mismo punto de la pared. Anota también la temperatura de la masa.',
+  modeloIngenieria:{source:'Anexo 1 · 4.3.2',name:'Tiempo para alcanzar el mismo desarrollo',
+    equation:'t₂ = t₁ × Q₁₀^((T₁ − T₂) / 10)',
+    steps:['Supón que tardas 4 h a 20 °C. Mantén iguales la harina, la dosis y el criterio de llegada.','Con 28 °C y Q₁₀ = 2,3, la potencia es (20 − 28) / 10 = −0,8.','4 × 2,3^(−0,8) ≈ 2,05 h. Con Q₁₀ = 2, el supuesto de la calculadora, resultan unas 2,30 h.'],
+    limit:'Ejemplo a temperatura uniforme. El coeficiente cambia con la masa y el fermento. Para calibrarlo, compara dos tandas con la misma referencia de altura.',
+    tool:'TOOL-02',label:'Simular tiempo y temperatura'}});
 science('2.4','Amilasas y proteasas','Durante los reposos, unas enzimas actúan sobre el almidón y otras sobre las proteínas. El frío cambia sus ritmos.',
  [['Amilasas','Almidón'],['Proteasas','Proteínas']],
  [['Azúcares disponibles','La alfa-amilasa rompe cadenas internas de almidón accesible. La beta-amilasa libera maltosa desde los extremos. Estos azúcares participan en la fermentación y el dorado.'],
  ['Extensibilidad','Las proteasas acortan cadenas proteicas. Una degradación moderada puede facilitar la apertura. Si la red pierde continuidad, aparecen desgarros y la masa retiene menos gas.']],
  'GUI-01 Q-00.6 TOOL-04/desgarro',{equation:'Almidón → dextrinas → maltosa'});
+science('2.5','El agua de amasado y la DDT','Cómo elegir la temperatura del agua cuando la harina y la cocina ya están calientes.',
+ [['Objetivo','24 °C'],['Harina','27 °C'],['Cocina','28 °C']],
+ [['De dónde sale el calor','La harina llega a la cuba con su propia temperatura. Durante la mezcla, el amasado y la hidratación aportan calor. El agua te permite compensar parte de ese aporte.'],
+ ['Calibrar la amasadora','Mantén el mismo tamaño de tanda, velocidad y duración. Registra las temperaturas del agua, la harina, el ambiente y el centro de la masa al terminar. Ajusta la fricción empírica con tus tandas.']],
+ 'Q-00.8 REC-01 GUI-01 OFF-02 TOOL-02/ddt',{
+  enLaMesa:'Si la masa sale caliente, mide el agua y la harina antes de la próxima tanda. Usa agua más fría y vuelve a comprobar el centro al terminar.',
+  modeloIngenieria:{source:'Anexo 1 · 3.3.4',name:'Dos maneras de estimar el agua',
+    equation:'Tₐ = DDT − [Cₕ × (Tₕ − DDT) + Q] / Cₐ',
+    steps:['Regla de tres factores con 5 °C de fricción estimada. 3 × 24 − 28 − 27 − 5 = 12 °C.','Supón 1 kg de harina y 0,66 kg de agua. Sus capacidades caloríficas son Cₕ = 1,80 kJ/K y Cₐ = 0,66 × 4,186 ≈ 2,763 kJ/K.','La harina aporta 1,80 × (27 − 24) = 5,4 kJ. El ejemplo supone Q = 12 + 18 = 30 kJ adicionales por hidratación y amasado con el entorno.','El balance da 24 − (5,4 + 30) / 2,763 ≈ 11,2 °C. La diferencia respecto a la regla rápida es de unos 0,8 °C.'],
+    limit:'Las energías son supuestos del ejercicio. Evita sumar otra vez el factor de fricción al balance. La calculadora usa la regla de tres factores para masa directa.',
+    tool:'TOOL-02/ddt',label:'Calcular la temperatura del agua'}});
 science('3.1','Cómo entra el calor en la pizza','La base recibe calor por contacto, la superficie por radiación y el aire intercambia energía con ambas.',
  [['Conducción','Solera'],['Radiación','Cúpula'],['Convección','Aire']],
  [['Conducción y aire','La piedra cede calor a los puntos en contacto con el disco. El aire que se mueve sobre la pizza modifica la evaporación. Si uno domina, la base y el borde terminan en momentos distintos.'],
@@ -156,7 +177,13 @@ science('3.2','Acero, cordierita y biscotto','A igual temperatura superficial, d
  [['Efusividad','√(k · ρ · cₚ)'],['Difusividad','k / (ρ · cₚ)']],
  [['Contacto','La efusividad ayuda a explicar el intercambio al entrar en contacto el disco frío y la solera. La difusividad describe la rapidez con que cambia la temperatura dentro del material.'],
  ['Tandas consecutivas','El espesor y la capacidad calorífica influyen en la reserva de energía. Registra la temperatura en el mismo punto antes de cada carga y cuánto tarda en recuperarse entre pizzas.']],
- 'GUI-04 OFF-01 TOOL-04/quemada',{table:[['Superficie','k aprox. en W/(m·K)','En la base'],['Acero','45','Entrega rápida'],['Cordierita','1,5–2,5','Intermedia'],['Biscotto poroso','0,6–0,9','Más suave']]});
+ 'GUI-04 OFF-01 TOOL-04/quemada TOOL-03 LOG-002',{
+  enLaMesa:'Si la cuarta pizza tiene la base más pálida que la primera, mide la piedra en el mismo sitio antes de cada carga. Dale tiempo para recuperar la temperatura y vuelve a medir.',
+  modeloIngenieria:{source:'Anexo 1 · 7.3.1',name:'Recuperación de la piedra entre pizzas',
+    equation:'ΔT = (Q aportado − Q extraído) / (m × cₚ)',
+    steps:['Ejemplo de cordierita de 31 cm de diámetro y 12 mm de espesor. Con 2.100 kg/m³, la masa es π × 0,155² × 0,012 × 2.100 ≈ 1,90 kg.','Si cₚ = 900 J/(kg·K), la capacidad es 1.710 J/K. Durante 90 s a 250 W útiles entran 22,5 kJ.','Si la pizza extrae 72,5 kJ, el balance neto es −50 kJ. La variación media resulta −50.000 / 1.710 ≈ −29,2 °C.','A 250 W netos constantes tardaría 50.000 / 250 = 200 s en recuperar esa energía, unos 3 min y 20 s.'],
+    limit:'La temperatura media del bloque y la de la superficie son diferentes. La potencia útil se ha supuesto. Comprueba la solera con el pirómetro. El simulador muestra la pizza durante la cocción.',
+    tool:'TOOL-03',label:'Comparar perfiles de cocción'},table:[['Superficie','k aprox. en W/(m·K)','En la base'],['Acero','45','Entrega rápida'],['Cordierita','1,5–2,5','Intermedia'],['Biscotto poroso','0,6–0,9','Más suave']]});
 science('3.3','El impulso del horno · Oven spring','El gas se expande mientras la pared de las burbujas todavía es flexible. Después, el calor fija la estructura.',
  [['Interior húmedo','≈ 100 °C'],['Exterior','Más caliente al secar']],
  [['Expansión','El calentamiento expande el gas atrapado, libera parte del CO₂ disuelto y aumenta la presión de vapor. Si se aplastó el borde al abrir, quedan menos celdas que inflar.'],
@@ -180,7 +207,7 @@ science('4.2','Actividad de agua y efecto piscina','El suero liberado al calenta
 add('LAB-4.3','fase-4','Fermentación en bloque o en bola','Estudio previsto sobre cómo repartir el tiempo entre puntata y appretto y controlar la condensación al salir del frío.','GUI-02 REC-01',{state:'soon'});
 
 add('TOOL-01','herramientas','Comparador de harinas','Contrasta fuerza, P/L y proteína de dos harinas y elige una ventana de trabajo.','Q-00.1 REC-01 REC-02 LAB-1.2');
-add('TOOL-02','herramientas','Calculadora de masas y DDT','Escala la hornada, simula la fermentación y calcula la temperatura del agua.','REC-01 REC-02 Q-00.8 LAB-2.3');
+add('TOOL-02','herramientas','Calculadora de masas y DDT','Escala la hornada, simula la fermentación y calcula la temperatura del agua.','REC-01 REC-02 Q-00.8 LAB-2.3 LAB-2.5');
 add('TOOL-03','herramientas','Perfil térmico del horno','Compara la evolución de superficie y núcleo en tres tipos de horno.','GUI-04 LAB-3.1 LAB-3.3');
 add('TOOL-04','herramientas','¿Qué ha fallado?','Localiza el síntoma y prueba una corrección en la siguiente hornada.','GUI-03 GUI-04 LAB-2.1');
 
@@ -221,13 +248,20 @@ workshop('OFF-02','Pirómetro y sonda','Dos instrumentos para responder a dos pr
 workshop('OFF-03','Caja de fermentación','Una caja graduada o una marca exterior ayudan a seguir el crecimiento entre tandas.',
  [['Variables','Altura y tiempo'],['Tapa','Ajustada']],
  [['Antes de enfriar','Elige un recipiente para alimentos que deje sitio al crecimiento. Marca por fuera el nivel inicial y la hora.'],['Comparar','Usa siempre la misma caja y masa inicial. En una caja de paredes inclinadas duplicar la altura no equivale a duplicar el volumen.']],
- 'GUI-02 LOG-003 LAB-4.3');
-for(const [id,title,tag,summary,links] of [
- ['CAD-01','Indicador de nivel para la caja','Horno / Cocina','Idea para sujetar una referencia de altura en el exterior de la caja sin tocar la masa.','OFF-03 GUI-02'],
- ['CAD-02','Organizador de boquillas','Otros diseños','Espacio para clasificar y guardar boquillas del taller por diámetro.','CAD-01']
-]){
- add(id,'disenos',title,summary,links,{tag,state:'soon',design:{material:null,nozzle:null,duration:null,photo:null,download:null}})
-}
+ 'CAD-01 GUI-02 LOG-003 LAB-4.3');
+add('CAD-01','disenos','Indicador de nivel','Dos marcas para ver cuánto ha subido la masa sin abrir la caja. Se apoya en la mesa, junto a la pared transparente.',
+ 'OFF-03 LAB-2.3 REC-01 LOG-003',{
+ tag:'Horno / Cocina',state:'prototype',
+ design:{revision:'01',generator:'nivel',material:'PLA · propuesto',nozzle:'0,4 mm · propuesta',layer:'0,2 mm · propuesta',duration:null,photo:null,download:null,
+  use:'Lectura exterior de la altura de una masa en bloque',orientation:'Tumbado sobre la cara ancha del perfil',check:'Compara ambas puntas con una regla desde la mesa. Comprueba que se mantiene en pie y que encaja junto a la caja antes de usarlo.'},
+ steps:['Con la caja vacía, mide desde la mesa hasta el fondo interior. Incluye las patas si las tiene.',
+ 'Con la masa extendida, mide el espesor de la capa junto a la pared. Introduce las dos medidas y la subida que quieres observar.',
+ 'Abre el STL en tu laminador con la cara ancha en la cama. Comprueba las dimensiones en milímetros y consulta su estimación de tiempo.',
+ 'Pon la pieza de pie junto a la caja, en la misma superficie. Mira a la altura de la primera punta y compara siempre en ese punto.'],
+ sections:[['Qué te dice la segunda marca','Indica el aumento de altura que elegiste. Sirve para comparar tandas. En una caja de paredes inclinadas o con una bola redonda, altura y volumen cambian en proporciones distintas. Usa el tacto y el aspecto para decidir cuándo seguir.'],
+ ['Dónde colocarla','El indicador queda fuera de la caja y lejos del horno. Está pensado para una superficie plana y para una masa que cubra la base.']]});
+add('CAD-02','disenos','Organizador de boquillas','Clasificar las boquillas de la impresora por diámetro y dejar a la vista la que está en uso.',
+ 'CAD-01',{tag:'Otros diseños',state:'soon',design:{revision:null,material:null,nozzle:null,duration:null,photo:null,download:null}});
 export const library=items;
 export const byId=new Map(items.map(item=>[item.id,item]));
 export const terms=items.filter(item=>item.words);

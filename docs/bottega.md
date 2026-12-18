@@ -1,6 +1,6 @@
 # La Bottega · Guía de desarrollo y edición
 
-La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserva la biblioteca anterior. El anexo de Gemini se incorporará en una segunda fase. Las propuestas de fórmulas, los resultados transcritos y las piezas pendientes requieren revisión del obrador antes de presentarlos como propios.
+La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserva la biblioteca anterior. La segunda fase incorpora L’Ingegnere, la primera pieza paramétrica de L’Officina y tres modelos piloto de «Biblioteca de Ingeniería anexo 1». Consulta [el contrato del taller y la revisión del anexo](officina.md). Las propuestas de fórmulas, los resultados transcritos y las piezas pendientes requieren revisión del obrador antes de presentarlos como propios.
 
 ## Un sitio para cada pregunta
 
@@ -9,6 +9,7 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 | 01 // Il Quaderno | ¿Qué es y cómo lo hago? | Glosario, protocolos, guías, despensa de fichas anteriores | `/bottega/#REC-01` |
 | 02 // Il Laboratorio | ¿Por qué ocurre y cuánto cambia? | Cuatro fases de ciencia, herramientas y ensayos | `/bottega/#LAB-2.1` |
 | 03 // L’Officina | ¿Con qué lo hago o cómo lo fabrico? | Equipo, útiles y piezas 3D | `/bottega/#officina` |
+| 04 // L’Ingegnere | ¿Quién hay detrás del proyecto? | Relato personal de Jaume y cuatro etapas de su trayectoria | `/bottega/#ingegnere` |
 
 **Una duda, dos caminos.** Desde `GUI-03` sigue el aviso de retracción hasta `TOOL-04/encoge`. Allí se abre el síntoma concreto. Puedes volver a la guía o abrir `LAB-2.1` para entender por qué el reposo ayuda. El término subrayado en el texto técnico muestra la entrada del glosario sin abandonar la página.
 
@@ -28,6 +29,8 @@ Todo lo que sigue vive en `public/bottega/`. Se sirve como módulos ES sin compi
 | `ensayo.js` | Registro personal con variables, mediciones, conclusión y foto opcional. |
 | `app.js`, `index.html` y `bottega.css` | Rutas por fragmento, índices, fichas, progreso local y diseño adaptable. |
 | `dibujos.js` | Portadas, ilustraciones de las guías y diagramas esquemáticos en SVG. |
+| `officina.js` y `indicador.js` | Ficha del taller, dibujo acotado, geometría, salida STL y OpenSCAD. |
+| `ingegnere.js` y `taller.css` | Página personal y estilos de los cuatro volúmenes, el taller, la impresión y la lectura por capas. |
 
 La entrada `add(id, group, title, summary, links, extra)` asigna la pertenencia por `group`. `links` es una lista de destinos separados por espacios. Se permiten destinos específicos como `TOOL-04/quemada`. Para el anexo, buscar primero el tema ya existente. Si lo amplía, actualizar la misma ficha. Si cambia la pregunta, crear una ficha con otro identificador y vincularlas. Mantener el código del bloque y evitar duplicar porcentajes, definiciones o comparaciones.
 
@@ -37,7 +40,8 @@ Las entradas editoriales son texto revisado del repositorio. Antes de importar c
 
 - `published` indica que la ficha está disponible para leer. Una ficha de ensayo publicada puede describir un resultado provisional. Solo pasan al Ricettario los procedimientos repetibles.
 - `lab` identifica trabajo abierto. `REC-03` y `REC-04` pertenecen a los ensayos y se enlazan automáticamente desde «Todavía en pruebas». `LAB-4.1` recoge la materia técnica en estudio.
-- `soon` describe un alcance futuro. No cuenta en el progreso de lectura. `LAB-4.3` y las piezas `CAD-01` y `CAD-02` son avances.
+- `soon` describe un alcance futuro. No cuenta en el progreso de lectura. `LAB-4.3` y `CAD-02` son avances.
+- `prototype` identifica una pieza digital utilizable que todavía requiere prueba física. `CAD-01` pertenece al taller y no suma una lectura validada.
 
 **Para cerrar una prueba** conserva en un registro `LOG-…` la hipótesis, el método, las constantes, la variable, las unidades, las repeticiones, las imágenes disponibles y la conclusión. Tras confirmar que se repite, cambia la ficha candidata `REC-…` a `ricettario` y `published`, añade sus pasos, puntos de control y enlace al registro. Incluye la referencia de vuelta en el ensayo. La vista también busca automáticamente ensayos que citen la receta. No cambies un identificador de registro ya distribuido.
 
@@ -58,4 +62,4 @@ El progreso reside en `ifj_bottega_leidas_v1`. Cada ensayo tiene su clave `ifj_b
 
 Desde la raíz, ejecutar `node --test tests/*.mjs` con Node 24. Para revisar la interfaz, ejecutar `python -m http.server 8262 -d public` y abrir `http://localhost:8262/bottega/`. Comprobar el buscador y el índice móvil, el cambio de receta a DDT y vuelta, cada filtro de taller, el registro y la exportación de una prueba y la compatibilidad con `#calculadora`, `#biblioteca` y los identificadores antiguos.
 
-Antes de la fase 2, contrastar las dos fórmulas con las tandas reales de Jaume, revisar la procedencia de los registros y clasificar el anexo con las mismas reglas de propiedad y madurez.
+Antes de pasar a producción, contrastar las fórmulas con tandas reales, revisar las mediciones de los ensayos y probar la estabilidad del indicador. La tabla de decisiones y las condiciones pendientes de calibración están en [officina.md](officina.md).

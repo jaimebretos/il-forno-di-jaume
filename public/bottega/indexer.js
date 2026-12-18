@@ -15,7 +15,8 @@ const records=library.map(item=>{
 export function find(query){
   const q=clean(query),bits=q.split(' ');
   if(!q)return [];
-  const score=({item,title})=>clean(item.id)===q?3:title.includes(q)?2:0;
+  const score=({item,title})=>clean(item.id)===q?4:
+    (q==='ddt'||q==='temperatura del agua')&&item.id==='TOOL-02'?3:title.includes(q)?2:0;
   return records.filter(({index})=>bits.every(bit=>index.includes(bit)))
     .sort((a,b)=>score(b)-score(a)).map(r=>r.item)
 }

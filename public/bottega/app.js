@@ -4,18 +4,23 @@ import {find,annotate} from './indexer.js';
 import {mountTool} from './tools.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 import {notebook} from './ensayo.js';
+import {story} from './ingegnere.js';
+import {icon,featured,configure} from './officina.js';
 
 const $=s=>document.querySelector(s);
 const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
 const aliases={biblioteca:'quaderno',calculadora:'TOOL-02',recetas:'ricettario',ddt:'TOOL-02/ddt'};
 let active,sub,space,current,group,filter='Todo',query='';
+const modeKey='ifj_bottega_ingeniero_v1';
+let engineer=false;
+try{engineer=localStorage.getItem(modeKey)==='on'}catch{}
 const progressKey='ifj_bottega_leidas_v1';
 let read=new Set(),temporary=false;
 try{read=new Set(JSON.parse(localStorage.getItem(progressKey)||'[]').filter(id=>byId.get(id)?.state==='published'))}catch{}
 const published=library.filter(e=>e.state==='published');
 const section=id=>library.filter(e=>e.group===id);
 const state=e=>`<span class="state ${e.state}">${states[e.state]}</span>`;
-const tag=e=>e.shelf||e.tag||e.id;
+const tag=e=>e.shelf||(e.tag?e.id+' · '+e.tag:e.id);
 const count=n=>n+(n===1?' ficha':' fichas');
 const mark=id=>read.has(id)?'<span aria-label="Leída" class="tick">✓</span>':'';
 const search=`<form class="search" role="search">
@@ -35,10 +40,10 @@ function home(){
       <div class="kicker">${s.n} // ${s.verb}</div>
       ${cover(id)}
       <h2>${s.title}</h2><p>${s.summary}</p>
-      <div class="openbook"><span>Abrir ${id==='quaderno'?'el cuaderno':id==='laboratorio'?'el laboratorio':'el taller'}</span><b>→</b></div>
+      <div class="openbook"><span>${({quaderno:'Abrir el cuaderno',laboratorio:'Abrir el laboratorio',officina:'Abrir el taller',ingegnere:'Leer mi historia'})[id]}</span><b>→</b></div>
     </a>`).join('')}</nav>
   <section class="start"><h2>¿Qué tienes entre manos?</h2>
-  ${[['REC-01','Quiero hacer pizza mañana','Masa directa · 24 h'],['TOOL-02','Necesito calcular cantidades','Calculadora'],['TOOL-04/encoge','La masa se me encoge','Diagnóstico']].map(([id,title,info])=>`<a href="#${id}">${title}<span>${info} ↗</span></a>`).join('')}</section>`
+  ${[['REC-01','Quiero hacer pizza mañana','Masa directa · 24 h'],['TOOL-02','Necesito calcular cantidades','Calculadora'],['TOOL-04/encoge','La masa se me encoge','Diagnóstico'],['CAD-01','Quiero medir cuánto sube la masa','Diseño 3D']].map(([id,title,info])=>`<a href="#${id}">${title}<span>${info} ↗</span></a>`).join('')}</section>`
 }
 function progress(){
   return `<div class="progress"><div><b>Mi progreso</b> ${read.size} / ${published.length}</div><progress aria-label="Fichas leídas" max="${published.length}" value="${read.size}"></progress><small>${temporary?'Solo durante esta sesión':'Lecturas en este dispositivo'}</small></div>`
@@ -57,9 +62,11 @@ function attachSearch(){
     matches.hidden=clear.hidden=!query;
     if(!query){matches.replaceChildren();return}
     const result=find(query);
+    if(/^(jaume|sobre m[ií]|qui[eé]n soy|ingegnere|l.ingegnere|ingeniero|mi historia)$/i.test(query))
+      result.unshift({id:'ingegnere',title:'L’Ingegnere · Sobre mí'});
     const route=e=>e.id==='TOOL-02'&&/ddt|temperatura del agua/i.test(query)?'TOOL-02/ddt':e.id;
     matches.innerHTML=`<div role="status">${result.length?count(result.length):'Sin resultados. Prueba con «agua» o «horno».'}</div>`+result.map(e=>
-      `<a href="#${route(e)}"><small>${spaces[owner(e.group)].title} · ${tag(e)}</small>${e.title}</a>`).join('')
+      `<a href="#${route(e)}"><small>${e.id==='ingegnere'?'04 // Jaume':spaces[owner(e.group)].title+' · '+tag(e)}</small>${e.title}</a>`).join('')
   };
   input.oninput=paint;
   form.onreset=()=>{input.value='';paint();input.focus()};
@@ -81,12 +88,13 @@ function crumbs(){
 function tile(e){
   const example=e.example?`<details><summary>Ejemplo práctico</summary><p>${e.example}</p><a href="#${e.links[0]}">Ver en ${spaces[owner(byId.get(e.links[0].split('/')[0]).group)].title} →</a></details>`:'';
   return `<article class="tile">
-    <a href="#${e.id}"><div class="meta"><small>${tag(e)}</small>${mark(e.id)}${e.state==='published'?'':state(e)}<span class="arrow">↗</span></div>
-    ${e.image?`<img width="54" height="54" alt="" loading="lazy" src="${e.image}">`:''}<h3>${e.title}</h3>
+    <a href="#${e.id}"><div class="meta"><small>${tag(e)}</small>${mark(e.id)}${e.state==='published'?'':state(e)}<span class="arrow">→</span></div>
+    ${owner(e.group)==='officina'?icon(e):''}${e.image?`<img width="54" height="54" alt="" loading="lazy" src="${e.image}">`:''}<h3>${e.title}</h3>
     <p>${e.summary}</p></a>${example}</article>`
 }
 function grid(list){return `<div class="grid">${list.map(tile).join('')}</div>`}
 function overview(){
+  if(space==='ingegnere')return crumbs()+story();
   const s=spaces[space];
   const quick={quaderno:['REC-01','GUI-03'],laboratorio:['TOOL-02','TOOL-04'],officina:['OFF-01','OFF-02']};
   const cards=(list)=>list.map(g=>`<a href="#${g}"><small>${count(section(g).filter(e=>e.state!=='soon').length)} activas</small><h3>${groups[g]}</h3><span>→</span></a>`).join('');
@@ -94,7 +102,8 @@ function overview(){
     ${space==='officina'?workshop():space==='quaderno'?`<h2>El manual práctico</h2><div class="sections">${cards(s.groups.slice(0,3))}</div>
       <a class="archive" href="#despensa">Despensa del obrador · ${count(section('despensa').length)} de harinas, fermentos y preparaciones →</a>`:
     `<h2>Herramientas</h2>${grid(section('herramientas'))}<h2>La ciencia por fases</h2><div class="sections phases">${cards(s.groups.slice(1,5))}</div>
-      <a class="archive" href="#ensayos">Registro de ensayos · Ver pruebas y anotar resultados →</a>`}
+      <a class="archive" href="#ensayos">Registro de ensayos · Ver pruebas y anotar resultados →</a>
+      <h2>Modelos de ingeniería</h2><div class="related">${related(library.filter(e=>e.modeloIngenieria).map(e=>e.id))}</div>`}
     ${space==='officina'?'':`<h2>Para empezar</h2><div class="related">${related(quick[space])}</div>`}`
 }
 function filtered(items,options){
@@ -102,7 +111,13 @@ function filtered(items,options){
     ${grid(items.filter(e=>filter==='Todo'||e.tag===filter||e.shelf===filter))}`
 }
 function workshop(){
-  return `<h2>Banco de trabajo</h2>${filtered([...section('equipo'),...section('disenos')],['Horno / Cocina','Otros diseños'])}`
+  const visible=e=>filter==='Todo'||e.tag===filter;
+  const hero=byId.get('CAD-01');
+  const more=section('disenos').filter(e=>e!==hero&&visible(e)),gear=section('equipo').filter(visible);
+  return `<div class="chips" role="group" aria-label="Tipo de proyecto">${['Todo','Horno / Cocina','Otros diseños'].map(k=>`<button data-filter="${k}" aria-pressed="${filter===k}">${k}</button>`).join('')}</div>
+    ${visible(hero)?featured(hero):''}
+    ${gear.length?`<h2>Equipo del obrador</h2>${grid(gear)}`:''}
+    ${more.length?`<h2>En la mesa de dibujo</h2>${grid(more)}`:''}`
 }
 function groupView(){
   const list=section(group);
@@ -118,9 +133,30 @@ function table(rows,text=x=>x){
 }
 function design(e){
   const d=e.design;
-  return `<h2>Ficha de fabricación</h2>${table([['Parámetro','Especificación'],['Material',d.material||'Por definir'],['Boquilla',d.nozzle||'Por definir'],['Impresión',d.duration||'Sin medir']])}
+  const generated=d.generator==='nivel';
+  const fields=[['Revisión',d.revision],['Uso',d.use],['Material',d.material||'Por definir'],['Boquilla',d.nozzle||'Por definir'],['Altura de capa',d.layer],['Orientación',d.orientation],['Tiempo de impresión',d.duration||'Pendiente de medir']];
+  return `${generated?'<div id="cad"></div>':''}
+    <div class="build-card"><h2>Ficha de fabricación</h2>${table([['Parámetro','Especificación'],...fields.filter(([,v])=>v)])}
     ${d.photo?`<img alt="${e.title}" src="${d.photo}">`:''}
-    ${d.download?`<a class="pill" href="${d.download}" download>Descargar diseño</a>`:'<p>Sin archivo publicado.</p>'}`
+    ${d.check?`<p class="note"><b>Pendiente de prueba física.</b> ${d.check}</p>`:''}
+    ${d.download?`<a class="pill" href="${d.download}" download>Descargar diseño</a>`:generated?'':'<p>Sin archivo publicado.</p>'}</div>`
+}
+function modeSwitch(){
+  return `<div class="mode">${current?.modeloIngenieria?'':`<a href="#LAB-2.3">Ejemplo resuelto →</a>`}<button type="button" id="engineering" aria-label="Modo Ingeniero" role="switch" aria-checked="${engineer}">Modo Ingeniero <span>${engineer?'ON':'OFF'}</span></button></div>`
+}
+function layers(e){
+  const m=e.modeloIngenieria;
+  return `<section class="bench"><small>01 // En la mesa</small><p>${annotate(e.enLaMesa)}</p></section>
+    <h2>02 · El mecanismo</h2>
+    <dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${annotate(k)}</dt><dd>${annotate(v)}</dd></div>`).join('')}</dl>
+    ${e.mecanismo.map(([title,text])=>`<h3>${title}</h3><p>${annotate(text)}</p>`).join('')}
+    ${e.table?table(e.table,annotate):''}
+    <details class="engine" ${engineer?'open':''}>
+      <summary>03 // Modelo de ingeniería</summary>
+      <small>${m.source}</small><h3>${m.name}</h3><div class="equation">${annotate(m.equation)}</div>
+      <ol class="steps">${m.steps.map(s=>`<li><div>${annotate(s)}</div></li>`).join('')}</ol>
+      <p>${annotate(m.limit)}</p><a class="archive" href="#${m.tool}">${m.label} →</a>
+    </details>`
 }
 function detail(e){
   const lab=space==='laboratorio',tool=group==='herramientas',p=protocols[e.id];
@@ -130,11 +166,13 @@ function detail(e){
   for(const entry of library){
     if(entry.group==='ensayos'&&entry.links.includes(e.id)&&!links.includes(entry.id))links.push(entry.id)
   }
-  return `${crumbs()}<article class="sheet">
-    <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool?'Interactivo':e.state==='soon'?'Avance':minutes+' min'}</small></div>
+  return `${crumbs()}<article class="sheet${e.design?.generator?' part':''}">
+    <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool||e.design?.generator?'Interactivo':e.state==='soon'?'Avance':minutes+' min'}</small></div>
     <h1>${e.title}</h1><p class="lead">${text(e.summary)}</p>
+    ${e.group==='ricettario'&&!e.confirmed?'<p class="note">Fórmula de referencia del borrador. Pendiente de confirmar en el obrador.</p>':''}
     ${e.id.startsWith('LOG-')&&e.state==='published'?'<p class="note">Ensayo del documento base · Resultados pendientes de contrastar con las mediciones del obrador.</p>':''}
-    ${e.metrics?`<dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('')}</dl>`:''}
+    ${e.modeloIngenieria?layers(e):''}
+    ${e.metrics&&!e.modeloIngenieria?`<dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('')}</dl>`:''}
     ${e.example?`<h2>Ejemplo práctico</h2><p>${e.example}</p>`:''}
     ${e.equation?`<div class="equation">${text(e.equation)}</div>`:''}
     ${e.figure?diagram(e.figure):''}
@@ -142,7 +180,7 @@ function detail(e){
     ${e.design?design(e):''}
     ${p?`<h2>Fórmula panadera</h2><p>Harina 100 % · Agua ${p.hydration}${p.hydration!==p.max?'–'+p.max:''} % · Sal ${String(p.salt).replace('.',',')} % · Levadura fresca ${p.fresh.toLocaleString('es-ES')} % o instantánea ${p.dry.toLocaleString('es-ES')} %</p>`:''}
     ${tool||p?'<div id="tool"></div>':''}
-    ${e.table?table(e.table,text):''}
+    ${e.table&&!e.modeloIngenieria?table(e.table,text):''}
     ${e.timeline?`<h2>Plan de trabajo</h2><ol class="timeline">${e.timeline.map(v=>`<li>${v}</li>`).join('')}</ol>`:''}
     ${e.ingredients?`<h2>Ingredientes</h2><ul>${e.ingredients.map(v=>`<li>${v}</li>`).join('')}</ul>`:''}
     ${e.steps?`<h2>Paso a paso</h2><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}
@@ -155,12 +193,23 @@ function detail(e){
     ${[...new Set(links.map(id=>owner(byId.get(id.split('/')[0]).group)))].map(area=>{
       const title=area===space?'Sigue leyendo':{quaderno:'Llévalo a la práctica en Il Quaderno',laboratorio:'Ver la ciencia en Il Laboratorio',officina:'Ver el equipo en L’Officina'}[area];
       const ids=links.filter(id=>owner(byId.get(id.split('/')[0]).group)===area);
-      return `<h2>${title}</h2><div class="related">${related(ids)}</div>`
+      return `<h2 class="next-title">${title}</h2><div class="related">${related(ids)}</div>`
     }).join('')}
   </article>`
 }
 function render(){
   page.innerHTML=current?detail(current):group?groupView():space?overview():home();
+  if(space==='laboratorio'){
+    $('.crumbs').insertAdjacentHTML('afterend',modeSwitch());
+    $('#engineering').onclick=()=>{
+      engineer=!engineer;
+      try{localStorage.setItem(modeKey,engineer?'on':'off')}catch{}
+      $('#engineering').setAttribute('aria-checked',String(engineer));
+      $('#engineering span').textContent=engineer?'ON':'OFF';
+      for(const block of page.querySelectorAll('.engine'))block.open=engineer
+    }
+  }
+  if($('#cad'))configure($('#cad'),sub);
   if($('#tool'))mountTool($('#tool'),active,sub);
   if($('#notebook'))notebook($('#notebook'),current);
 }
@@ -176,6 +225,7 @@ function route(){
   if(definition.open)definition.close();
   document.body.dataset.space=space||'home';
   document.title=[current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
+  $('#volumes').innerHTML=Object.entries(spaces).map(([id,s])=>`<a class="${id}" aria-current="${id===space}" href="#${id}">${s.title}</a>`).join('');
   rail.innerHTML=space?index():'';
   render();attachSearch();
   page.focus({preventScroll:true});window.scrollTo(0,0);
