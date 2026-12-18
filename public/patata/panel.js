@@ -245,6 +245,8 @@ function renderQRCards(tokens) {
     for(const [text,handler] of [
       ["Copiar enlace",()=>copyText(url)],
       ["Descargar imagen",async()=>{await task;await window.saveInvite(preview,t.code,false)}],
+      ["Descargar llavero 3D · 3MF",async()=> (await import("/patata/scatolina-a1.js")).download(url,t.code)],
+      ["STL por color · ZIP",async()=> (await import("/patata/scatolina-a1.js")).download(url,t.code,true)],
       ["Compartir por WhatsApp u otra app",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
     ]) {
       const button=document.createElement("button");button.textContent=text;button.className="no-print min-h-[44px] rounded-full border border-black/20 text-xs";
