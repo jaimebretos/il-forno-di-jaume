@@ -22,7 +22,7 @@
 <script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="/patata/events.css">
-<link rel="stylesheet" href="/patata/obrador.css?v=3"></head>
+<link rel="stylesheet" href="/patata/obrador.css?v=4"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
   <!-- LOGIN GATE -->
@@ -207,6 +207,7 @@
 
       <!-- TAB 5: CARTA (ACTIVAR/DESACTIVAR INGREDIENTES) Y HASTA 10 PIZZAS DESTACADAS -->
       <section id="tab-fattoria" class="hidden"></section><section id="tab-menu" class="hidden space-y-6">
+          <div class="card p-5 forno-custom-setting"><div><h2>Pizzas personalizadas</h2><p>Permite crear una pizza fuera de la carta. No afecta a las pizzas destacadas ni a los pedidos existentes.</p></div><label class="forno-switch"><input type="checkbox" id="admin-custom-pizzas" disabled><span aria-hidden="true"></span><b id="admin-custom-status">Cargando…</b></label><p class="forno-setting-note">Guarda los cambios de la carta para aplicar el ajuste.</p></div>
           <div class="card p-5"><div id="admin-featured-list"></div></div>
       <!-- A. Ingredientes activos / desactivados -->
         <div class="card p-5 space-y-4">
@@ -238,7 +239,7 @@
     </main>
   </div>
 
-  <script src="/patata/panel.js"></script>
+  <script src="/patata/panel.js?v=4"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js"></script></body>
 </html>
 

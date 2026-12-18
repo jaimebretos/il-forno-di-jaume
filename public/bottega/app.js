@@ -199,6 +199,10 @@ function detail(e){
 }
 function render(){
   page.innerHTML=current?detail(current):group?groupView():space?overview():home();
+  if (!space || space === 'quaderno') {
+    const secret=document.createElement('a'); secret.className='accademia-secret'; secret.href='/bottega/accademia/'; secret.setAttribute('aria-label','Abrir el misterioso libro rojo');
+    secret.innerHTML='<span aria-hidden="true">✦</span><svg viewBox="0 0 70 88" aria-hidden="true"><rect x="12" y="7" width="48" height="72" rx="5" fill="#8f3027" stroke="#34241a" stroke-width="3"/><path d="M20 8v70M26 17h27M26 66h27" stroke="#e6b866" stroke-width="2"/><path d="m39 29 4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1Z" fill="#f2cf80"/><path d="M17 79h42v-6H20" fill="#f5e1b8" stroke="#34241a" stroke-width="2"/></svg><small>Un libro fuera de lugar…</small>'; page.append(secret);
+  }
   if(space==='laboratorio'){
     $('.crumbs').insertAdjacentHTML('afterend',modeSwitch());
     $('#engineering').onclick=()=>{

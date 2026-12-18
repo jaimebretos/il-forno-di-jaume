@@ -159,3 +159,5 @@
   .farm-banner>div{position:relative}
  }
 }
+
+#obrador .forno-custom-setting{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fff4e0}#obrador .forno-custom-setting p{font-size:.86rem;color:#754120;max-width:45ch}#obrador .forno-setting-note{flex-basis:100%}#obrador .forno-switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;position:relative}#obrador .forno-switch input{position:absolute;width:52px;height:44px;opacity:0;cursor:pointer}#obrador .forno-switch span{width:52px;height:30px;border:2px solid #2b1b14;border-radius:20px;background:#dec9a7;position:relative;pointer-events:none}#obrador .forno-switch span:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fffdf6;border:1px solid #2b1b14;border-radius:50%;transition:transform .18s}#obrador .forno-switch input:checked+span{background:#52764c}#obrador .forno-switch input:checked+span:after{transform:translateX(21px)}#obrador .forno-switch input:focus-visible+span{outline:3px solid #246636;outline-offset:3px}#obrador .forno-switch input:disabled+span{opacity:.5}
