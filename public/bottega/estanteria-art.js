@@ -87,7 +87,7 @@ const cat = `
 
 const lamp = `
 <g class="lib-swing">
-  <path d="M300-40v88" stroke="#170f18" stroke-width="8"/>
+  <path d="M300-36v84" stroke="#170f18" stroke-width="8"/>
   <path d="M249 71h102l173 283H76Z" fill="url(#lib-glow)" pointer-events="none"/>
   <circle cx="300" cy="69" r="21" fill="#ffefac" stroke="#291423" stroke-width="4"/>
   <path d="M239 71q10-27 44-32v-8q17-6 34 0v8q33 5 44 32Z" fill="#ce4528" stroke="#1f131c" stroke-width="6" stroke-linejoin="round"/>
@@ -139,7 +139,7 @@ export function spine(n){
     <path d="M-24 ${h-10}V12q0-4 4-4h39" stroke="${edge}" stroke-width="6" fill="none" stroke-linecap="round"/>
     <path d="M25 5v${h-13}h-48" stroke="#271322" opacity=".28" stroke-width="8" fill="none"/>
     ${[19,h-23].map(y=>`<path d="M-30 ${y}h60" stroke="#562723" stroke-width="10"/><path d="M-30 ${y}h60" stroke="#ffcd69" stroke-width="5"/>`).join('')}
-    <g stroke="#ffe0a2" stroke-width="3.3" stroke-linecap="round" fill="none" transform="translate(0 ${Math.round(h*.36)}) scale(${n?.82:1})">${emblems[n]}</g>
+    <g stroke="#ffe0a2" stroke-width="3.3" stroke-linecap="round" fill="none" transform="translate(0 ${Math.round(h*(n===1 ? .345 : .36))}) scale(${n===1 ? .63 : n ? .82 : 1})">${emblems[n]}</g>
     ${n?`<text x="0" y="${h-38}" fill="#fff3cf" stroke="none" font-family="Georgia,serif" text-anchor="middle" font-weight="bold" font-size="40">${n}</text>`:
       `<g transform="translate(0 128)" fill="#ffdb74" stroke="none"><path d="M0-25 20 0 0 25-20 0Z" fill="#74142b" stroke="#ed9c45" stroke-width="3"/>${star}</g>
       <g class="lib-glint" fill="#fff2a1" stroke="none" transform="translate(23 24)">${star}</g>`}
@@ -156,7 +156,7 @@ export function room(){
     ${night}${portrait}
     ${stack(-180,375,1.3)}${stack(-140,278,.86)}
     ${stack(653,376,1.12)}${stack(632,292,1.2)}
-    ${cabinet()}${plant}${stack(146,104,.82)}${cat}
+    ${cabinet()}${plant}${stack(146,104,.74)}${cat}
     <circle cx="300" cy="85" r="152" fill="url(#lib-aura)"/>
     ${lamp}
     <g stroke="none" fill="#ffdf94" pointer-events="none">${repeat(27,i=>`<circle class="lib-mote" cx="${(17+i*179)%588}" cy="${20+i*43%303}" r="${i%3+1}" style="animation-delay:-${i*.86}s"/>`)}</g>

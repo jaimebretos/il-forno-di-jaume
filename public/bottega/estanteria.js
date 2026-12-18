@@ -114,9 +114,12 @@ export function mountShelf(el){
       books[n].style.transform='translate('+x(i)+'px,'+(active?(holding?305:329):341)+'px)';
       books[n].classList.toggle('lib-active',active);
     });
+    // Durante el cruce, dibujar el tomo sujeto por encima del resto.
+    if(holding && books[id]!==row.lastElementChild)row.append(books[id]);
     pointer.style.transform='translateX('+x(s.cursor)+'px)';
     el.classList.toggle('lib-held',holding);
     el.classList.toggle('lib-done',done);
+    $('.lib-controls').setAttribute('aria-label','Estantería de izquierda a derecha: '+s.row.map(n=>n||'libro rojo').join(', '));
     grab.textContent=holding?'Soltar':done && id?'Mezclar':'Coger';
     left.setAttribute('aria-disabled',String(s.cursor===0));
     right.setAttribute('aria-disabled',String(s.cursor===6));
