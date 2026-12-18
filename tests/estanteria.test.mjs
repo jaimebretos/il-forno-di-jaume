@@ -14,6 +14,7 @@ test('Reparto de siete libros, seis colores distintos y uno siempre rojo',()=>{
     const {row,covers}=deal(previous);
     assert.deepEqual([...row].sort(),[0,1,2,3,4,5,6]);
     assert.notDeepEqual(row,previous);
+    assert.notEqual(row[6],0);
     assert.equal(solved(row),false);
     assert.ok(validBindings(covers));
     assert.equal(covers[0].color,0);
@@ -44,6 +45,7 @@ test('El rojo intercalado o al principio no completa la fila. Se gana al dejarlo
   assert.equal(g.action(),'open');
   g.shuffle();
   assert.equal(solved(g.s.row),false);
+  assert.notEqual(g.s.row[6],0);
   assert.equal(g.s.held,null);
   assert.equal(g.s.cursor,0);
 });

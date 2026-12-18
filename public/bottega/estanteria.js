@@ -14,7 +14,7 @@ export function deal(previous=[]){
       const j=Math.floor(Math.random()*(i+1));
       [row[i],row[j]]=[row[j],row[i]];
     }
-  } while(solved(row) || row.join()===previous.join());
+  } while(row[6]===0 || row.join()===previous.join());
   return {row,covers:bindings()};
 }
 
