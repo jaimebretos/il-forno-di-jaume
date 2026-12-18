@@ -7,7 +7,7 @@ import {notebook} from './ensayo.js';
 import {story} from './ingegnere.js';
 import {icon,featured,configure} from './officina.js';
 
-import {shelf,mountShelf} from './estanteria.js';
+import {shelf,mountShelf} from './estanteria.js?v=2';
 
 let closeBook;
 window.addEventListener('pagehide',()=>closeBook?.());
