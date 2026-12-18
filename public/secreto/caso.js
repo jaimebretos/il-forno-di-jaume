@@ -39,7 +39,7 @@
     event.preventDefault();
     show();
   });
-  async function show(){
+  async function show(fijar=[]){
     if(pending||document.querySelector('dialog[open]'))return;
     pending=true;
     pista.setAttribute('aria-busy','true');
@@ -62,7 +62,7 @@
       const {arresto}=await import('/secreto/traslado.js');
       if(document.querySelector('dialog[open]'))return;
       document.body.append(dlg);
-      arresto(root,dlg,Number(document.querySelector('#cart-badge')?.textContent)>0,reduced());
+      arresto(root,dlg,Number(document.querySelector('#cart-badge')?.textContent)>0,reduced(),fijar);
     }catch{
       // Sin módulos o sin conexión, conservar la salida original y la bolsa.
       dlg.remove();
@@ -84,5 +84,6 @@
     }
   }
   // Enlace compartible a la escena. La visita normal mantiene el escondite aleatorio.
-  if(location.hash==='#caso-404')show();
+  const [caso,...toma]=location.hash.split('/');
+  if(caso==='#caso-404')show(toma);
 })();
