@@ -296,7 +296,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css?v=bottega2"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+<link rel="stylesheet" href="/entrada.css?v=rincones1"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
 <link rel="stylesheet" href="/secreto/caso.css">
 <style>
     body:not(.custom-enabled) :is(#seg-custom,#panel-custom,#custom-hud-counter,#pedido,.menu-head a),
@@ -371,7 +371,7 @@
   <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Elegir pizza →</a></div>
     <p id="next-bake"></p><div id="carta-options" class="space-y-3"></div><div id="menu-cards"></div><div id="complementos"></div><p class="mt-5 text-sm">Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
   </section>
-  <section id="la-bottega" aria-labelledby="bt-heading">
+  <section id="la-bottega" class="forno-place" aria-labelledby="bt-heading">
     <div class="bt-scene">
       <a class="bt-front" href="/bottega/" aria-label="Abrir la puerta de La Bottega">
         <img src="/assets/cartoon/escaparate.svg" width="720" height="510" loading="lazy" decoding="async" alt="">
@@ -436,12 +436,94 @@
       </nav>
     </div>
   </section>
-  <section class="opening visits" aria-label="Descubre Il Forno">
-    <a class="farm-visit" href="/fattoria/"><img src="/fattoria/art/valle.svg" width="720" height="240" alt="" loading="lazy"><div><small>LA FATTORIA</small><h2>Cultiva tu próxima visita</h2>
-      <p id="farm-copy">Cosecha trigo, hornea pizzas virtuales y rasca boletos. Con tu cuenta puedes ganar una invitación.</p>
-      <strong id="farm-start">Entrar en la granja →</strong></div></a>
-    <a class="story-visit" href="/historia/"><div class="frames" aria-hidden="true"><img src="/assets/cartoon/paso1-masa-madre.svg"><img src="/assets/cartoon/paso2-reposo-48h.svg"><img src="/assets/cartoon/forno-portada.svg"></div><div><small>DEL OBRADOR</small><h2>Antes de encender el horno</h2><p>Sigue la masa desde el primer puñado de harina hasta el corte del borde.</p><strong>Descubre nuestra historia →</strong></div></a>
+  <section id="la-fattoria" class="forno-place" aria-labelledby="field-title">
+    <div class="bt-scene">
+      <a class="bt-front" href="/fattoria/" aria-label="Visitar La Fattoria">
+        <img src="/rincones/valle.svg" width="720" height="510" loading="lazy" decoding="async" alt="">
+      </a>
+      <button class="place-secret hen" type="button" aria-label="Saludar a la gallina" aria-pressed="false">
+        <svg viewBox="0 0 196 186" fill="none" stroke="#321c15" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="egg">
+            <path d="M24 142c-41 0-19-63 1-63s41 63-1 63Z" fill="#ffc632"/>
+            <path d="M10 121q-1-12 8-20" stroke="#fff5ab"/>
+            <path d="M10 88q1-12 3-14m12 6 6-14M1 97l-11-8"/>
+            <path d="M41 88q-12-3-7-13 3-5 10-5 4-17 18-7 11 1 11 9 0 8-10 10l-2 9-22 8Z" fill="white" transform="translate(-48 15) rotate(-17 44 99)" stroke-width="4"/>
+          </g>
+          <g class="bird">
+            <path d="M86 132v27l16-1m16-24v25h16" stroke-width="8"/>
+            <path d="M40 107Q7 98 9 72q3-13 24 0-10-28 3-31 13-1 27 35Z" fill="#fff5cd"/>
+            <g class="head">
+              <path d="M111 45q-20-10-9-24 5-6 15 1 1-22 15-18 9 2 9 15 17-11 20 2 3 12-17 22Z" fill="#eb3820"/>
+              <path d="M38 81q3 62 67 61 67 0 57-62-1-49-33-46-27-1-34 34Q66 61 38 81Z" fill="#fff9dc"/>
+              <path d="M154 81q24-2 11 16-9 12-15 1-5-6 4-17Z" fill="#db391e"/>
+              <path d="M156 56q16 4 25 14l-25 8Z" fill="#ffa12b"/>
+              <circle cx="133" cy="61" r="5" fill="#321c15"/><path d="M120 78h12" stroke="#ff9a72" stroke-width="8"/>
+            </g>
+            <path d="M106 100Q90 76 51 98q25 40 55 12" fill="#ffda99"/>
+            <path d="M76 99q0 7 11 6" stroke="#be733b" stroke-width="4"/>
+          </g>
+        </svg>
+        <span class="place-bubble">¡Un huevo de oro con gorro de chef!</span>
+      </button>
+    </div>
+    <div class="bt-invite">
+      <h2 id="field-title"><span class="bt-label">La Fattoria</span>Del campo al <em>horno<svg viewBox="0 0 110 12" fill="none" aria-hidden="true"><path d="M3 9Q49 0 107 6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h2>
+      <p id="farm-copy">Siembra trigo, muele harina y hornea pizzas. Con tu cuenta puedes ganar una invitación.</p>
+      <a class="bt-enter farm-visit" href="/fattoria/"><span id="farm-start">Entrar en la granja</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <button class="place-play" type="button" data-game="memory" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 32 30" fill="#ffcd53" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="16" height="21" rx="3" transform="rotate(-13 11 16)"/><rect x="12" y="3" width="16" height="22" rx="3" fill="#fff4d3" transform="rotate(10 20 14)"/><circle cx="20" cy="15" r="5" fill="#f25732"/><path d="m18 8 3 3 3-2"/></svg>
+        Jugar a las parejas del huerto
+      </button>
+    </div>
   </section>
+  <section id="el-obrador" class="forno-place" aria-labelledby="oven-title">
+    <div class="bt-scene">
+      <a class="bt-front" href="/historia/" aria-label="Ver la historia del obrador">
+        <img src="/rincones/horno.svg" width="720" height="510" loading="lazy" decoding="async" alt="">
+      </a>
+      <button class="place-secret toss" type="button" aria-label="Darle la vuelta a la masa" aria-pressed="false">
+        <svg viewBox="0 0 220 116" fill="none" stroke="#321c15" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <g class="disc">
+            <g transform="rotate(9 110 60)">
+              <ellipse cx="110" cy="60" rx="98" ry="36" fill="#efa652"/>
+              <ellipse cx="110" cy="52" rx="97" ry="33" fill="#ffdf96"/>
+              <path d="M35 48q32-20 92-17" stroke="#fff4cc" stroke-width="10"/>
+              <path d="M50 54q68 22 124-9" stroke="#f6bf66" stroke-width="5"/>
+              <g class="contraband">
+                <ellipse cx="110" cy="51" rx="83" ry="25" fill="#ed4424" stroke-width="4"/>
+                <path d="M46 56l28 1m21 6h17m24-12h25m-87-9h19" stroke="#fff5d5" stroke-width="11"/>
+                <g transform="translate(113 30) rotate(-16)" stroke-width="4">
+                  <path d="M-9-7-19-24l14 7 5-14 6 15 16-4L9-5" fill="#74ad42"/>
+                  <rect x="-18" y="-10" width="36" height="43" rx="16" fill="#ffcb34"/>
+                  <path d="M-14 1 12 25M-1-5l16 15m-28 11L13-1M-6 28l21-17" stroke-width="3"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <path d="m16 93 9 10m12-7 14 12m136-85 12 6" stroke="#fff5cc" stroke-width="5"/>
+        </svg>
+        <span class="place-bubble">¡Piña! Que no se entere la Brigada…</span>
+      </button>
+    </div>
+    <div class="bt-invite">
+      <h2 id="oven-title"><span class="bt-label">El obrador</span>Así nace tu <em>pizza<svg viewBox="0 0 110 12" fill="none" aria-hidden="true"><path d="M3 9Q49 0 107 6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h2>
+      <p>Un puñado de harina, 48 horas de paciencia y dos minutos de fuego. Te lo cuento en siete pasos.</p>
+      <a class="bt-enter" href="/historia/">Ver la historia <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+      <button class="place-play" type="button" data-game="oven" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 32 30" fill="#ed7940" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M2 25v-8a14 14 0 0 1 28 0v8Z"/><path d="M7 25v-7a9 9 0 0 1 18 0v7Z" fill="#723920"/><path d="M12 25q-2-2 4-12 8 10 3 12Z" fill="#ffce41"/><path d="M1 25h30"/></svg>
+        Jugar a «Pizza al punto»
+      </button>
+    </div>
+  </section>
+  <dialog id="place-game" aria-labelledby="game-title" aria-describedby="game-rule">
+    <form method="dialog"><button aria-label="Cerrar juego" class="game-close">×</button></form>
+    <span class="bt-label" id="game-place"></span>
+    <h2 id="game-title"></h2>
+    <p id="game-rule"></p>
+    <div id="game-board"></div>
+    <p id="game-state" role="status" aria-atomic="true"></p>
+    <div class="game-end" hidden><button type="button" class="game-action">Otra partida</button><a></a></div>
+  </dialog>
 <!-- ZONA DEL CONFIGURADOR (#pedido) -->
   <section id="pedido" class="scroll-mt-20 pt-6 sm:pt-8 bg-[var(--crema)]">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
@@ -1654,7 +1736,7 @@
       const link=document.querySelector('.farm-visit'), start=document.getElementById('farm-start');
       const quick=document.getElementById('play-link');
       link.href=quick.href='/fattoria/';
-      start.textContent='Entrar en la granja →';
+      start.textContent='Entrar en la granja';
       quick.textContent=location.hostname.endsWith('.pages.dev')?'Probar la granja':'Prueba suerte en la granja';
       if(!session?.access_token)return;
       try{
@@ -1664,7 +1746,7 @@
         if(version!==farmView)return;
         const reward=farm.prizes.find(p=>p.type&&!p.demo&&!p.redeemed&&p.expiresAt>now&&(p.code!==farm.lastBox?.code||farm.lastBox.revealedAt));
         if(reward)link.href=quick.href='/fattoria/#pass';
-        start.textContent=quick.textContent=reward?'Tu invitación está lista →':'Continuar · Nivel '+farm.level;
+        start.textContent=quick.textContent=reward?'Tu invitación está lista':'Continuar · Nivel '+farm.level;
       }catch{}
     }
     async function initAuth() {
@@ -2207,7 +2289,7 @@
     renderJaumePresets();
     updateCartUI();
     if (location.hostname.endsWith('.pages.dev')) {
-      document.getElementById('farm-copy').textContent='Cosecha trigo, hornea pizzas virtuales y rasca boletos. Las invitaciones se consiguen en la web principal.';
+      document.getElementById('farm-copy').textContent='Siembra trigo, muele harina y hornea pizzas. Aquí puedes probar la granja como invitado.';
       document.getElementById('play-link').textContent='Probar la granja';
     }
     const quota=document.getElementById('daily-quota-pill');
@@ -2260,6 +2342,7 @@
     }
   </script>
   <script defer src="/bottega/escaparate.js"></script>
+  <script defer src="/rincones/juegos.js"></script>
   <script src="/dialogos.js"></script>
   <script defer src="/secreto/caso.js"></script>
 </body>
