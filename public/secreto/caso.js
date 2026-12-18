@@ -32,41 +32,57 @@
     aviso.observe(pista);
   }
   if(typeof HTMLDialogElement==='undefined' || !HTMLDialogElement.prototype.showModal)return;
+  // La portada de la celda se carga sólo al descubrir el secreto.
+  let pending=false;
   pista.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     show();
   });
-  function show(){
-    if(document.querySelector('dialog[open]'))return;
-    const bag=Number(document.querySelector('#cart-badge')?.textContent)>0;
+  async function show(){
+    if(pending||document.querySelector('dialog[open]'))return;
+    pending=true;
+    pista.setAttribute('aria-busy','true');
     const dlg=document.createElement('dialog');
     dlg.className='caso';
-    dlg.setAttribute('aria-labelledby','alto');
-    dlg.innerHTML=`<section><div class="rotulo">Brigada del Forno · Caso 404</div>
-      <div class="arresto" aria-hidden="true"><i></i><img class="fruta" src="/secreto/pina.svg" alt="">
-      <img class="agente" src="/secreto/gato.svg" alt=""><em></em><b>DETENIDO</b></div>
-      <h2 id="alto">¡Han detenido al pizzero!</h2><p>La Brigada del Forno ha encontrado una piña de contrabando. Le han caído <strong>48 horas de fermentación.</strong><br>¿Le ayudas a escapar?</p>
-      <a href="https://jail.fornodijaume.com/" rel="noopener noreferrer">Jugar a Fuga del Forno →</a>
-      <button type="button">Volver a la carta</button></section>`;
-    const q=s=>dlg.querySelector(s);
-    if(bag){
-      q('a').target='_blank';
-      q('a').textContent='Jugar en otra pestaña ↗';
+    dlg.setAttribute('aria-label','Caso 404 · El calabozo del Forno');
+    const host=document.createElement('div');
+    dlg.append(host);
+    const root=host.attachShadow({mode:'open'});
+    const goBack=()=>{
+      dlg.remove();
+      pista.focus({preventScroll:true});
+    };
+    dlg.onkeydown=e=>{
+      // El aviso de cookies de la carta también escucha Tab y Escape.
+      if(e.key==='Escape'||e.key==='Tab')e.stopPropagation();
+    };
+    dlg.onclose=goBack;
+    try{
+      const {arresto}=await import('/secreto/traslado.js');
+      if(document.querySelector('dialog[open]'))return;
+      document.body.append(dlg);
+      arresto(root,dlg,Number(document.querySelector('#cart-badge')?.textContent)>0,reduced());
+    }catch{
+      // Sin módulos o sin conexión, conservar la salida original y la bolsa.
+      dlg.remove();
+      const backup=document.createElement('a');
+      backup.href=pista.href;
+      backup.target='_blank';
+      backup.rel='noopener noreferrer';
+      backup.textContent='Abrir El calabozo del Forno ↗';
+      const back=document.createElement('button');
+      back.textContent='Volver a la pizzería';
+      back.onclick=()=>dlg.close();
+      root.innerHTML='<style>:host{display:grid;min-height:100svh;place-content:center;text-align:center;gap:24px}a,button{background:none;color:#ffdc92;border:0;cursor:pointer;font:700 18px system-ui;padding:14px}</style>';
+      root.append(backup,back);
+      document.body.append(dlg);
+      if(!dlg.open)dlg.showModal();
+    }finally{
+      pending=false;
+      pista.removeAttribute('aria-busy');
     }
-    q('button').onclick=()=>dlg.close();
-    dlg.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close()}};
-    dlg.onclose=()=>{dlg.remove();pista.focus({preventScroll:true})};
-    document.body.append(dlg);
-    dlg.showModal();
-    if(reduced()||!dlg.animate)return;
-    const play=(selector,keyframes,delay,duration)=>q(selector).animate(keyframes,{delay,duration,fill:'both',easing:'ease-in-out'});
-    play('.fruta',[{transform:'scale(.1)'},{transform:'scale(1.15) rotate(10deg)'},{transform:'rotate(-8deg)'}],0,490);
-    play('i',[{opacity:0},{opacity:1},{opacity:.2},{opacity:.9},{opacity:.25}],380,2400);
-    play('.agente',[{transform:'translateX(165%) rotate(18deg)'},{transform:'translateX(-8%) rotate(-9deg)',offset:.75},{transform:'none'}],540,830);
-    play('h2',[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],180,320);
-    play('p',[{opacity:0},{opacity:1}],350,340);
-    play('b',[{transform:'scale(2.5)',opacity:0},{transform:'scale(.88)',opacity:1},{transform:'scale(1)',opacity:1}],1130,360);
-    play('em',[{transform:'translateY(-150%)'},{transform:'translateY(0)'},{transform:'translateY(-6%)'},{transform:'none'}],1530,550);
   }
+  // Enlace compartible a la escena. La visita normal mantiene el escondite aleatorio.
+  if(location.hash==='#caso-404')show();
 })();
