@@ -61,7 +61,7 @@ const officer=`<g fill="#edac71" stroke="#291828" stroke-width="6" stroke-lineca
 
 // Mismos puntos de giro que PoliGato. El pelo de Jaume sigue los mechones
 // de la ficha de personaje de Il Forno. Las gafas se mueven al frenar.
-const jaume=`
+export const jaume=`
 <g class="head">
  <g fill="#f3a268"><ellipse cx="46" cy="106" rx="14" ry="17"/><ellipse cx="182" cy="106" rx="14" ry="17"/></g>
  <rect x="49" y="33" width="130" height="131" rx="56" fill="#ffbc82"/>
