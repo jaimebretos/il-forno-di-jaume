@@ -59,7 +59,7 @@ export function shelf(){
   return `<section class="lib" id="estanteria" aria-labelledby="lib-title">
     <div class="lib-room">
       <h2 id="lib-title">La Biblioteca</h2>
-      <p class="lib-hint" id="lib-hint">Ordena los tomos del 1 al 6, de izquierda a derecha.</p>
+      <p class="lib-hint" id="lib-hint">Ordena los tomos del&nbsp;1&nbsp;al&nbsp;6, de izquierda a derecha.</p>
       ${room()}
     </div>
     <div class="lib-desk">
