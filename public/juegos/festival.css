@@ -67,3 +67,79 @@ html:has(#festival[open]){overflow:hidden}
   #festival .fin h3,#festival .rango{font-size:16px;margin:6px 0}
   #festival .fin p{font-size:14px}
 }
+
+/* El tablero, los controles y la invitación comparten la paleta de cada aventura. */
+#festival[data-theme=navidad]{
+  --noche:#091a35;--oscuro:#710b20;--oro:#ffdc87;--luz:#fff1cf;
+  background:radial-gradient(ellipse at bottom,#22675d70,transparent 58%),repeating-linear-gradient(45deg,#07192c 0 38px,#0b2031 38px 40px),#091a35
+}
+#festival[data-theme=doomsday]{
+  --noche:#001b1c;--oscuro:#044535;--oro:#57ffa3;--luz:#dcffeb;
+  background:radial-gradient(ellipse at center,#006c3799,transparent 65%),repeating-radial-gradient(circle,#021b17 0 42px,#093529 43px 44px,#021b17 45px 60px)
+}
+#festival[data-theme] .escenario{width:min(100%,56dvh);background:var(--noche);box-shadow:0 0 0 2px var(--oscuro),0 0 85px #0008}
+#festival[data-theme] .marcador{left:3%;right:3%;gap:5px}
+#festival[data-theme] .marcador button,#festival[data-theme] .puntos{
+  padding:6px clamp(6px,2.4cqw,14px);border:1.6px solid var(--oro);background:var(--noche);
+  color:var(--luz);box-shadow:0 3px #0007;font-size:clamp(12px,3.8cqw,18px);white-space:nowrap;min-width:44px
+}
+#festival[data-theme] .puntos{color:var(--oro);font-variant-numeric:tabular-nums}
+#festival .audio{margin-left:auto}
+#festival .audio:not([hidden])+.pausa{margin-left:0}
+#festival .audio[aria-pressed=true] .mute,#festival .audio[aria-pressed=false] .ondas{display:none}
+#festival[data-theme] .tiempo{top:calc(max(2%,env(safe-area-inset-top)) + 53px);background:#0007;border:1px solid #fff4;height:6px}
+#festival[data-theme] .tiempo i{background:var(--oro)}
+#festival[data-theme] .pie{bottom:max(3.2%,env(safe-area-inset-bottom));gap:1.4dvh;left:3.6%;right:3.6%}
+#festival[data-theme] .frase{background:var(--noche);color:var(--luz);border:1px solid var(--oro);font-size:clamp(13px,4.35cqw,20px)}
+#festival[data-theme=doomsday] .frase,#festival[data-theme=doomsday] .marcador>*{border-radius:11px}
+#festival[data-theme=doomsday] .teclas button{
+  background:linear-gradient(165deg,#88ffc1,#13da7d);color:#001d1f;box-shadow:inset 0 -5px #007f57,0 4px #041e18;
+  border:2px solid #c0ffdd;border-radius:16px;text-transform:uppercase;letter-spacing:.015em;font:900 clamp(15px,4.75cqw,24px)/1 Nunito,system-ui
+}
+#festival[data-theme=navidad] .teclas button{
+  border:3px solid #ffe4a1;background:linear-gradient(#d9283f,#99192a);color:#fffce6;
+  box-shadow:inset 0 -5px #65091e,0 4px #081630;border-radius:23px
+}
+#festival[data-theme] .teclas.doble{display:flex;gap:3%;justify-content:center}
+#festival[data-theme] .teclas.doble button{flex:1;gap:5%;padding:5px;font-size:clamp(15px,4.65cqw,23px)}
+#festival[data-theme] .teclas.doble button[data-kind=basil]{background:linear-gradient(#0b8263,#005143);box-shadow:inset 0 -5px #003329,0 4px #081630}
+#festival .doble canvas{width:clamp(32px,11cqw,52px);height:auto;filter:drop-shadow(0 1px 1px #fff3ac)}
+#festival[data-theme] .teclas.intro button{width:auto;min-height:44px;font:700 15px Nunito,system-ui;text-transform:none;color:var(--luz);background:var(--noche);border:1px solid #fffa;box-shadow:none}
+#festival[data-theme] .teclas.listo:not(.doble) button,#festival[data-theme] .teclas.doble.listo .pedido{outline:2px solid var(--luz);outline-offset:3px;filter:brightness(1.13)}
+#festival[data-theme] .teclas.doble.listo .pedido{transform:translateY(-3px)}
+#festival[data-theme] .teclas.doble.listo button:not(.pedido){filter:saturate(.6)}
+#festival[data-theme] .teclas button:active{transform:translateY(3px);box-shadow:none}
+#festival[data-theme] .fin{background:linear-gradient(#0006,var(--noche))}
+#festival[data-theme] .fin section{border:3px solid var(--oro);box-shadow:0 0 0 5px var(--oscuro),inset 0 0 0 4px var(--noche);padding:19px 15px}
+#festival[data-theme] .fin small{font-weight:900;letter-spacing:.18em}
+#festival[data-theme=navidad] .fin section{
+  background:repeating-linear-gradient(45deg,#0b623f 0 13px,#fff3ca 13px 22px,#b01b27 22px 35px,#fff3ca 35px 44px) top/100% 10px no-repeat,#fff2d6;color:#4f1721
+}
+#festival[data-theme=navidad] .postal{border-color:#b07f33;background:#085740;color:#fff4d8}
+#festival[data-theme=doomsday] .fin section{background:linear-gradient(132deg,#07141a,#053931 51%,#001815);color:#deffe2;border-radius:10px;border-color:#ffc64a}
+#festival[data-theme=doomsday] .postal{background:#010e12;border-color:#ffc64a;color:#ffdf89}
+#festival[data-theme=doomsday] .fin h2{color:#7dffb1}
+#festival[data-theme=doomsday] .fin hr{border-color:#ffdf89}
+#festival[data-theme=doomsday] .fin .continuar{background:#65ffa8;color:#001922}
+#festival[data-theme] .fin .repetir{background:none;color:inherit;border:0;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
+@media(max-height:680px){
+  #festival[data-theme] .frase{padding:6px 10px}
+  #festival[data-theme] .fin section{padding-block:14px}
+}
+@media(orientation:landscape) and (max-height:590px){
+  #festival[data-theme] .escenario{width:min(100%,155dvh)}
+  #festival[data-theme] .marcador,#festival[data-theme] .tiempo,#festival[data-theme] .pie{left:39%;right:2%}
+  #festival[data-theme] .marcador button,#festival[data-theme] .puntos{padding:5px 7px;font-size:clamp(12px,3.6dvh,17px)}
+  #festival[data-theme] .pie{bottom:11%;gap:5dvh}
+  #festival[data-theme] .frase{font-size:clamp(13px,4dvh,20px)}
+  #festival[data-theme] .teclas button,#festival[data-theme] .teclas.doble button{font-size:clamp(13px,4dvh,21px)}
+  #festival .doble canvas{width:min(10dvh,39px)}
+  #festival[data-theme] .tiempo{top:calc(5% + 50px)}
+  #festival[data-theme] .fin section{padding:14px 10px 6px}
+}
+@media(orientation:portrait){
+  #festival[data-theme] .escena{
+    --ajuste:max(0px,calc(env(safe-area-inset-top,0px) + 60px - 10dvh));
+    height:calc(100% - var(--ajuste));margin-top:var(--ajuste)
+  }
+}

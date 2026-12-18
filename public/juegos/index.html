@@ -30,6 +30,13 @@
     main.single{max-width:410px}
     .single .coleccion{margin-top:16px}
     .single h1,.single .sub{display:none}
+    .ficha[data-id=doomsday]{background:#042722;color:#edffef;border-color:#041913}
+    .ficha[data-id=doomsday] h2{color:#7bffb4;letter-spacing:-.03em}
+    .ficha[data-id=doomsday] button,.ficha[data-id=doomsday] small{background:#75ffad;color:#042722}
+    .ficha[data-id=doomsday] canvas{border-color:#65ff9d}
+    .ficha[data-id=navidad]{background:#fff5da}
+    .ficha[data-id=navidad] h2{color:#94132e}
+    .ficha[data-id=navidad] small{background:#064d42;color:#fff4ce}
     footer{font-size:15px;margin-top:26px}
   </style>
 <link rel="stylesheet" href="/movimiento.css">
@@ -48,8 +55,8 @@
     import {art} from './arte.js';
     import {editions,prepare} from './festival.js';
     const descriptions={
-      navidad:'Sobrevuela Nápoles en trineo. Lanza una pizza cuando el borde de la chimenea se vuelva verde.',
-      doomsday:'Dos ciudades están a punto de chocar. Toca para alternar entre Sol y Luna y atravesar cada portal.',
+      navidad:'Elige tomate o albahaca y lanza al ver la flecha. Atraviesa la ventisca y enciende la estrella de Nápoles.',
+      doomsday:'Il Basilico ha roto tu ticket. Cambia de altura para reunir los fragmentos y devuelve sus rayos en el duelo final.',
       nonna:'La Nonna te enseña sus recetas. Memoriza los ingredientes y tócalos en orden. ¡Ojo con la zapatilla!'
     };
     const selected=new URLSearchParams(location.search).get('juego');
@@ -63,7 +70,7 @@
     for(const [id,edition] of Object.entries(editions)){
       if(single&&id!==selected)continue;
       const card=document.createElement('article');
-      card.className='ficha';
+      card.className='ficha';card.dataset.id=id;
       card.style.setProperty('--tinta',edition.color);
       card.style.setProperty('--papel',edition.paper);
       card.innerHTML=`<canvas aria-hidden="true" width="390" height="290"></canvas><small>${edition.tag}</small>

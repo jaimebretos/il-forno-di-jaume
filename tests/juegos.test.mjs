@@ -91,7 +91,7 @@ test('Las tres partidas llegan al ticket incluso sin tocar la pantalla',()=>{
   for(const make of [navidad,doomsday,nonna]){
     const game=make({});
     for(let i=1;i<=game.duration*30;i++)game.step(1/30,i/30);
-    assert.ok(game.duration+3.2+2.2<=61);
+    assert.ok(game.duration+3.2+(game.finalSeconds||2.2)<=61);
     assert.ok(game.result().every(Boolean));
   }
 });
@@ -128,6 +128,86 @@ test('Doomsday separa los portales, alterna símbolos y permite completar toda l
   }
   const [collected,total]=game.score().split(' / ');
   assert.equal(collected,total)
+});
+
+test('Navidad distingue el ingrediente, la racha y la estrella final a varias velocidades',()=>{
+  for(const fps of [10,30,60]){
+    const game=navidad({});
+    let done=false,launches=0;
+    for(let i=1;i<=game.duration*fps&&!done;i++){
+      const t=i/fps;
+      done=game.step(1/fps,t);
+      if(!game.ready)continue;
+      if(t<45){
+        assert.deepEqual(game.actions,['tomato','basil']);
+        const food=game.hint().includes('Albahaca')?'basil':'tomato';
+        game.fire(food);
+        assert.equal(game.ready,false);
+        launches++
+      }else game.fire()
+    }
+    const {score,perfect,stars,best,starWon,shots}=game.stats;
+    assert.ok(score>=20&&stars>=4);
+    assert.equal(score,launches);
+    assert.equal(best,score);
+    assert.equal(perfect,score);
+    assert.ok(starWon&&done);
+    assert.equal(shots,1);
+    assert.match(game.result()[0],/Estrella/)
+  }
+});
+
+test('Navidad cuenta una pizza distinta del pedido sin premiar la racha y permite reintentar la estrella',()=>{
+  const game=navidad({});
+  for(let i=1;i<=450;i++){
+    game.step(.1,i/10);
+    if(game.ready&&game.order&&game.stats.score===0){
+      game.fire(game.order==='basil'?'tomato':'basil')
+    }
+  }
+  assert.equal(game.stats.score,1);
+  assert.equal(game.stats.perfect,0);
+  assert.equal(game.actions,null);
+  game.step(.1,45.55);game.fire();
+  assert.ok(!game.stats.starWon);
+  game.step(.1,46);game.fire();
+  assert.ok(game.stats.starWon);
+  assert.equal(game.stats.shots,2)
+});
+
+test('Doomsday genera escudos con los héroes, absorbe golpes y llega a 450 °C en el duelo',()=>{
+  for(const fps of [10,30,60]){
+    const game=doomsday({});
+    for(let i=1;i<=game.duration*fps;i++){
+      const t=i/fps;
+      game.step(1/fps,t);
+      if(t<42&&game.nextPhaseDiffers()!==game.stats.shield)game.fire();
+      if([45.6,48.6,51.6].includes(t)){
+        assert.ok(game.ready);
+        game.fire();game.fire()
+      }
+    }
+    const {score,powers,rescues,reflected,heat,stage}=game.stats;
+    assert.equal(score,Number(game.score().split(' / ')[1]));
+    assert.equal(stage,2);
+    assert.ok(powers>=5&&rescues>=5);
+    assert.equal(reflected,3);
+    assert.equal(heat,450);
+    assert.match(game.result()[0],/Leyenda/)
+  }
+});
+
+test('Doomsday distingue una devolución precisa de un fallo y conserva el final asistido',()=>{
+  const game=doomsday({});
+  game.step(.1,43);
+  const start=game.stats.heat;
+  game.step(.1,44);game.fire();
+  assert.equal(game.stats.reflected,0);
+  game.step(.1,45.6);game.fire();
+  assert.equal(game.stats.heat,start+40);
+  game.step(.1,53);
+  assert.equal(game.stats.reflected,1);
+  assert.match(game.end,/guardianes/)
 });
 
 test('Nonna repite tras un fallo y permite completar las cuatro recetas aunque cambie la botonera',()=>{

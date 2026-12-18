@@ -1,15 +1,32 @@
-import {ink,paper,red,gold,pick,ease,clamp} from './arte.js';
-import {portals} from './reglas.js';
+import {paper,red,gold,ease,clamp} from './arte.js';
+import {portals,shuffled} from './reglas.js';
+import {reparto} from './basilico.js';
+import {efectos,tau} from './efectos.js';
+import {universos,worlds} from './mundos.js';
+
+const mint='#54ff9d',white='#ffffff',ink='#031822',colors=[gold,mint],names=['Sol','Luna'];
+const lanes=[324,450],duel=43,duration=53;
+const strikes=[45.6,48.6,51.6];
 
 export function doomsday(a,reduced=false){
-  const {c,sky,box,oval,line,path,star,place,text,face,ticket}=a;
-  const colors=['#ffba31','#52f5df'],names=['Sol','Luna'];
-  const settings=pick([
-    {hues:['#e35135','#423395'],places:['Vesubio','Órbita']},
-    {hues:['#b73354','#08668c'],places:['Pompeya','Atlántida']}
-  ]);
-  let phase=0,timer=0,score=0,combo=0,best=0,stamp=-1,changed=-1,cleared=false;
-  const series=portals(), blocks=Array.from({length:42},()=>[Math.random()*65,Math.random()>.5]);
+  const {c,sky,box,oval,line,path,star,place,ticket}=a;
+  const {halo,tint,title,badge,burst,ring}=efectos(a,reduced);
+  const {maestro,hero}=reparto(a,reduced);
+  const {arena,vortex}=universos(a,reduced);
+  const series=portals(),order=shuffled([0,1,2,3,4]);
+  const stages=[[order[0],order[1]],[order[2],order[3]],[order[4],order[0]]];
+  series.forEach((g,i)=>g.hazard=(i+order[0])%3);
+  const spells=strikes.map(at=>({at,hit:false}));
+  let phase=0,timer=0,score=0,combo=0,best=0,stamp=-2,changed=-2,cleared=false;
+  let flight=0,shield=false,saved=false,rescues=0,ally=-3,powers=0,reflected=0;
+  let sound=()=>{},lastBolt=-3,blast=-3,success=false,perfect=0,gain=0;
+  const stage=()=>timer<15?0:timer<29?1:2;
+  const running=()=>timer<duel;
+  const next=()=>series.find(g=>!g.done);
+  const incoming=()=>spells.find(b=>b.at+.35>timer);
+  const opportunity=()=>{const b=incoming();return b&&!b.hit&&Math.abs(b.at-timer)<=.38};
+  const heat=()=>Math.min(450,295+5*score+35*reflected+perfect*5);
+  const win=()=>heat()>=450;
   function symbol(id,x,y,scale){
     place(x,y,scale,()=>{
       oval(0,0,29,29,'#211934',3.3,colors[id]);
@@ -22,45 +39,13 @@ export function doomsday(a,reduced=false){
       }
     })
   }
-  function city(id,offset){
-    const shift=offset%42;
-    for(let i=0;i<12;i++){
-      const index=(i+Math.floor(offset/42)+id*11)%42;
-      const [n,dome]=blocks[index];
-      const x=i*42-shift-7,y=-n;
-      box(x,y,43,n+173,id?'#29274e':'#54263f',2,2);
-      if(dome){
-        oval(x+20,y,17,14,id?'#453178':'#983858',2);
-        line(x+20,y-12,x+20,y-24,colors[id],2)
-      }
-      box(x-1,y,45,5,id?'#806ec9':'#ed7353',1,1.8);
-      for(let j=0;j<4;j++)for(let k=0;k<3;k++){
-        if((index+2*j+k)%3)box(x+6+k*12,y+11+j*16,6,9,colors[id],2)
-      }
-    }
-  }
-  function world(t){
-    const color=colors[phase],distance=timer*32;
-    sky(phase?'#171436':'#491634',settings.hues[phase],440);
-    oval(291,325,108,108,phase?'#5171ba':'#ff995d');
-    oval(291,325,84,84,phase?'#7b94eb':'#ffd170');
-    for(let i=0;i<15;i++)star((i*73+3900-distance*.28)%390,151+i*107%382,2+i%4,paper);
-    path('M0 516L106 411L136 419L165 414L285 511L390 443V760H0Z',phase?'#323467':'#993346',0);
-    path('M106 411L136 419L165 414L135 433L124 429L96 467Z',color,0);
-    place(0,565,1,()=>city(phase,distance));
-    c.save();c.translate(390,151);c.scale(-1,-1);city(1-phase,distance*.68);c.restore();
-    // Una grieta que une las dos ciudades.
-    place(0,0,1,()=>{
-      path('M-3 219L83 193L133 220L201 183L255 201L354 169L399 177',null,7,colors[1-phase]+'66');
-      path('M-3 219L83 193L133 220L201 183L255 201L354 169L399 177',null,2.4,paper)
-    },0,.84);
-    if(!reduced)for(let j=0;j<10;j++){
-      const x=(j*107+15600-timer*208)%425-20,y=244+j*31;
-      line(x,y,x+12+j%4*6,y,'#ffffff55',1.8)
-    }
-  }
   function rider(t){
     const tint=colors[phase];
+    for(const dir of [-1,1]){
+      const x=dir*31;
+      halo(x,25,33,tint,.8);
+      path(dir===1?'M31 13L-33 25L31 36Z':'M-31 13L-95 25L-31 36Z',tint+'99',0)
+    }
     for(const dir of [-1,1]){
       const x=dir*31;
       oval(x,25,16,16,'#29283c',3);oval(x,25,10,10,tint,2);oval(x,25,4,4,ink)
@@ -81,110 +66,302 @@ export function doomsday(a,reduced=false){
     line(7,-32,23,-23,ink,12);line(7,-32,23,-23,paper,6);
     oval(23,-22,5.5,6,'#ed774c',2);
     line(21,-26,35,-20);oval(36,-17,9,9,white,3);
-    place(-11,-42,1,()=>path('M0 0L-27 -12L-48 -5L-40 1L-51 9L-22 5L0 10Z',red),reduced?0:Math.sin(t*9)*.13);
+    place(-11,-42,1,()=>path('M0 0Q-26 -21 -52 -13L-88 -24L-77 -5L-92 6Q-68 -1 -48 14L-25 7L0 19Z',red),reduced?0:Math.sin(t*9)*.13);
     oval(-3,-59,24,24,'#f9ab6a',3);
     path('M-26 -45Q-37 -86 -4 -86Q20 -86 23 -65L-7 -64L-11 -45Z',tint,3);
-    box(-6,-68,31,16,'#352749',6,2.4);line(3,-62,13,-62,paper,3);
+    box(-6,-68,31,16,'#14283c',6,2.4);line(3,-62,19,-62,'#9bfff2',3);
+    path('M-16 -87L-8 -78L-11 -72L5 -81L-1 -82L3 -90Z','#fffbea',1.8);
     box(-28,-65,11,16,red,5,2);
     path('M6 -47Q13 -42 17 -49',null,2.4)
   }
-  function gate(g,t){
-    const d=g.at-t;
-    const x=98+d*141;
-    const ready=g.phase===phase, color=colors[g.phase];
-    const alpha=ease((x+30)/78)*ease((453-x)/78);
-    place(x,371,1,()=>{
-      oval(0,0,39,119,ready?'#ffffff30':'#29173299',14,color+'55');
-      oval(0,0,36,118,null,7,color);
-      oval(0,0,36,118,null,2,paper);
-      if(!ready){
-        for(let j=-2;j<=2;j++){
-          const w=30-Math.abs(j)*3;
-          line(-w,j*30+9,w,j*30-9,'#301632',12);
-          line(-w,j*30+9,w,j*30-9,'#fe6548',6)
-        }
-      }else{
-        star(0,0,25,color);star(0,0,15,paper);
-        for(let i=0;i<4;i++)star(23*Math.sin(t*3+i*1.6),69*Math.cos(t*3+i*1.6),5,color)
-      }
-      symbol(g.phase,0,-103,1.12);
-      oval(0,107,16,16,ready?'#198253':'#c42e28',2.4,paper);
-      path(ready?'M-8 106L-2 112L9 101':'M-6 101L6 113M6 101L-6 113',null,4,white)
-    },0,alpha)
+
+  function nextPhaseDiffers(){
+    const n=next();
+    return !!n&&n.phase!==phase
   }
-  const white='#fff';
   function fire(){
-    phase=1-phase;
-    changed=timer
+    if(running()){
+      if(!next()||timer-changed<.11)return;
+      phase=1-phase;changed=timer;sound('warp');
+      return
+    }
+    const b=incoming();
+    if(!b||b.hit||timer-blast<.5||timer-lastBolt<(success ? .93 : .52))return;
+    lastBolt=timer;success=opportunity();
+    if(success){
+      const before=heat();
+      b.hit=true;reflected++;
+      if(Math.abs(b.at-timer)<.13)perfect++;
+      gain=heat()-before;
+      sound('super')
+    }else sound('miss')
   }
   function step(dt,t){
     timer=t;
+    flight+=(phase-flight)*(1-Math.exp(-22*dt));
     for(const g of series){
       if(g.at>timer)break;
       if(g.done)continue;
-      g.done=true;stamp=t;cleared=g.phase===phase;
-      if(cleared){score++;combo++;best=Math.max(best,combo)}else combo=0
+      g.done=true;stamp=t;saved=phase!==g.phase&&shield;
+      cleared=g.phase===phase||saved;
+      if(saved){shield=false;rescues++}
+      if(cleared){
+        score++;combo++;best=Math.max(combo,best);
+        if(combo%3===0){
+          ally=t;shield=true;powers++;sound('super')
+        }else sound('hit')
+      }else{combo=0;sound('miss')}
+    }
+    for(const b of spells)if(!b.hit&&!b.past&&t>=b.at+.35){
+      b.past=true;blast=t;sound('miss')
     }
   }
-  function nextPhaseDiffers(){
-    const next=series.find(g=>!g.done);
-    return Boolean(next&&next.phase!==phase)
+  function hazard(n,t){
+    halo(0,0,51,'#ff3159',.66);
+    // Dientes de sierra, geoda y meteorito. La silueta siempre difiere de un ticket.
+    oval(0,0,30,30,'#74143c',3,'#ff6881');
+    place(0,0,1,()=>{
+      for(let j=0;j<8;j++)place(0,0,1,()=>{
+        path(n===0?'M-12 -26L8 -42L10 -25Z':n===1?'M-9 -26L0 -47L9 -26Z':'M-10 -25L-8 -36L7 -36L10 -25Z',
+          j%2?'#ff3e42':'#ff964b',2.4,'#661530')
+      },tau*j/8)
+    },reduced?0:t*(n+1)*.92);
+    oval(0,0,23,23,'#270e26',2,'#fe5875');
+    path('M-10 -10L10 10M10 -10L-10 10',null,7,'#ff9286')
+  }
+  function drawGate(g,t){
+    const x=83+(g.at-timer)*(155+g.at*1.25);
+    if(x>446||g.done)return;
+    const y=lanes[g.phase];
+    const target=g===next();
+    if(target&&phase!==g.phase){
+      for(let k=112;k<x-37;k+=18)line(k,lanes[phase],k+8,lanes[phase],'#ff8591',3)
+    }
+    place(x,lanes[1-g.phase],.89,()=>hazard(g.hazard,t));
+    place(x,y,1,()=>{
+      halo(0,0,57,'#ffcc39',.81);
+      ring(0,0,38,t*1.1,'#ffde6e',8);
+      ticket(0,0,.72,reduced?-.1:-.12+Math.sin(t*5)*.11);
+      star(22,-18,8,paper)
+    })
+  }
+  function player(t,y){
+    const impact=timer-stamp,switching=timer-changed;
+    if(!reduced&&switching<.42){
+      const k=switching/.42;
+      place(83,lanes[1-phase],1,()=>{oval(0,0,20+53*k,38,null,6,colors[1-phase])},0,1-k);
+      line(83,lanes[1-phase],83,y,colors[phase]+'94',9*(1-k))
+    }
+    if(shield){
+      halo(83,y,85,mint,.48);
+      ring(83,y,58,t*.67,mint,8)
+    }
+    const shake=!reduced&&!cleared&&impact<.36?Math.sin(impact*19)*.36:0;
+    place(83,y+16,.78,()=>rider(t),shake+(reduced?0:(phase-flight)*.7-.035));
+    if(!reduced&&impact<.65&&cleared){
+      const p=ease(impact/.65);
+      const x=83+90*Math.sin(p*Math.PI)-42*p,yy=y+(55-y)*p;
+      halo(x,yy,37,gold,.75);
+      ticket(x,yy,.44*(1-p),p*5)
+    }
+    if(impact<.8){
+      burst(83,y,impact/.8,cleared?gold:'#ff5d43',79);
+      if(timer-ally>.9)place(83,y-34-impact*29,1,()=>{
+        title(saved?'¡ESCUDO!':cleared?'+1':'¡PUM!',0,0,19,cleared?gold:'#ffbba5')
+      },0,1-impact)
+    }
+    if(timer-ally<1.17){
+      const k=(timer-ally)/1.17;
+      if(!reduced){
+        const ax=-50+565*k,ay=275-88*Math.sin(k*3.1);
+        line(ax-116,ay+35,ax,ay,'#fff68677',14);
+        place(ax,ay,.74,()=>hero(t,powers%2,1),-.27+.65*k)
+      }
+      burst(190,191,k,white,130,21)
+    }
+  }
+  function guardians(t,direct){
+    const arrival=reduced?1:ease((timer-duel)/.92);
+    const lunge=reduced||!success?0:Math.sin(Math.PI*clamp(direct/.76));
+    for(let i=0;i<2;i++){
+      const side=i?1:-1;
+      const x=195+side*(135+147*(1-arrival)-33*lunge);
+      const y=506+63*(1-arrival)-53*lunge;
+      place(x,y,.76,()=>{
+        if(i)c.scale(-1,1);
+        hero(t,i,.36+lunge*.64)
+      },side*(.56+.26*lunge));
+      if(!success||direct>=.89)continue;
+      // El fuego y el hielo se entrelazan desde los dos puños hasta la máscara.
+      const k=ease(direct/.39);
+      const color=i?'#61eaff':'#ffb638';
+      place(0,0,1,()=>{
+        let u=x-side*36,v=y-26;
+        for(let j=1;j<=16;j++){
+          const f=j/16;
+          const nx=(x-side*36)*(1-f)+195*f+side*Math.sin(f*9)*23*k;
+          const ny=(y-26)*(1-f)+(412-k*210)*f;
+          line(u,v,nx,ny,color,11);line(u,v,nx,ny,white,3);
+          u=nx;v=ny
+        }
+      },0,1-ease((direct-.38)/.51))
+    }
+  }
+  function duelScene(t,end){
+    const b=incoming(),hot=opportunity(),x=195,y=419;
+    const p=end||reduced?1:clamp((timer-duel)/.6);
+    place(0,0,1,()=>{
+      box(0,0,390,760,tint(0,610,'#000d1b','#004439','#077849','#021324'));
+      for(let i=0;i<36;i++){
+        const d=(i*41+(reduced?0:t*76))%510;
+        const u=Math.cos(i*2.4),v=Math.sin(i*2.4);
+        line(x+d*u,268+d*v,x+u*(d+30),268+v*(d+30),i%3?'#44ff982e':'#c3ffbc5c',2)
+      }
+      vortex(x,209,111,t,1);
+      const direct=timer-lastBolt;
+      const recoil=!reduced&&success?Math.sin(Math.PI*clamp((direct-.28)/.51)):0;
+      const vanish=reduced&&end?1:ease(end*1.7);
+      place(x,218-16*recoil,.88*(1-.9*vanish),()=>maestro(t,b&&!b.hit?clamp(1.7-(b.at-timer)):0,success&&direct>.24&&direct<.84),
+        reduced?0:Math.sin(3*t)*.042+recoil*.22+vanish*1.1,1-vanish);
+      if(end)burst(195,218,end/.84,mint,215,42);
+      if(!end){
+        const number=spells.indexOf(b)+1;
+        badge(number?'DUELO   ·   RAYO '+number+'/3':'DUELO FINAL',195,103,170,mint);
+        guardians(t,direct)
+      }
+      if(b&&!b.hit&&!end&&timer-blast>.5&&(!success||direct>.93)){
+        const u=clamp(1-(b.at-timer)/2.35);
+        const yy=268+(y-268)*u;
+        path('M195 256L173 294L191 291L169 335L185 329L195 416L208 330L227 336L205 292L223 296Z','#58ff9b40',0);
+        halo(x,yy,58,mint);
+        ring(x,yy,28,-t*1.4,mint,8);
+        star(x,yy,22,white);
+        const radius=54+(b.at-timer)*41;
+        oval(x,y,54,54,'#031d28a3',4,hot?white:gold);
+        oval(x,y,radius,radius,null,5,hot?mint:'#7aeaf9');
+        title(hot?'¡YA!':'ESPERA',x,y+9,hot?30:17,hot?mint:gold);
+        if(hot)halo(x,y,64,mint,.32)
+      }
+      if(success&&direct<.96&&!end){
+        const k=reduced?1:clamp(direct/.36),yy=y-k*211;
+        halo(x,yy,116,'#ffb126');
+        burst(x,211,(direct-.26)/.67,gold,148,34);
+        title(gain?'+'+gain+' °C':'¡450 °C!',195,424,32,gold)
+      }
+      if(timer-blast<.73)burst(x,y,(timer-blast)/.73,'#ff536b');
+      furnace(t,end)
+    },0,p)
+  }
+  function furnace(t,end){
+    const k=reduced&&end?1:ease(end/1.26),cx=195,cy=573-k*160;
+    place(cx,cy,.76+k*.64,()=>{
+      halo(0,-37,137,'#fe9a27',.72);
+      path('M-90 0Q-94 -104 0 -107Q94 -104 90 0Z',tint(-104,118,'#20e78a','#075245','#0d2028'),4,ink);
+      path('M-65 0Q-65 -81 0 -81Q65 -81 65 0Z',ink,6,gold);
+      for(let i=-1;i<=1;i++)place(i*27,-17,.92,()=>{
+        path('M-19 18Q-28 -16 -2 -32L0 -14L13 -42Q32 -8 16 18Z','#ff522b',1.8);
+        path('M-10 18L4 -17L11 18Z','#fff2bc',0)
+      },Math.sin(t*7+i)*.15);
+      box(-100,-3,200,16,'#042134',4,3,mint);
+      title(Math.round(heat()+(450-heat())*k)+' °C',0,-14,25,white)
+    });
+    if(!end){
+      const progress=clamp((heat()-295)/155);
+      box(117,585,156,7,ink,3,1,mint);
+      if(progress)box(119,587,152*progress,3,progress===1?mint:gold,2);
+      return
+    }
+    if(k<1)for(let i=0;i<12;i++){
+      const a=i*tau/12+end*3;
+      ticket(cx+230*(1-k)*Math.cos(a),cy-27+350*(1-k)*Math.sin(a),.34*(1-k),a)
+    }
+    const open=reduced?1:ease((end-1.05)/.72);
+    if(open>0)place(195,275,open,()=>{
+      halo(0,0,178,mint,.73);ring(0,0,128,t*.4,mint,20);
+      box(-132,-63,264,126,ink,12,4,gold);
+      box(-124,-55,248,110,'#05302c',8,1,mint);
+      title('IL FORNO',0,-24,14,gold);
+      title('DOOMSDAY',0,10,32,mint);
+      title('NAPOLI   ✦   450 °C',0,38,13,white);
+      for(const d of [-1,1])star(112*d,0,11,gold)
+    },-.06)
   }
   function render(t,intro,end){
-    world(t);
-    const flash=timer-changed;
-    if(flash<.35&&!reduced)oval(98,371,42+flash*400,42+flash*400,null,5,colors[phase]+'99');
-    if(!intro&&!end){
-      for(const g of series)if(g.at-timer<2.6 && g.at-timer>-.91)gate(g,timer);
-    }
-    const bump=timer-stamp;
-    const fly=intro?ease(t/1.6):1;
-    const y=371+Math.sin(t*4)*6;
-    place(-86+fly*184,y,1,()=>rider(t),!reduced&&!cleared&&bump<.44?Math.sin(bump*13)*.32:-.03);
-    symbol(phase,98,253,.8);
-    if(!reduced&&bump<.52){
-      for(let i=0;i<9;i++){
-        const a=i/9*2*Math.PI;
-        star(98+(40+bump*104)*Math.cos(a),y+(30+bump*90)*Math.sin(a),12*(1-bump/.52),cleared?gold:'#fc7541')
-      }
-    }
+    const time=reduced?0:t,ids=stages[stage()];
     if(intro){
-      const crack=ease((t-1.1)/.8);
-      ticket(246,354,1.2*(1-crack*.85),.16);
-      for(let i=0;i<7;i++)star(246+crack*91*Math.cos(i*1.5),354+crack*99*Math.sin(i*1.5),crack*17,gold)
-    }else if(end){
-      // Cada mitad del horno viene de una de las dos ciudades.
-      const k=reduced?1:ease(end/1.35);
-      const arrive=reduced?1:ease(end/.68);
-      place(247,398,1,()=>{
-        for(const dir of [-1,1]){
-          c.save();c.translate(dir*(1-arrive)*116,0);c.scale(dir,1);
-          path('M0 10V-122Q96 -122 96 -13V10Z',colors[dir===1?1:0],4);
-          path('M0 2V-83Q62 -83 62 -8V2Z','#35203a',4);
-          c.restore()
+      sky('#001424','#016040');
+      vortex(195,300,163,time,1);
+      const crack=ease((t-.75)/.7);
+      place(195,292,1.35-.23*crack,()=>maestro(time,crack),-.045);
+      if(crack<1)ticket(195,395,1.23*(1-crack),-.18);
+      if(crack>0&&t<2.26){
+        const split=ease((t-.75)/1.51);
+        for(let i=0;i<8;i++){
+          const a=tau*i/8;
+          place(195+246*Math.cos(a)*split,395+167*Math.sin(a)*split,
+            .94*crack*(1-split),()=>{
+              path('M-20 -17L11 -17L3 -8L13 0L6 8L15 17H-20Z',gold,2.4,ink);
+              line(-13,-10,-13,10,paper,3);star(0,-6,9,white)
+            },a+t*4)
         }
-        box(-110,4,220,18,'#793642',5,4);
-        for(let i=-1;i<=1;i++)place(i*26,-7,.9,()=>{
-          path('M-16 9Q-25 -9 -6 -37L0 -16L13 -47Q29 -2 17 9Z','#ff9a32',2);
-          path('M-10 7L4 -17L11 7Z','#fff2bc',0)
-        },Math.sin(t*7+i)*.12)
-      },0,arrive);
-      for(let i=0;i<10;i++)star(234+(1-k)*165*Math.cos(i*2+end),347+(1-k)*165*Math.sin(i*2+end),13,gold);
-      ticket(234,347-80*k,.25+1.55*k,(1-k)*4-.12)
-    }else{
-      const next=series.find(g=>!g.done);
-      if(next){
-        box(68,525,254,44,'#1b152ee8',22,2,colors[next.phase]);
-        text(nextPhaseDiffers()?'Cambia a '+names[next.phase]:'✓ Mantén '+names[phase],195,554,20,paper)
       }
+      burst(195,396,(t-.82)/1.2,gold,188,28);
+      for(let i=0;i<2;i++)place(-115+ease((t-1.24-i*.26)/1.25)*(210+190*i),449+i*63,.93,
+        ()=>hero(time,i,1),-.27);
+      title('IL BASILICO',195,119,21,mint);
+      return
     }
+    if(timer>=duel+.62||end){duelScene(time,end);return}
+    arena(time,ids,phase);
+    const act=stage(),since=timer-[0,15,29][act];
+    if(act>0&&since<.62&&!reduced){
+      const r=ease(since/.62);
+      oval(195,389,28+413*r,10+360*r,null,19*(1-r),mint+'88');
+      oval(195,389,22+382*r,7+337*r,null,5*(1-r),white+'aa')
+    }
+    vortex(195,182,68,time);
+    place(195,186+(reduced?0:4*Math.sin(time*3)),.55,()=>maestro(time,clamp(.7-((next()?.at??duel)-timer)),timer-ally<.65));
+    badge('ACTO '+['I','II','III'][act],57,115,91,mint);
+    badge(shield?'Escudo':combo+' en racha',322,115,112,shield?mint:gold);
+    for(let i=0;i<3;i++)oval(308+i*14,139,4,4,combo%3>i?gold:ink,1.4,gold);
+    for(let i=0;i<2;i++)symbol(i,24,lanes[i]-28,.49);
+    for(const g of series)drawGate(g,time);
+    player(time,lanes[0]+flight*126);
+    const label=worlds[ids[phase]];
+    badge(names[phase]+'  ·  '+label,195,545,212,colors[phase]);
+    if(timer-ally<1.2)title((powers%2?'CENTELLA':'COMETA')+' · ESCUDO',195,259,17,mint);
+    else if(since<1.15&&act>0)title('¡INCURSIÓN!',195,259,18,gold);
+    if(timer>=duel)duelScene(time,end)
+  }
+  function hint(){
+    if(!running()){
+      if(timer-lastBolt<(success ? .93 : .52))return success?'¡Rayo devuelto!':'Aún no · Espera al aro';
+      if(opportunity())return '¡Ahora! Devuelve el rayo';
+      if(timer-blast<.62)return '¡Se escapó el rayo!';
+      return incoming()?.hit||!incoming()?'Objetivo del horno · 450 °C':'Pulsa al unirse los aros'
+    }
+    if(!next())return '¡Prepara el contraataque!';
+    if(timer<1.09)return 'Tres seguidos invocan a un héroe';
+    if(timer-stamp<.46)return saved?'¡El escudo te ha salvado!':cleared?'Fragmento recuperado':'¡Impacto! Cambia de altura';
+    return nextPhaseDiffers()?'Cambia a '+names[next().phase]+' · Busca el ticket':'Mantén '+names[phase]+' · No pulses'
   }
   return {
-    duration:43,nextPhaseDiffers,action:'Cambiar dimensión',fire,step,render,
-    intro:t=>t<1.6?'¡Dos Nápoles van a chocar!':'Tu ticket se ha hecho pedazos',
-    hint:()=>timer-stamp<.58?(cleared?'+1 fragmento':'¡Choque! Sigue volando'):names[phase]+' · '+settings.places[phase],
-    score:()=>score+' / '+series.length,end:'¡Las dos ciudades están a salvo!',
-    result:()=>[score>=series.length-2?'Guardián del multiverso':score>=8?'Piloto dimensional':'Viajero del Forno',score+(score===1?' fragmento':' fragmentos')+' · Racha de '+best],
-    poster(){world(0);place(140,268,1.47,()=>rider(.4),-.16);symbol(0,290,219,1.13);symbol(1,317,305,.96)}
+    duration,step,render,fire,hint,nextPhaseDiffers,finalSeconds:2.9,
+    connect(emit){sound=emit},
+    get action(){return running()?(phase?'Subir a Sol ↑':'Bajar a Luna ↓'):'Devolver rayo'},
+    get ready(){return running()?nextPhaseDiffers():!!opportunity()&&timer-lastBolt>=.52},
+    get stats(){return {score,combo,shield,rescues,powers,reflected,heat:heat(),stage:stage()}},
+    intro:t=>t<1.6?'¡Il Basilico ha roto tu ticket!':'Recupera los trozos entre dos mundos',
+    score:()=>score+' / '+series.length,
+    get end(){return win()?'¡450 °C! Multiverso a salvo':'Los guardianes reavivan el horno'},
+    result:()=>[win()?'Leyenda del multiverso':score>=10?'Guardián de Nápoles':'Piloto entre mundos',
+      score+' fragmentos · Racha de '+best+' · '+reflected+'/3 rayos devueltos'],
+    poster(){
+      sky('#001725','#006049',370);
+      vortex(198,248,144,.4,1);
+      place(195,242,1.01,()=>maestro(.35,.76),-.055);
+      place(81,309,.9,()=>hero(.7,0,1),-.31);
+      place(326,337,.82,()=>{c.scale(-1,1);hero(.23,1,.6)},.26)
+    }
   }
 }
