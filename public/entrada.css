@@ -55,7 +55,7 @@
 .bt-scene svg {display:block;overflow:visible}
 .bt-door {
   position:absolute; width:18.8889%;top:42.55%;left:60.1389%;
-  transform-origin:right center; transform:perspective(460px) rotateY(0);
+  transform-origin:left center; transform:perspective(460px) rotateY(0);
 }
 .bt-cat {position:absolute;left:32%;top:51.9%;width:25%;border-radius:50%;cursor:pointer}
 .bt-cat svg {width:100%;height:auto}
@@ -124,9 +124,9 @@
   .bt-found .bt-sparks {animation:none;fill:#fff29f}
   .bt-found .bt-tail {animation-duration:.25s}
   @media(hover:hover) {
-    .bt-front:hover .bt-door,#la-bottega:has(.bt-enter:hover) .bt-door {transform:perspective(460px) rotateY(-27deg)}
+    .bt-front:hover .bt-door,#la-bottega:has(.bt-enter:hover) .bt-door {transform:perspective(460px) rotateY(27deg)}
   }
-  #la-bottega.bt-opening .bt-door {transform:perspective(460px) rotateY(-83deg);transition:transform .44s ease-out}
+  #la-bottega.bt-opening .bt-door {transform:perspective(460px) rotateY(83deg);transition:transform .44s ease-out}
   @keyframes bt-tail {to{transform:rotate(-9deg)}}
   @keyframes bt-sway {from{transform:rotate(-3deg)}to{transform:rotate(5deg)}}
   @keyframes bt-blink {0%,30%,34%,80%,84%,100%{transform:scaleY(1)}32%,82%{transform:scaleY(.08)}}
