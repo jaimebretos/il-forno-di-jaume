@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
   <title>Il Forno di Jaume — Pizza Artesanal por Encargo | Masa Madre 48h</title>
-  <meta name="description" content="Reserva pizzas artesanales de masa madre 48h horneadas a 450 °C en Il Forno di Jaume. Elige entre nuestras 5 clásicas, pizza dulce o crea la tuya por encargo." />
+  <meta name="description" content="Reserva pizzas artesanales de masa madre 48h horneadas a 450 °C en Il Forno di Jaume. Descubre nuestra carta de pizzas artesanales." />
   <link rel="canonical" href="https://fornodijaume.com/" />
 
   <!-- Open Graph / Redes Sociales y WhatsApp -->
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="es_ES" />
   <meta property="og:site_name" content="Il Forno di Jaume" />
   <meta property="og:title" content="Il Forno di Jaume — Pizza Artesanal · Masa Madre 48h" />
-  <meta property="og:description" content="Pizza artesanal por encargo en horno a 450 °C. Elige una clásica o diseña tu pizza paso a paso y reserva tu franja horaria." />
+  <meta property="og:description" content="Pizza artesanal por encargo en horno a 450 °C. Elige tu pizza artesanal de la carta y reserva tu franja horaria." />
   <meta property="og:url" content="https://fornodijaume.com/" />
   <meta property="og:image" content="https://fornodijaume.com/assets/cartoon/og-forno.png" />
   <meta property="og:image:width" content="1200" />
@@ -360,7 +360,7 @@
       <button id="vicolo-jugar" type="button" hidden>Perseguir al ladrón del ticket</button>
     </div></div>
   </section>
-  <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Personalizar →</a></div>
+  <section id="carta" class="opening"><div class="menu-head"><h2>Nuestra carta</h2><a href="#pedido">Elegir pizza →</a></div>
     <p id="next-bake"></p><div id="menu-cards"></div><div id="complementos"></div><p class="mt-5 text-sm">Las dos masas, incluida la masa sin gluten, se elaboran con harina de trigo. Consulta las alergias con Jaume antes de reservar.</p>
   </section>
   <section class="opening visits" aria-label="Descubre Il Forno">
@@ -375,7 +375,7 @@
     <div class="max-w-6xl mx-auto px-3 sm:px-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap">
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Personaliza tu pizza</h2>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-[var(--carbon)]">Elige tu pizza</h2>
           <span id="daily-quota-pill" role="status" class="text-xs font-bold text-[var(--carbon)] bg-[var(--crema-horneada)] border border-[var(--corteza)]/30 px-3 py-1 rounded-full">
             Consultando disponibilidad…
           </span>
@@ -390,7 +390,7 @@
           <span class="w-6 h-6 rounded-full bg-[var(--brasa)] text-[var(--carbon)] font-bold flex items-center justify-center shrink-0">i</span>
           <div>
             <strong class="font-bold">Cómo pedir:</strong>
-            Masa → Base → Ingredientes → Reserva
+            Masa → Pizza de la carta → Reserva
           </div>
         </div>
         <button onclick="dismissTutorial()" aria-label="Cerrar tutorial" class="tap-btn w-8 h-8 rounded-full bg-[var(--crema)] border border-[var(--carbon)]/20 text-xs font-bold text-[var(--carbon)] shrink-0">✕</button>
@@ -494,7 +494,7 @@
         <div id="panel-classics" class="space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--corteza)] px-1">Elige una clásica o la dulce</div>
           <div id="classics-list" class="space-y-2.5"></div>
-          <button type="button" id="seg-custom" class="tap-btn min-h-[44px] w-full rounded-2xl bg-[var(--carbon)] text-[var(--crema)] font-bold" onclick="openPizzaPanel('custom')">Crea la tuya</button>
+          <button type="button" id="seg-custom" class="hidden tap-btn min-h-[44px] w-full rounded-2xl bg-[var(--tomate)] text-[var(--crema)] font-bold border-2 border-[var(--carbon)] shadow-[0_3px_0_var(--carbon)]" onclick="openPizzaPanel('custom')">Crea la tuya</button>
         </div>
 
         <!-- PANEL B: CREA LA TUYA (Base primero replegable → Mozzarella → Proteínas y Otros) -->
@@ -598,8 +598,8 @@
         <h2 class="text-lg font-extrabold text-[var(--carbon)] text-center sm:text-left mb-3">Cómo funciona</h2>
         <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
-            <strong class="block text-[var(--carbon)] mb-0.5">1. Elige o crea tu pizza</strong>
-            <span class="text-[var(--corteza)]">Escoge entre las 5 clásicas, la pizza dulce o diseña la tuya (máx. 5 dosis).</span>
+            <strong class="block text-[var(--carbon)] mb-0.5">1. Elige tu pizza</strong>
+            <span class="text-[var(--corteza)]">Escoge entre las pizzas artesanales disponibles en nuestra carta.</span>
           </li>
           <li class="p-3 rounded-2xl bg-[var(--crema-horneada)]">
             <strong class="block text-[var(--carbon)] mb-0.5">2. Reserva tu franja</strong>
@@ -907,7 +907,7 @@
       baseMenuOpen: true,
       cheeseDoses: 1, customToppings: {}, renderedPieces: [], isBaked: false,
       dietFilter: 'all', cart: [],
-      disabledIngredients: new Set(),
+      customPizzasEnabled: false, disabledIngredients: new Set(),
       featuredPizzas: [...MENU.CLASSICS],
       invite: { code: null, valid: false, maxPizzas: 4 },
       user: null, availableDates: [], lastCreatedOrder: null, activeManage: null
@@ -1074,6 +1074,7 @@
 
     // ---- CONTROLS ----
     function openPizzaPanel(mode) {
+      if (mode === 'custom' && !state.customPizzasEnabled) return showToast('Elige una pizza de la carta.');
       cancelCartEdit();
       switchMode(mode);
       const panel = document.getElementById('panel-' + mode);
@@ -1084,6 +1085,7 @@
     }
 
     function switchMode(mode, classicId = state.selectedClassicId) {
+      if (mode === 'custom' && !state.customPizzasEnabled) return;
       state.mode = mode; state.isBaked = false;
       document.getElementById('pizza-crust').classList.remove('baked');
       const isC = mode === 'classics';
@@ -1221,6 +1223,7 @@
     }
 
     function addIngredientDose(ingId) {
+      if (!state.customPizzasEnabled) return;
       if (state.mode !== 'custom') switchMode('custom');
       const ing = getIngObj(ingId);
       const cur = state.customToppings[ingId] || 0;
@@ -1405,7 +1408,7 @@
       bar.className = tot >= 5 ? 'h-full bg-amber-500 rounded-full transition-all duration-300' : 'h-full bg-[var(--tomate)] rounded-full transition-all duration-300';
       document.getElementById('dose-limit-banner').classList.toggle('hidden', tot < 5);
 
-      const hasPine = Boolean(state.customToppings['pineapple_vip']);
+      const hasPine = state.mode === 'custom' && Boolean(state.customToppings['pineapple_vip']);
       document.getElementById('polemic-badge').classList.toggle('hidden', !hasPine);
       document.getElementById('pizza-stage').classList.toggle('golden-aura', hasPine);
       const title = state.mode === 'classics'
@@ -1427,6 +1430,7 @@
     }
 
     function loadJaumePreset(id) {
+      if (!state.customPizzasEnabled) return;
       const p = MENU.JAUME_PRESETS.find(x => x.id === id);
       if (!p) return;
       state.base = p.base; state.cheeseDoses = p.cheese; state.customToppings = { ...p.toppings };
@@ -1530,13 +1534,13 @@
       if (saved.isExample) return;
       state.cart = saved.items.map((it, idx) => {
         if(it.extra) return {...IFJ_EXTRAS.line(it.extra), id:Date.now()+idx};
-        const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || c.name===it.name);
+        const c = getActiveFeatured().find(c=>c.id===it.meta?.classicId || (!it.meta?.classicId && !it.meta?.toppings && c.name===it.name));
         const m=it.meta;
-        if(!m)return null;
+        if(!m || (!c && (m.classicId || !state.customPizzasEnabled)))return null;
         const price=(c?c.price:MENU.PRICES.customBasePizza+(getBaseObj(m.base).price||0)+(m.cheese===2?MENU.PRICES.extraCheeseDose:0)+Object.entries(m.toppings||{}).reduce((sum,[id,doses])=>sum+(getIngObj(id)?.price||0)*doses,0))+(m.dough==='nogluten'?MENU.PRICES.glutenFreeExtra:0);
-        return {...it,price,id:Date.now()+idx};
+        return {...it,price,id:Date.now()+idx,...(c?{name:c.name,meta:{classicId:c.id,dough:m.dough,base:c.base,cheese:c.cheese,toppings:c.toppings||{}}}:{})};
       }).filter(Boolean);
-      updateCartUI(); openCart(); showToast('Último pedido cargado');
+      updateCartUI(); openCart(); showToast(state.cart.length < saved.items.length ? 'Pedido cargado sin pizzas que ya no están disponibles' : 'Último pedido cargado');
     }
 
     const authMessage = text => document.getElementById("auth-modal-msg").textContent = text;
@@ -1625,6 +1629,7 @@
       const item=state.cart.find(it=>it.id===id);
       if(!item?.meta)return;
       const classic=getActiveFeatured().find(c=>c.id===item.meta.classicId || c.name===item.name);
+      if (!classic && !state.customPizzasEnabled) return showToast('Retira esta pizza personalizada de tu pedido.');
       closeCart(); openPizzaPanel(classic?'classics':'custom'); setDough(item.meta.dough);
       if(classic)selectClassic(classic.id);
       else {state.base=item.meta.base;state.cheeseDoses=item.meta.cheese;state.customToppings={...item.meta.toppings};syncCustomPizzaVisuals()}
@@ -1633,6 +1638,7 @@
       document.getElementById('cancel-edit').hidden = false;
     }
     function addCurrentPizzaToCart() {
+      if (state.mode === 'custom' && !state.customPizzasEnabled) return showToast('Elige una pizza de la carta.');
       const price = calculateCurrentPrice();
       const doughLabel = state.dough === 'gluten' ? 'Con Gluten' : 'Sin Gluten';
       let name = '', details = '', meta = {};
@@ -1794,6 +1800,7 @@
       return valid;
     }
     async function submitOrder() {
+      if (!state.customPizzasEnabled && state.cart.some(it=>!it.extra && !it.meta?.classicId)) return alert('Retira las pizzas personalizadas para continuar.');
       if (!pizzaCount()) return alert("Añade al menos una pizza.");
       if (!state.invite.valid) return openInviteModal();
       if (pizzaCount() > state.invite.maxPizzas) return alert(`Tu código permite máx. ${state.invite.maxPizzas} pizzas.`);
@@ -2055,7 +2062,10 @@
       try {
         const res = await fetch('/api/menu-settings');
         const data = await res.json();
-        if (!data.ok) return;
+        if (!res.ok || !data.ok) return;
+        state.customPizzasEnabled = data.custom_pizzas_enabled === true;
+        document.getElementById('seg-custom').classList.toggle('hidden', !state.customPizzasEnabled);
+        if (!state.customPizzasEnabled && state.mode === 'custom') { cancelCartEdit(); switchMode('classics'); }
         const before = JSON.stringify(getActiveFeatured());
         if (Array.isArray(data.custom_ingredients) && data.custom_ingredients.length > 0) {
           data.custom_ingredients.filter(ci => /^[a-zA-Z0-9_-]+$/.test(ci?.id)).forEach(ci => {

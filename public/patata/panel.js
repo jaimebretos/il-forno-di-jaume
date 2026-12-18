@@ -357,8 +357,13 @@ function normalizeAdminCat(cat) {
 }
 
 let menuLoaded=false;
+const customToggle=document.getElementById('admin-custom-pizzas');
+const customStatus=document.getElementById('admin-custom-status');
+function paintCustomStatus(){customStatus.textContent=customToggle.checked?'Activadas':'Desactivadas';}
+customToggle.addEventListener('change',paintCustomStatus);
 async function loadAdminMenuSettings() {
   menuLoaded=false;
+  customToggle.disabled=true; customStatus.textContent='Cargando…';
   const MENU = window.IFJ_MENU;
   ADMIN_DISABLED_INGS = new Set();
   ADMIN_CUSTOM_INGS = [];
@@ -368,6 +373,7 @@ async function loadAdminMenuSettings() {
     const data = await res.json();
     if (!res.ok || !data.ok || data.note) throw Error();
     menuLoaded=true;
+    customToggle.checked=data.custom_pizzas_enabled===true; customToggle.disabled=false; paintCustomStatus();
       if (Array.isArray(data.disabled_ingredients)) {
         ADMIN_DISABLED_INGS = new Set(data.disabled_ingredients);
       }
@@ -378,6 +384,7 @@ async function loadAdminMenuSettings() {
         ADMIN_FEATURED_PIZZAS = data.featured_pizzas;
       }
   } catch {
+    customStatus.textContent='No disponible';
     document.getElementById('admin-featured-list').innerHTML = '<p>No se pudo leer la carta. Guardado bloqueado para proteger los datos.</p><button data-panel="loadAdminMenuSettings">Reintentar</button>';
     return;
   }
@@ -465,6 +472,7 @@ async function saveMenuSettings() {
     method: "PUT",
     headers: apiHeaders(),
     body: JSON.stringify({
+      custom_pizzas_enabled: customToggle.checked,
       disabled_ingredients: [...ADMIN_DISABLED_INGS],
       custom_ingredients: ADMIN_CUSTOM_INGS,
       featured_pizzas: ADMIN_FEATURED_PIZZAS

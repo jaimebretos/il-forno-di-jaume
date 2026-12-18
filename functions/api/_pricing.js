@@ -21,7 +21,7 @@ export async function inviteDiscount(db, code) {
 }
 export async function priceItems(db, items) {
   await ensurePriceRevision(db);
-  const {results}=await db.prepare("SELECT key,value_json FROM app_settings WHERE key IN ('custom_ingredients','disabled_ingredients','featured_pizzas')").all();
+  const {results}=await db.prepare("SELECT key,value_json FROM app_settings WHERE key IN ('custom_ingredients','disabled_ingredients','featured_pizzas','custom_pizzas_enabled')").all();
   const settings=Object.fromEntries(results.map(r=>[r.key,JSON.parse(r.value_json)]));
   const ingredients=[...menu.INGREDIENTS,...(settings.custom_ingredients||[])];
   const featured=settings.featured_pizzas?.length?settings.featured_pizzas:menu.CLASSICS;
@@ -35,6 +35,7 @@ export async function priceItems(db, items) {
     if(classic && classic.active!==false)price=cents(classic.price);
     else {
       if(meta.classicId)throw Error('Una pizza de tu pedido ya no está disponible.');
+      if(settings.custom_pizzas_enabled !== true)throw Error('Las pizzas personalizadas no están disponibles. Elige una de la carta.');
       base=menu.BASES.find(b=>b.id===meta.base);
       if(!base || ![0,1,2].includes(meta.cheese) || !meta.toppings || Array.isArray(meta.toppings) || typeof meta.toppings!=='object')throw Error('Revisa la base y los ingredientes.');
       price=cents(menu.PRICES.customBasePizza)+cents(base.price)+(meta.cheese===2?cents(menu.PRICES.extraCheeseDose):0);
