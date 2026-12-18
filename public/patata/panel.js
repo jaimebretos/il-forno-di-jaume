@@ -360,7 +360,27 @@ let menuLoaded=false;
 const customToggle=document.getElementById('admin-custom-pizzas');
 const customStatus=document.getElementById('admin-custom-status');
 function paintCustomStatus(){customStatus.textContent=customToggle.checked?'Activadas':'Desactivadas';}
-customToggle.addEventListener('change',paintCustomStatus);
+customToggle.addEventListener('change', async () => {
+  const enabled = customToggle.checked;
+  customToggle.disabled = true;
+  customStatus.textContent = 'Guardando…';
+  try {
+    const res = await fetch('/api/menu-settings', {
+      method: 'PUT', headers: apiHeaders(),
+      body: JSON.stringify({custom_pizzas_enabled: enabled})
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw Error();
+    paintCustomStatus();
+    try { localStorage.setItem('ifj_menu_updated', String(Date.now())); } catch {}
+  } catch {
+    customToggle.checked = !enabled;
+    customStatus.textContent = 'Sin confirmar';
+    alert('No se pudo confirmar el cambio. Recarga la carta para comprobar el estado.');
+  } finally {
+    customToggle.disabled = false;
+  }
+});
 async function loadAdminMenuSettings() {
   menuLoaded=false;
   customToggle.disabled=true; customStatus.textContent='Cargando…';
@@ -369,7 +389,7 @@ async function loadAdminMenuSettings() {
   ADMIN_CUSTOM_INGS = [];
   ADMIN_FEATURED_PIZZAS = JSON.parse(JSON.stringify(MENU.CLASSICS));
   try {
-    const res = await fetch("/api/menu-settings");
+    const res = await fetch("/api/menu-settings", {cache:"no-store"});
     const data = await res.json();
     if (!res.ok || !data.ok || data.note) throw Error();
     menuLoaded=true;
@@ -472,7 +492,6 @@ async function saveMenuSettings() {
     method: "PUT",
     headers: apiHeaders(),
     body: JSON.stringify({
-      custom_pizzas_enabled: customToggle.checked,
       disabled_ingredients: [...ADMIN_DISABLED_INGS],
       custom_ingredients: ADMIN_CUSTOM_INGS,
       featured_pizzas: ADMIN_FEATURED_PIZZAS
