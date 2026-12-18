@@ -1,3 +1,4 @@
+import { chase } from './persecucion.js';
 // La misma cara en el obrador, en la Brigada y tras los barrotes.
 import { jaume } from '/secreto/reparto.js?v=obrador';
 import { portada } from '/secreto/calabozo.js';
@@ -8,16 +9,17 @@ const dough = node('.masa'), oven = node('.piedra'), message = node('.obrador-av
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const repeat = (size, fn) => Array.from({length:size}, (_,i) => fn(i)).join('');
 
-const fireman = `
-  <path d="M-32 0v-53q32-20 64 0V0Z" fill="#294461"/>
-  <path d="M-32-14h64m-34-45v54" stroke="#fcdc47" stroke-width="8"/>
-  <path d="M-27 4h16m23 0h17" stroke-width="15"/>
-  <rect x="-33" y="-116" width="66" height="66" rx="26" fill="#ffbc82"/>
+const helmet = `  <rect x="-33" y="-116" width="66" height="66" rx="26" fill="#ffbc82"/>
   <path d="M-34-91q1-38 34-38 34 0 34 38Z" fill="#ed442a"/>
   <rect x="-42" y="-98" width="84" height="12" rx="5" fill="#ffb434"/>
   <path d="M-10-113 0-117l10 4v13L0-95l-10-5Z" fill="#fff095" stroke-width="3"/>
   <path d="M-14-76v4m26-4v4" stroke-width="8"/>
   <path d="m-23-83 12 4m34-4-12 4m-18 17q8-5 14 0" stroke-width="4"/>`;
+const fireman = `
+  <path d="M-32 0v-53q32-20 64 0V0Z" fill="#294461"/>
+  <path d="M-32-14h64m-34-45v54" stroke="#fcdc47" stroke-width="8"/>
+  <path d="M-27 4h16m23 0h17" stroke-width="15"/>
+${helmet}`;
 
 const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" fill="none" stroke="#301c18" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
  <defs>
@@ -424,8 +426,13 @@ function openCell(){
   document.body.append(modal);
   modal.showModal();
   if(!reduce.matches){
-    for(const bars of root.querySelectorAll('.gate,.rail,.left,.right,.lock')){
-      bars.animate([{transform:'translateY(-400px)'},{transform:'translateY(0)'},{transform:'translateY(-11px)'},{transform:'translateY(0)'}],{duration:570,easing:'ease-in'});
-    }
+    chase(root,modal,jaume,helmet,requested);
   }
+}
+
+// En Pages se pueden ver las tres tomas directamente sin alterar el sorteo real.
+const sceneKey=location.hash.split('/')[0];
+const requested=location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112' ? new URLSearchParams(location.search).get('ruta') : undefined;
+if(location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112'){
+  openCell();
 }
