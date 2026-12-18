@@ -137,6 +137,13 @@ export function mountShelf(el){
     right.setAttribute('aria-label',complete?'Repetir animación':'Derecha');
     left.title=complete?'Mezclar libros':'Izquierda';
     right.title=complete?'Repetir animación':'Derecha';
+    if(complete){
+      left.removeAttribute('aria-keyshortcuts');
+      right.removeAttribute('aria-keyshortcuts');
+    }else{
+      left.setAttribute('aria-keyshortcuts','ArrowLeft');
+      right.setAttribute('aria-keyshortcuts','ArrowRight');
+    }
     left.setAttribute('aria-disabled',String(celebration || (!complete && s.cursor===0)));
     right.setAttribute('aria-disabled',String(celebration || (!complete && s.cursor===6)));
     grab.setAttribute('aria-disabled',String(celebration));
@@ -148,8 +155,19 @@ export function mountShelf(el){
       status.textContent=id?'Tomo '+id+' · '+titles[id]:titles[id];
     }
   }
+  function frameScene(){
+    // Si los mandos están a la vista pero el gato queda detrás de la
+    // cabecera, encuadra solo el dibujo y deja espacio para el salto.
+    const art=$('.lib-art').getBoundingClientRect();
+    const top=(document.querySelector('.mast')?.getBoundingClientRect().bottom || 0)+art.width*.08;
+    const bottom=window.innerHeight-8;
+    if(art.top>=top && art.bottom<=bottom)return;
+    const margin=Math.max(0,(bottom-top-art.height)/2);
+    window.scrollBy({top:art.top-top-margin,behavior:reduce()?'instant':'smooth'});
+  }
   function celebrate(){
     if(celebration)return;
+    frameScene();
     celebration=true;
     paint();
     el.classList.add('lib-finale');
