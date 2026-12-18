@@ -30,7 +30,7 @@
     get('#game-place').textContent = field ? 'La Fattoria' : 'El obrador';
     dispose = field ? memory() : oven();
     dialog.scrollTop = 0;
-    board.querySelector('button').focus({preventScroll:true});
+    board.querySelector('button:not([hidden])').focus({preventScroll:true});
   }
   function finish(message) {
     state.textContent = message;
@@ -85,7 +85,7 @@
         card.setAttribute('aria-label', label + ', ' + name);
         if (!first) {
           first = {card, label, name};
-          report('Busca otro igual');
+          report('Has encontrado ' + name);
           return;
         }
         tries++;
@@ -139,7 +139,8 @@
       <p id="heat-info" aria-live="polite"></p>
       <button type="button" class="game-action step" hidden>+10 %</button>
       <button type="button" class="game-action bake">Al horno</button>
-      <label><input type="checkbox"> Sin reloj</label>`;
+      <label><input type="checkbox"> Sin reloj</label>
+      <p class="round-number" hidden></p>`;
     const action = get('.bake'), step = get('.step'), option = get('input');
     const target = get('.heat span'), pointer = get('.heat b'), heat = get('#heat-info');
     const crust = get('#baking ellipse'), spots = get('#toast');
@@ -182,8 +183,10 @@
       if (round === 3) {
         bestOven = Math.max(bestOven, hits);
         action.hidden = true;
+        get('.round-number').hidden = true;
         finish((hits === 3 ? '¡Maestro del horno! ' : '') + hits + ' de 3 en su punto. Mejor marca de la sesión: ' + bestOven + '/3.');
       } else {
+        get('.round-number').textContent = 'Pizza ' + round + ' de 3';
         action.textContent = 'Hornear la siguiente';
         state.textContent = hits + ' de ' + round + ' en su punto';
         action.focus({preventScroll:true});
@@ -204,9 +207,12 @@
     };
     action.onclick = () => {
       if (running) return takeOut();
-      prepare();
+      if (round > 0) prepare();
+      draw(0);
       running = true;
       get('label').hidden = true;
+      get('.round-number').hidden = false;
+      get('.round-number').textContent = 'Pizza ' + (round + 1) + ' de 3';
       step.hidden = !turns;
       action.textContent = 'Sacar';
       if (turns) step.focus({preventScroll:true});

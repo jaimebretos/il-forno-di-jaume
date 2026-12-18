@@ -65,7 +65,7 @@
   border-top:2px solid var(--carbon);
 }
 .bt-invite h2 {font:600 clamp(1.7rem,8.35vw,2.85rem)/1.08 Fredoka,system-ui;letter-spacing:-.03em}
-.bt-invite em {position:relative;font-style:normal;color:var(--tomate);white-space:nowrap}
+.bt-invite em {position:relative;font-style:normal;color:var(--acento,var(--tomate));white-space:nowrap}
 .bt-invite em svg {position:absolute;bottom:-.06em;left:-9%;width:124%;height:auto}
 .bt-label {
   display:flex;gap:12px;align-items:center;justify-content:center;
@@ -77,7 +77,7 @@
 .forno-place .bt-enter {
   display:inline-flex;justify-content:center;align-items:center;gap:clamp(10px,4vw,24px);
   max-width:100%;min-height:50px;padding:12px clamp(16px,5vw,26px);
-  color:#fff9e9;background:var(--tomate);border:2px solid var(--carbon);border-radius:40px;
+  color:#fff9e9;background:var(--acento,var(--tomate));border:2px solid var(--carbon);border-radius:40px;
   box-shadow:0 4px var(--carbon);font:600 clamp(1.03rem,4.7vw,1.26rem)/1.2 Fredoka,system-ui;
 }
 .bt-enter svg {width:1.13em;flex:none}
@@ -137,9 +137,6 @@
 #la-fattoria .bt-invite {background-color:#f6fae2}
 #la-fattoria .bt-label {color:var(--albahaca)}
 #el-obrador .bt-invite {background-color:#ffefd2}
-.forno-place .bt-enter {background:var(--acento,var(--tomate))}
-.bt-invite em {color:var(--acento,var(--tomate))}
-.forno-place .bt-invite p {text-wrap:pretty}
 .place-play {
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   min-height:44px;margin-top:12px;font:800 clamp(.84rem,3.55vw,1rem)/1.2 Nunito,sans-serif;
@@ -153,7 +150,7 @@
 .toss {width:30.5556%;left:57.5%;top:0;min-height:44px}
 .place-secret:is(:hover,:focus-visible) svg {filter:drop-shadow(0 0 5px #fff3a3)}
 .place-bubble {
-  position:absolute;display:none;pointer-events:none;
+  position:absolute;display:none;
   left:50%;bottom:96%;transform:translateX(-50%);width:max-content;max-width:230%;
   font:800 clamp(.8rem,2.7vw,1.08rem)/1.15 Nunito,sans-serif;color:var(--carbon);
   background:#fff8df;border:2px solid;border-radius:18px;padding:8px 11px;box-shadow:0 3px var(--carbon);
@@ -161,7 +158,7 @@
 .toss .place-bubble {left:4%;bottom:auto;top:91%}
 .hen .egg,.toss .contraband {opacity:0}
 .place-secret[aria-pressed=true] :is(.egg,.contraband) {opacity:1}
-.place-secret[aria-pressed=true] .bird {transform:translate(50px,-2px)}
+.place-secret[aria-pressed=true] .bird {transform:translate(50px,-2px);pointer-events:visiblePainted}
 .place-secret[aria-pressed=true] .place-bubble {display:block}
 @media(min-width:750px){
   #la-fattoria {grid-template-columns:minmax(0,1fr) 55%}
@@ -225,7 +222,9 @@ html:has(#place-game[open]) {overflow:hidden}
 .heat span {position:absolute;top:-3px;bottom:-3px;border:2px solid;border-radius:7px;background:repeating-linear-gradient(45deg,#7cc951 0 6px,#b7e469 6px 12px)}
 .heat b {position:absolute;top:-9px;bottom:-8px;width:8px;border-radius:5px;border:2px solid;transform:translateX(-50%);background:white;box-shadow:0 2px 0}
 #heat-info {min-height:1.5em;margin-bottom:10px;font-weight:900}
-#game-board label {display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-size:.95rem;margin-top:6px}
+#game-board label,#game-board .round-number {display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-size:.95rem;margin-top:6px}
+#game-board .bake {min-width:8rem}
+#game-board .round-number {color:var(--corteza)}
 #game-board input {width:18px;height:18px;accent-color:var(--albahaca)}
 #game-board .step {padding-inline:15px;margin-right:6px;background:var(--albahaca)}
 @media(prefers-reduced-motion:no-preference) {
