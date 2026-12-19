@@ -14,6 +14,8 @@ La última sección de `public/index.html`, después del pie legal, enlaza desde
 
 ## Festival y secretos
 
+Propuesta de juego independiente en diseño · [La prisión del farol](asia-prision-del-farol.md).
+
 [festival.js](../asia/site/festival.js) monta los juegos y se encarga de los controles y del sonido opcional. [fiesta-arte.js](../asia/site/fiesta-arte.js) y [festival.css](../asia/site/festival.css) componen las escenas. [festival-reglas.js](../asia/site/festival-reglas.js) contiene las reglas puras. Desde `#festival` se puede ganar un farol por puesto en cualquier orden.
 
 | Ruta | Cómo jugar |
