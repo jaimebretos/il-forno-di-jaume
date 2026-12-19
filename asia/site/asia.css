@@ -227,8 +227,11 @@ progress::-moz-progress-bar{background:#369683;border-radius:12px}
 .viajando{overflow:hidden}
 #portal{
   position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate;
-  z-index:100;background:radial-gradient(ellipse at 50% 40%,#5a486b,#171c35 76%);color:#fff3d5
+  z-index:100;background:radial-gradient(ellipse at 50% 40%,#62517e9c,transparent 76%),#171c35;color:#fff3d5
 }
+.night{display:none}
+#portal:after{content:'';position:absolute;inset:0;background:#fff4c6;pointer-events:none;opacity:0;animation:light 6.62s ease-in both}
+@keyframes light{0%,83%{opacity:0}92%,100%{opacity:1}}
 #viaje{overflow:hidden;width:min(100%,108vh);aspect-ratio:720/510;border-radius:30px;box-shadow:0 0 0 4px #181527,0 0 0 6px #ffbd6d,0 12px 48px #0e0f25}
 #viaje>svg{width:100%;height:auto;max-width:none}
 .paso{position:absolute;bottom:max(2%,env(safe-area-inset-bottom));text-align:center;z-index:2;display:grid;gap:5px;text-shadow:0 3px #201929}
@@ -245,7 +248,18 @@ progress::-moz-progress-bar{background:#369683;border-radius:12px}
 @media (max-aspect-ratio:3/4){
   #viaje{aspect-ratio:720/733}
   #viaje>svg{width:144%;margin-left:-22%}
+  .night{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden}
+  .night svg{width:100%;height:calc(50% - 51vw);position:absolute;top:0}
+  .night:after{
+    content:'';position:absolute;inset:calc(50% + 51vw) 0 0;opacity:.36;
+    background:radial-gradient(circle at 50% 100%,transparent 6px,#ffca97 7px,transparent 8px 13px,#ffca97 14px,transparent 15px 20px,#ffca97 21px,transparent 22px 27px,#ffca97 28px,transparent 29px) 50% 0/58px 29px;
+    mask-image:linear-gradient(#000 0%,transparent 52%,transparent 79%,#000)
+  }
+  .clouds{animation:drift 5.6s ease both}
+  .sparks{animation:sparkle 1.3s ease-in-out infinite alternate}
 }
+@keyframes drift{from{transform:translateX(-22px)}to{transform:translateX(19px)}}
+@keyframes sparkle{from{opacity:.4}to{opacity:1;transform:translateY(-8px)}}
 @media (max-height:590px) and (orientation:landscape){
   #viaje{width:129vh}
   .paso{background:#161c32e8;border-radius:24px;padding:8px 18px}

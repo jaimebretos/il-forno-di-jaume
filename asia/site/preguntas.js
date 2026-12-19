@@ -47,7 +47,7 @@ export const lecciones=[
   ['¿Qué es el tadka que corona las lentejas?','Especias calentadas en grasa','Una tapa de papel','Un aliño de arroz','El aceite recoge el aroma de las especias y lo reparte por el plato.'],
   ['El comino se ha ennegrecido. ¿Cómo salvas el dal?','Repetir el tadka antes de verterlo','Dejar que el ajo se queme también','Verterlo y batir a fondo','Las semillas quemadas amargan. Prepara otra tanda con menos calor.']],
  ['Un toque de lima','coco',
-  ['Para la versión vegetal de este curry rojo, ¿qué miras en la etiqueta?','Si la pasta lleva gambas','Si la lata tiene abre fácil','Si la foto incluye arroz','Algunas pastas de curry llevan pasta de gambas. Aquí usamos una vegetal.'],
+  ['Para la versión vegetal de este curry rojo, ¿qué miras en la etiqueta?','Si la pasta lleva gambas','Si la lata tiene abrefácil','Si la foto incluye arroz','Algunas pastas de curry llevan pasta de gambas. Aquí usamos una vegetal.'],
   ['¿Por qué sofreír un minuto la pasta de curry?','Para perfumar el aceite con las especias','Para eliminar todo el picante','Para convertirla en un roux','Remueve para que la pasta desprenda su aroma sin quemarse.'],
   ['¿Qué hortaliza entra primero en este guiso tailandés?','La calabaza en dados','Las judías verdes','Las hojas de albahaca','La calabaza lleva unos minutos de ventaja para que ambas verduras queden tiernas.'],
   ['¿Qué reservas hasta apagar el fuego del curry rojo?','Lima y albahaca','Pasta de curry y aceite','Calabaza y caldo','La lima y las hojas frescas conservan mejor su aroma al final.']],
@@ -55,7 +55,7 @@ export const lecciones=[
   ['¿Qué pareja da carácter a nuestro adobo filipino?','Vinagre y salsa de soja','Leche de coco y lima','Curry y mantequilla','La acidez del vinagre contrasta con el sabor salado de la soja.'],
   ['¿Por qué reservas la berenjena tras dorarla?','Para que no se deshaga mientras cuece la patata','Para usarla cruda al final','Para enfriar el caldo','La berenjena vuelve a la cazuela durante los últimos minutos.'],
   ['La patata ya está tierna y la salsa algo líquida. ¿Cómo la concentras?','Cocer unos minutos sin tapa','Tapar y añadir un vaso de agua','Apartar del fuego y añadir hielo','Al destapar se evapora parte del agua. Prueba antes de reducir demasiado.'],
-  ['El adobo lleva bastante soja. ¿Qué haces con la sal?','Probar después de reducir y ajustar','Salar el doble antes de empezar','Sustituir todo el agua por soja','La reducción concentra la sal que ya lleva la salsa de soja.']],
+  ['El adobo lleva bastante soja. ¿Qué haces con la sal?','Probar después de reducir y ajustar','Salar el doble antes de empezar','Sustituir toda el agua por soja','La reducción concentra la sal que ya lleva la salsa de soja.']],
  ['La última comanda','congee',
   ['Quieres perfumar el caldo con jengibre y retirarlo de una pieza. ¿Cómo lo cortas?','En láminas grandes','Muy rallado','En puré','Las láminas se encuentran fácilmente antes de servir. Reserva unos hilos para decorar.'],
   ['¿Cuándo añades el aceite de sésamo tostado al congee?','Unas gotas al servir','Al agua del lavado','Antes de enjuagar el grano','Con el calor del cuenco basta para apreciar su aroma.'],
@@ -63,7 +63,7 @@ export const lecciones=[
   ['Tienes tres comensales y tu receta de dos lleva 100 g de arroz. ¿Cuánto pesas?','150 g','200 g','300 g','Cada ración de este congee usa 50 g en crudo. Multiplica el peso por tres.']]
 ];
 export const total=lecciones.reduce((s,l)=>s+l.length-2,0);
-export function opciones(q){
+export function opciones(){
   const indices=[1,2,3];
   for(let i=2;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));

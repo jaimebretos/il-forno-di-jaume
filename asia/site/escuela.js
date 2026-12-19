@@ -25,6 +25,17 @@ let data;
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 const state=progress(data);
 const {hits,review,score,done,next}=state;
+// Actualiza la siguiente jugada cuando se avanza en otra pestaña de este dominio.
+if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+  if(e.key!==key&&e.key!==null)return;
+  let latest;
+  try{latest=progress(JSON.parse(e.newValue))}catch{return}
+  for(const name of ['hits','review']){
+    state[name].clear();
+    for(const id of latest[name])state[name].add(id);
+  }
+  if(location.hash==='#accademia')school(document.getElementById('contenido'));
+});
 let saved=true;
 function save(){
   try{
@@ -74,11 +85,12 @@ export function lesson(main,id){
   main.innerHTML=`<div class="lesson"><a class="back" href="#accademia">← Salir de clase</a><section class="paper pad" id="ronda"></section></div>`;
   const panel=main.querySelector('#ronda');
   function finish(){
+    const retryNeeded=practice?review.size>0:!done(l);
     panel.innerHTML=`<div class="result">${neko('happy')}
       <small>${n} de ${items.length} en esta ronda</small>
       <h1 tabindex="-1">${practice?(review.size?'¡Sigue practicando!':'¡Todo al día!'):done(l)?'¡Sello conseguido!':'Un intento más'}</h1>
       <p>${practice?'Quedan '+review.size+' preguntas por repasar.':done(l)?'Has completado «'+l.title+'».':'Puedes repetir solo las preguntas que han quedado pendientes.'}</p>
-      <div class="actions">${!practice&&!done(l)||practice&&review.size?'<button class="btn red">Reintentar →</button>':
+      <div class="actions">${retryNeeded?'<button class="btn red">Reintentar →</button>':
         next()?`<a class="btn red" href="${route(next())}">Siguiente lección →</a>`:''}
       ${practice?'':`<a class="btn" href="#receta/${l.recipe.id}">Cocina en casa · ${l.recipe.name}</a>`}
       <a class="back" href="#accademia">Ver mis sellos →</a></div>
@@ -94,7 +106,7 @@ export function lesson(main,id){
     panel.innerHTML=`<div class="questionBar"><small>${title}</small><b>${step+1}/${items.length}</b></div>
       ${meter(step,items.length,'Respuestas de esta ronda')}
       <div class="question">${neko()}<h1 tabindex="-1">${q[0]}</h1></div>
-      <div class="choices">${opciones(q).map((ans,i)=>`<button data-index="${ans}"><b>${'ABC'[i]}</b><span>${q[ans]}</span></button>`).join('')}</div>
+      <div class="choices">${opciones().map((ans,i)=>`<button data-index="${ans}"><b>${'ABC'[i]}</b><span>${q[ans]}</span></button>`).join('')}</div>
       <div role="status" id="why"></div><button hidden class="btn red">${step+1===items.length?'Ver resultado':'Siguiente'} →</button>`;
     const go=panel.querySelector('.btn');
     const buttons=panel.querySelectorAll('.choices button');

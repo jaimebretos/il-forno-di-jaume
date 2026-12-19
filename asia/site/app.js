@@ -4,6 +4,13 @@ import {shelf,mountShelf} from './estanteria.js';
 import {invitation,school,lesson} from './escuela.js';
 
 const main=document.getElementById('contenido'), $=s=>main.querySelector(s);
+// Al pulsar la sección actual no se emite otro hashchange.
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(!link||link.hash!==location.hash||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(link.hash==='#estanteria')$('#estanteria')?.scrollIntoView({block:'center'});
+  else window.scrollTo(0,0);
+});
 const dialog=document.getElementById('indice');
 document.getElementById('menu').onclick=()=>dialog.showModal();
 dialog.onclick=e=>{if(e.target.closest('button,a')||e.target===dialog)dialog.close()};
@@ -80,7 +87,7 @@ function recipe(r){
     <div class="columns"><aside class="paper pad"><h2>Ingredientes</h2>
       <div class="serves"><button aria-label="Quitar una ración">−</button>
       <b role="status"></b><button aria-label="Añadir una ración">+</button></div>
-      <div class="ingredients">${r.ingredients.map(([,u,k])=>`<label><input type="checkbox"><span><strong></strong> ${k}</span></label>`).join('')}</div>
+      <div class="ingredients">${r.ingredients.map(([,,k])=>`<label><input type="checkbox"><span><strong></strong> ${k}</span></label>`).join('')}</div>
       ${weights[r.id]?'<a class="link" id="lab">Calcular por peso →</a>':''}
     </aside>
     <article><h2>Paso a paso</h2><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>

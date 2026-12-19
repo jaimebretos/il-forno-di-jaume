@@ -35,7 +35,7 @@ function cross(){
   }
   function move(name,x,y,...frames){
     const el=typeof name==='string'?svg.querySelector('#'+name):name;
-    el.style.transformOrigin=x+'px '+y+'px';
+    el.style.transformOrigin=el===svg?'50% 45.49%':x+'px '+y+'px';
     animate(el,frames.map(([t,u,v,angle=0,w=1,h=w,e])=>[t,{
       transform:`translate(${u}px,${v}px) rotate(${angle}deg) scale(${w},${h})`
     },e]));

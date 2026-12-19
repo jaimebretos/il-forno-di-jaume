@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,readdirSync,rmSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {runInNewContext} from 'node:vm';
 import {recetas,despensa,taller,weights,formula,escalar} from '../asia/site/cocina.js';
 import {food,shop,neko,landscape} from '../asia/site/arte.js';
 import {mundos,lecciones,total,opciones} from '../asia/site/preguntas.js';
@@ -24,6 +25,22 @@ test('El portal es el último rincón y anima la misma ilustración en el destin
   assert.match(portal,/prefers-reduced-motion/);
   assert.match(portal,/Escape/);
   assert.match(portal,/6620,0/);
+});
+
+test('El movimiento reducido omite el viaje y no atrapa el foco al entrar',()=>{
+  const scene={hidden:true,querySelector:()=>({animate:()=>assert.fail('Animación inesperada')})};
+  let destination,focused=false;
+  const main={focus:()=>{focused=true}};
+  runInNewContext(read('asia/site/portal.js'),{
+    location:{hash:'#portal',pathname:'/',search:''},
+    history:{replaceState:(_data,_title,path)=>{destination=path}},
+    document:{querySelector:s=>s==='#portal'?scene:main},
+    window:{addEventListener(){}},
+    matchMedia:query=>({matches:query==='(prefers-reduced-motion: reduce)'})
+  });
+  assert.equal(scene.hidden,true);
+  assert.equal(focused,true);
+  assert.equal(destination,'/#inicio');
 });
 
 test('El sitio independiente incluye el juego y resuelve las importaciones sin API',()=>{
@@ -48,6 +65,7 @@ test('El sitio independiente incluye el juego y resuelve las importaciones sin A
 test('Las fichas, el taller y la despensa enlazan a platos que existen',()=>{
   const ids=new Set(recetas.map(r=>r.id));
   assert.equal(ids.size,10);
+  assert.equal(new Set(recetas.map(r=>food(r.art))).size,ids.size);
   assert.equal(recetas.filter(r=>r.type==='Guisos').length,6);
   for(const r of recetas){
     assert.ok(ids.has(r.next)&&r.steps.length>=3&&r.time>0);
@@ -89,7 +107,7 @@ test('Cuatro etapas de tres sellos. Preguntas distintas, con explicación y rece
     for(const q of items){
       assert.ok(q.length===5&&q.every(s=>s.trim()));
       assert.equal(new Set(q.slice(1,4)).size,3);
-      assert.deepEqual(opciones(q).sort(),[1,2,3]);
+      assert.deepEqual(opciones().sort(),[1,2,3]);
       unique.add(q[0]);
     }
   }

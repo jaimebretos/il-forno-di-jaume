@@ -23,7 +23,7 @@ export const recetas=[
     next:'gohan'
   },
   {
-    id:'jazmin',name:'Arroz jazmín',place:'Tailandia',type:'Arroces',time:25,art:'rice',
+    id:'jazmin',name:'Arroz jazmín',place:'Tailandia',type:'Arroces',time:25,art:'jasmine',
     desc:'Una guarnición aromática para recoger la salsa de un guiso.',
     ingredients:[[160,'g','arroz jazmín'],[240,'ml','agua']],
     steps:['Enjuaga el arroz con agua fría y deja que escurra. Pásalo a una olla pequeña con el agua medida.',
@@ -33,7 +33,7 @@ export const recetas=[
     next:'coco'
   },
   {
-    id:'congee',name:'Congee de jengibre',place:'China',type:'Arroces',time:60,art:'soup',
+    id:'congee',name:'Congee de jengibre',place:'China',type:'Arroces',time:60,art:'congee',
     desc:'Un cuenco cremoso de arroz, con el golpe fresco de la cebolleta.',
     ingredients:[[100,'g','arroz de grano medio'],[900,'ml','caldo de verduras suave'],[10,'g','jengibre'],[20,'g','cebolleta'],[10,'ml','salsa de soja'],[4,'ml','aceite de sésamo tostado']],
     steps:['Lava el arroz. Pela el jengibre y corta la mitad en láminas y la otra mitad en hilos.',
@@ -99,7 +99,7 @@ export const recetas=[
     next:'jazmin'
   },
   {
-    id:'adobo',name:'Adobo de patata y berenjena',place:'Filipinas',type:'Guisos',time:35,art:'pot',
+    id:'adobo',name:'Adobo de patata y berenjena',place:'Filipinas',type:'Guisos',time:35,art:'adobo',
     desc:'Una versión casera del adobo filipino con vinagre, ajo y laurel.',
     ingredients:[[280,'g','berenjena'],[250,'g','patata'],[12,'g','ajo'],[35,'ml','vinagre de caña o manzana'],[30,'ml','soja'],[180,'ml','agua'],[2,'hojas','laurel'],[1,'g','pimienta negra'],[18,'ml','aceite neutro']],
     steps:['Corta la berenjena en dados gruesos y la patata en dados de 2 cm. Dora la berenjena en la mitad del aceite y reserva.',

@@ -6,16 +6,18 @@ const steam=`<g class="steam" stroke="#fff9df" stroke-width="6"><path d="M78 42q
 const grain=`<path d="M45 87q-5-21 10-24 3-13 18-11 0-14 19-9 16-14 29-1 19-7 24 11 19-3 20 12 13 3 10 23Z" fill="#fffbed"/>
  <path stroke="#d4ab7c" stroke-width="4" d="M71 67l5 2m25-15 3 5m32 4 4 1m11 10 6-2m-42-2 2 4m-23-4-5 4"/> `;
 function bowl(food){
-  const rice=food==='rice';
-  const face=rice?'#287673':food==='dal'?'#345373':'#c53c29';
+  const rice=food==='rice'||food==='jasmine';
+  const face={rice:'#287673',jasmine:'#796097',dal:'#345373'}[food]||'#c53c29';
+  const base={congee:'#fff1d2',soup:'#f8cb78',dal:'#e47a25'}[food];
+  const topping=food==='congee'?['#759e53','#519762']:['#f9d060','#e64721'];
   return `${rice?grain:''}
     <path d="M80 137v12q30 10 60 0v-12" fill="#fff2c7"/>
     <path d="M34 79Q42 145 110 145T186 79Z" fill="${face}"/>
     <path d="M53 109q14 14 29 0 14 14 28 0 14 14 28 0 14 14 29 0M82 123q14 14 28 0 14 14 28 0" stroke="#ffdf91" stroke-width="4"/>
     ${rice?'<path d="M34 80q76 22 152 0l-2 11Q110 114 36 91Z" fill="#ffefbb"/>':
       `<ellipse cx="110" cy="79" rx="76" ry="24" fill="#ffe4a0"/>
-       <ellipse cx="110" cy="80" rx="67" ry="17" fill="${food==='soup'?'#f8cb78':'#e47a25'}" stroke-width="3"/>
-       <g stroke-width="3">${rep(6,i=>`<circle cx="${60+i*20}" cy="${i%2?84:77}" r="6" fill="${i%2?'#e64721':'#f9d060'}"/>`)}</g>
+       <ellipse cx="110" cy="80" rx="67" ry="17" fill="${base}" stroke-width="3"/>
+       <g stroke-width="3">${rep(6,i=>`<circle cx="${60+i*20}" cy="${i%2?84:77}" r="6" fill="${topping[i%2]}"/>`)}</g>
        <g transform="translate(104 79) rotate(12) scale(.9)">${leaf}</g>`}
     ${steam}`;
 }
@@ -61,7 +63,27 @@ const curry=`<ellipse cx="110" cy="100" rx="96" ry="49" fill="#42998c"/>
  <g transform="translate(-2 3) scale(.75 .99)">${grain}<path d="M45 86q74 39 130 0" fill="#fffae5" stroke="none"/></g>
  ${rep(4,i=>`<rect x="${118+i*14}" y="${i%2?72:94}" width="20" height="18" rx="5" fill="${i%2?'#ed6f30':'#ffb93d'}" stroke-width="3"/>`)}
  <g transform="translate(141 90) scale(.62)">${leaf}</g>${steam}`;
-const foods={rice:bowl('rice'),soup:bowl('soup'),dal:bowl('dal'),sushi,pot:hotpot,curry,tofu:pan,cooker,jars,pan};
+const jasmine=`<path d="M37 122Q0 68 23 37q34 40 14 85M180 125q-21-46 17-92 26 70-17 92" fill="#699b57"/>
+  ${bowl('jasmine')}
+  <use href="#sakura" transform="translate(166 98) scale(.8)"/>`;
+const congee=`<path d="M77 91 45 15q-6-10-13 0l31 86" fill="#b87951"/>
+  ${bowl('congee')}
+  <path d="m85 71 31 16m-16-18 25 9m-19-14-14 23" stroke="#eba444" stroke-width="4"/>`;
+const tofu=`<ellipse cx="110" cy="106" rx="98" ry="45" fill="#417478"/>
+  <ellipse cx="110" cy="99" rx="98" ry="44" fill="#ffead2"/>
+  <ellipse cx="110" cy="98" rx="85" ry="31" fill="#a84029" stroke-width="3"/>
+  ${rep(4,i=>`<g transform="translate(${i*33+34} ${i%2?70:60}) rotate(-14 22 22)" stroke-width="3.3">
+    <path d="M0 0h44v55H0Z" fill="#c57134"/><path d="M0 0h44v41H0Z" fill="#ffce72"/>
+    <path d="M8 11h18m-9 11h19m-24 9h6" stroke="#c74727" stroke-width="5"/></g>`)}
+  <g transform="translate(108 67) scale(.83)">${leaf}</g>${steam}`;
+const adobo=`<path d="M18 86Q-4 86 8 104l30 11m160-29q28-2 14 18l-30 11" fill="#a15139"/>
+  <path d="M22 79q0 72 88 72t88-72Z" fill="#33636e"/>
+  <ellipse cx="110" cy="81" rx="87" ry="32" fill="#783735"/>
+  <g stroke-width="3.4">${rep(6,i=>`<g transform="translate(${i*23+36} ${i%2?73:55}) rotate(${(i%3-1)*21} 15 13)">
+    <rect width="29" height="27" rx="6" fill="${i%2?'#ffcd79':'#7f5883'}"/>
+    <path d="M3 9h23" stroke="${i%2?'#e98443':'#c998ae'}" stroke-width="5"/></g>`)}
+  <path d="M115 74q0-34 40-43-4 39-40 43Z" fill="#89ad53"/></g>${steam}`;
+const foods={rice:bowl('rice'),jasmine,congee,soup:bowl('soup'),dal:bowl('dal'),sushi,pot:hotpot,curry,tofu,cooker,jars,pan,adobo};
 export function food(k){
   return svg(`<ellipse fill="#4e2f3028" stroke="none" cx="110" cy="147" rx="80" ry="10"/>${foods[k]}`);
 }
