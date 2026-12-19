@@ -8,7 +8,7 @@ En La Bottega, el libro rojo de la estantería conduce a `/bottega/accademia/#li
 
 Para una prueba de contenido rápida, abre **Mundos**, elige un mundo bloqueado y pulsa **Probar 3 preguntas**. La visita permite resolver una pregunta de concepto, un cálculo y un diagnóstico en tabla. La misión, los fallos, las marcas, los XP y la racha de la aventura se conservan.
 
-El mapa muestra un capítulo a la vez. La ficha roja indica la siguiente parada y el camino dorado recuerda el trayecto recorrido. Se puede consultar la historia pulsando a Il Professore. Las fichas completadas permiten repasar. El cuaderno reúne los sellos, las preguntas guardadas, los fallos pendientes y los diplomas. El sonido es opcional, con tonos generados en el navegador. La interfaz respeta la preferencia de movimiento reducido.
+El mapa muestra un capítulo a la vez. La ficha roja indica la siguiente parada y el camino dorado recuerda el trayecto recorrido. Toca a Jaume y a Il Professore para consultar la historia y recibir una pista. Las fichas completadas permiten repasar. El cuaderno reúne los sellos, las preguntas guardadas, los fallos pendientes y los diplomas. El sonido es opcional, con tonos generados en el navegador. La interfaz respeta la preferencia de movimiento reducido.
 
 | Mundo | Problema del obrador | Sello |
 | --- | --- | --- |
@@ -25,12 +25,44 @@ El mapa muestra un capítulo a la vez. La ficha roja indica la siguiente parada 
 
 ## Progresión y recompensas
 
-- Las cinco lecciones de aprendiz y sus 15 preguntas siguen en [accademia-data.js](../public/bottega/accademia-data.js). Cada lección exige tres aciertos. La última abre el primer mundo y el diploma de aprendiz.
+- Las cinco lecciones de aprendiz y sus 15 preguntas siguen en [accademia-data.js](../public/bottega/accademia-data.js). Cada lección consta de tres preguntas. La última abre el primer mundo y el diploma de aprendiz.
 - Cada mundo contiene cinco capítulos. Cada capítulo incluye cinco misiones y un desafío. Cada parada nueva tiene diez preguntas. En total se añaden 300 misiones, incluidos los 50 desafíos, y 3.000 preguntas.
-- Se necesitan 8 de 10 en las misiones y 9 de 10 en los desafíos. Cuenta la primera ronda. Una vez alcanzada la nota, el jugador vuelve a responder los fallos hasta acertarlos. Si queda por debajo de la nota, puede reintentar la parada completa. Los fallos no restan experiencia.
+- Basta con responder una vez a cada pregunta para completar el bloque, incluso si hay cero aciertos. Las metas de 3/3, 8/10 y 9/10 siguen orientando al jugador. Cada error se guarda en **Pendientes** de inmediato y un nuevo fallo lo mueve al final de la cola sin duplicarlo. El resultado permite avanzar o practicar solo los fallos que quedan de esa tanda.
 - Se conceden 30 XP una sola vez por parada. El máximo con el prólogo es de 9.150 XP. Los rangos son Aprendiz, Ayudante tras el prólogo, Pizzaiolo con tres sellos, Especialista con seis y Maestro del Forno con diez. Los premios son simbólicos y quedan separados de los pedidos y premios comerciales.
-- La racha cuenta días locales consecutivos con una parada superada, incluso en repetición. El repaso por listas va en grupos de hasta diez. Acertar elimina el fallo. Las preguntas marcadas se mantienen hasta quitar la marca.
+- La racha cuenta días locales consecutivos con una parada completada, incluso en repetición. El repaso por listas va en grupos de hasta diez. Acertar elimina el fallo. Las preguntas marcadas se mantienen hasta quitar la marca.
 - La partida se guarda en el navegador. La clave `ifj_accademia_v2` conserva identificadores completados en orden, fechas, fallos, marcas, audio e intento actual. Se importa el progreso continuo y las fechas de `ifj_accademia_v1` sin borrar la clave anterior. Los XP, rango y sellos se calculan a partir del progreso. Borrar el almacenamiento del navegador puede eliminar la partida.
+
+## Fase 2 · Secretos y animaciones
+
+### El taller de Jaume
+
+En el prólogo y en cada mundo hay un objeto, once en total. Se mantiene en la misma ubicación durante los cinco capítulos de un mundo. **Pista de Jaume** permite señalizarlo. Tiene un botón accesible por teclado y un área táctil de 46 píxeles. La colección de **Mi cuaderno** permite consultar cada historia. [El taller](../public/bottega/accademia-taller.js) contiene las ilustraciones, las coordenadas para los dos tamaños del mapa y las pistas. Jaume conserva las gafas y el tupé de [su aparición en el calabozo](../public/secreto/reparto.js).
+
+El primer objeto abre [la buhardilla](../public/bottega/accademia-buhardilla.js). Las cuatro masas se pueden tocar libremente o con las teclas 1 a 4. Al jugar, Jaume dirige cinco rondas de tres a siete notas. Cada acierto colectivo añade una nota a la secuencia. Se puede escuchar otra vez o repetir la misma ronda tras un fallo. La luz, el número y el nombre de la masa permiten jugar con el sonido desactivado. Al salir se cancelan los temporizadores y se conserva la mejor ronda.
+
+<details>
+<summary>Dos sorpresas para comprobar</summary>
+
+Saluda tres veces a Jaume en la buhardilla para conseguir el gorro de gala. Aparece de nuevo en el mapa y en las lecciones. En el colegio el profesor reserva su birrete para la ceremonia. La undécima pieza desbloquea el concierto de la orquesta.
+
+</details>
+
+### Cine y viajes
+
+Cada lección, misión o desafío hecho sin fallos marca una estrella en el mapa y muestra una de las veinte escenas de [cine](../public/bottega/accademia-cine.js). Se sortean sin reemplazo hasta ver las veinte. La primera de la siguiente vuelta difiere de la última anterior. Los plenos en bloques completos repetidos también cuentan. Las visitas, las listas de repaso y las reproducciones del cuaderno mantienen intacta la baraja.
+
+El final del prólogo y los diez finales de mundo activan diez llegadas distintas y la graduación. El resultado se muestra antes del viaje. Si se cierra la página desde el resultado, el viaje aparece al volver. Se puede continuar en cualquier momento. Las preferencias de movimiento reducido desactivan la coreografía y muestran la ilustración fija. Todo el dibujo es SVG y el sonido opcional usa Web Audio.
+
+El mundo diez conserva las misiones e identificadores de **La Prova del Maestro**. Ahora transcurre en el [Collegio della Luna](../public/bottega/accademia-campus.js), un colegio nocturno con cinco postales. Cada capítulo cambia la luz. Desde **Mundos → Mundo 10 → Visitar el colegio** se puede recorrer el patio, los estandartes de la galería, el telescopio, el libro flotante y el banquete del gran salón antes de desbloquear las misiones. El diseño y las animaciones están acotados a [La Accademia](../public/bottega/accademia-magia.css).
+
+### Partidas guardadas y comprobaciones
+
+La misma clave v2 añade `perfect` (paradas con estrella), `films` (cine), `cycle` (sorteo en curso), `arrival` (siguiente llegada), `found` (objetos), `hat` (gorro) y `record` (mejor ronda). Las partidas anteriores conservan la ruta y las preguntas pendientes. Si había una corrección en curso se toma la nota de la primera vuelta y se respetan los fallos ya resueltos. Los logros nuevos empiezan vacíos porque antes no se guardaba ese detalle. Una vista previa y el dominio de producción guardan partidas independientes.
+
+1. En el prólogo, falla una respuesta. Termina el bloque y comprueba que puedes avanzar. Recarga, abre **Pendientes** y resuelve esa pregunta. Comprueba que sigues en la siguiente parada con 30 XP.
+2. Vuelve a la primera parada y consigue un pleno. Comprueba la estrella, reproduce la escena en **Mi cuaderno → Cine de plenos** y verifica que sigues con 30 XP.
+3. Encuentra la llave entre los limones y entra en la buhardilla. Juega una ronda sin sonido y otra con audio. Sal durante la demostración y comprueba que deja de sonar.
+4. Abre las postales de los mundos, visita el colegio y elige una de las cinco vistas. Prueba tres preguntas y vuelve al mapa para comprobar que la visita conserva la partida.
 
 ## Cómo se han escrito las preguntas
 

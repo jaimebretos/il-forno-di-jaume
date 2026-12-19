@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {byId} from '../public/bottega/biblioteca-data.js';
-import {catalog,restore,streak,localDay,questionId,attempt,finish,tick,xpPerLesson,rank,sealCount} from '../public/bottega/accademia-rules.js';
+import {films,filmArt,passage} from '../public/bottega/accademia-cine.js';
+import {clues,newPhrase,singer,names,maestro,loft} from '../public/bottega/accademia-taller.js';
+import {halls,hallStories} from '../public/bottega/accademia-campus.js';
+import {drawFilm,musicRounds,filmCount,catalog,restore,streak,localDay,questionId,attempt,finish,tick,xpPerLesson,rank,sealCount} from '../public/bottega/accademia-rules.js';
 import {landscape,geometry,professor,medallion} from '../public/bottega/accademia-art.js';
 
 const load=file=>JSON.parse(readFileSync(new URL('../public/bottega/accademia-content/'+file+'.json',import.meta.url)));
@@ -169,12 +172,15 @@ test('Recorrer las 305 paradas, restaurar la partida y repasar sin duplicar expe
     const qs=forLesson(l),picks=qs.map(q=>q.correctIndex);
     assert.equal(rank(state)==='Maestro del Forno',false);
     assert.equal(state.done.length,index);
+    state.arrival=null;
     const r=attempt(l,qs,picks);
     assert.ok(r.finished&&r.pass&&!r.invalid);
     assert.equal(finish(state,lessons,index+1,r),false);
     assert.equal(finish(state,lessons,index,r,'2026-03-01'),true);
     assert.equal(finish(state,lessons,index,r,'2026-03-01'),false);
     state=restore(lessons,JSON.parse(JSON.stringify(state)),null);
+    assert.equal(state.arrival,lessons[index+1]?.world===l.world?null:l.world+1);
+    assert.equal(state.perfect.length,index+1)
   }
   assert.equal(state.done.length*xpPerLesson,9150);
   assert.equal(sealCount(state),10);
@@ -182,30 +188,63 @@ test('Recorrer las 305 paradas, restaurar la partida y repasar sin duplicar expe
   assert.deepEqual(state.days,['2026-03-01']);
 });
 
-test('Se exige el umbral inicial y después se recuperan todos los fallos incluso si se repiten',()=>{
-  for(const i of [0,5,10]){
+test('Cada posible nota permite avanzar. Solo quedan en la cola los fallos sin resolver',()=>{
+  for(const i of [0,5,10,34,304]){
     const lesson=lessons[i],qs=forLesson(lesson);
-    const wrong=q=>(q.correctIndex+1)%q.options.length;
-    const min=[3,8,9][[0,5,10].indexOf(i)];
-    const answers=k=>qs.map((q,j)=>j<k?q.correctIndex:wrong(q));
-    const r=attempt(lesson,qs,answers(min-1));
-    assert.ok(r.finished&&!r.pass);
-    const picks=answers(min);
-    const first=attempt(lesson,qs,picks);
-    assert.equal(first.score,min);
-    if(i===0){assert.ok(first.pass);continue}
-    assert.ok(!first.finished&&first.correction);
-    picks.push(wrong(qs[first.index]));
-    for(let n=0;n<3;n++){
-      const current=attempt(lesson,qs,picks);
-      if(current.finished)break;
-      assert.ok(current.correction&&!current.pass);
-      picks.push(qs[current.index].correctIndex);
+    for(let n=0;n<=qs.length;n++){
+      const before=lessons.slice(0,i).map(l=>l.id);
+      const initial=restore(lessons,{version:2,done:before},null);
+      const picks=qs.map((q,j)=>j<n?q.correctIndex:(q.correctIndex+1)%q.options.length);
+      const r=attempt(lesson,qs,picks);
+      assert.equal(r.finished,true);
+      assert.equal(r.pass,n>=lesson.required);
+      assert.equal(r.perfect,n===qs.length);
+      assert.equal(r.score,n);
+      qs.forEach((q,j)=>tick(initial,q.id,picks[j]===q.correctIndex));
+      assert.ok(finish(initial,lessons,i,r));
+      const state=restore(lessons,JSON.parse(JSON.stringify(initial)),null);
+      assert.equal(state.done.length,i+1);
+      assert.deepEqual(state.errors,qs.slice(n).map(q=>q.id));
+      assert.equal(state.perfect.includes(lesson.id),n===qs.length);
+      assert.equal(state.arrival,i===34?2:i===304?11:null);
+      for(const q of qs.slice(n)){
+        tick(state,q.id,false);
+        assert.equal(new Set(state.errors).size,qs.length-n);
+      }
+      for(const q of qs.slice(n))tick(state,q.id,true);
+      assert.deepEqual(state.errors,[]);
+      assert.equal(state.done.length,i+1);
+      assert.equal(finish(state,lessons,i,r),false);
+      assert.ok(attempt(lesson,qs,picks.concat(0)).invalid);
     }
-    const final=attempt(lesson,qs,picks);
-    assert.ok(final.finished&&final.pass);
-    assert.equal(final.score,min);
-    assert.equal(attempt(lesson,qs,[...picks,0]).invalid,true);
+  }
+});
+
+test('El intento anterior conserva aciertos y preguntas pendientes al migrar una ronda de corrección',()=>{
+  const lesson=lessons[5],qs=forLesson(lesson),picks=qs.map(q=>q.correctIndex);
+  picks[0]=(picks[0]+1)%3;picks[1]=(picks[1]+1)%3;
+  const state=restore(lessons,{version:2,done:lessons.slice(0,5).map(l=>l.id),
+    run:{id:lesson.id,picks:picks.concat(qs[0].correctIndex)},errors:[qs[1].id]},null);
+  const result=attempt(lesson,qs,state.run.picks);
+  assert.ok(result.finished&&!result.perfect);
+  assert.equal(result.score,8);
+  assert.ok(finish(state,lessons,5,result));
+  assert.deepEqual(state.errors,[qs[1].id]);
+});
+
+test('Veinte escenas por ciclo sin repetirse, incluso recargando entre lecciones',()=>{
+  assert.equal(filmCount,20);
+  let state=restore(lessons),previous;
+  for(let cycle=0;cycle<4;cycle++){
+    const seen=new Set();
+    for(let i=0;i<filmCount;i++){
+      const id=drawFilm(state,()=>cycle%2?0:.999);
+      assert.notEqual(id,previous);
+      assert.ok(!seen.has(id));
+      seen.add(id);previous=id;
+      state=restore(lessons,JSON.parse(JSON.stringify(state)));
+    }
+    assert.equal(state.films.length,20);
   }
 });
 
@@ -237,9 +276,12 @@ test('Mapas para dos anchos y once destinos con hitos propios y sin coordenadas 
   for(const small of [true,false]){
     const renders=new Set();
     for(let w=0;w<=10;w++){
-      const layout=geometry(small,w?6:5);
+      const layout=geometry(small,w?6:5,w);
       assert.equal(layout.coords.length,w?6:5);
       assert.ok(layout.coords.every(([x,y])=>x>0&&x<layout.w&&y>0&&y<layout.h));
+      const [x,y]=clues[w][small?4:3];
+      assert.ok(x>0&&x<layout.w&&y>0&&y<layout.h);
+      assert.ok(layout.coords.every(([cx,cy])=>Math.hypot(x-cx,y-cy)>70),'Objeto del mapa '+w);
       const scene=landscape(layout,w,3,1);
       assert.doesNotMatch(scene+professor()+medallion(w%10),/NaN|undefined|Infinity/);
       assert.match(scene,/id="atlas-sky"/);
@@ -247,4 +289,79 @@ test('Mapas para dos anchos y once destinos con hitos propios y sin coordenadas 
     }
     assert.equal(renders.size,11);
   }
+});
+
+test('Las veinte películas y las once llegadas funcionan también con movimiento reducido',()=>{
+  assert.equal(films.length,filmCount);
+  assert.equal(new Set(films.map(f=>f[0])).size,filmCount);
+  const pictures=new Set();
+  for(let i=0;i<filmCount+11;i++){
+    const render=moving=>i<filmCount?filmArt(i,i%2===0,moving):passage(i-filmCount+1,moving);
+    const still=render(false),animation=render(true);
+    assert.doesNotMatch(animation+still,/NaN|undefined|Infinity/);
+    assert.doesNotMatch(still,/<animate/);
+    assert.match(animation,/<animateTransform/);
+    assert.equal(animation.match(/<svg /g).length,1);
+    for(const [_,values,times,splines] of animation.matchAll(/values="([^"]*)" keyTimes="([^"]*)" calcMode="spline" keySplines="([^"]*)"/g)){
+      const fractions=times.split(';').map(Number);
+      assert.equal(fractions[0],0);
+      assert.equal(fractions.at(-1),1);
+      assert.ok(fractions.every((t,k)=>!k||t>fractions[k-1]));
+      assert.equal(fractions.length,values.split(';').length);
+      assert.equal(fractions.length-1,splines.split(';').length)
+    }
+    pictures.add(still);
+  }
+  assert.equal(pictures.size,filmCount+11);
+});
+
+test('El campus tiene cinco postales y el mapa conserva los seis destinos jugables',()=>{
+  assert.equal(halls.length,5);
+  assert.equal(hallStories.length,halls.length);
+  assert.ok(new Set(hallStories).size===5);
+  const layout=geometry(false,6,10),cards=new Set();
+  for(let i=0;i<5;i++){
+    const scene=landscape(layout,10,0,i,'test');
+    const card=landscape(layout,10,0,i,'test',true);
+    assert.match(scene,/stroke-dasharray="7 13"/);
+    assert.doesNotMatch(card,/stroke-dasharray="7 13"|NaN|undefined|Infinity/);
+    assert.match(scene+card,/post-owl/);
+    cards.add(card);
+  }
+  assert.equal(cards.size,5)
+});
+
+test('Un pleno al volver a una parada conserva intactos el intento en curso y la experiencia',()=>{
+  const run={id:lessons[1].id,picks:[1]};
+  const state=restore(lessons,{version:2,done:[lessons[0].id],run});
+  const qs=forLesson(lessons[0]);
+  assert.equal(finish(state,lessons,0,attempt(lessons[0],qs,qs.map(q=>q.correctIndex))),false);
+  assert.deepEqual(state.run,run);
+  assert.deepEqual(state.perfect,[lessons[0].id]);
+  assert.equal(state.done.length,1);
+  assert.equal(state.arrival,null)
+});
+
+test('La orquesta suma una nota por ronda sin vecinos iguales y conserva los hallazgos válidos',()=>{
+  assert.equal(musicRounds,5);
+  assert.equal(clues.length,11);
+  assert.equal(names.length,4);
+  assert.doesNotMatch(loft()+maestro(true)+names.map((_,i)=>singer(i)).join(''),/NaN|undefined|Infinity/);
+  let phrase=[];
+  for(let i=0;i<musicRounds;i++){
+    const next=newPhrase(phrase,()=>i%2?.999:0);
+    assert.deepEqual(next.slice(0,phrase.length),phrase);
+    assert.equal(next.length,i+3);
+    assert.ok(next.every((v,j)=>v>=0&&v<4&&v!==next[j-1]));
+    phrase=next
+  }
+  const done=lessons.slice(0,35).map(l=>l.id);
+  const state=restore(lessons,{version:2,done,found:[0,1,1,2,3,-1],hat:true,record:4,
+    films:[4,21,4,'5'],cycle:[2,4,4],arrival:10});
+  assert.deepEqual(state.found,[0,1,2]);
+  assert.deepEqual(state.films,[4]);
+  assert.deepEqual(state.cycle,[4]);
+  assert.equal(state.hat,true);
+  assert.equal(state.record,4);
+  assert.equal(state.arrival,null)
 });

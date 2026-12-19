@@ -1,0 +1,197 @@
+/* Luces del colegio, sellos del atlas y profesor Jaume */
+body.campus {
+  background-color:#18162f; color:var(--ink);
+  background-image:radial-gradient(circle,#ffe9a54a 1px,transparent 1.5px),radial-gradient(circle,#f9cfff35 1px,transparent 2px),radial-gradient(ellipse at 50% 30%,#52335c,#18162f 80%);
+  background-size:87px 71px,61px 157px,100% 100%;
+}
+.campus header {background:#271c39; border-bottom-color:#b58654; color:#ffe7ab}
+.campus .bar .back,.campus footer,.campus .map-foot {color:#f9dfae}
+.campus .bar .journal,.campus .map-foot .round {color:var(--ink)}
+.campus .mast h1 {color:#ffe7aa; text-shadow:0 3px #935332}
+.campus .wheat {filter:drop-shadow(0 1px #ebaf4a)}
+.campus .atlas,.campus .paper {border-color:#e2af62; box-shadow:0 0 0 3px #402139,0 6px #774633,0 16px 70px #10092685}
+.campus .mast {padding-bottom:10px}
+.campus .ribbon {background:linear-gradient(#723257,#481838)}
+.campus .tag {background:#332449; color:#fff1c8; border-color:#f7ce75}
+.campus .done .tag {background:#184540}
+.campus .next .tag {background:#922548}
+.campus .next .coin {background:#af294b; box-shadow:0 4px #511b3c,0 7px #241733,0 0 25px 8px #f7bd4c87,inset 0 0 0 4px #ffdb7f,inset 0 0 0 6px #752345}
+.campus .tray {border-color:#50304c; background:linear-gradient(#fbeac6,#fff8e4)}
+.campus .primary {background:#8c2443;box-shadow:0 4px #631533,0 6px #301627,inset 0 3px #c75777}
+.campus .primary:hover {background:#741b38}
+.campus .map-foot button:hover,.campus .bar .back:hover {color:white}
+.college-name {text-align:center; font:800 12px var(--round); text-transform:uppercase; letter-spacing:.25em; color:#ffdaa0; margin-bottom:18px}
+.maestro {width:130px; margin:auto}
+@media(prefers-reduced-motion:no-preference){
+ .tutor-head {transform-origin:115px 150px;animation:teach 4.5s ease-in-out infinite}
+ .maestro .pointer {transform-origin:40px 205px; animation:point 3.2s ease-in-out infinite}
+ .maestro .eyes {transform-origin:114px 96px;animation:blink 4.3s infinite}
+ .pennant {animation:wave 2.2s ease-in-out alternate infinite}
+ .hours {animation:spin 35s linear infinite}
+ .levitate {animation:floatLight 2.9s var(--wait,0s) ease-in-out infinite alternate}
+ .bulb {animation:shine 1.5s ease-in-out infinite alternate}
+ .college .light-pane {animation:shine 4.6s ease infinite alternate}
+ .post-owl {animation:driftOwl 9s ease-in-out infinite}
+ .owl-left {animation:flap .8s ease-in-out infinite alternate}
+ .owl-right {animation:flap .8s ease-in-out infinite alternate-reverse}
+}
+@keyframes floatLight {from {transform:translateY(-13px) rotate(4deg)}to {transform:translateY(5px) rotate(-5deg)}}
+@keyframes driftOwl {0%,100% {transform:translate(-29px,5px)}50% {transform:translate(40px,-16px)}}
+@keyframes flap {from {transform:rotate(-12deg)}to {transform:rotate(15deg)}}
+@keyframes teach {0%,50%,100% {transform:rotate(-2deg)} 75%{transform:rotate(3deg)}}
+@keyframes point {0%,50%,100%{transform:rotate(0)} 20%,37%{transform:rotate(13deg)} 30%{transform:rotate(7deg)}}
+@keyframes shine {0% {opacity:.68} 100% {opacity:1}}
+
+/* El borde del mapa y sus pequeños tesoros */
+.mentor {width:160px}
+.mentor .maestro {position:absolute; left:-5%; bottom:-10px; width:70%; filter:drop-shadow(0 3px #ad743334)}
+.mentor .prof {width:55%; right:-1%; bottom:-9px; position:absolute}
+.rank .maestro {width:100px; flex:none}
+.rank+.rank,.rank+.secondary,.secondary+.rank {margin-top:22px}
+.guide .maestro {width:77px; margin:-9px 0 -4px; flex:none}
+.guide .prof {flex:none}
+.full-star {position:absolute; right:-16%; top:-11%; width:52%; filter:drop-shadow(0 2px #6a341c)}
+.full-star .spark,.secret .spark {position:static; width:100%; animation:none; filter:drop-shadow(0 0 3px #fbffe7)}
+.secret {position:absolute; width:46px; height:46px; border-radius:50%; margin:-23px; z-index:0}
+.secret .charm {width:26px; filter:drop-shadow(1px 2px 1px #35112075)}
+.secret.found .spark {width:19px}
+.secret:not(.found)::before {content:"✦"; position:absolute; color:#fff9b4; font-size:17px; top:-2px; right:3px; z-index:1; text-shadow:0 0 4px #d48730}
+.secret.pointed,.secret:focus-visible {background:#fff7cd; outline:3px solid #78324d; box-shadow:0 0 0 6px #ffcf52,0 0 22px 10px #fff3a7; z-index:1}
+.secret.pointed .charm,.secret:hover .charm {width:80%}
+.whisper {text-decoration:underline dashed; text-underline-offset:5px}
+.hint {background:#fff1c8; padding:13px 15px; border-radius:14px; border:1.5px dashed #c28141; color:#663925; font-size:15px}
+.notebook {margin-top:16px}
+.notebook .charm,.notebook .ico {width:33px; flex:none}
+.treasure {background:repeating-conic-gradient(#ffe69b 0deg 12deg,#ffcf60 12deg 24deg); box-shadow:0 4px #bb6b29,inset 0 0 0 4px #fff3c9; border-radius:50%; margin:22px auto; width:120px; border:3px solid var(--ink); padding:16px}
+.trinkets,.tickets {display:grid; grid-template-columns:repeat(4,1fr); gap:9px}
+.trinkets button,.tickets button {
+ flex-direction:column; background:#f6ead6; border:2px solid #d6be9d; border-radius:14px;
+ font:500 14px/1.17 var(--round); min-height:86px; color:#765640; padding:8px 3px; gap:5px;
+}
+.trinkets .saved,.tickets .saved {background:#ffe5a0; border-color:#914729; color:#552818; box-shadow:0 3px #7f4230}
+.trinkets .charm {width:45px}
+.tickets {grid-template-columns:1fr 1fr; gap:13px}
+.tickets button {position:relative; border-style:dashed; border-radius:9px; padding:9px 8px; min-height:96px}
+.tickets small {font-size:10px; color:#7f402c}
+.tickets b {font-weight:600; text-wrap:balance}
+.tickets .saved small {color:#852626}
+.tickets .saved:hover,.trinkets .saved:hover {background:#ffd163}
+
+/* Luz de la buhardilla */
+.loft-stage {position:relative; isolation:isolate; border-radius:18px 18px 0 0; overflow:hidden; border:2.5px solid var(--ink)}
+.loft {width:100%}
+.director {position:absolute; inset:0; margin:auto; width:32%; height:96%; border-radius:35%}
+.director .maestro {width:100%; height:100%}
+.keys {padding:2px 7px 12px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:linear-gradient(#a65d36 0,#82412c 52%,#472235 52%); border:2.5px solid var(--ink); border-top:none; border-radius:0 0 17px 17px}
+.key {position:relative; display:flex; flex-direction:column; color:#fff9d6; border-radius:13px; font:500 clamp(11px,3vw,15px)/1.2 var(--round); gap:1px; min-width:0}
+.key .singer {margin-top:-17%; width:88%; transition:transform .1s}
+.key.lit .singer {filter:drop-shadow(0 0 8px #fff597) brightness(1.13); transform:translateY(-13%) scale(1.05)}
+.key.lit span {background:#ffde6e; color:#341933; border-radius:8px; box-shadow:0 0 0 4px #ffde6e}
+.key:focus-visible,.director:focus-visible {outline-color:#fff49c}
+.record {margin:16px 0 8px; display:flex; align-items:center; gap:12px}
+.scoreboard {background:#f6ead4; border-radius:14px; padding:12px 15px; color:#482532; min-height:3.3em; font-weight:800}
+.scoreboard+.primary {margin-top:12px}
+.primary:disabled {background:#875245; box-shadow:0 3px #462830; transform:none}
+.aside {color:var(--dim); text-align:center; font-size:14px}
+.aside+.link {margin:0 auto}
+
+
+/* El cine y las postales de llegada */
+.result,.welcome {--inset:clamp(18px,3vw,42px); overflow:hidden; padding-inline:var(--inset)}
+.welcome {max-width:820px; width:100%; margin-top:clamp(18px,4vh,58px)}
+.welcome>small,.result>small {letter-spacing:.18em}
+.welcome h1 {font-size:clamp(29px,4vw,47px); margin-block:7px 15px}
+.result h1 {margin-block:10px}
+.screening,.vista {margin:-24px calc(-1 * var(--inset)) 23px; border-bottom:3px solid var(--ink); background:#271d39; overflow:hidden}
+.movie {width:100%; border-radius:17px}
+.screening .movie {border-radius:0}
+.vista {position:relative; isolation:isolate; aspect-ratio:1200/492; box-shadow:0 3px #ffd284,0 6px #99542f}
+.vista .scene {z-index:0}
+.vista .film-fx {position:absolute; inset:0; width:100%; height:100%}
+.salute {display:flex; align-items:center; gap:10px; text-align:left; max-width:540px; margin:auto}
+.salute .maestro {width:22%; flex:none; margin:-5px 0 0}
+.salute div {position:relative; background:#fff0d0; border:2px solid #925631; border-radius:18px; padding:14px 18px; box-shadow:0 3px #d5984f}
+.salute div::before {content:""; width:12px; height:12px; position:absolute; top:40%; left:-8px; background:#fff0d0; border:solid #925631; border-width:0 0 2px 2px; transform:rotate(45deg)}
+.salute p {margin:3px 0 0; line-height:1.35}
+.welcome .primary {max-width:470px}
+.welcome .link,.result .link {margin:13px 10px 0; font-size:16px}
+.halls {display:flex; gap:8px; justify-content:center; margin:21px 0 10px}
+.halls button {min-width:44px; border-radius:22px 22px 5px 5px; background:#f7d99d; border:2px solid #532945; font:600 19px var(--round); color:#532945; box-shadow:0 3px #995438}
+.halls button[aria-pressed=true] {background:#532945; color:#ffe190; box-shadow:inset 0 0 0 2px #febd62,0 3px #995438}
+.hall-name {font:600 18px var(--round); color:#71334b}
+.campus .loading {color:#ffe8b1}
+.campus .primary:disabled {background:#77475b; box-shadow:0 3px #462830}
+.campus .bar .brand:hover,.campus footer button:hover {color:#ffdc81}
+@media(prefers-reduced-motion:no-preference){
+ .secret:not(.found)::before {animation:shimmer 4.7s ease-in-out infinite}
+ .treasure .charm {animation:unlock .65s ease-out both}
+ .welcome .vista .scene {animation:openGates 3.9s ease-out both}
+ .welcome .vista:after,.welcome .vista:before {content:""; position:absolute; top:0; bottom:0; width:51%; z-index:1; background:repeating-linear-gradient(90deg,#65263b,#8d2a44 16%,#521d38 28%); border:5px double #ffc466; animation:curtain .84s cubic-bezier(.58,.12,.19,.99) both}
+ .welcome .vista:before {left:0}
+ .welcome .vista:after {right:0; animation-name:curtainRight}
+ .salute .maestro {animation:pop .55s .52s ease-in-out}
+ .scoreboard:has(+button:disabled) {box-shadow:inset 4px 0 #b43e2d}
+}
+@keyframes unlock {0%{opacity:0;transform:scale(.3) rotate(-35deg)}75%{transform:scale(1.15) rotate(12deg)}}
+@keyframes shimmer {0%,15%,45%,100% {opacity:.16;transform:scale(.4)}25%{opacity:1;transform:scale(1.24) rotate(90deg)}}
+@keyframes openGates {from{transform:scale(1.24) translateY(3%)}}
+@keyframes curtain {to{transform:translateX(-104%)}}
+@keyframes curtainRight {to{transform:translateX(104%)}}
+@media(max-width:900px){
+ .mentor {width:126px}
+ .map-foot {flex-wrap:wrap; gap:10px 15px}
+ .map-foot button {font-size:15px}
+}
+@media(max-width:680px){
+ .mentor {width:100%}
+ .mentor .maestro {width:87%; left:-9%; bottom:0; max-height:107%}
+ .mentor .prof {width:68%; right:-14%; bottom:-3px}
+ .guide .maestro {width:62px}
+ .guide .prof {width:67px}
+ .rank .maestro {width:77px}
+ .rank .prof {width:77px;flex:none}
+ .map-foot {gap:0 12px; justify-content:center; padding-top:11px}
+ .map-foot .practice {margin-left:auto}
+ .map-foot button {font-size:14px}
+ .map-foot:has(.chapters) {display:grid; grid-template-columns:auto auto auto auto; justify-content:space-between; column-gap:7px}
+ .map-foot:has(.chapters) .whisper {grid-row:2; grid-column:1/-1; margin-top:-4px; justify-self:center}
+ .map-foot:has(.chapters) .practice {margin-left:0}
+ .map-foot:has(.chapters) .round {justify-self:end}
+ .map-foot:has(.chapters) button {font-size:clamp(12px,3.55vw,16px)}
+ .college-name {font-size:10px; letter-spacing:.13em; margin:0 7px 13px}
+ .secret .charm {width:21px}
+ .result,.welcome {--inset:16px; padding-inline:var(--inset); margin-top:19px}
+ .screening,.vista {margin-top:-13px; margin-bottom:19px}
+ .salute {gap:4px}
+ .salute div {padding:10px 12px; font-size:14px}
+ .salute .maestro {width:25%}
+ .salute small,.welcome>small,.result>small {font-size:10px}
+ .welcome .primary,.result .primary {font-size:17px}
+ .welcome .link,.result .link {font-size:14px; margin-inline:6px}
+ .tickets button {font-size:14px}
+ .halls {gap:5px}
+ .aside {font-size:13px}
+}
+@media(max-width:400px){
+ .map-foot {gap:0 7px}
+ .map-foot button {font-size:13px}
+ .map-foot .collection .ico,.map-foot .practice .ico,.map-foot .chapters .ico {display:none}
+ .trinkets {grid-template-columns:repeat(3,1fr)}
+ .key {font-size:10px}
+ .mentor .maestro {bottom:8%}
+ .screening .movie {height:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .key.lit .singer {transform:none}
+ .film-fx {display:none}
+}
+
+.key b {font-weight:600}
+.key b::after {content:" ·"}
+@media(max-width:365px){
+ .key b {display:block}
+ .key b::after {content:none}
+ .key span {min-width:100%; line-height:1.28}
+ .keys {gap:6px; padding-inline:6px}
+}
+

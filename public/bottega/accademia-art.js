@@ -1,3 +1,4 @@
+import {college} from './accademia-campus.js';
 // Escenografía propia de La Bottega. Piezas compartidas por mapa, lección y álbum.
 const ink='#36221d';
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -172,13 +173,16 @@ const observatory=`<g stroke-width="3">
  <g transform="translate(21 -106) rotate(-33)"><path d="M-6-6h42v12H-6Z" fill="#e58438"/><path d="M20-12h43v24H20Z" fill="#ffcd5e"/><ellipse cx="59" rx="6" ry="12" fill="#b4eaf5"/></g></g>`;
 const landmarks=[mill,group(0,0,.98,village(3)),mill,fountain,orchard,group(0,0,.77,tower),shop,stall,oven,observatory,oven];
 
-export function geometry(small, count){
+export function geometry(small, count,world=0){
+ if(world===10)return small?
+   {w:620,h:640,coords:[[102,499],[302,477],[510,500],[510,324],[310,310],[102,338]]}:
+   {w:1200,h:492,coords:[[132,349],[316,270],[506,354],[688,271],[875,348],[1062,265]]};
  const coords=small?
    (count===5?[[123,486],[313,405],[485,480],[458,281],[231,216]]:[[95,506],[280,459],[495,495],[475,295],[290,317],[122,209]]) :
    (count===5?[[167,342],[390,234],[620,326],[830,205],[1050,294]]:[[130,340],[310,223],[505,336],[685,222],[870,332],[1060,234]]);
  return {w:small?620:1200,h:small?640:492,coords}
 }
-function road(coords,w,h,cleared){
+function road(coords,w,h,cleared,night){
  let trail='';
  let d=`M-35 ${h+6}`,px=-35,py=h+6;
  for (const [x,y] of coords){
@@ -188,14 +192,16 @@ function road(coords,w,h,cleared){
     px=x;py=y;
     if(cleared>0){trail=d;cleared--}
  }
- return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#855832" stroke-width="49"/>
- <path d="${d}" stroke="#f5c780" stroke-width="44"/><path d="${d}" stroke="#ffe8ad" stroke-width="33"/>
- <path d="${d}" stroke="#a96738" stroke-width="5" stroke-dasharray="7 13"/>
+ return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${night?'#251f42':'#855832'}" stroke-width="49"/>
+ <path d="${d}" stroke="${night?'#e3b276':'#f5c780'}" stroke-width="44"/><path d="${d}" stroke="${night?'#514172':'#ffe8ad'}" stroke-width="33"/>
+ <path d="${d}" stroke="${night?'#ffd983':'#a96738'}" stroke-width="5" stroke-dasharray="7 13"/>
  ${trail?`<path d="${trail}" stroke="#edb648" stroke-width="31"/><path d="${trail}" stroke="#ffed8e" stroke-width="23"/><path d="${trail}" stroke="#a96223" stroke-width="6" stroke-dasharray="5 13"/>`:''}</g>`;
 }
 
-export function landscape(layout,world,cleared=0,chapter=0,id='atlas'){
+export function landscape(layout,world,cleared=0,chapter=0,id='atlas',panorama=false){
  const {w,h,coords}=layout,s=w<700;
+ const path=panorama?'':road(coords,w,h,cleared,world===10);
+ if(world===10)return college(layout,chapter,id,path);
  const [sky,dawn,far,grass,wheat,leaf,sea]=palettes[world];
  const base=s?244:196;
  const sun=s?320+chapter*9:629+chapter*28;
@@ -253,7 +259,7 @@ export function landscape(layout,world,cleared=0,chapter=0,id='atlas'){
  ${repeat(36,i=>group(i*89%w,h-(3+i*37%32),i%3*.18+.65,bloom))}
  ${lemon(21,h-64,1.1)}${lemon(74,h-28,.9)}${lemon(w-35,h-61,1.1)}${lemon(w-92,h-22,.88)}
  ${repeat(s?9:16,i=>group(73+i*197%(w-148),h-71-(i*87%104),.5+i%4*.13,bloom))}`;
- return svg(`0 0 ${w} ${h}`,skyItems+bay+slopes+buildings+road(coords,w,h,cleared)+front,'scene')
+ return svg(`0 0 ${w} ${h}`,skyItems+bay+slopes+buildings+path+front,'scene')
 }
 export function sparkle(){
  return svg('-13 -13 26 26',`<g fill="#ffdf61" stroke="#a75b22" stroke-width="1.3">${star}</g>`,'spark')

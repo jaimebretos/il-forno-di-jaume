@@ -1,6 +1,10 @@
 import {grimoire} from './estanteria-art.js?v=2';
-import {icon,professor,medallion,wheat,geometry,landscape,sparkle} from './accademia-art.js';
-import {catalog,restore,legacy,key,prologue,xpPerLesson,streak,attempt,tick,finish,rank,sealCount,questionId} from './accademia-rules.js';
+import {icon,professor,medallion,wheat,geometry,landscape,sparkle} from './accademia-art.js?v=luna1';
+import {catalog,restore,legacy,key,prologue,xpPerLesson,streak,attempt,tick,finish,rank,sealCount,questionId,drawFilm} from './accademia-rules.js?v=luna1';
+import {maestro,clues,charm,hints} from './accademia-taller.js';
+import {halls,hallStories} from './accademia-campus.js';
+import {films,filmArt,passage} from './accademia-cine.js';
+import {orchestra} from './accademia-buhardilla.js';
 
 const root=document.querySelector('#academy'), stats=document.querySelector('#stats');
 const panel=document.querySelector('#panel'), saveLabel=document.querySelector('#save');
@@ -27,6 +31,11 @@ const homeIcon=()=>icon('map')+' Mapa';
 const btn=(action,body,cls='',attrs='')=>`<button type="button" class="${cls}" data-do="${action}" ${attrs}>${body}</button>`;
 const close=()=>btn('close',icon('close'),'round','aria-label="Cerrar"');
 const soundBtn=()=>btn('audio',icon(state.sound?'sound':'mute'),'round',`aria-pressed="${state.sound}" aria-label="Sonido" title="Sonido"`);
+
+const band=orchestra({panel,sheet,btn,soundBtn,chime,save,getState:()=>state});
+const moves=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const teacher=(academic=area===10)=>maestro(state.hat&&!academic,academic);
+const num=n=>String(n).padStart(2,'0');
 
 function read(k){
   try{return JSON.parse(localStorage.getItem(k))}catch{storageOK=false;return null}
@@ -55,12 +64,15 @@ function chime(notes){
 }
 function display(screen,html,top=true){
   mode=screen;
+  band.stop();
+  document.body.classList.toggle('campus',(playing?.preview||area)===10);
   if(panel.open)panel.close();
   root.innerHTML=html;
   root.dataset.view=screen;
   if(top){root.focus({preventScroll:true});window.scrollTo(0,0)}
 }
 function sheet(title,body){
+  band.stop();
   panel.innerHTML=`<div class="sheet-title"><h2 id="sheet-title">${esc(title)}</h2>${close()}</div>${body}`;
   if(!panel.open)panel.showModal();
   panel.scrollTop=0;panel.querySelector('[data-do=close]').focus({preventScroll:true});
@@ -121,32 +133,42 @@ function goMap(i){
   selected=i;
   const l=lessons[selected];area=l.world;section=l.chapter;
   playing=null;reviewing=false;
-  status();map();
+  status();
+  if(state.arrival){
+    const due=state.arrival;
+    state.arrival=null;save();
+    return arrival(due)
+  }
+  map();
 }
 function map(top=true){
   const world=worlds[area],nodes=lessons.filter(l=>l.world===area&&l.chapter===section);
-  const first=selected-lessons[selected].node, layout=geometry(small.matches,nodes.length);
+  const first=selected-lessons[selected].node, layout=geometry(small.matches,nodes.length,area);
+  const [sx,sy]=clues[area][small.matches?4:3],found=state.found.includes(area);
   const complete=state.done.length===lessons.length;
   display('map',`<div class="mast">${wheat}<h1>La Accademia</h1>${wheat}</div>
+    ${area===10?`<div class="college-name">Collegio della Luna · ${halls[section]}</div>`:''}
     <section class="atlas" aria-label="${esc(world.title)}">
       <div class="atlas-art">
         ${landscape(layout,area,Math.max(0,state.done.length-first),section)}
         <div class="ribbon"><span>${area?'Mundo '+area:'Prólogo'}</span><strong>${esc(world.title)}</strong></div>
         ${btn('worlds',icon('map')+' Mundos '+icon('chev'),'worlds')}
+        ${btn('secret',found?sparkle():charm(area),'secret'+(found?' found':''),`aria-label="${found?'Recordar el secreto':'Examinar el destello'}" style="left:${100*sx/layout.w}%;top:${100*sy/layout.h}%"`)}
         <nav aria-label="${area?'Misiones':'Lecciones de aprendiz'}">
          ${nodes.map((l,i)=>{
            const ix=first+i,[x,y]=layout.coords[i],done=ix<state.done.length,locked=ix>state.done.length,current=ix===selected;
+           const perfect=state.perfect.includes(l.id);
            const symbol=done?'check':locked?(l.exam?'crown':'lock'):'play';
            const label=area?(l.exam?'Desafío':'Misión '+(i+1)):l.title;
            const flags=`class="node ${done?'done':locked?'locked':'next'} ${current?'selected':''} ${l.exam?'exam':''}" style="left:${100*x/layout.w}%;top:${100*y/layout.h}%"`;
-           return `<button data-do="node" data-index="${ix}" ${flags} aria-label="${esc(l.title)} · ${done?'Completado':locked?'Bloqueado':'Disponible'}" ${current?'aria-current="step"':''}>
-             <span class="coin">${icon(symbol)}${!done&&!locked?sparkle()+sparkle():''}</span>
+           return `<button data-do="node" data-index="${ix}" ${flags} aria-label="${esc(l.title)} · ${perfect?'Pleno':done?'Completado':locked?'Bloqueado':'Disponible'}" ${current?'aria-current="step"':''}>
+             <span class="coin">${icon(symbol)}${perfect?`<span class="full-star">${sparkle()}</span>`:''}${!done&&!locked?sparkle()+sparkle():''}</span>
              <span class="tag">${esc(label)}</span></button>`
          }).join('')}
         </nav>
       </div>
       <div class="tray">
-        ${btn('prof',professor(complete),'mentor','aria-label="Hablar con Il Professore"')}
+        ${btn('prof',teacher()+professor(complete),'mentor','aria-label="Hablar con Jaume e Il Professore"')}
         <div class="brief"></div>
         <div class="tray-actions"></div>
       </div>
@@ -154,7 +176,8 @@ function map(top=true){
     <div class="map-foot">
        ${btn('journal',icon('seal')+`${badges()} de 10 sellos`,'collection')}
        ${area?btn('chapters','Capítulos '+icon('chev'),'chapters'):''}
-       ${btn('practice',icon('retry')+' Repasar'+(state.errors.length?' ('+state.errors.length+')':''),'practice')}
+       ${btn(found?'loft':'prof',found?'Buhardilla':'Pista de Jaume','whisper')}
+       ${btn('practice',icon('retry')+(state.errors.length?' Pendientes ('+state.errors.length+')':' Repasar'),'practice')}
        ${soundBtn()}
     </div>`,top);
   brief();
@@ -175,45 +198,153 @@ function nodesMeter(n,x,missed=[]){return Array.from({length:n},(_,i)=>`<i class
 function worldList(){
   sheet('El mapa de los mundos',`<p>Recupera los diez sellos de Il Libro dei Maestri.</p><div class="rows">${worlds.map((w,i)=>{
     const first=i?(i-1)*30+prologue:0,count=i?30:5,n=Math.min(count,Math.max(0,state.done.length-first));
-    return btn('world',`${i?medallion(i-1):icon('book')}<span><small>${i?'Mundo '+i:'Prólogo'}</small><b>${esc(w.title)}</b></span>${state.done.length<first?icon('lock'):n===count?icon('check'):n+'/'+count}`,i===area?'chosen':'',`data-index="${i}"`)
+    return btn('world',`${i?medallion(i-1):icon('book')}<span><small>${i===10?'Mundo 10 · Collegio della Luna':i?'Mundo '+i:'Prólogo'}</small><b>${esc(w.title)}</b></span>${state.done.length<first?icon('lock'):n===count?icon('check'):n+'/'+count}`,i===area?'chosen':'',`data-index="${i}"`)
   }).join('')}</div>`)
 }
 function chapterList(w){
   if(!w){goMap(Math.min(4,state.done.length));return}
   const world=worlds[w],first=5+30*(w-1),locked=first>state.done.length;
-  sheet(world.title,`<div class="postcard">${landscape(geometry(false,6),w,Math.max(0,state.done.length-first),0,'postal')}</div><p>${esc(world.intro)}</p><div class="rows">${world.chapters.map((c,i)=>{
+  sheet(world.title,`<div class="postcard">${landscape(geometry(false,6,w),w,0,0,'postal',true)}</div>
+    ${btn('visit',(w===10?'Visitar el colegio':'Ver llegada')+icon('play'),'secondary wide',`data-index="${w}"`)}
+    <p>${esc(world.intro)}</p><div class="rows">${world.chapters.map((c,i)=>{
     const ix=first+i*6,count=Math.min(6,Math.max(0,state.done.length-ix));
     return btn('chapter',`<span><small>Capítulo ${i+1}</small><b>${esc(c.title)}</b></span>${state.done.length<ix?icon('lock'):count===6?icon('check'):count+'/6'}`,'',`data-index="${ix+Math.min(count,5)}" ${state.done.length<ix?'disabled':''}`)
   }).join('')}</div>${locked?`<p>Completa ${w===1?'el prólogo':'el mundo anterior'} para entrar. Puedes probar tres preguntas sin alterar tu partida.</p>${btn('sample','Probar 3 preguntas '+icon('arrow'),'primary wide',`data-index="${w}"`)}`:''}${btn('worlds',icon('left')+' Todos los mundos','link')}`)
 }
 function journal(){
   sheet('Mi cuaderno',`<div class="rank">${professor(true)}<div><small>${rank(state)}</small><h3>${state.done.length*xpPerLesson} XP · ${badges()}/10 sellos</h3><p>${Math.max(0,state.done.length-5)} de 300 misiones</p></div></div>
+   <div class="rows notebook">
+     ${btn('treasures',charm(state.found.at(-1)??0)+`<b>Secretos de Jaume</b><span>${state.found.length}/${clues.length}</span>`)}
+     ${btn('cinema',icon('play')+`<b>Cine de plenos</b><span>${state.films.length}/${films.length}</span>`)}
+   </div>
+   ${state.found.length?btn('loft','Subir a la buhardilla','secondary wide'):''}
    <div class="seals">${worlds.slice(1).map((w,i)=>btn('world',medallion(i)+`<span>${esc(w.seal)}</span>`,i<badges()?'won':'waiting',`data-index="${i+1}" aria-label="${esc(w.seal)} · ${i<badges()?'conseguido':'pendiente'}"`)).join('')}</div>
    ${state.done.length>=5?btn('diploma',icon('crown')+(badges()===10?' Diploma de Maestro':' Diploma de aprendiz'),'secondary wide'):''}
    ${btn('practice','Repasar mis preguntas '+icon('arrow'),'primary wide')}`)
 }
 function practice(){
-  sheet('Tu mesa de repaso',`<p>Practica a tu ritmo. Un acierto retira la pregunta de la lista de fallos. Las guardadas se quedan hasta que quites la marca.</p>
-    <div class="rows">${[['errors','Fallos pendientes','retry'],['marks','Preguntas guardadas','save']].map(([list,title,sym])=>btn('study',icon(sym)+`<b>${title}</b><span>${state[list].length}</span>`,'',`data-list="${list}" ${state[list].length?'':'disabled'}`)).join('')}</div>
+  sheet('Tu mesa de repaso',`<p>Solo repites las preguntas que elijas repasar, en tandas de hasta diez. Cada acierto retira la pregunta de pendientes. Las guardadas se quedan hasta que quites la marca.</p>
+    <div class="rows">${[['errors','Preguntas pendientes','retry'],['marks','Preguntas guardadas','save']].map(([list,title,sym])=>btn('study',icon(sym)+`<b>${title}</b><span>${state[list].length}</span>`,'',`data-list="${list}" ${state[list].length?'':'disabled'}`)).join('')}</div>
     <p>También puedes volver a cualquier parada completada desde el mapa. El repaso no duplica los XP.</p>${btn('worlds','Ver mundos '+icon('map'),'secondary wide')}`)
 }
 function talk(){
-  const world=worlds[area],ch=world.chapters?.[section];
-  sheet('Il Professore',`<div class="centered">${professor(true)}<p>${esc(world.intro)}</p>${ch?`<p>${esc(ch.scene)}</p>`:''}</div>${btn('close','¡Andiamo!','primary wide')}`);
+  const world=worlds[area],ch=world.chapters?.[section],found=state.found.includes(area);
+  sheet('El profesor Jaume',`<div class="rank">${teacher()}<div><small>Consejo del obrador</small><p>${esc(hints[area])}</p></div></div>
+    ${found?btn('loft','Entrar en la buhardilla','secondary wide'):`<p class="hint">${esc(clues[area][1])}</p>${btn('hint','Señalar el rincón '+icon('map'),'secondary wide')}`}
+    <div class="rank">${professor(true)}<div><small>Il Professore</small><p>${esc(ch?ch.scene:world.intro)}</p></div></div>
+    ${btn('close','¡Andiamo!','primary wide')}`);
   chime([523,659]);
 }
 function diploma(){
   sheet('Il Forno di Jaume',`<div class="certificate">${icon('crown')}<small>La Accademia · Società Segreta</small><h2>${badges()===10?'Maestro del Forno':'Diploma de aprendiz'}</h2><p>${badges()===10?'Has reunido los diez sellos y superado las 300 misiones del libro.':'Has superado las cinco lecciones del Libro Proibito.'}</p>${professor(true)}<i>Il Professore</i></div><p><a href="/bottega/#REC-01">Ponerlo en práctica en La Bottega →</a></p>`)
 }
 function help(){
-  sheet('Cómo jugar',`<p>Elige la ficha roja del mapa. En el prólogo necesitas 3 de 3. Después, cada capítulo tiene cinco misiones y un desafío.</p>
-   <p>Necesitas 8 aciertos de 10 en las misiones y 9 en los desafíos. Si alcanzas la nota, corrige los fallos para avanzar. Si te quedas corto, vuelve a intentarlo sin perder puntos.</p>
-   <p>Ganas 30 XP una sola vez por cada parada. Supera el último desafío de cada mundo para recuperar su sello. Los premios son simbólicos.</p>
-   <p>Tu racha suma los días en que completas o repites con éxito una lección. El progreso se guarda en este navegador. Las cifras de los ejercicios y los registros de ensayo son simulaciones didácticas.</p>
+  sheet('Cómo jugar',`<p>Elige la ficha roja y responde a todas las preguntas una vez. Al terminar pasas a la siguiente parada, con 30 XP la primera vez. Cada mundo acaba con un sello.</p>
+   <p>Los fallos van a Pendientes. Acertar la pregunta en cualquier repaso la retira. Puedes seguir explorando y volver cuando quieras.</p>
+   <p>Completa un bloque sin fallos para ganar una estrella y una de las veinte escenas del cine. También cuentan los bloques completos que repitas, sin duplicar XP.</p>
+   <p>Hay un secreto en cada mapa, incluido el prólogo. Pide una pista a Jaume y busca un brillo. El primer hallazgo abre la buhardilla.</p>
+   <p>Completar o repetir una lección suma el día a tu racha. Todo se guarda en este navegador. Los ejercicios son simulaciones didácticas y los premios son simbólicos.</p>
    <p>Con teclado, usa 1, 2 o 3 para elegir y Entrar para continuar. Puedes cambiar el sonido aquí. ${soundBtn()}</p>`)
 }
 
-async function launch(list=null,preview=0){
+function hint(){
+  panel.close();
+  const target=root.querySelector('.secret');
+  if(!target)return;
+  target.classList.add('pointed');
+  target.focus();
+  setTimeout(()=>target.classList.remove('pointed'),6000)
+}
+function secret(){
+  if(mode!=='map')return;
+  const fresh=!state.found.includes(area);
+  if(fresh){
+    state.found.push(area);
+    save();map(false);
+    chime([392,494,659,784,988]);
+  }
+  keepsake(area,fresh)
+}
+function keepsake(i,fresh=false){
+  if(!state.found.includes(i))return;
+  const [title,,story]=clues[i];
+  sheet(title,`<div class="centered"><div class="treasure">${charm(i)}</div>
+    <small>${fresh?'¡Secreto descubierto!':'Colección de Jaume'} · ${state.found.length}/${clues.length}</small>
+    <p>${esc(story)}</p>
+    ${fresh&&state.found.length===1?'<p><b>Se ha abierto la buhardilla de Jaume.</b> Puedes volver desde tu cuaderno.</p>':''}
+    ${fresh&&state.found.length===clues.length?'<p>¡Has completado la partitura de la orquesta! Suena en la buhardilla.</p>':''}
+    ${btn('loft','Entrar en la buhardilla '+icon('arrow'),'primary wide')}
+    ${btn('treasures','Ver la colección','link wide')}</div>`)
+}
+function treasures(){
+  sheet('Secretos de Jaume',`<small>${state.found.length} de ${clues.length} · La partitura escondida</small>
+    <p>${state.found.length?'Cada objeto guarda una nota. Reúne las once y la orquesta tocará para ti.':'En el prólogo y en cada mundo hay un objeto escondido. El primero abre mi buhardilla.'}</p>
+    <div class="trinkets">${clues.map(([title],i)=>{
+      const got=state.found.includes(i);
+      return btn('keep',`${got?charm(i):icon('lock')}<span>${i?'M'+i:'Prólogo'}</span>`,got?'saved':'',`aria-label="${got?title:worlds[i].title+' · por descubrir'}" data-index="${i}" ${got?'':'disabled'}`)
+    }).join('')}</div>
+    ${state.found.length?btn('loft','Entrar en la buhardilla','primary wide'):''}
+    ${!state.found.includes(area)?`<p class="hint">${esc(clues[area][1])}</p>${mode==='map'?btn('hint','Ver la pista en el mapa','secondary wide'):''}`:''}
+    ${btn('journal',icon('left')+' Mi cuaderno','link wide')}`)
+}
+function cinema(){
+  sheet('Cine de plenos',`<small>${state.perfect.length} bloques con estrella · ${state.films.length}/${films.length} escenas</small>
+    <p>En cada bloque sin fallos, Jaume estrena una escena. Toca una entrada dorada para volver a verla.</p>
+    <div class="tickets">${films.map(([title],i)=>{
+      const got=state.films.includes(i);
+      return btn('replay',`<small>№ ${num(i+1)}</small>${got?icon('play'):icon('lock')}<b>${got?title:'Por descubrir'}</b>`,got?'saved':'',`data-index="${i}" ${got?'':'disabled'}`)
+    }).join('')}</div>
+    ${btn('journal',icon('left')+' Mi cuaderno','link wide')}`)
+}
+function replay(i){
+  if(!state.films.includes(i))return;
+  const [title,line]=films[i];
+  sheet(title,`<div class="centered">${filmArt(i,state.hat,moves())}<p>${esc(line)}</p>
+    ${btn('replay','Otra vez '+icon('retry'),'primary wide',`data-index="${i}"`)}
+    ${btn('cinema',icon('left')+' Volver al cine','link wide')}</div>`);
+  chime([523,659,784,1047])
+}
+
+const greetings=[
+  '',
+  'Mira la plaza desde el globo. Antes de aterrizar, elige el horno que visitarías primero.',
+  'En este molino hay sacos gemelos. Uno esconde la harina que buscas. Mira bien las etiquetas.',
+  'He dejado una jarra junto al embarcadero. ¿Cuánta agua le falta a tu masa?',
+  'Aquí hasta la masa más dormilona despierta. Acércate a los tarros y verás cómo respira.',
+  'El reloj del obrador marca la hora del servicio. Para llegar a tiempo vamos a recorrerlo hacia atrás.',
+  'Arriba las mangas. Hoy vas a sentir cuándo la masa se deja estirar.',
+  'Los tomates han llegado antes que el tendero. Ayúdame a preparar la mesa.',
+  'La llama azul ha despertado. Vigila el suelo del horno mientras yo me ocupo de la bóveda.',
+  'Este telescopio también sirve para ver detalles pequeños. Busquemos la prueba que nos falta.',
+  hallStories[0],
+  'Recuerdo tu primera masa. Hoy cuelgo tu delantal en el gran salón, justo al lado del mío.'
+];
+function arrival(n,visit=false){
+  const w=Math.min(n,10),final=n===11,destination=worlds[w];
+  const heading=final?'Maestro del Forno':w===10?'Collegio della Luna':destination.title;
+  const caption=final?'Ceremonia de graduación':(visit?'Visita · ':'Bienvenida · ')+'Mundo '+num(w);
+  display('arrival',`<section class="paper centered welcome">
+    <div class="vista">${landscape(geometry(false,6,w),w,0,final?4:0,'puerta',true)}${passage(n,moves())}</div>
+    <small>${caption}</small><h1>${esc(heading)}</h1>
+    <div class="salute">${teacher(w===10)}<div><small>Profesor Jaume</small><p>${greetings[n]}</p></div></div>
+    ${w===10&&!final?`<div class="halls">${halls.map((h,i)=>btn('hall',String(i+1),'',`data-index="${i}" aria-label="${h}" aria-pressed="${i===0}"`)).join('')}</div>
+      <b class="hall-name" aria-live="polite">${halls[0]}</b>`:''}
+    ${visit?btn('sample','Probar 3 preguntas '+icon('arrow'),'primary wide',`data-index="${w}"`):final?btn('diploma','Ver diploma '+icon('crown'),'primary wide'):btn('return','Entrar en '+esc(destination.title)+' '+icon('arrow'),'primary wide')}
+    ${visit||final?btn('return',homeIcon(),'link'):''}
+    ${btn('again',icon('retry')+' Repetir llegada','link',`data-index="${n}" data-visit="${visit}"`)}
+  </section>`);
+  document.body.classList.toggle('campus',w===10);
+  chime(final?[392,494,587,784,988,1175,1568]:[392,494,587,659,784])
+}
+function hall(i,b){
+  root.querySelector('.vista').innerHTML=landscape(geometry(false,6,10),10,0,i,'puerta',true);
+  root.querySelector('.hall-name').textContent=halls[i];
+  root.querySelector('.salute p').textContent=hallStories[i];
+  root.querySelectorAll('.halls button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  chime([392,494+i*55])
+}
+
+async function launch(list=null,preview=0,subset=null){
   const token=++request;
   if(panel.open)panel.close();
   display('loading','<p class="loading" role="status">Buscando la página…</p>');
@@ -225,7 +356,7 @@ async function launch(list=null,preview=0){
       const starters=(await Promise.all([0,1,2].map(k=>lessonData(first+k)))).flat();
       questions=['concept','calculation','diagnosis'].map((f,i)=>starters.find(q=>q.family===f&&(i!==2||q.data)));
     }else if(list){
-      const ids=state[list].slice(0,10);
+      const ids=(subset?subset.filter(id=>state[list].includes(id)):state[list]).slice(0,10);
       if(!ids.length)return goMap(selected);
       questions=await Promise.all(ids.map(async id=>{
         const [i,j]=locations.get(id);return (await lessonData(i))[j]
@@ -243,17 +374,19 @@ async function launch(list=null,preview=0){
       const w=worlds[area],c=w.chapters[section];
       display('intro',`<section class="paper centered">
         ${btn('home',homeIcon(),'link quit')}
-        ${lesson.exam?medallion(area-1):professor()}
+        ${lesson.exam?medallion(area-1):teacher()}
         <small>${esc(w.title)} · ${lesson.exam?'Desafío':'Misión '+(lesson.node+1)}</small>
         <h1>${esc(c.title)}</h1>
         ${lesson.node===0&&section===0?`<p>${esc(w.intro)}</p>`:''}
-        <p>${esc(lesson.node===0||lesson.exam?c.scene:missionText[lesson.node])}</p>${lesson.exam?`<p>${missionText[5]}</p>`:''}<p><strong>${chapterHints[lesson.node]} · ${lesson.required} de 10 para superar la prueba</strong></p>
+        <p>${esc(lesson.node===0||lesson.exam?c.scene:missionText[lesson.node])}</p>${lesson.exam?`<p>${missionText[5]}</p>`:''}<p><strong>${chapterHints[lesson.node]} · Meta orientativa de ${lesson.required}/10</strong></p>
         ${btn('go','¡Vamos! '+icon('arrow'),'primary wide')}</section>`)
     }
   }catch(e){
     console.error(e);
-    if(token===request)display('error',`<section class="paper centered">${professor()}<h1>No llega este tomo</h1><p>El mapa sigue disponible. Comprueba tu conexión y vuelve a intentarlo.</p>
-      ${btn(preview?'sample':list?'study':'begin','Reintentar','primary',preview?`data-index="${preview}"`:list?`data-list="${list}"`:'')} ${btn('home',homeIcon(),'link')}</section>`)
+    if(token!==request)return;
+    display('error',`<section class="paper centered">${professor()}<h1>No llega este tomo</h1><p>El mapa sigue disponible. Comprueba tu conexión y vuelve a intentarlo.</p>
+      ${btn('retryLoad','Reintentar','primary')} ${btn('home',homeIcon(),'link')}</section>`)
+    root.querySelector('[data-do=retryLoad]').addEventListener('click',()=>launch(list,preview,subset),{once:true});
   }
 }
 function markButton(q){
@@ -274,13 +407,13 @@ function paint(){
   if(r.finished)return end(r);
   const q=questions[r.index],count=questions.length;
   playing.answered=false;playing.q=q;
-  const label=playing.preview?'Visita · '+worlds[playing.preview].title:reviewing?'Repaso':r.correction?'Corrección':area?worlds[area].chapters[section].title:lesson.title;
-  const progress=r.correction?`${r.queue.length-picks.length} por corregir`:`${picks.length+1} / ${count}`;
+  const label=playing.preview?'Visita · '+worlds[playing.preview].title:reviewing?(playing.list==='errors'?'Pendientes':'Guardadas'):area?worlds[area].chapters[section].title:lesson.title;
+  const progress=`${picks.length+1} / ${count}`;
   display('lesson',`<section class="paper quiz">
    <div class="quiz-top">${btn('home',icon('left')+' Mapa','link')}
       <span>${esc(label)}</span>${soundBtn()}${playing.preview?'':markButton(q)}</div>
    <div class="progress"><div class="meter">${nodesMeter(count,Math.min(picks.length,count),r.missed)}</div><b>${progress}</b></div>
-   <div class="guide">${professor()}<small>${q.skill==='desenlace'?'Desenlace del capítulo':q.family?esc(family[q.family])+' · '+words[q.difficulty-1]:'Il Libro Proibito · Aprendiz'}</small></div>
+   <div class="guide">${r.index%2===0?teacher((playing.preview||area)===10):professor()}<small>${q.skill==='desenlace'?'Desenlace del capítulo':q.family?esc(family[q.family])+' · '+words[q.difficulty-1]:'Il Libro Proibito · Aprendiz'}</small></div>
    <h1>${esc(q.question)}</h1>
    ${q.data?dataTable(q):`<div class="answers">${q.options.map((o,i)=>btn('answer',`<span>${'ABC'[i]}</span><b>${esc(o)}</b>`,'option',`data-index="${i}"`)).join('')}</div>`}
    <div class="feedback" aria-live="polite"></div></section>`)
@@ -290,7 +423,7 @@ function answer(p){
   const {q,picks,lesson,questions,fresh}=playing;
   if(!q.options[p])return;
   playing.answered=true;
-  const ok=p===q.correctIndex;
+  const ok=p===q.correctIndex,wasPending=!playing.preview&&state.errors.includes(q.id);
   picks.push(p);if(!playing.preview)tick(state,q.id,ok);
   if(fresh)state.run={id:lesson.id,picks:[...picks]};
   save();
@@ -305,13 +438,14 @@ function answer(p){
   const source=q.skill!=='desenlace'&&q.sourceRefs?.find(s=>/^(?:Q-00\.\d+|LAB-\d\.\d|(?:REC|GUI|TOOL|OFF)-\d\d|[a-z][a-z0-9-]+|00-[a-z]+)$/.test(s));
   const box=root.querySelector('.feedback');
   box.className+=' '+(ok?'good':'oops');
-  const endLabel=r.finished?'Ver resultado':r.correction&&picks.length===questions.length?'Corregir fallos':'Continuar';
-  box.innerHTML=`<div><strong>${ok?'¡Bravissimo!':'Aprendemos del fallo'}</strong>
+  const endLabel=r.finished?'Ver resultado':'Continuar';
+  box.innerHTML=`<div><strong>${ok?(wasPending?'¡Pendiente resuelta!':'¡Bravissimo!'):playing.preview?'Aprendemos del fallo':'Queda pendiente para después'}</strong>
     <p>${!ok?'La respuesta es «'+esc(q.options[q.correctIndex])+'». ':''}${esc(q.explanation)}</p>
     ${source?`<a href="/bottega/#${encodeURIComponent(source)}" target="_blank" rel="noopener">Consultar La Bottega ↗</a>`:''}
     </div>${btn('next',endLabel+' '+icon('arrow'),'primary')}`;
-  root.querySelector('.prof').outerHTML=professor(ok);
-  if(ok)root.querySelector('.prof').classList.add('hop');
+  const cat=root.querySelector('.guide .prof');
+  if(cat)cat.outerHTML=professor(ok);
+  if(ok)root.querySelector('.guide svg').classList.add('hop');
   if(picks.length<=questions.length)root.querySelectorAll('.meter i')[picks.length-1]?.classList.add(ok?'on':'miss');
   chime(ok?[523,784]:[330,262]);
   box.querySelector('button').focus({preventScroll:true});
@@ -322,23 +456,31 @@ function end(r){
   const won=!reviewing&&finish(state,lessons,selected,r);
   const seal=won&&lesson.exam&&section===4;
   const grad=won&&selected===4,final=won&&state.done.length===lessons.length;
-  const title=preview?'Fin de la visita':reviewing?'Repaso terminado':final?'Maestro del Forno':seal?worlds[area].seal:grad?'¡Diploma de aprendiz!':r.pass?'¡Bravissimo!':'Un repaso más';
-  const after=preview?'Tu progreso se conserva. Completa las paradas del mapa para volver a este mundo.':reviewing?'Puedes seguir practicando desde tu cuaderno.':r.pass?(won?'+30 XP · '+(seal?'Sello recuperado':grad?'Primer mundo desbloqueado':lesson.exam?'Capítulo completado':'Nueva parada desbloqueada'):'Lección repasada.'):
-    `Necesitas ${lesson.required} aciertos de ${questions.length}. Puedes repetir sin perder XP.`;
-  const next=won&&!final;
+  const film=!reviewing&&r.perfect?drawFilm(state):null;
+  const left=preview?0:questions.filter(q=>state.errors.includes(q.id)).length;
+  const title=preview?'Fin de la visita':reviewing?(left?'Repaso terminado':'¡Todo al día en esta tanda!'):final?'Maestro del Forno':
+    seal?worlds[area].seal:grad?'¡Diploma de aprendiz!':film!==null?films[film][0]:r.pass?'¡Bravissimo!':'¡Bloque completado!';
+  const after=preview?'Tu partida sigue intacta.':reviewing?`Te quedan ${state.errors.length} preguntas pendientes en total.`:
+    won?'+'+xpPerLesson+' XP · '+(seal?'Sello recuperado':grad?'Primer mundo desbloqueado':lesson.exam?'Capítulo completado':'Nueva parada desbloqueada'):'Bloque repasado';
+  const action=final?'Ir a la graduación':grad?'Entrar en el primer mundo':seal?'Descubrir el próximo mundo':'Siguiente parada';
   save();status();
-  if(won)chime(seal||grad?[392,523,659,784,1047]:[523,659,784]);
+  if(won||film!==null)chime(seal||grad?[392,523,659,784,1047]:film!==null?[523,659,784,988,1047]:[523,659,784]);
   display('result',`<section class="paper centered result">
-    ${won?`<div class="confetti">${Array.from({length:24},(_,i)=>`<i style="--j:${i};left:${i*37%100}%"></i>`).join('')}</div>`:''}
-    ${seal?medallion(area-1):professor(r.pass||reviewing)}
-    <small>${r.score} de ${questions.length} aciertos${r.pass&&r.missed.length?' · Fallos corregidos':''}</small>
-    <h1>${esc(title)}</h1><p>${after}</p>${won&&lesson.exam?`<p>${esc(worlds[area].chapters[section].resolution)} ${seal?esc(worlds[area].ending):''}</p>`:''}
+    ${film!==null?`<div class="screening">${filmArt(film,state.hat,moves())}</div>`:seal?medallion(area-1):teacher((preview||area)===10)}
+    <small>${r.score} de ${questions.length} aciertos${film!==null?' · Pleno · Escena '+num(film+1):''}</small>
+    <h1>${esc(title)}</h1>
+    ${film!==null?`<p>${esc(films[film][1])}</p>`:''}
+    <b>${after}</b>
+    ${won&&lesson.exam?`<p>${esc(worlds[area].chapters[section].resolution)} ${seal?esc(worlds[area].ending):''}</p>`:''}
+    ${left?`<p class="hint">${left===1?'Queda una pregunta de esta tanda':'Quedan '+left+' preguntas de esta tanda'} en <b>Pendientes</b>. Puedes seguir y volver cuando quieras.</p>`:''}
+    ${won?btn('advance',action+' '+icon('arrow'),'primary wide'):
+      preview?btn('worlds','Ver otros mundos '+icon('map'),'primary wide'):btn('return','Volver al mapa '+icon('map'),'primary wide')}
+    ${left?btn('resolve',(left===1?'Resolver la pendiente':'Resolver solo estas '+left)+' '+icon('retry'),'secondary wide'):''}
     ${grad||final?btn('diploma','Ver diploma '+icon('crown'),'secondary wide'):''}
-    ${next?btn('advance',(grad?'Entrar en el primer mundo':seal?'Descubrir el próximo mundo':'Siguiente parada')+' '+icon('arrow'),'primary wide'):
-      !reviewing&&!r.pass?btn('begin','Reintentar '+icon('retry'),'primary wide'):''}
-    ${preview?btn('worlds','Ver otros mundos '+icon('map'),'secondary wide'):reviewing&&state[list].length?btn('practice','Volver al repaso','secondary wide'):''}
-    ${btn('home',homeIcon(),next||!r.pass?'link':'primary wide')}
-    </section>`)
+    ${list&&state[list].length?btn('practice','Volver al repaso','secondary wide'):''}
+    ${film!==null?btn('cinema','Mi cine '+icon('play'),'link'):''}
+    ${won||preview?btn('home',homeIcon(),'link'):''}
+    </section>`);
   if(list==='marks'&&state.marks.length>10){
     const justSeen=new Set(questions.map(q=>q.id));
     state.marks=state.marks.filter(x=>!justSeen.has(x)).concat(state.marks.filter(x=>justSeen.has(x)));save()
@@ -353,6 +495,9 @@ function node(i){
   launch()
 }
 const actions={
+  ...band.actions,hint,secret,keep:i=>keepsake(i),treasures,cinema,replay,
+  visit:w=>arrival(w,true),again:(i,b)=>arrival(i,b.dataset.visit==='true'),hall,
+  resolve:()=>launch('errors',0,playing.questions.map(q=>q.id)),
   enter:openBook,sample:w=>launch(null,w),reload:start,close:()=>panel.close(),prof:talk,worlds:worldList,chapters:()=>chapterList(area),world:chapterList,
   chapter:i=>{if(i<=state.done.length)goMap(i)},node,journal,practice,diploma,help,
   home:()=>goMap(reviewing?todayTarget():mode==='result'&&state.done.length===selected+1?todayTarget():selected),
@@ -381,7 +526,8 @@ panel.addEventListener('click',e=>{
   if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))panel.close()
 });
 document.addEventListener('keydown',e=>{
-  if(e.repeat||panel.open||e.altKey||e.ctrlKey||e.metaKey||mode!=='lesson')return;
+  if(panel.open)return band.hotkey(e);
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||mode!=='lesson')return;
   if(/^[123]$/.test(e.key))answer(Number(e.key)-1);
   if(e.key==='Escape')actions.home();
 });
