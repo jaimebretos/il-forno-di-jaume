@@ -1,0 +1,134 @@
+# Cómo integrar una sección, herramienta o minijuego
+
+[Mapa](../AGENTS.md) · [Arranque local](../README.md#arranque-local) · [Diseño](DESIGN_SYSTEM.md) · [Seguridad](CONVENTIONS_AND_SECURITY.md)
+
+Antes de empezar, especifica qué hará el visitante, desde dónde llegará, cómo volverá, qué estado debe persistir y qué prueba demostrará que funciona. Usa el caso más cercano de esta tabla. Los pasos de API y SQL solo aplican cuando el módulo los necesita.
+
+## 1. Elige la entrada
+
+| Necesidad | Referencia real | Qué modificar |
+|---|---|---|
+| Página autónoma | [public/fattoria/index.html](../public/fattoria/index.html), [public/bottega/index.html](../public/bottega/index.html) | Crea una subcarpeta de `public/` con el nombre corto del espacio en minúsculas. Usa `index.html`, una hoja local y un módulo de entrada como `app.js`. El nombre de la carpeta da la URL. |
+| Herramienta de la biblioteca | `/bottega/#TOOL-02/ddt` | Registra la ficha en [biblioteca-data.js](../public/bottega/biblioteca-data.js), implementa el montaje en [tools.js](../public/bottega/tools.js) y aísla los cálculos en [calculator.js](../public/bottega/calculator.js). |
+| Juego breve de portada | [public/rincones/juegos.js](../public/rincones/juegos.js) | Reutiliza el diálogo `#place-game` y conecta la acción del espacio. Si necesita pantalla propia, estudia [public/vicolo/index.html](../public/vicolo/index.html) y [pista.js](../public/vicolo/pista.js). |
+| Nuevo contenido de la aventura | [docs/accademia.md](accademia.md) | Edita originales en `content/accademia/`. Para cambiar reglas o interfaz, trabaja en `public/bottega/accademia-rules.js` o `public/bottega/accademia.js`. |
+| Nueva operación del obrador | [public/patata/index.html](../public/patata/index.html) y [panel.js](../public/patata/panel.js) | Añade la interfaz al panel, conserva su política de scripts y exige autorización en la función del servidor. |
+
+Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, `biblioteca-data.js` agrupa datos y `estanteria-art.js` dibuja. Sigue el patrón del espacio afectado. Usa rutas relativas con extensión en importaciones ES y rutas desde `/` para saltar a otra sección.
+
+## 2. Monta la vista y conéctala a la navegación
+
+1. Empieza por el HTML del módulo de referencia. Conserva `lang="es"`, viewport, título propio, favicon, enlace a `/`, un titular y un `main` reconocible. Usa `type="module"` para una entrada ES. Comprueba que el retorno a `/#pedido` siga funcionando cuando proceda.
+2. Carga la hoja local y [movimiento.css](../public/movimiento.css) si quieres las transiciones comunes. Reproduce solo las variables necesarias de la [paleta del espacio](DESIGN_SYSTEM.md#paleta-y-alcance). Delimita las reglas del nuevo componente para que sus botones y títulos no alteren otras secciones.
+3. En [public/index.html](../public/index.html), busca `id="la-bottega"`, `id="la-fattoria"` y `id="el-obrador"`. Para otra entrada visible, sigue `.forno-place`, da IDs únicos a sección y título, conecta `aria-labelledby` y enlaza imagen y llamada a la misma URL. Actualiza los accesos rápidos pertinentes. Evita duplicar el código de `index.html` de la raíz.
+4. Si el acceso es un enlace, deja un `href` funcional sin animación. Si abre un juego, usa un botón con `aria-haspopup="dialog"`. Devuelve el foco al cerrarlo. Para un espacio secreto sigue el apartado siguiente y oculta el acceso hasta el descubrimiento.
+5. Comprueba la página por URL directa, desde portada, con recarga y con Atrás. Para páginas públicas indexables revisa URL canónica y [public/sitemap.xml](../public/sitemap.xml). Respeta el tratamiento de páginas ocultas de [robots.txt](../public/robots.txt) y [public/_headers](../public/_headers).
+
+### Ejemplo de integración en La Bottega
+
+- Sigue `TOOL-02` desde [biblioteca-data.js](../public/bottega/biblioteca-data.js). El grupo pertenece a un espacio mediante `spaces` y `owner`. Para otra ficha conserva el formato de `add(id,group,title,summary,links,extra)`, asigna ID único y usa enlaces a fichas reales.
+- Comprueba `route()` en [app.js](../public/bottega/app.js). Resuelve alias y separa ficha y subruta. `#calculadora` sigue apuntando a `TOOL-02` y `#ddt` a `TOOL-02/ddt`. Conserva enlaces antiguos al renombrar.
+- Localiza `mountTool`, conecta los controles y presenta resultados con `role="status"`. Verifica buscador y relaciones en [indexer.js](../public/bottega/indexer.js), índice móvil, unidades, límites y redondeo. Sigue [bottega.md](bottega.md) y, para CAD, [officina.md](officina.md).
+
+### Ejemplo de juego con una llave en portada
+
+1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
+2. Define cómo se consigue la llave. [viaje.js](../public/viaje.js) mantiene `places` para descubrimientos guardados y `doors(s)` para los derivados de la partida. Por ejemplo, una postal abre `album`. Elige una de las dos formas según el estado que ya exista.
+3. En [rincones/secretos.js](../public/rincones/secretos.js), registra en `corners` el mismo identificador, nombre, acción, destino fijo, color e ilustración. Revisa `unlock` y el manejo de clics para llaves sin URL. Los eventos `forno:cell`, `forno:ticket` y `forno:brigade` muestran el patrón de comunicación.
+4. Prueba que `#segreti` no revele nada antes del hallazgo, que la llave se abra tras recargar y que no aparezca en otra cuenta. Si afecta a sincronización, amplía [accademia-sync.test.mjs](../tests/accademia-sync.test.mjs). Mantén fuera de esta vía la economía y las invitaciones.
+
+## 3. Conecta solo los datos que necesitas
+
+| Dato | Fuente y uso |
+|---|---|
+| Negocio, datos legales y visualización | [public/config.js](../public/config.js) expone `window.IFJ_CONFIG`. Una cadena vacía mantiene oculto un dato pendiente. Revisa [PENDIENTES.md](../PENDIENTES.md). |
+| Carta, bases y precios | [menu-config.js](../public/menu-config.js) expone `IFJ_MENU`. `loadMenuSettings` en la portada aplica `/api/menu-settings`. Si cambian las reglas, revisa [la tarificación del servidor](../functions/api/_pricing.js) y el editor del panel. |
+| Extras y recogida | [complementos.js](../public/complementos.js), [recoger/pizza.js](../public/recoger/pizza.js) y [recoger/pedido.js](../public/recoger/pedido.js). Conserva sus dependencias y `iniciarRecogida(state, pizzaCount)`. |
+| Identidad y progreso | Carga [auth-client.js](../public/auth-client.js) antes del módulo que espera `window.ifjAuthReady`. Para las llaves usa [pasaporte.js](../public/pasaporte.js). Comprueba también el caso sin sesión. |
+| Banco de preguntas | `cuaderno.txt`, `encargos.txt`, `mediciones.txt` y `desenlaces.txt` en [content/accademia/](../content/accademia/). Conserva IDs publicados como `AC-W01-C01-M01-Q01`. Regenera solo si has cambiado el banco. |
+
+```sh
+python3 content/accademia/editar.py
+node --test tests/accademia*.mjs
+git diff --stat -- public/bottega/accademia-content
+```
+
+Revisa el manifiesto y los mundos modificados. Los JSON se generan en `public/bottega/accademia-content/`. Si varía el número de mundos o paradas, ajusta también el catálogo ligero de `public/viaje.js` y comprueba la compatibilidad con partidas anteriores.
+
+## 4. Añade una operación de API si hace falta
+
+1. Consulta [las rutas existentes](ARCHITECTURE.md#api). Elige el recurso, método, quién puede invocarlo, datos de entrada, salida, límites y estados de error. Reutiliza la ruta existente si la operación pertenece a ese contrato.
+2. Para una ruta nueva crea el archivo bajo `functions/api/` con el nombre del recurso. Ejemplo real, `functions/api/fattoria/orders.js` atiende `/api/fattoria/orders`. Usa `onRequestGet`, `onRequestPost` y equivalentes, o `onRequest` con lista explícita de métodos y 405 como en [events.js](../functions/api/events.js). Reserva el prefijo `_` para auxiliares.
+3. Revisa [_middleware.js](../functions/api/_middleware.js) y los [límites](CONVENTIONS_AND_SECURITY.md#peticiones-y-cabeceras). El filtro se aplica por ubicación. No lo llames dos veces. Para operaciones con origen estricto comprueba `sameOrigin` antes de escribir.
+4. Importa `json`, `errorJson` y, para el panel, `isAdminAuthorized` desde [_utils.js](../functions/api/_utils.js). Este último delega en [_admin.js](../functions/api/_admin.js). Para datos por cuenta usa `account` y trata `SessionError` como en [fattoria/orders.js](../functions/api/fattoria/orders.js).
+5. Valida tipos, rangos, propiedad, estado anterior y permisos antes de modificar nada. Usa consultas preparadas. Protege escrituras concurrentes con una condición y comprueba `meta.changes`. Define qué ocurre si la petición se repite.
+6. Conecta la vista con `fetch` al mismo origen. Usa `application/json` para cuerpos JSON y `apiHeaders()` en el panel. Gestiona espera, éxito, error y reintento. Documenta ruta, verbo, acceso y efectos en [arquitectura](ARCHITECTURE.md#api).
+
+Ejemplo reducido de la protección de [GET de pedidos](../functions/api/order.js). Es una operación existente de administración. Para otro recurso limita la consulta a los campos que necesite el destinatario.
+
+```js
+import { json, errorJson, isAdminAuthorized } from "./_utils.js";
+
+export async function onRequestGet({ request, env }) {
+  if (!await isAdminAuthorized(request, env)) return errorJson("No autorizado.", 401);
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM orders ORDER BY service_date ASC, pickup_slot ASC, created_at DESC LIMIT 250"
+  ).all();
+  return json({ ok: true, orders: results });
+}
+```
+
+## 5. Añade una migración si cambia D1
+
+1. Identifica el enlace por [tabla y dominio](ARCHITECTURE.md#d1). Las migraciones 002 a 004 corresponden a `FATTORIA_DB`. `schema.sql` inicializa `DB`. En producción son bases distintas. No apliques en bloque la carpeta a ambas.
+2. Revisa `ls migrations` y crea el siguiente archivo libre siguiendo el formato de tres cifras, guion bajo y descripción en minúsculas de [004_aventura.sql](../migrations/004_aventura.sql). Señala qué enlace necesita. Mantén las migraciones ya aplicadas.
+3. Define clave, nulabilidad, restricciones e índices según las consultas. Para crear tablas e índices sigue `IF NOT EXISTS` cuando corresponda. En cambios sobre datos existentes documenta cómo migrar, comprobar y recuperar los valores anteriores.
+4. Aplica en local tras preparar el esquema base. El ejemplo usa el archivo y enlace reales de la aventura. Para tu cambio sustituye ambos por los que acabas de revisar.
+
+```sh
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/004_aventura.sql
+npx wrangler d1 execute FATTORIA_DB --local --command="PRAGMA table_info(aventura_partidas)"
+```
+
+5. Comprueba una base vacía y una con filas anteriores. Actualiza las pruebas que crean el esquema en memoria, [README.md](../README.md#arranque-local) y la [tabla D1](ARCHITECTURE.md#d1). La ejecución remota es una operación aparte. Describe el orden de migración, despliegue y recuperación antes de tocar datos reales.
+
+## 6. Añade y ejecuta pruebas
+
+Crea el archivo del módulo en `tests/` con sufijo `.test.mjs`. Usa `node:test` y `node:assert/strict`. Ejemplo autocontenido para probar el contrato existente de puertas sin cargar el navegador.
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { doors, normalize } from '../public/viaje.js';
+
+test('La llave del horno solo se muestra después de descubrirla', () => {
+  const state = normalize();
+  assert.equal(doors(state).has('oven'), false);
+  state.places.push('oven');
+  assert.equal(doors(normalize(state)).has('oven'), true);
+});
+```
+
+| Qué cambia | Prueba de referencia | Cobertura mínima para el cambio |
+|---|---|---|
+| Cálculos o contenido | [bottega.test.mjs](../tests/bottega.test.mjs), [accademia.test.mjs](../tests/accademia.test.mjs) | Caso normal, extremos, dato inválido e IDs enlazados |
+| API y permisos | [events.test.mjs](../tests/events.test.mjs), [accademia-sync.test.mjs](../tests/accademia-sync.test.mjs) | Invoca el manejador con `Request` y `env` de prueba. Verifica acceso válido, rechazo, cuerpo inválido y conflicto. Prueba también el middleware si depende de él. |
+| Escritura D1 y economía | [fattoria-v2.test.mjs](../tests/fattoria-v2.test.mjs), [custom-pizzas.test.mjs](../tests/custom-pizzas.test.mjs) | Sigue `createDb()` con `DatabaseSync(':memory:')` y adaptador D1. Comprueba reintento, doble uso y efecto en filas. Simula servicios externos. |
+| Interfaz | [Sistema de diseño](DESIGN_SYSTEM.md) | Recorre la tarea en móvil y escritorio, con teclado, movimiento reducido, vuelta y recarga. Verifica que los controles sigan accesibles al cerrar diálogos. |
+
+```sh
+node --test tests/accademia-sync.test.mjs
+node --test tests/*.test.mjs
+git diff --check
+git status --short
+```
+
+## Lista de cierre
+
+- [ ] La entrada, el enlace directo y el retorno funcionan. La pantalla tiene estados de carga, vacío y error si corresponden.
+- [ ] Se han verificado el estilo del espacio, los textos, el foco, el tamaño móvil y la alternativa sin movimiento.
+- [ ] Los permisos se comprueban en el servidor. No hay secretos, datos reales ni destinos arbitrarios en el cambio.
+- [ ] Se han probado reintentos, concurrencia, datos antiguos y los enlaces D1 que intervienen. Si hay migración, se conoce el orden de aplicación.
+- [ ] Se ejecutaron las pruebas afectadas y la suite. Se compararon los resultados con la [referencia de partida](../README.md#pruebas).
+- [ ] [AGENTS.md](../AGENTS.md) localiza módulo y prueba. Se han actualizado las guías afectadas de `docs/`, la matriz de API y el esquema cuando proceda.
+- [ ] Si cambia una decisión de arquitectura, se ha registrado en [DECISIONS.md](DECISIONS.md). El resumen de entrega indica cambios, comprobaciones y limitaciones.

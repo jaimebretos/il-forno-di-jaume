@@ -1,63 +1,79 @@
-# Il Forno di Jaume — Plataforma de Reservas por Invitación QR
+# Il Forno di Jaume
 
-Proyecto completo listo para desplegar en **Cloudflare Pages + Cloudflare D1** (0 €/mes).
+[Il Forno di Jaume](https://fornodijaume.com/) reúne una pizzería por invitación QR, su panel de reservas, la biblioteca de La Bottega y los juegos de La Accademia y La Fattoria. La web está hecha con HTML, CSS y JavaScript. Cloudflare Pages sirve [public/](public/) y ejecuta [las funciones de la API](functions/api/). Los datos se guardan en dos bases D1.
 
-## Qué incluye este repositorio
-- **`public/index.html`**: Web interactiva estilo Apple + videojuego (5 Clásicas + estudio "Crea la tuya" con base tomate/blanca, queso libre de cupo, oleadas de pedazos, máx. 2 dosis/ingrediente y 5 totales, Piña Imperial Oro 24k de 500 €, masa Con/Sin Gluten, optimización móvil, lectura automática de `?code=` desde QR, login Google/Apple/Email y envío de pedido por WhatsApp).
-- **`public/patata/index.html`**: Panel de control oculto protegido por clave maestra (`ADMIN_SECRET`) y bloqueado para buscadores (`noindex`). Permite generar lotes de códigos de un solo uso con **QR imprimibles**, habilitar fechas con cupo de masa madre y antelación mínima, y gestionar/cancelar pedidos.
-- **`functions/api/*`**: Backend serverless en Cloudflare Pages Functions (`/api/tokens`, `/api/dates`, `/api/order`, `/api/admin/verify`) con quemado atómico del token y control de cupo de masa.
-- **`schema.sql`**: Tablas SQLite para Cloudflare D1.
+**Para localizar código y pruebas**, abre [AGENTS.md](AGENTS.md). Si vas a encargar o añadir un módulo, empieza por la [guía de integración](docs/INTEGRATION_GUIDE.md).
 
----
+## Arranque local
 
-## Despliegue paso a paso (15 minutos)
+Desde la raíz del repositorio usa **Node.js 24** con npm. Los tests usan `node:sqlite`. [package.json](package.json) incluye Wrangler 3 como dependencia de desarrollo. El frontend se sirve directamente. El árbol actual no incluye un archivo de bloqueo de npm.
 
-### 1. Subir el proyecto a GitHub
-1. Descomprime este ZIP y sube la carpeta `il-forno-di-jaume` a un repositorio privado en tu cuenta de **GitHub**.
-2. Antes de subir (o después), edita `wrangler.toml` y `public/config.js` con tu teléfono de WhatsApp (`34XXXXXXXXX`) y tu dominio.
+### 1. Instala y prepara las dos bases locales
 
-### 2. Crear la Base de Datos D1 en Cloudflare
-En tu ordenador (con Node.js instalado) o desde el panel de Cloudflare (**Storage & Databases > D1 SQL Database > Create**):
-```bash
-npm install
-npx wrangler login
-npx wrangler d1 create il-forno-db
-```
-Copia el `database_id` que te devuelva y pégalo en `wrangler.toml`. Luego crea las tablas en producción:
-```bash
-npm run db:init:remote
+```sh
+npm install --no-package-lock
+npm run db:init:local
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/002_la_fattoria.sql
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/003_la_fattoria_phase2.sql
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/004_aventura.sql
 ```
 
-### 3. Conectar GitHub con Cloudflare Pages
-1. Entra en **Cloudflare Dashboard > Workers & Pages > Create > Pages > Connect to Git**.
-2. Selecciona tu repositorio `il-forno-di-jaume`.
-3. En configuración de compilación:
-   - **Build command**: *(déjalo vacío)*
-   - **Build output directory**: `public`
-4. Pulsa **Save and Deploy**.
+El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las tres migraciones preparan granja y aventura. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
 
-### 4. Vincular D1 y configurar las variables secretas
-Dentro de tu proyecto en **Cloudflare Pages > Settings**:
-1. **Bindings > Add > D1 database**:
-   - Variable name: `DB`
-   - D1 database: `il-forno-db`
-2. **Environment variables > Add** (en *Production*):
-   - `ADMIN_SECRET` (márcalo como **Encrypt/Secret**): tu contraseña para entrar a `/patata`.
-   - `WHATSAPP_PHONE`: tu número con prefijo sin `+` (ej. `34612345678`).
-   - `SITE_URL`: tu dominio (ej. `https://ilfornodijaume.com`).
-3. Haz un **Retry deployment** (o un push a GitHub) para que tome los cambios.
+### 2. Inicia Pages y las funciones
 
-### 5. Activar Login con Google, Apple y Correo (Supabase Auth)
-1. Crea un proyecto gratuito en **Supabase** (`supabase.com`).
-2. Ve a **Authentication > Providers**:
-   - Activa **Email** (gratis).
-   - Activa **Google** (gratis usando tu OAuth Client ID de Google Cloud Console).
-   - *(Opcional)* Activa **Apple** (requiere cuenta de Apple Developer de 99 $/año).
-3. En **Authentication > URL Configuration**, añade tu dominio (`https://ilfornodijaume.com`) en *Site URL* y *Redirect URLs*.
-4. Copia tu `Project URL` y `anon public key` en `public/config.js` y haz push a GitHub.
+```sh
+npx wrangler pages dev public --persist-to=.wrangler/state --ip=127.0.0.1 --port=8788
+```
 
-### 6. Probar tu sistema
-1. Entra en `https://tudominio.com/patata` con tu `ADMIN_SECRET`.
-2. Ve a **Fechas y Cupos** y habilita una fecha futura (ej. próximo viernes, 14 pizzas, 48h de antelación).
-3. Ve a **Códigos y QR**, genera 1 invitación y escanea el QR con tu móvil.
-4. Diseña una pizza, inicia sesión, confirma y comprueba cómo se abre WhatsApp con el pedido formateado y el código queda marcado como **Usado** en `/patata`.
+Este comando toma ambos enlaces D1 de [wrangler.toml](wrangler.toml). Con Wrangler 3.114.17, `npm run dev` fija `--d1=DB` y abre una base local distinta de la que prepara `db:init:local`.
+
+### 3. Inicializa la carta y comprueba la API
+
+En otra terminal, ejecuta primero la consulta de carta. Crea `app_settings` si falta y aplica la revisión de precios pendiente. En una instalación nueva se espera HTTP 200 en las tres consultas.
+
+```sh
+curl -i http://127.0.0.1:8788/api/menu-settings
+curl -i http://127.0.0.1:8788/api/dates
+curl -i http://127.0.0.1:8788/api/fattoria/settings
+```
+
+Abre [la portada local](http://127.0.0.1:8788/), [La Bottega](http://127.0.0.1:8788/bottega/) o [La Accademia](http://127.0.0.1:8788/bottega/accademia/). Para revisar solo los estáticos puedes usar `python3 -m http.server 8080 --directory public`. Ese servidor carece de API.
+
+### Configuración opcional
+
+| Para probar | Configuración |
+|---|---|
+| Panel en `/patata/` | Define `ADMIN_SECRET` con un valor de prueba en `.dev.vars` antes de iniciar Wrangler. Está excluido de Git. Inicializa primero la carta. |
+| QR y enlaces de gestión | Revisa `SITE_URL` y usa el origen local para las pruebas. Los valores del TOML incluyen el dominio real. Usa datos ficticios y evita enviar mensajes. |
+| Cuenta y partida sincronizada | Usa un proyecto de prueba de Supabase con `SUPABASE_URL` y `SUPABASE_ANON_KEY` publicable, y permite el retorno a `/auth/callback/` en el origen local. El cliente obtiene la configuración desde `/api/auth/config`. |
+| Avisos de pedidos | Las credenciales de WhatsApp Cloud son opcionales para el recorrido local. Consulta [reservas y avisos](docs/ARCHITECTURE.md#reserva-cancelación-y-avisos) antes de habilitarlos. |
+
+## Pruebas
+
+```sh
+node --test tests/bottega.test.mjs
+node --test tests/accademia*.mjs
+node --test tests/*.test.mjs
+```
+
+La última orden ejecuta la suite completa. Para editar el banco de preguntas también necesitas Python 3.11 o posterior. Sigue [la guía de La Accademia](docs/accademia.md) antes de regenerarlo.
+
+**Referencia de partida** en [af80be4](https://github.com/jaimebretos/il-forno-di-jaume/commit/af80be4ce2bc30a121279dba565fcbe28087ce39) con Node 24.24.0. Pasaron 76 de 77 pruebas. En [fattoria-v2.test.mjs](tests/fattoria-v2.test.mjs) el caso «Un pedido se asocia a Supabase verificado…» espera 200 y obtiene 400. Prepara una pizza personalizada sin habilitarla en los datos de prueba. Vuelve a ejecutar la suite y revisa cualquier fallo adicional.
+
+## Documentación
+
+| Necesito… | Abrir |
+|---|---|
+| Encontrar el archivo y la prueba de un módulo | [AGENTS.md](AGENTS.md) |
+| Entender la API, las cuentas, D1, Workers y la deuda técnica | [Arquitectura](docs/ARCHITECTURE.md) |
+| Mantener colores, tipografía, gráficos y voz | [Sistema de diseño](docs/DESIGN_SYSTEM.md) |
+| Añadir una sección, juego, endpoint o migración | [Guía de integración](docs/INTEGRATION_GUIDE.md) |
+| Revisar código, permisos, precios o premios | [Convenciones y seguridad](docs/CONVENTIONS_AND_SECURITY.md) |
+| Entender una decisión o registrar otra | [Memoria de decisiones](docs/DECISIONS.md) |
+| Editar recetas, herramientas y ensayos | [La Bottega](docs/bottega.md) |
+| Trabajar en piezas 3D y la historia de Jaume | [L’Officina y L’Ingegnere](docs/officina.md) |
+| Editar la aventura, sus preguntas y secretos | [La Accademia](docs/accademia.md) |
+| Confirmar información del negocio y textos legales | [PENDIENTES.md](PENDIENTES.md) |
+
+[Ver toda la carpeta docs/](docs/) · [Configuración de Pages](wrangler.toml) · [Pruebas](tests/)

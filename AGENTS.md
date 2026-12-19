@@ -1,0 +1,78 @@
+# Il Forno di Jaume · entrada obligatoria para agentes
+
+Lee este archivo antes de editar. Selecciona una fila del mapa, abre la guía pertinente y comprueba el código y el test que vas a cambiar. Busca por símbolo antes de leer un archivo grande. Trabaja desde la raíz.
+
+## Arquitectura en un minuto
+
+- Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, sin compilación del frontend. La portada incluye scripts en línea y Tailwind por CDN.
+- `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado.
+- `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 004 de `migrations/` para granja y aventura. Supabase Auth identifica al jugador. El panel tiene sesión propia.
+- `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
+
+## Mapa de trabajo
+
+Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas relativas a `tests/`. «Manual» indica que la interfaz requiere comprobación en navegador. Una prueba de lógica no cubre toda la pantalla.
+
+| Carpeta | Responsabilidad | Entrada o símbolo | Prueba asociada |
+|---|---|---|---|
+| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido), manual |
+| `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), vuelta manual |
+| `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs` |
+| `bottega/` | Il Quaderno, recetas y glosario | `#quaderno`, `biblioteca-data.js`, `bottega-data.js` | `bottega.test.mjs` |
+| `bottega/` | Il Laboratorio, cálculo y ensayos | `#laboratorio`, `tools.js`, `calculator.js`, `lab-data.js`, `ensayo.js` | `bottega.test.mjs` |
+| `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs` |
+| `bottega/` | L’Ingegnere, trayectoria de Jaume | `#ingegnere`, `ingegnere.js`, `taller.css` | `taller.test.mjs` (catálogo), manual |
+| `bottega/` | Estantería y libro rojo | `#estanteria`, `estanteria.js`, `estanteria-art.js` | `estanteria.test.mjs` |
+| `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs` |
+| `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
+| `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js` | `fattoria-v2.test.mjs` |
+| `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js`, `editor.js`, `qr-share.js` | `fattoria-v2.test.mjs` (API), manual |
+| `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
+| `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js` | `vicolo.test.mjs` |
+| `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
+| `rincones/` | Puertas, juegos del escaparate y persecución | `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
+| `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | Manual, `custom-pizzas.test.mjs` solo precios |
+| `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
+| `historia/` | Relato con desplazamiento | `index.html`, `historia.js`, `historia.css` | Manual |
+| `legal/` | Aviso, privacidad y cookies | `aviso-legal.html`, `privacidad.html`, `cookies.html`, `datos.js` | Manual |
+
+`recoger/`, `rincones/` y `secreto/` son componentes integrados en la portada. Las carpetas por sí solas no tienen página de entrada.
+
+## Atajos para archivos grandes
+
+| Quiero cambiar | Ir directamente a |
+|---|---|
+| Precio, descuento o límites de una pizza | `functions/api/_pricing.js` → `priceItems`, `public/complementos.js` → `quote`, `functions/api/order.js` |
+| Un mundo o capítulo | `public/bottega/accademia-atlas.js` → `worldLayout`, `public/bottega/accademia-escenas.js` → `centerpiece`, `public/bottega/accademia-campus.js` para el final |
+| Una llave desbloqueable | `public/viaje.js` → `places` y `doors`, `public/rincones/secretos.js` → `corners` y `unlock` |
+| Una acción de granja | `public/fattoria/game-rules.js` → `act`, `functions/api/fattoria/game.js`, `functions/api/fattoria/_tickets.js` para sorteos |
+
+## Si vas a tocar…
+
+| Trabajo | Lee primero | Continúa por |
+|---|---|---|
+| Arranque local, versiones o pruebas | [README.md](README.md) | `package.json`, `wrangler.toml` |
+| API, login, administración, Workers o SQL | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Busca la ruta o el nombre de tabla |
+| DOM, validación, cobros, premios o permisos | [docs/CONVENTIONS_AND_SECURITY.md](docs/CONVENTIONS_AND_SECURITY.md) | `functions/api/_middleware.js` y el manejador |
+| Colores, tipografía, arte, tono o animación | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | CSS del espacio y su HTML |
+| Módulo, enlace, endpoint, migración o test nuevo | [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) | Sigue la lista de cierre |
+| Decisión estructural o cambio de contrato | [docs/DECISIONS.md](docs/DECISIONS.md) | Añade una decisión si procede |
+| Biblioteca, grupos, fórmulas o ensayos | [docs/bottega.md](docs/bottega.md) | `public/bottega/biblioteca-data.js` |
+| CAD, equipos o biografía | [docs/officina.md](docs/officina.md) | `public/bottega/officina.js` |
+| Preguntas, mundos, secretos o sincronización | [docs/accademia.md](docs/accademia.md) | `content/accademia/editar.py` o `public/viaje.js` |
+| Datos reales del negocio, alérgenos o legal | [PENDIENTES.md](PENDIENTES.md) | `public/config.js` |
+
+## Reglas de oro
+
+1. Conserva el estilo del módulo y sus rutas, fragmentos, IDs y claves guardadas. No introduzcas frameworks ni bundlers sin permiso.
+2. Mantén en el servidor precios, descuentos, cupo, identidad, permisos y economía. Nunca aceptes totales, premios o un propietario declarados por el cliente.
+3. Valida tipos y límites. Usa `textContent` para texto externo, parámetros `prepare().bind()` en D1 y `await isAdminAuthorized(request, env)` para operaciones del panel. No publiques secretos.
+4. Escoge `env.DB` o `env.FATTORIA_DB` por dominio. Usa `--local` para pruebas. Conserva escrituras condicionales, revisiones y protección ante reintentos. Un lote solo cubre una base.
+5. Prueba con Node 24. Ejecuta primero el archivo afectado, por ejemplo `node --test tests/bottega.test.mjs`, y después `node --test tests/*.test.mjs`. Compara los fallos con la base. Revisa cambios visuales en móvil, teclado y movimiento reducido.
+6. **Cada vez que añadas o cambies un módulo, endpoint o tabla, actualiza en el mismo cambio el documento correspondiente en `docs/`.** Registra módulos y pruebas aquí, rutas y tablas en [arquitectura](docs/ARCHITECTURE.md) y cambios de arranque en el README. Mantén los punteros breves.
+
+## Alertas para ahorrar lecturas y evitar errores
+
+- Edita `public/index.html`. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
+- Busca `rg -n 'submitOrder|loadMenuSettings' public/index.html`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
+- El script `dev` cambia el enlace local de D1. Sigue el README. `schema.sql` por sí solo deja tablas fuera. La vista previa comparte una base para los dos enlaces. Consulta [alertas y deuda técnica](docs/ARCHITECTURE.md#alertas-y-deuda-técnica).
