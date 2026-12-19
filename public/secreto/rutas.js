@@ -24,7 +24,7 @@ const calle=`
 <path d="M77 139l18 3q8 17 20 3l20 4 9 23-19 6-7 24-40-7 5-27-15-9Z" fill="#5cafdf" stroke-width="3"/>
 <path d="M150 148l30 1v30h-30z" fill="#ffebce" stroke-width="3"/>
 <g stroke="none" fill="#ffe78b"><circle cx="128" cy="88" r="3"/><circle cx="95" cy="63" r="2"/><circle cx="399" cy="82" r="3"/><circle cx="187" cy="81" r="3"/></g>`;
-const caja=`<g stroke="#281720" stroke-width="4" stroke-linejoin="round">
+export const caja=`<g stroke="#281720" stroke-width="4" stroke-linejoin="round">
  <g fill="#e13924"><circle cx="-24" cy="-32" r="15"/><circle cx="23" cy="-34" r="16"/><circle cy="-33" r="16"/></g>
  <path d="M-21-46l-6-5 4 9 9-5M20-44l6-8 1 11-13-7" fill="#78a341" stroke="#405431"/>
  <rect x="-47" y="-30" width="94" height="32" fill="#cc7238" rx="4"/>

@@ -1,3 +1,8 @@
+// El traslado se prepara mientras llega el camión. Si no carga, queda la celda.
+let pelicula;
+function preparar(){
+  return pelicula??=import('./persecucion.js').catch(()=>{pelicula=null;return null;});
+}
 // La misma cara en el obrador, en la Brigada y tras los barrotes.
 import { jaume } from '/secreto/reparto.js?v=obrador';
 import { portada } from '/secreto/calabozo.js';
@@ -8,16 +13,17 @@ const dough = node('.masa'), oven = node('.piedra'), message = node('.obrador-av
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const repeat = (size, fn) => Array.from({length:size}, (_,i) => fn(i)).join('');
 
-const fireman = `
-  <path d="M-32 0v-53q32-20 64 0V0Z" fill="#294461"/>
-  <path d="M-32-14h64m-34-45v54" stroke="#fcdc47" stroke-width="8"/>
-  <path d="M-27 4h16m23 0h17" stroke-width="15"/>
-  <rect x="-33" y="-116" width="66" height="66" rx="26" fill="#ffbc82"/>
+const helmet = `  <rect x="-33" y="-116" width="66" height="66" rx="26" fill="#ffbc82"/>
   <path d="M-34-91q1-38 34-38 34 0 34 38Z" fill="#ed442a"/>
   <rect x="-42" y="-98" width="84" height="12" rx="5" fill="#ffb434"/>
   <path d="M-10-113 0-117l10 4v13L0-95l-10-5Z" fill="#fff095" stroke-width="3"/>
   <path d="M-14-76v4m26-4v4" stroke-width="8"/>
   <path d="m-23-83 12 4m34-4-12 4m-18 17q8-5 14 0" stroke-width="4"/>`;
+const fireman = `
+  <path d="M-32 0v-53q32-20 64 0V0Z" fill="#294461"/>
+  <path d="M-32-14h64m-34-45v54" stroke="#fcdc47" stroke-width="8"/>
+  <path d="M-27 4h16m23 0h17" stroke-width="15"/>
+${helmet}`;
 
 const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" fill="none" stroke="#301c18" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
  <defs>
@@ -162,7 +168,7 @@ const served=node('.served'), shine=node('.shine'), dust=node('.dust'), steam=no
 const flour=node('.flour'), panic=node('.panic'), accident=node('.accident');
 const embers=node('.embers');
 const engine=node('.engine'), crew=node('.crew'), water=node('.water'), beacon=node('.beacon');
-const duration={throw:1.75,drop:3.3,clear:1.02,load:1.12,bake:2.1,serve:1.18,alarm:4.7,cell:2.6};
+const duration={throw:1.75,drop:3.3,clear:1.02,load:1.12,bake:2.1,serve:1.18,alarm:4.25,cell:2.6};
 let phase='idle', elapsed=2, clock=0, full=true, plated=false;
 let visible=false, frame=0, previous=0;
 
@@ -173,6 +179,7 @@ function controls(){
   oven.setAttribute('aria-label',full?'Sacar la pizza del horno':'Tocar el horno vacío');
 }
 function begin(next){
+  if(next==='alarm'&&!reduce.matches)preparar();
   phase=next;
   elapsed=0;
   tell('');
@@ -221,13 +228,13 @@ function rescue(t){
   show(water,spray>0);
   water.setAttribute('transform',`translate(305 378) rotate(${Math.sin(t*13)*4}) scale(${spray}) translate(-305 -378)`);
   water.style.strokeDashoffset=-t*230;
-  tell(t<1.6?'¡El horno estaba vacío!':t<3.65?'¡Paso a los bomberos!':'Jaume, ¡quedas detenido!');
+  tell(t<1.6?'¡El horno estaba vacío!':t<3.4?'¡Paso a los bomberos!':'¡Eh, Jaume! ¿Dónde vas?');
 }
 
 // Vuelo parabólico con un giro de muñeca. Al fallar cae sobre el pelo
 // y resbala por las gafas en vez de volver a la mesa.
 function paint(){
-  if(phase==='cell')return;
+  if(phase==='cell'||phase==='prison')return;
   show(node('.bars'),false);
   const still=reduce.matches;
   const t=still?({throw:.9,drop:1.54,clear:.54,load:.56,bake:1,serve:.65,alarm:3.18}[phase]||2):elapsed;
@@ -320,6 +327,15 @@ function paint(){
     dy=-13*shock; tilt=-8*shock; slip=shock*.6;eyeX=-4;eyeY=0;
     show(panic,true);
     rescue(t);
+    // Antes de arrancar echa un vistazo a la salida y se ajusta las gafas.
+    const huida=smooth((t-3.3)/.72);
+    tilt+=16*huida;
+    eyeX+=16*huida;
+    slip*=1-huida;
+    if(huida){
+      left=[355+50*huida,254-27*huida,-151+93*huida];
+      right=[651-47*huida,238-26*huida,153-98*huida];
+    }
   }
   rig.setAttribute('transform',`translate(495 ${207+dy}) rotate(${tilt}) scale(1.23) translate(-114 -76)`);
   const blink=!still&&clock%4.6<.12;
@@ -370,18 +386,21 @@ paint();
 // El final conserva el interruptor, la fuga y la bolsa de la portada original.
 // Se personaliza exclusivamente esta copia, sin modificar el caso de la piña.
 function prison(){
-  if(document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')){
+  openCell(scene);
+}
+async function openCell(origin){
+  phase='prison';
+  const blocked=()=>origin&&document.querySelector('dialog[open],[role="dialog"]:not(.hidden)');
+  const film=reduce.matches||blocked()?null:await preparar();
+  if(blocked()){
     // Si hay otro panel abierto, la detención termina en la ilustración.
     show(node('.bars'),true);
     tell('¡48 horas entre rejas!');
     phase='cell';
     elapsed=0;
+    resume();
     return;
   }
-  openCell();
-}
-function openCell(){
-  phase='prison';
   const modal=document.createElement('dialog');
   modal.className='caso';
   modal.setAttribute('aria-label','El calabozo del Forno');
@@ -391,7 +410,7 @@ function openCell(){
   root.innerHTML=portada;
   const find=s=>root.querySelector(s);
   find('.scene').setAttribute('aria-label','Jaume entre rejas después de la visita de los bomberos.');
-  find('.slice').remove();
+  if(!film||reduce.matches||!host.animate)find('.slice').remove();
   find('.chef').innerHTML=`
     <path d="M132 367Q145 309 214 307H284Q350 308 368 369" fill="#fff1d2"/>
     <path d="M198 312L249 339 302 312 278 370H220Z" fill="#cf432a"/>
@@ -422,10 +441,14 @@ function openCell(){
   find('main').tabIndex=-1;
   find('main').autofocus=true;
   document.body.append(modal);
-  modal.showModal();
-  if(!reduce.matches){
-    for(const bars of root.querySelectorAll('.gate,.rail,.left,.right,.lock')){
-      bars.animate([{transform:'translateY(-400px)'},{transform:'translateY(0)'},{transform:'translateY(-11px)'},{transform:'translateY(0)'}],{duration:570,easing:'ease-in'});
-    }
-  }
+  if(film&&!reduce.matches&&host.animate){
+    film.chase(root,modal,origin,requested);
+  }else modal.showModal();
+}
+
+// En Pages se pueden ver las tres tomas directamente sin alterar el sorteo real.
+const sceneKey=location.hash.split('/')[0];
+const requested=location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112' ? new URLSearchParams(location.search).get('ruta') : undefined;
+if(location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112'){
+  openCell();
 }
