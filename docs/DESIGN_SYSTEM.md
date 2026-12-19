@@ -42,6 +42,10 @@ Al añadir una página independiente, declara en ella las variables que necesite
 | La Fattoria | Nunito para el cuerpo, Fredoka para títulos. | La última regla de `main` limita el ancho a 680 px y deja 12 px laterales y `calc(105px + env(safe-area-inset-bottom))` abajo. Respeta las barras fijas. |
 | Obrador | Nunito en controles y Fredoka para títulos, marca y pestañas. | `#obrador .card` usa borde de 2 px y sombra de 4 px. `.tabs` reparte seis columnas con `gap:7px`. |
 
+Las páginas del Forno comparten las fuentes latinas variables en [fonts/forno.css](../public/fonts/forno.css). Los WOFF2 proceden de Google Fonts y llevan sus licencias OFL en la misma carpeta. Al sustituir un archivo cambia su nombre versionado y los enlaces de precarga porque el navegador lo conserva un año. La Bottega y La Accademia precargan también Fraunces.
+
+En Historia la barra de progreso se actualiza en la cabecera. La vista de movimiento reducido genera sus siete escenas al activarse y evita repetirlas al recibir `pageshow`.
+
 ## Adaptación a pantalla
 
 Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima del que afecte al componente. Incluye una pantalla baja y comprueba foco, desbordamiento y botones con textos largos.

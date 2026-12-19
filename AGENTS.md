@@ -12,7 +12,7 @@ Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `j
 
 ## Arquitectura en un minuto
 
-- Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, sin compilación del frontend. La portada incluye scripts en línea y Tailwind por CDN.
+- Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
 - `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado.
 - `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 004 de `migrations/` para granja y aventura. Supabase Auth identifica al jugador. El panel tiene sesión propia.
 - `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
@@ -23,7 +23,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 
 | Carpeta | Responsabilidad | Entrada o símbolo | Prueba asociada |
 |---|---|---|---|
-| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido), manual |
+| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `portada.js` → `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido), manual |
 | `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), vuelta manual |
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
@@ -35,7 +35,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `bottega/` | Estantería y libro rojo | `#estanteria`, `estanteria.js`, `estanteria-art.js` | `estanteria.test.mjs` |
 | `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs` |
 | `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
-| `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js` | `fattoria-v2.test.mjs` |
+| `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js`, `clock.js` | `fattoria-v2.test.mjs`, `fattoria-clock.test.mjs` |
 | `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js`, `editor.js`, `qr-share.js` | `fattoria-v2.test.mjs` (API), manual |
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js` | `vicolo.test.mjs` |
@@ -84,5 +84,5 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 ## Alertas para ahorrar lecturas y evitar errores
 
 - Edita `public/index.html`. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
-- Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/index.html`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
+- Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/portada.js`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
 - El script `dev` cambia el enlace local de D1. Sigue el README. `schema.sql` por sí solo deja tablas fuera. La vista previa comparte una base para los dos enlaces. Consulta [alertas y deuda técnica](docs/ARCHITECTURE.md#alertas-y-deuda-técnica).

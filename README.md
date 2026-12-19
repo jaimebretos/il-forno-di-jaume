@@ -63,7 +63,11 @@ node --test tests/*.test.mjs
 
 La última orden ejecuta la suite completa. Para editar el banco de preguntas también necesitas Python 3.11 o posterior. Sigue [la guía de La Accademia](docs/accademia.md) antes de regenerarlo.
 
-**Referencia de partida** en [af80be4](https://github.com/jaimebretos/il-forno-di-jaume/commit/af80be4ce2bc30a121279dba565fcbe28087ce39) con Node 24.24.0. Pasaron 76 de 77 pruebas. En [fattoria-v2.test.mjs](tests/fattoria-v2.test.mjs) el caso «Un pedido se asocia a Supabase verificado…» espera 200 y obtiene 400. Prepara una pizza personalizada sin habilitarla en los datos de prueba. Vuelve a ejecutar la suite y revisa cualquier fallo adicional.
+La prueba de asociación del pedido habilita las pizzas personalizadas en su base de prueba. Para el reloj de La Fattoria ejecuta `node --test tests/fattoria-clock.test.mjs`.
+
+### Estilos de portada y páginas legales
+
+Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la portada, en la recogida o en las páginas legales, ejecuta `npm run css` después de instalar las dependencias y guarda `public/utilidades.css`. Mantén las clases completas en las plantillas. El script de `package.json` enumera las fuentes que examina.
 
 ## Documentación
 

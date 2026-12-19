@@ -7,15 +7,17 @@ const additions={
   'TOOL-01':flours.map(x=>x.name),'TOOL-02':['fermentacion calculadora temperatura agua DDT',...PRESETS.map(p=>p.name)],
   'TOOL-04':failures.map(x=>x.slice(1,5)), 'TOOL-03':'horno grafica calor'
 };
-const records=library.map(item=>{
+let records;
+function record(item){
   const title=clean(item.id+' '+item.title);
   const index=clean(JSON.stringify([Object.values(item),groups[item.group],spaces[owner(item.group)].title,additions[item.id]]));
-  return {item,title,index}
-});
+  return {item,id:clean(item.id),title,index}
+}
 export function find(query){
   const q=clean(query),bits=q.split(' ');
   if(!q)return [];
-  const score=({item,title})=>clean(item.id)===q?4:
+  records??=library.map(record);
+  const score=({item,title,id})=>id===q?4:
     (q==='ddt'||q==='temperatura del agua')&&item.id==='TOOL-02'?3:title.includes(q)?2:0;
   return records.filter(({index})=>bits.every(bit=>index.includes(bit)))
     .sort((a,b)=>score(b)-score(a)).map(r=>r.item)

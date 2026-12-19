@@ -6,8 +6,9 @@
   <meta name="robots" content="noindex">
   <title>El ticket dorado · Il Forno di Jaume</title>
   <link rel="icon" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="preload" href="/fonts/nunito-latin-v32.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fredoka-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/forno.css">
   <style>
     *{box-sizing:border-box}
     body{margin:0;color:#321c14;font:800 17px/1.26 Nunito,system-ui,sans-serif;background:repeating-conic-gradient(#4c291e 0 25%,#542d20 0 50%) 0 0/44px 44px}
@@ -23,6 +24,9 @@
     #demo-start:active{transform:translateY(3px);box-shadow:none}
     .start small{font-size:.77em;color:#774729}
   </style>
+  <script defer src="/auth-client.js?v=2"></script>
+  <link rel="modulepreload" href="./carrera.js">
+  <link rel="modulepreload" href="./paisaje.js">
 </head>
 <body>
   <main>
@@ -35,7 +39,6 @@
       <small>Demo · Desliza el dedo o usa las flechas</small>
     </div>
   </main>
-  <script src="/auth-client.js?v=2"></script>
   <script type="module">
     import {play} from './carrera.js';
     import {paint} from './paisaje.js';

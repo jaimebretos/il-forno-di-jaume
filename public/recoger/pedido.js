@@ -26,33 +26,54 @@ function iniciarRecogida(state, pizzaCount) {
     });
     $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<h2>'+group+'</h2><div class="extras">'+
       IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small>'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div>').join('');
-    cantidades();
-  }
-  function cantidades(){
-    document.querySelectorAll('#carta [data-pizza],#carta [data-extra]').forEach(el=>{
+    controls = [...document.querySelectorAll('#carta [data-pizza],#carta [data-extra]')].map(el=>{
       const extra=el.dataset.extra;
-      const p=extra?IFJ_EXTRAS.line(extra):getActiveFeatured()[Number(el.dataset.pizza)];
-      if(!p)return;
-      const matches=state.cart.filter(it=>extra?it.extra===extra:it.meta?.classicId===p.id);
-      const n=matches.length;
+      const p=extra?IFJ_EXTRAS.line(extra):pizzas[Number(el.dataset.pizza)];
       el.className='controls';
-      el.replaceChildren();
-      function control(text,title,fn){
-        const b=document.createElement('button');
-        b.textContent=text;b.setAttribute('aria-label',title+' '+p.name);
-        b.onclick=fn;el.append(b);
-      }
-      if(n){
-        control('−','Quitar',()=>removeCartItem(matches.at(-1).id));
-        el.append(String(n));
-      }
-      control(n||extra?'+':'Añadir +','Añadir',()=>{
+      const add=document.createElement('button');
+      add.setAttribute('aria-label','Añadir '+p.name);
+      add.onclick=()=>{
         if(!extra)return addClassicDirect(p.id);
         if(state.cart.length-pizzaCount()>=99)return showToast('Máximo de 99 complementos');
         state.cart.push({...p,id:Date.now()+state.cart.length});
         updateCartUI();
-      });
+      };
+      el.append(add);
+      return {el,add,extra,id:p.id,name:p.name};
     });
+  }
+  let controls=[];
+  // Conserva el botón de añadir (y su foco) entre pulsaciones.
+  function cantidades(){
+    const pizzas=new Map(), extras=new Map();
+    for(const item of state.cart){
+      const counts=item.extra?extras:pizzas, key=item.extra||item.meta?.classicId;
+      counts.set(key,{count:(counts.get(key)?.count||0)+1,last:item.id});
+    }
+    for(const control of controls){
+      const {el,add,extra,id,name}=control;
+      const {count=0,last}=(extra?extras.get(extra):pizzas.get(id))||{};
+      control.last=last;
+      if(control.count===count)continue;
+      control.count=count;
+      add.textContent=count||extra?'+':'Añadir +';
+      if(!count){
+        control.remove?.remove();
+        control.amount?.remove();
+        control.remove=null;
+      }else{
+        if(!control.remove){
+          const remove=document.createElement('button');
+          remove.textContent='−';
+          remove.setAttribute('aria-label','Quitar '+name);
+          remove.onclick=()=>removeCartItem(control.last);
+          control.remove=remove;
+          control.amount=document.createTextNode('');
+          el.prepend(remove,control.amount);
+        }
+        control.amount.data=String(count);
+      }
+    }
   }
   function bolsa(list){
     list.replaceChildren(...state.cart.map(it=>{

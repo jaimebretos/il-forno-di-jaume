@@ -7,10 +7,19 @@
   <meta name="description" content="Cultiva, gestiona tu obrador y hornea pizzas virtuales en La Fattoria di Jaume.">
   <title>La Fattoria · Il Forno di Jaume</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/nunito-latin-v32.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fredoka-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/forno.css">
   <link rel="stylesheet" href="./farm.css?v=26">
   <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
 <link rel="stylesheet" href="/movimiento.css">
+  <link rel="preload" href="./art/valle.svg" as="image">
+  <link rel="modulepreload" href="./game-rules.js?v=23">
+  <link rel="modulepreload" href="./ticket.js?v=26">
+  <link rel="modulepreload" href="./economy.js">
+  <script defer src="/menu-config.js"></script>
+  <script defer src="/config.js"></script>
+  <script defer src="/patata/qr-share.js?v=25"></script>
 </head>
 <body>
   <div class="player-bar" aria-label="Tus recursos">
@@ -112,7 +121,6 @@
       <h3>Mis pedidos anteriores</h3><div id="order-list" role="status"></div>
     </dialog>
   </main>
-  <script src="/menu-config.js"></script><script src="/config.js"></script>
   <script>
     if (new URLSearchParams(location.search).get('modo') !== 'juego') {
       const sdk = document.createElement('script');
@@ -127,7 +135,6 @@
       document.head.append(sdk);
     }
   </script>
-  <script src="/patata/qr-share.js?v=25"></script>
-  <script type="module" src="./app.js?v=26"></script>
+  <script type="module" src="./app.js?v=27"></script>
 </body>
 </html>

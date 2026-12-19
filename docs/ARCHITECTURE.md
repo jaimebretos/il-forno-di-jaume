@@ -11,7 +11,7 @@
 
 | Punto de entrada del navegador | Código que une las piezas | Destino |
 |---|---|---|
-| Portada y recogida | `public/index.html`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
+| Portada y recogida | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
 | Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
@@ -157,7 +157,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | Evidencia | Consecuencia para el próximo cambio |
 |---|---|
 | [index.html](../index.html) y [public/index.html](../public/index.html) difieren. También coexisten `public/historia.js` y `public/historia.css` con sus homónimos en `public/historia/`. | Pages sirve la portada en `public/`. `/historia/` enlaza los archivos de su propia carpeta. Verifica referencias antes de sincronizar o retirar copias. |
-| La portada supera 140 kB. `public/patata/scatolina-a1.js` ronda 435 kB. Los diez JSON de mundos suman unos 2,7 MB. | Busca por símbolo, abre solo el mundo afectado y edita el original en `content/accademia/`. Mantén los avisos de licencia del código de exportación. |
+| `public/patata/scatolina-a1.js` ronda 435 kB. Los diez JSON de mundos suman unos 2,7 MB. | Busca por símbolo, abre solo el mundo afectado y edita el original en `content/accademia/`. Mantén los avisos de licencia del código de exportación. |
 | El script `npm run dev` fija `--d1=DB`. Con Wrangler 3.114.17 abrió `local-DB` en lugar de la base inicializada por `db:init:local`. | Usa el [arranque local probado](../README.md#arranque-local). El runtime local también avisó de que usaba 2025-07-18 frente a `compatibility_date = "2026-01-01"`. |
 | En vista previa ambos enlaces D1 apuntan a la misma base y `SITE_URL` fija un subdominio de rama. | Una prueba allí puede ocultar un enlace equivocado o producir URLs de otra rama. Prueba también con dos bases locales. |
 | [evento/editor.html](../public/evento/editor.html) y el modo de laboratorio de [fattoria/game.js](../functions/api/fattoria/game.js) comprueban nombres concretos de ramas en `pages.dev`. | El editor de muestra y la aceleración de la granja solo se activan en sus respectivos dominios de prueba. |
@@ -165,5 +165,10 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | [analytics.js](../functions/api/analytics.js) intenta escribir `funnel_events(step, session_id, meta_json)`. Falta su definición en el SQL versionado. | Se ignora el fallo de escritura. `ok: true` no garantiza que el evento se haya guardado. |
 | `_alerts.js` incluye la IP de conexión en `detail_json` de `reward_device` aunque exista `ip_hash`. | Revisa acceso, minimización y ejecución de la limpieza programada. No copies esos datos a incidencias ni pruebas. |
 | El TOML de Pages no describe la programación ni los enlaces de `avisos.js`. [calabozo.js](../public/secreto/calabozo.js) enlaza `/fuga/#entrada` en el dominio del Worker, ruta ausente en `jail.js`. | Comprueba por separado la configuración efectiva de Workers y el destino de la fuga antes de modificar esa experiencia. |
-| `tests/fattoria-v2.test.mjs` prepara una pizza personalizada sin activar `custom_pizzas_enabled` en la prueba de asociación del pedido. | Se observó 400 frente a 200. Consulta [pruebas](../README.md#pruebas) y conserva la validación de la carta. |
 | [PENDIENTES.md](../PENDIENTES.md) mantiene datos de negocio, alérgenos y campos legales por confirmar. | Contrasta los valores con el obrador antes de publicarlos. |
+
+## Carga de vistas
+
+La portada ejecuta los scripts clásicos con `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
+
+En La Fattoria, [clock.js](../public/fattoria/clock.js) elige el próximo vencimiento con la hora corregida del servidor. Las cuentas visibles avanzan cada 500 ms (120 ms en laboratorio) o antes si termina la espera. El reloj se cancela al ocultar la página y se calcula de nuevo al volver. Las acciones y el cambio de día se siguen confirmando en el servidor.

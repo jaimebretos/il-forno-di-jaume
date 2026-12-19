@@ -15,6 +15,10 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 
 **Una fórmula, dos escalas.** Abre `REC-02`, elige 7 piezas de 265 g al 72 % con levadura seca y comprueba la reserva de agua. Abre la calculadora completa para experimentar con el tiempo en frío. Al volver al protocolo conserva su proporción de ingredientes. La pestaña de agua está en `TOOL-02/ddt`.
 
+## Carga por ruta
+
+`route()` importa estantería, herramientas, ensayos, taller y biografía según el fragmento. Solo la navegación más reciente puede pintar la vista. Comprueba los accesos directos y Atrás al cambiar una dependencia. `indexer.js` construye el índice en la primera búsqueda con texto.
+
 ## Cómo editar el catálogo
 
 Todo lo que sigue vive en `public/bottega/`. Se sirve como módulos ES sin compilación. No hay migraciones ni requisitos de sesión.
