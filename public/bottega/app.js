@@ -1,15 +1,10 @@
 import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
 import {cover,diagram,sequence} from './dibujos.js';
 import {find,annotate} from './indexer.js';
-import {mountTool} from './tools.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
-import {notebook} from './ensayo.js';
-import {story} from './ingegnere.js';
-import {icon,featured,configure} from './officina.js';
 
-import {shelf,mountShelf} from './estanteria.js?v=2';
-
-let closeBook;
+let closeBook, shelf, mountShelf, mountTool, notebook, story, icon, featured, configure;
+let navigation=0;
 window.addEventListener('pagehide',()=>closeBook?.());
 const $=s=>document.querySelector(s);
 const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
@@ -221,13 +216,36 @@ function render(){
   if($('#tool'))mountTool($('#tool'),active,sub);
   if($('#notebook'))notebook($('#notebook'),current);
 }
-function route(){
+// Conserva la vista activa hasta tener sus dependencias. El último enlace gana
+// incluso si un módulo solicitado antes tarda más en llegar.
+async function route(){
+  const version=++navigation;
   let hash;
   try{hash=decodeURIComponent(location.hash.slice(1))}catch{hash=''}
-  ;[active,sub]=(Object.hasOwn(aliases,hash)?aliases[hash]:hash).split('/');
-  current=byId.get(active);
-  group=current?.group||(Object.hasOwn(groups,active)?active:null);
-  space=group?owner(group):Object.hasOwn(spaces,active)?active:null;
+  const [id,part]=(Object.hasOwn(aliases,hash)?aliases[hash]:hash).split('/');
+  const item=byId.get(id);
+  const nextGroup=item?.group||(Object.hasOwn(groups,id)?id:null);
+  const nextSpace=nextGroup?owner(nextGroup):Object.hasOwn(spaces,id)?id:null;
+  page.setAttribute('aria-busy','true');
+  try{
+    if(!nextSpace&&!shelf)({shelf,mountShelf}=await import('./estanteria.js?v=2'));
+    if(nextSpace==='ingegnere'&&!story)({story}=await import('./ingegnere.js'));
+    if(nextSpace==='officina'&&!icon)({icon,featured,configure}=await import('./officina.js'));
+    if(item&&(nextGroup==='herramientas'||protocols[id])&&!mountTool)({mountTool}=await import('./tools.js'));
+    if(item&&nextGroup==='ensayos'&&!notebook)({notebook}=await import('./ensayo.js'));
+  }catch{
+    if(version!==navigation)return;
+    closeBook?.();
+    closeBook=null;
+    page.innerHTML='<p role="alert">No se pudo abrir la sección. <button class="pill">Volver a cargar</button></p>';
+    page.querySelector('button').onclick=()=>location.reload();
+    page.focus();
+    return;
+  }finally{
+    if(version===navigation)page.removeAttribute('aria-busy');
+  }
+  if(version!==navigation)return;
+  active=id;sub=part;current=item;group=nextGroup;space=nextSpace;
   filter='Todo';query='';
   if(drawer.open)drawer.close();
   if(definition.open)definition.close();

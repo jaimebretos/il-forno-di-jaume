@@ -1,5 +1,31 @@
 // Partidas locales independientes de la economía y las invitaciones de La Fattoria.
 (() => {
+  // La escena animada solo se necesita cerca del horno o al usar su llave.
+  const scene = document.getElementById('obrador-escena');
+  const studio = () => import('./obrador.js?v=4');
+  const prepare = () => studio().catch(() => {
+    scene.querySelector('.obrador-aviso').textContent = 'El horno no se ha podido abrir.';
+  });
+  window.addEventListener('forno:brigade', async ({detail}) => {
+    const oven = await prepare();
+    if (oven) oven.abrirBrigada(detail);
+    else showToast('No se pudo abrir la brigada. Vuelve a cargar la página.');
+  });
+  if (location.hostname.endsWith('.pages.dev') && location.hash.split('/')[0] === '#caso-112') {
+    prepare();
+  } else if ('IntersectionObserver' in window) {
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      prepare();
+    }, {rootMargin:'650px 0px'});
+    nearby.observe(scene);
+    const scenes = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('fuera-de-vista', !entry.isIntersecting);
+    });
+    for (const id of ['la-bottega','la-fattoria']) scenes.observe(document.getElementById(id));
+  }
+
   const dialog = document.querySelector('#place-game');
   const get = selector => dialog.querySelector(selector);
   const title = get('#game-title'), rule = get('#game-rule'), board = get('#game-board');

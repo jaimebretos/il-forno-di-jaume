@@ -150,7 +150,7 @@ chapters.forEach((c,i)=>{
   nav.append(button);
 });
 foot.innerHTML='<button><span></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v15m-6 -6 6 6 6 -6"/></svg></button><a href="https://fornodijaume.com/bottega/">Ver recetas en La Bottega →</a>';
-const hint=foot.querySelector('span');
+const hint=foot.querySelector('span'),header=$('.forno-header');
 let active=-1;
 foot.querySelector('button').onclick=()=>nav.children[active+1]?.click();
 function chapter(i){
@@ -167,18 +167,21 @@ function chapter(i){
   art.firstChild.setAttribute('aria-label',c[2]+' '+c[3]);
 }
 const color=(a,b,f)=>'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],f))).join(',')+')';
+const layers = [['cheese',59,.31],['herbs',65,.75]].map(([id,start,delta])=>
+  [...nodes[id].children].map((piece,i)=>({piece,from:start+i*delta}))
+).flat();
 function bake(p,oven,reveal,F){
   show('pizza',reveal);
   show('toast',F(77,87));
   nodes.cheese.classList.toggle('melting',oven>.7);
   const sauce=F(55,61);
   move('tomato',0,0,sauce);
-  for(const [id,start,delta] of [['cheese',59,.31],['herbs',65,.75]]){
-    [...nodes[id].children].forEach((piece,i)=>{
-      const t=F(start+i*delta,start+i*delta+3);
-      piece.style.opacity=t;
-      piece.style.translate='0 '+(-65*(1-t))+'px';
-    });
+  for(const layer of layers){
+    const t=F(layer.from,layer.from+3);
+    if(t===layer.last)continue;
+    layer.last=t;
+    layer.piece.style.opacity=t;
+    layer.piece.style.translate='0 '+(-65*(1-t))+'px';
   }
 }
 const blades=art.querySelectorAll('.blade');
@@ -247,7 +250,7 @@ function draw(snap=false){
 }
 function paint(p,goal=p){
   const F=(a,b)=>ease(clamp((p-a)/(b-a)));
-  document.documentElement.style.setProperty('--p',p/100);
+  header.style.setProperty('--p',p/100);
   const index=chapters.reduce((n,c,i)=>p>=c[0]?i:n,0);
   chapter(index);
   const enter=index?F(chapters[index][0],chapters[index][0]+2.6):1;
@@ -300,8 +303,10 @@ function paint(p,goal=p){
   move('pizza',0,65*oven-32*cut+22*(1-F(46,50)),zoom,zoom*(1-.72*oven)*(1-.55*cut)*(.65+.35*F(46,50)),-23*(1-F(48,55)));
 
 }
-function queue(){if(!frame)frame=requestAnimationFrame(()=>draw())}
+function queue(){if(!frame&&!reduced.matches)frame=requestAnimationFrame(()=>draw())}
 function init(){
+  cancelAnimationFrame(frame);
+  frame=0;
   const cards=$('.story-cards');
   cards.replaceChildren();
   if(reduced.matches){
@@ -320,8 +325,8 @@ function init(){
     cards.insertAdjacentHTML('beforeend','<a class="recipes" href="https://fornodijaume.com/bottega/">Ver recetas en La Bottega →</a>');
     chapter(0);title.textContent='La historia de una pizza';desc.textContent='';eyebrow.textContent='Il Forno di Jaume';
     active=-1;copy.style.cssText='';scene.style.cssText='';
-    document.body.classList.remove('story-dark');
-    document.documentElement.style.setProperty('--p',0);
+    document.body.classList.remove('story-dark','in-story');
+    header.style.setProperty('--p',0);
     return;
   }
   draw(true);
@@ -329,7 +334,7 @@ function init(){
 new IntersectionObserver(([e])=>root.classList.toggle('visible',e.isIntersecting)).observe(root);
 window.addEventListener('scroll',queue,{passive:true});
 window.addEventListener('resize',queue);
-window.addEventListener('pageshow',init);
+window.addEventListener('pageshow',event=>{if(event.persisted&&!reduced.matches)draw(true)});
 reduced.addEventListener('change',init);
 init();
 })();

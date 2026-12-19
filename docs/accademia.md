@@ -74,6 +74,8 @@ Se puede visitar cualquier mundo desde `/bottega/accademia/#atlas` y cambiar de 
 
 ### El llavero de la portada
 
+`rincones/juegos.js` importa `obrador.js` cuando el horno se acerca a la pantalla, cuando se usa la llave de la brigada o al entrar en la vista previa del caso 112. La llave llama a `abrirBrigada` tras la carga.
+
 [Mis rincones](../public/rincones/secretos.js) aparece al descubrir el primer lugar, con un acceso junto a la carta y una sección en `/#segreti`. Las partidas antiguas permiten deducir qué colecciones de La Accademia estaban abiertas. Los lugares externos que antes carecían de guardado aparecen al visitarlos de nuevo.
 
 | Acceso | Cuándo se añade |
@@ -142,7 +144,7 @@ Los códigos de contenido de La Bottega se resuelven en [biblioteca-data.js](../
 
 ## Integración y validación
 
-El cliente lee [manifest.json](../public/bottega/accademia-content/manifest.json) y descarga el [archivo de cada mundo](../public/bottega/accademia-content/worlds/) al necesitarlo. Las preguntas incluyen el identificador de posición, por ejemplo `AC-W01-C01-M01-Q01`, un `objectiveId` editorial y las claves de mundo, capítulo y misión. `correctIndex` comienza en cero. Las tablas incluyen `data.columns` y `data.rows`. Una fila se asocia a su opción por el nombre del lote. La interfaz está en [accademia.js](../public/bottega/accademia.js), el arte en [accademia-art.js](../public/bottega/accademia-art.js) y las reglas en [accademia-rules.js](../public/bottega/accademia-rules.js).
+El navegador precarga el manifiesto con `as="fetch"` y `crossorigin`. El cliente lee [manifest.json](../public/bottega/accademia-content/manifest.json) y descarga el [archivo de cada mundo](../public/bottega/accademia-content/worlds/) al necesitarlo. Las preguntas incluyen el identificador de posición, por ejemplo `AC-W01-C01-M01-Q01`, un `objectiveId` editorial y las claves de mundo, capítulo y misión. `correctIndex` comienza en cero. Las tablas incluyen `data.columns` y `data.rows`. Una fila se asocia a su opción por el nombre del lote. La interfaz está en [accademia.js](../public/bottega/accademia.js), el arte en [accademia-art.js](../public/bottega/accademia-art.js) y las reglas en [accademia-rules.js](../public/bottega/accademia-rules.js).
 
 Desde la raíz del proyecto, con Python 3.11 o posterior y una versión de Node compatible con los módulos del repositorio, se puede regenerar el banco y ejecutar las comprobaciones.
 

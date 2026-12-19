@@ -6,7 +6,7 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 
 ## ADR-001 · Servir el frontend directamente desde public
 
-- **Evidencia** — [wrangler.toml](../wrangler.toml) publica `public/`. [package.json](../package.json) declara Wrangler y carece de un paso de compilación web. Hay scripts clásicos, módulos ES y recursos por CDN.
+- **Evidencia** — [wrangler.toml](../wrangler.toml) publica `public/`. [package.json](../package.json) declara Wrangler y Tailwind 3.4.17. El comando de mantenimiento `npm run css` genera la hoja versionada para evitar compilar estilos en el navegador. Pages sirve los archivos directamente. Hay scripts clásicos, módulos ES y recursos por CDN.
 - **Razón inferida** — Cada espacio puede abrirse y modificarse con herramientas del navegador. La entrega conserva la estructura de archivos.
 - **Coste** — Importan el orden de carga, las rutas y las versiones de recursos. La portada concentra mucho código. Introducir un framework o bundler requiere una decisión explícita.
 

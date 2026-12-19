@@ -8,9 +8,9 @@
   <title>Control Forno — Il Forno di Jaume</title>
   <!-- Estilos locales para que la pantalla de acceso no dependa de scripts de estilo externos. -->
   <link rel="stylesheet" href="/patata/utilidades.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"></script>
-  <script src="/config.js"></script>
-  <script src="/menu-config.js?v=20261211-precios"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU"></script>
+  <script defer src="/config.js"></script>
+  <script defer src="/menu-config.js?v=20261211-precios"></script>
   <style>
     .hidden {display:none!important}
     * { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
@@ -19,8 +19,10 @@
     input, select, textarea { font-size: 16px; }
     @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
-<script src="/recoger/pizza.js"></script><script src="/patata/editor.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;900&display=swap">
+<script defer src="/recoger/pizza.js"></script><script defer src="/patata/editor.js"></script>
+<link rel="preload" href="/fonts/nunito-latin-v32.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fredoka-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/forno.css">
 <link rel="stylesheet" href="/patata/events.css">
 <link rel="stylesheet" href="/patata/obrador.css?v=4"></head>
 <body id="obrador" class="min-h-screen pb-16">
@@ -239,8 +241,8 @@
     </main>
   </div>
 
-  <script src="/patata/panel.js?v=5"></script>
-<script type="module" src="/patata/fattoria-admin.js?v=2"></script><script src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js"></script></body>
+  <script defer src="/patata/panel.js?v=5"></script>
+<script type="module" src="/patata/fattoria-admin.js?v=2"></script><script defer src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js"></script></body>
 </html>
 
 

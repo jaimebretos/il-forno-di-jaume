@@ -448,9 +448,9 @@ async function openCell(origin){
 }
 
 // El acceso de la colección repite la detención sin reiniciar el horno.
-window.addEventListener('forno:brigade',({detail})=>{
-  if(phase!=='prison'&&!document.querySelector('dialog[open]'))openCell(detail)
-});
+export function abrirBrigada(button){
+  if(phase!=='prison'&&!document.querySelector('dialog[open]'))return openCell(button);
+}
 
 // En Pages se pueden ver las tres tomas directamente sin alterar el sorteo real.
 const sceneKey=location.hash.split('/')[0];

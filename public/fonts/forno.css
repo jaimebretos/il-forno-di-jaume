@@ -1,0 +1,19 @@
+/* Pesos variables, subconjunto latino. Licencias OFL junto a las fuentes. */
+@font-face {
+  font-family: Nunito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url(./nunito-latin-v32.woff2) format('woff2');
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(./fredoka-latin-v17.woff2) format('woff2');
+}
+@font-face {
+  font-family: Fraunces;
+  font-weight: 800 900;
+  font-display: swap;
+  src: url(./fraunces-72-latin-v40.woff2) format('woff2');
+}

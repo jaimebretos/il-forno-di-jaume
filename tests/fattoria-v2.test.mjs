@@ -697,6 +697,7 @@ test('Un pedido se asocia a Supabase verificado, con datos de carta y protecció
   const {env,sqlite}=createDb();
   createOrders(sqlite);
   sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('UNO','active',1),('DOS','active',1),('FJ-TEST','revoked',1)");
+  sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('custom_pizzas_enabled','true')");
   const send=(token_code,headers)=>order({env,request:new Request(origin+'/api/order',{method:'POST',headers,body:JSON.stringify({
     token_code,user_name:'Test',user_email:'form@example.invalid',user_phone:'123456789',service_date:'2099-12-10',pickup_slot:'21:00',
     items:[{name:'nombre de prueba',details:'texto de prueba',price:0,otro:5,meta:{dough:'gluten',base:'tomato',cheese:1,toppings:{basil:1}}}]

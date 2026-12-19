@@ -2,6 +2,7 @@ import { rewards, activeLimit, maxPizzas } from './rewards.js';
 import { buildingArt, star } from './buildings.js';
 import { updateTicket, pendingTicket, showPass } from './ticket.js?v=26';
 import { act, FarmError, normalize, harvestYield, pizzaSellPrice, storageCost } from './game-rules.js?v=23';
+import { nextTick } from './clock.js';
 import { ECONOMY, duration } from './economy.js';
 import { clearLegacySave, legacyBackup, welcomeFlag } from './guest.js';
 
@@ -250,10 +251,11 @@ function actionLabel(control, text, cost, level, farm) {
   control.disabled = busy || cost === undefined || locked || farm.coins < cost;
 }
 
-function renderPlots(farm, now) {
+function renderPlots(farm, now, since) {
   syncOptions(el('seed'), Object.entries(config.crops), farm.level,
     (crop, key) => crop.name + ' · ' + crop.cost + ' m · ' + seconds(duration(config, 'plot', 1, key)));
   farm.plots.forEach((plot, slot) => {
+    if (since !== undefined && (!plot || plot.ready <= since)) return;
     if (!plots[slot]) {
       const card = node('article', '', 'plot-card');
       const action = button('', 'plant', () => ({ slot, crop: el('seed').value }));
@@ -277,24 +279,26 @@ function renderPlots(farm, now) {
       artwork.replaceChildren(...(plot ? [image(plot.crop, 60)] : []));
       artwork.dataset.crop = plot?.crop ?? '';
     }
+    const countdown = plot && !ready ? remaining(plot.ready, now) : '';
+    const text = plot ? (ready ? (full ? 'Sin espacio' : 'Recoger ' + crop.name.toLowerCase()) : crop.name + ' · ' + countdown) : 'Plantar';
+    setText(label, plot && !full ? ready ? 'Recoger +' + harvestYield(plot,config) : countdown : text);
+    action.setAttribute('aria-label', 'Parcela ' + (slot + 1) + ': ' + text + (plot?.super ? ' · Súper ×2' : ''));
+    if (since !== undefined && !ready) return;
     card.classList.toggle('super-plant', Boolean(plot?.super));
     artwork.classList.toggle('growing', Boolean(plot && !ready));
-    const text = plot ? (ready ? (full ? 'Sin espacio' : 'Recoger ' + crop.name.toLowerCase()) : crop.name + ' · ' + remaining(plot.ready, now)) : 'Plantar';
     card.classList.toggle('ready',!!ready && !full);
-    setText(label, (plot && !full ? ready ? 'Recoger +' + harvestYield(plot,config) : remaining(plot.ready,now) : text));
     artwork.title = plot ? crop.name + (plot.super ? ' · Súper ×2' : '') : '';
-
-    action.setAttribute('aria-label', 'Parcela ' + (slot + 1) + ': ' + text + (plot?.super ? ' · Súper ×2' : ''));
     action.disabled = (busy && (!canQueue(queued[0]) || pendingPlot(slot))) || Boolean(plot && !ready);
     const cost = config.plot.upgrades[level - 1];
     const gate = level === 2 ? config.plot.maxUpgradeLevel : 1;
     upgradeControl(upgrade, level, 'Parcela ' + (slot + 1), cost, gate);
   });
+  el('harvest-all').disabled = busy || !farm.plots.some(plot => plot && plot.ready <= now);
+  if (since !== undefined) return;
   const plotGate = config.plotLevels[farm.plots.length - config.initial.plots];
   const plotCost = plotGate === undefined ? undefined : (farm.plots.length - 4) * config.plot.unlockPrice;
   actionLabel(el('unlock'), plotGate === undefined ? 'Todas las parcelas abiertas' : 'Abrir parcela ' + (farm.plots.length + 1), plotCost, plotGate, farm);
   el('harvest-all').hidden = farm.level < config.harvestAllLevel;
-  el('harvest-all').disabled = busy || !farm.plots.some(plot => plot && plot.ready <= now);
 }
 
 function buildCard(kind, index, name) {
@@ -334,10 +338,11 @@ function buildCard(kind, index, name) {
   return { art, select, needs, action, upgrade, speed, batch, repeat };
 }
 
-function renderBuildings(farm, now) {
+function renderBuildings(farm, now, since) {
   for (const [kind, name, list] of [['mill', 'Molino', farm.mills], ['oven', 'Horno', farm.ovens]]) {
     const rules = config[kind];
     list.forEach((job, index) => {
+      if (since !== undefined && (!job || job.ready <= since)) return;
       const label = name + ' ' + (index + 1);
       const card = buildings[kind][index] ??= buildCard(kind, index, label);
       const level = farm[kind + 'Levels'][index];
@@ -377,6 +382,7 @@ function renderBuildings(farm, now) {
         ? ' · ' + number.format(rules.bonus * 100) + ' % de producción doble'
         : ' · mejora ' + cost + ' m' + (farm.level < gate ? ' · Nv. ' + gate : '')));
     });
+    if (since !== undefined) continue;
     const cost = rules.purchases[list.length - 1];
     actionLabel(el('buy-' + kind), cost === undefined ? 'Máximo de ' + name.toLowerCase() + 's'
       : 'Construir ' + name.toLowerCase() + ' ' + (list.length + 1), cost, config.buildingLevels[list.length - 1], farm);
@@ -418,7 +424,7 @@ function createMarket() {
   };
 }
 
-function renderMarket(farm, now) {
+function renderMarket(farm) {
   market ??= createMarket();
   setText(el('market-cap'), farm.storageCap + ' ud.');
   const full = farm.storageCap >= config.storage.max;
@@ -436,6 +442,9 @@ function renderMarket(farm, now) {
       one.disabled = all.disabled = busy || !counts[key];
     }
   }
+}
+
+function renderWood(farm, now) {
   const woodFull = farm.wood >= farm.storageCap;
   const waiting = now < farm.nextWoodAt;
   setText(el('wood-info'), 'Una leña gratis cada ' + seconds(duration(config, 'wood', 1)) + '. Puedes venderla en el mercado.');
@@ -695,11 +704,14 @@ function render() {
   const farm = normalize(state.farm, config);
   const now = Date.now() + offset;
   renderStock(farm);
-  renderPlots(farm, now);
-  seeds(farm);
-  renderBuildings(farm, now);
-  renderMarket(farm, now);
-  renderPizzeria(farm);
+  if (zone === 'garden') {
+    renderPlots(farm, now);
+    seeds(farm);
+  } else if (zone === 'workshop') {
+    renderBuildings(farm, now);
+    renderWood(farm, now);
+    renderPizzeria(farm);
+  } else if (zone === 'shop') renderMarket(farm);
   renderMissions(farm);
   renderTicket(farm, now);
   guide(farm, now);
@@ -712,6 +724,7 @@ function render() {
       : config.titles[farm.level - 1];
   setText(el('tip'), tip);
   el('game').hidden = false;
+  scheduleClock(now);
 }
 
 el('reward').textContent = guest ? 'Partida de invitado · guardada con este navegador' : (window.IFJ_CONFIG?.recompensaFattoria || '');
@@ -750,30 +763,38 @@ el('market').addEventListener('toggle', () => render());
 document.querySelector('a[href="#market"]').addEventListener('click', e => { e.preventDefault(); visit('shop'); });
 let clock;
 let nextRefresh = 0;
-function syncClock() {
-  clearInterval(clock);
-  if (!document.hidden) {
-    render();
-    clock = setInterval(() => {
-      const now = Date.now() + offset;
-      if (state) {
-        if (zone === 'garden') renderPlots(state.farm, now);
-        if (zone === 'workshop') { renderBuildings(state.farm, now); renderMarket(state.farm, now); }
-        if (zone === 'tickets') renderTicket(state.farm, now);
-        guide(state.farm, now);
-      }
-      if (state && now >= state.nextDayAt && now >= nextRefresh && !busy) {
-        nextRefresh = now + 60_000;
-        run();
-      }
-    }, config.lab ? 120 : 500);
-  }
+function scheduleClock(now) {
+  clearTimeout(clock);
+  if (document.hidden || !state) return;
+  const refreshAt = busy ? Infinity : Math.max(state.nextDayAt, nextRefresh);
+  const next = nextTick(state.farm, zone, now, config, refreshAt);
+  if (!Number.isFinite(next)) return;
+  clock = setTimeout(() => {
+    if (document.hidden) return;
+    const time = Date.now() + offset;
+    if (time >= refreshAt && !busy) {
+      nextRefresh = time + 60_000;
+      run();
+      return;
+    }
+    const { farm } = state;
+    if (zone === 'garden') renderPlots(farm, time, now);
+    if (zone === 'workshop') {
+      renderBuildings(farm, time, now);
+      if (farm.nextWoodAt > now) renderWood(farm, time);
+    }
+    renderTicket(farm, time);
+    guide(farm, time);
+    scheduleClock(time);
+  }, Math.min(2147483647, Math.max(0, next - Date.now() - offset)));
 }
-document.addEventListener('visibilitychange', syncClock);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearTimeout(clock);
+  else render();
+});
 window.addEventListener('focus', () => { if (state && Date.now()+offset-state.now>15000) run(); });
 feedback('Abriendo tu granja…');
 await run();
 if (state?.mode === 'user') el('mode').textContent = 'Mi granja de cuenta';
-syncClock();
 if (state && location.hash === '#pass') visit('pass');
 if (state && document.querySelector('.wheel-preview') && new URLSearchParams(location.search).has('ruleta')) visit('tickets');

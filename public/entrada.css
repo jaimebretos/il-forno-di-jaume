@@ -261,3 +261,5 @@ html:has(#place-game[open]) {overflow:hidden}
 #portal-asia a:focus-visible {outline-color:#fff1b7}
 #portal-asia .bt-front img {object-fit:cover}
 @media(min-width:750px){#portal-asia .bt-invite {padding-block:14px}}
+/* Conserva el punto de la animación al volver a la ilustración. */
+.fuera-de-vista :is(.bt-tail,.bt-eyes,.bt-sparks,.bt-aperto,.hen .head){animation-play-state:paused}
