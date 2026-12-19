@@ -1,0 +1,311 @@
+/* La tienda y su cuaderno de pegatinas */
+.puesto{position:relative;isolation:isolate}
+.shop{width:100%;overflow:visible}
+.neko-shop{transform-origin:0 -65px}
+.tree-shop{transform-origin:696px 353px}
+.puesto button{position:absolute;border-radius:48%;min-width:44px;min-height:44px}
+.caricia{left:41%;top:40%;width:23%;height:37%}
+.rama{left:77%;top:2%;width:23%;height:36%}
+.puesto button:is(:hover,:focus-visible){box-shadow:0 0 25px #ffdb6899,inset 0 0 19px #ffdf894d}
+.bocadillo:not(:empty){
+  position:absolute;top:10%;left:51%;transform:translateX(-50%) rotate(-4deg);padding:9px 16px;
+  white-space:nowrap;font:600 clamp(1rem,2.1vw,1.4rem) var(--round);background:#fff8df;border:var(--line);
+  border-radius:36px 36px 36px 4px;box-shadow:var(--shadow);pointer-events:none
+}
+.petal,.heart{position:absolute;pointer-events:none;z-index:2}
+.petal{height:17px;width:10px;border-radius:95% 15% 90% 15%;background:#ff96a1;border:1.5px solid #883850}
+.heart{color:#ff644e;-webkit-text-stroke:1px var(--ink);font-size:clamp(23px,3vw,34px)}
+.explore{min-width:0}
+.playlinks{display:flex;align-items:center;gap:12px 19px;margin-top:16px;flex-wrap:wrap}
+.playlinks a,.prize,.grab-sticker{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 1.05rem var(--round)
+}
+.playlinks a:first-child{padding:9px 16px;border:var(--line);border-radius:50px;background:#27233f;color:#ffd782;box-shadow:0 3px var(--ink)}
+.playlinks b{display:inline-block;background:#ffd88e;border-radius:17px;padding:3px 8px;font-weight:600}
+.playlinks a:hover,.prize:hover{text-decoration:underline;text-underline-offset:.18em}
+.album-title{margin:21px 0 28px}
+.album-title p{max-width:60ch}
+.collection article{display:grid;grid-template-columns:29% 1fr;gap:6%;align-items:center}
+.collection .got{background:#ffdfaa}
+.collection h2{font-size:clamp(1.45rem,3vw,1.85rem)}
+.collection details{border:none;background:none;padding:0;margin-top:6px}
+.collection summary{color:var(--red);font-size:1.1rem;gap:10px;justify-content:flex-start}
+.collection p{font-size:.97rem}
+.sticker{
+  width:100%;aspect-ratio:1;border:3px dashed #aa7053;border-radius:50%;display:grid;place-items:center;
+  color:#955841;background:var(--paper);font:800 clamp(2.4rem,5vw,4rem) var(--serif)
+}
+.got .sticker,#descubrimiento .sticker{border:3px solid var(--ink);box-shadow:0 4px var(--ink);background:#fff6dd}
+.pegatina{width:100%;filter:drop-shadow(0 3px #44283b38)}
+.album-actions,.cookbook-more{margin-top:32px}
+#descubrimiento{
+  position:fixed;width:min(92%,450px);max-height:92dvh;background:var(--paper);color:var(--ink);
+  text-align:center;border:var(--line);box-shadow:var(--shadow);border-radius:26px;padding:26px
+}
+#descubrimiento::backdrop{background:#12162cce}
+#descubrimiento .sticker{width:140px;margin:0 auto 23px}
+#descubrimiento .actions{margin-top:25px;justify-content:center}
+#descubrimiento .note{margin:18px 0 0}
+#descubrimiento h2{font-size:2rem}
+.grab-sticker{padding:7px 20px 7px 9px;border-radius:18px;border:var(--line);background:#ffdc84;margin-top:22px;box-shadow:0 4px var(--ink)}
+.grab-sticker .pegatina{width:72px}
+.locked{text-align:center;margin:5vh auto;max-width:740px}
+.locked h1{font-size:clamp(2rem,4vw,3rem)}
+.locked .btn{margin-top:24px}
+.cover.Bocados{background:#ffd1aa}
+.cover.Fideos{background:#d7c9f8}
+.cover.Dulces{background:#ffbcb9}
+.filter .actions{gap:10px}
+.filter .actions button{padding-inline:14px}
+@media(min-width:981px) and (max-width:1100px){
+  .mast nav{gap:13px}
+  .mast nav a{font-size:.99rem}
+}
+@media(min-width:761px) and (max-width:896px){
+  .playlinks{gap:10px}
+  .playlinks a{font-size:.96rem}
+  .playlinks a:first-child{padding-inline:10px}
+}
+@media(max-width:760px){
+  .playlinks{justify-content:center}
+  .filter .actions{gap:8px;display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+  .filter .actions button{padding:6px 3px;white-space:nowrap;font-size:.95rem}
+  .filter .actions button:last-child{grid-column:span 2}
+  .filter .search{max-width:none}
+  .collection article{grid-template-columns:24% 1fr;gap:5%}
+  .collection small{letter-spacing:.08em}
+}
+@media(max-width:390px){
+  .playlinks{gap:12px}
+  .playlinks a{font-size:.98rem}
+  .playlinks a:first-child{padding-inline:10px}
+  .filter .actions button{font-size:.86rem}
+}
+
+/* La calle completa es jugable. Cada rótulo pertenece al mismo enlace que su puesto. */
+.night-market{--dusk:#191f46;position:relative;margin:24px auto 0;color:#ffefc8;background:var(--dusk);scroll-margin-top:12px}
+.night-sign{padding:clamp(20px,3vw,36px) 14px 0;text-align:center;background:linear-gradient(#252444,var(--dusk))}
+.night-sign small,.night-market .prize{color:#ffd27f}
+.night-sign h2{font-size:clamp(1.9rem,4.7vw,3.55rem);text-shadow:0 3px #0f112c;margin:10px 0}
+.night-sign p{font-size:clamp(.97rem,1.6vw,1.18rem);text-wrap:balance;color:#ffebdb}
+.market-scene{position:relative;margin-top:18px;padding-bottom:70px}
+.street{display:block;width:100%;margin:auto}
+.stalls{position:absolute;inset:18% .9% 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stalls a{display:flex;align-items:flex-end;justify-content:center;text-align:center;border-radius:18px}
+.stalls a:focus-visible{outline:3px dashed #ffdd76;outline-offset:-3px}
+.stalls span{
+  width:88%;max-width:245px;border:var(--line);border-radius:18px;box-shadow:var(--shadow);
+  display:grid;padding:10px 4px;gap:3px;background:#ffb78d;color:var(--ink);
+  font-size:clamp(.84rem,1.7vw,1.02rem);font-weight:850;line-height:1.2
+}
+.stalls a:nth-child(2) span{background:#a7e1bc}
+.stalls a:nth-child(3) span{background:#d0bef5}
+.stalls b{font:600 clamp(1.25rem,2.8vw,1.8rem) var(--round)}
+.river-gate{min-height:78px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;padding:22px 10px 25px;font:500 1.1rem var(--round);text-align:center}
+.river-gate .btn{color:var(--ink);background:#ffcd66}
+.tiny-lamps{display:flex;gap:10px}
+.tiny-lamps i{display:block;background:#524e70;border:2px solid #d59a73;width:13px;height:18px;border-radius:6px}
+.tiny-lamps i.lit{background:#ffdc77;border-color:#ff9458;box-shadow:0 0 13px #ff9540}
+@media(min-width:900px){
+  .night-market{max-width:970px}
+  .night-sign{padding-top:27px}
+}
+@media(max-width:530px){
+  .stalls span{width:94%;border-radius:13px;font-size:.79rem}
+  .stalls b{font-size:1.1rem}
+  .market-scene{padding-bottom:58px}
+  .river-gate{gap:9px;font-size:1rem}
+  .tiny-lamps{gap:5px}
+  .tiny-lamps i{width:10px;height:15px}
+}
+@media(max-width:360px){.stalls b{font-size:.95rem}}
+
+/* Un tablero por puesto */
+.arcade{max-width:720px;margin:auto}
+#indice[open]~main .arcade *{animation-play-state:paused!important}
+.arena{scroll-margin-top:10px}
+.arc-nav,.arc-nav>div,.arc-foot,.bento-bar,.lanes,.teas,.larder{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arc-nav .btn,.arc-foot .btn{font-size:.98rem;min-height:44px;padding:8px 14px}
+.arc-nav button[aria-pressed=true]{background:#24665b;color:white}
+.arc-nav button:disabled{opacity:.68}
+.arc-title{margin:18px 0 19px;text-align:center;scroll-margin-top:12px}
+.arc-title h1{font-size:clamp(2.1rem,5vw,3.2rem);margin-top:8px}
+.arc-foot{margin-top:22px}
+.stage,.parade{width:100%;display:block}
+.game-art{overflow:hidden;background:#2d3454}
+.game-ui{padding:19px clamp(14px,4vw,34px) 23px;text-align:center}
+.score{color:#97341e;font:600 1.25rem var(--round)}
+.speak{margin:8px auto 14px;font-weight:760;text-wrap:balance;max-width:48ch;min-height:2.9em;line-height:1.4}
+.game-controls .actions,.ending .actions{justify-content:center}
+.game-controls .actions button{font-size:1.12rem;padding:11px 22px;min-height:48px}
+.game-controls .red{min-width:140px}
+.game-controls button{user-select:none;-webkit-user-select:none}
+.game-controls button:active:not(:disabled){filter:brightness(.92)}
+.game-controls button:focus-visible{outline-offset:3px}
+.gauge{
+  position:relative;height:28px;border:var(--line);border-radius:20px;
+  background:linear-gradient(90deg,#ef7753,#ffcd5c 32%,#ffcd5c 68%,#ef7753);margin:18px 8px 25px
+}
+.gauge .zone{position:absolute;left:36%;width:28%;inset-block:0;border-inline:2px solid var(--ink);
+ background:repeating-linear-gradient(115deg,#55b67d 0 9px,#6dcc94 9px 15px)}
+.needle{position:absolute;top:-8px;bottom:-8px;width:11px;left:0;transform:translateX(-50%);border-radius:8px;background:#272039;border:2px solid #fffae5;box-shadow:0 0 0 1px var(--ink)}
+.needle:after{content:'';position:absolute;left:-5px;top:-8px;width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);background:var(--white)}
+.game-te .stage{max-height:280px}
+.game-te .game-ui{display:flex;flex-direction:column}
+.game-te .game-controls{display:contents}
+.teas{order:-1;background:linear-gradient(#6f352a,#c16c43 9%,#b15f3f 88%,#753236 89%);margin:-20px max(-34px,-4vw) 17px;padding:5px 4% 18px;align-items:flex-end}
+.teas button{position:relative;flex:1;max-width:150px;min-width:0;min-height:66px}
+.teas b{display:inline-block;font:600 1rem var(--round);padding:5px 11px;background:var(--white);border-radius:30px;border:2px solid}
+.taza{width:100%;overflow:visible}
+.taza .vaho{opacity:0}
+.teas button.hot .vaho{opacity:1}
+.teas button.hot .taza{filter:drop-shadow(0 0 13px #ffea81)}
+.teas button.hot b{background:#ffdf51;outline:3px solid #fff9bb}
+.game-rio .stage{cursor:pointer;touch-action:manipulation}
+.lanes{margin:0 0 18px}
+.lanes .btn{flex:1 1 0;min-width:0;padding:10px 4px;min-height:53px;font-size:1.08rem}
+.lanes button[aria-pressed=true]{background:#ffcb5e}
+.bento-bar{background:linear-gradient(125deg,#2c4760,#366e69);color:var(--paper);font:600 1.3rem var(--round);justify-content:center;gap:18px;padding-top:6px;max-height:88px}
+.bento-bar .friend{width:98px}
+.game-bento .speak{min-height:2.7em;margin-bottom:12px}
+.bento-area{max-width:475px;margin:auto}
+.lunchbox{
+  margin:0 auto 23px;padding:9px;width:min(100%,328px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(4,1fr);border-radius:23px;border:3px solid var(--ink);
+  background:#772d31;gap:4px;box-shadow:inset 0 0 0 4px #d96045,0 6px var(--ink),0 10px #d9b088
+}
+.lunchbox button{border-radius:9px;min-width:0;min-height:0;display:grid;place-items:center;background:var(--piece,#f7cc94);border:2px solid #391e32}
+.lunchbox button.ghost{background:var(--piece,#fff9bd);box-shadow:inset 0 0 0 3px #337966;border-style:dashed}
+.lunchbox button:focus-visible{outline-color:#15463c;outline-offset:-5px}
+.piece-icon{width:86%;height:86%}
+.piece-A{--piece:#fff5c9}
+.piece-B{--piece:#ffce55}
+.piece-C{--piece:#bce097}
+.piece-D{--piece:#ff977c}
+.piece-E{--piece:#f4b7df}
+.larder{justify-content:center;gap:7px}
+.larder button{min-height:61px;min-width:44px;flex:1;display:grid;place-items:center;border:2px solid;border-radius:12px;max-width:86px;background:#ffe8bc}
+.larder button[aria-disabled=true]{opacity:.56;color:#367559}
+.larder button[aria-pressed=true]{box-shadow:0 4px var(--ink);background:#343858}
+.mini{display:grid;grid-auto-rows:1fr;place-items:center;font-size:clamp(10px,2.9vw,13px)}
+.mini i{width:1em;height:1em;border-radius:3px;background:var(--piece);border:1.4px solid var(--ink)}
+.pin{display:grid;place-items:center;font-style:normal}
+.pin:after{content:'';display:block;width:.53em;aspect-ratio:1;background:#302135;border-radius:50%}
+.ghost .pin{font-size:2rem}
+.bento-area .actions{margin-top:17px}
+.ending{text-align:center}
+.ending p{max-width:44ch;margin:12px auto}
+.ending .actions{margin-top:20px}
+.ending .link{margin-top:15px}
+.ending .note{margin-bottom:0}
+.portrait{background:radial-gradient(circle,#ffd682 20%,#ffa56e);padding-top:6px;position:relative;border-bottom:var(--line)}
+.portrait .friend{margin:0 auto;width:165px}
+.portrait span{position:absolute;left:calc(50% + 50px);top:15%;font:600 4rem/1 var(--round);color:#fff4ab;-webkit-text-stroke:3px var(--ink);transform:rotate(15deg)}
+@media(max-width:540px){
+  .arc-nav,.arc-nav>div,.game-controls .actions,.lanes,.teas{gap:7px}
+  .arc-nav .btn,.arc-foot .btn{padding:7px 10px;font-size:.93rem}
+  .arc-title{margin:16px auto}
+  .arc-title h1{font-size:clamp(1.82rem,7.4vw,2.5rem)}
+  .stage{width:100%}
+  .game-ui{padding:14px 12px 20px}
+  .teas{margin:-15px -13px 15px}
+  .teas b{font-size:.87rem;padding:5px}
+  .game-controls .actions button{font-size:1rem;padding:9px 13px;min-width:0}
+  .game-wok .game-controls .actions button:only-child{width:100%}
+  .score{font-size:1.15rem}
+  .speak{min-height:3em;font-size:.96rem}
+  .bento-bar .friend{width:72px}
+  .larder{gap:4px}
+  .larder button{min-height:52px}
+  .lunchbox{width:min(97%,290px)}
+}
+@media(max-width:380px){
+  .arc-nav .btn{font-size:.86rem;padding-inline:8px}
+  .arc-nav .back,.lanes .btn{font-size:.95rem}
+  .teas b{font-size:.79rem;padding:5px 3px}
+  .game-controls .actions button{font-size:.95rem;padding:10px}
+  .larder{gap:3px}
+}
+@media(max-height:740px){
+  .arc-title small{display:none}
+  .arc-title{margin:10px auto}
+  .game-bento .game-art{display:none}
+  .lunchbox{width:min(100%,255px);margin-bottom:17px}
+  .game-bento .speak{margin:5px 0}
+  .game-art .stage{max-height:40svh}
+  .game-ui{padding-top:13px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .intro.plate .art,#cook:not([hidden]){animation:pop-up .44s ease-out}
+  #descubrimiento[open]{animation:pop-up .4s cubic-bezier(.15,.83,.3,1.22)}
+  .grab-sticker .pegatina,.got .sticker,.portrait span{animation:stamp .65s ease both}
+  .grab-sticker:hover .pegatina{animation:bounce .5s ease}
+  .playlinks a,.stalls span,.taza,.teas b,.larder button{transition:transform .19s ease-out}
+  .stalls a:is(:hover,:focus-visible) span,.playlinks a:hover{transform:translateY(-5px)}
+  .stalls a:active span{transform:translateY(4px)}
+  .brillo{animation:twinkle 2.4s ease-in-out infinite alternate}
+  .ripple{animation:ripples 3s ease-in-out infinite alternate}
+  .farol-vivo{transform-origin:0 -48px;animation:swing-lamp 3s ease-in-out infinite alternate}
+  .bob,.tender{animation:float-stall 2.35s ease-in-out infinite alternate}
+  .street>g:nth-child(odd) .tender,.street>g:nth-child(odd) .bob{animation-delay:-2.7s}
+  .humo{animation:mist-up 1.8s ease-in-out infinite}
+  .llama{animation:flames .66s ease-in-out infinite alternate;transform-origin:0 -20px}
+  .flipping .wokBody{transform-origin:225px 246px;animation:voltear 1.08s ease-out both}
+  .flipping .chef{animation:cook 1.08s ease-in-out}
+  .lost .fallo-wok{animation:splash .24s .81s both}
+  .pour{transform-origin:-90px -24px;animation:tea-pour .73s ease-in-out infinite}
+  .teas button.hot .taza{transform:translateY(-11%) scale(1.09)}
+  .teas button.hot b{transform:scale(1.08)}
+  .piece-icon{animation:pop-up .23s ease-out both}
+  .larder button[aria-pressed=true]{transform:translateY(-4px)}
+  .boom{animation:hanabi 2.65s ease-out infinite both}
+  .ending,.album-title,.arc-title,.world .node.won{animation:appear .38s ease-out}
+  .result .neko.happy{animation:bounce .68s 2}
+  .recipe:hover .art{animation:float-stall .65s ease-in-out infinite alternate}
+  .world:hover .hills{animation:pan-land 5s ease-in-out infinite alternate}
+  .trail{overflow:hidden}
+}
+@keyframes pop-up{from{transform:translateY(20px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes stamp{0%{opacity:0;transform:scale(1.5) rotate(-23deg)}65%{opacity:1;transform:scale(.88) rotate(9deg)}100%{transform:rotate(-5deg)}}
+@keyframes twinkle{0%{opacity:.26}100%{opacity:1}}
+@keyframes ripples{from{transform:translateX(-11px);opacity:.37}to{transform:translateX(12px);opacity:.78}}
+@keyframes swing-lamp{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes float-stall{from{transform:translateY(1px)}to{transform:translateY(-6px)}}
+@keyframes mist-up{0%{transform:translateY(6px);opacity:.1}33%{opacity:.82}100%{transform:translateY(-10px);opacity:0}}
+@keyframes flames{0%{transform:scale(.95,1)}40%{transform:scale(1.04,.92)}100%{transform:scale(1,1.17)}}
+@keyframes voltear{0%,100%{transform:none}9%{transform:translate(11px,3px) rotate(2deg)}24%{transform:translate(-9px,-7px) rotate(-6deg)}53%{transform:translate(-15px,0) rotate(-1deg)}79%{transform:translate(0,5px) rotate(2deg)}}
+@keyframes cook{0%,100%{transform:none}12%{transform:translateY(6px)}32%{transform:translate(-7px,-12px)}}
+@keyframes splash{0%{opacity:0}12%,100%{opacity:1}}
+@keyframes tea-pour{0%,100%{transform:none}35%,63%{transform:translateY(-23px) rotate(-15deg)}}
+@keyframes hanabi{0%,12%{opacity:0;transform:scale(0)}15%{opacity:1;transform:scale(.23)}47%{opacity:.96;transform:scale(1.07) rotate(12deg)}77%,100%{opacity:0;transform:translateY(26px) scale(1.22) rotate(18deg)}}
+@keyframes appear{from{opacity:.3}to{opacity:1}}
+@keyframes pan-land{to{transform:scale(1.04)}}
+
+/* La postal del banquete */
+.envelope.btn,.river-gate .envelope.btn{background:#ffdf91;color:#51291f;justify-content:center;text-align:center}
+.river-gate .clue{color:#ffdc94}
+.dinner{max-width:790px;margin:auto;text-align:center}
+.dinner .back{display:flex;width:fit-content;margin-bottom:16px}
+.dinner h1{font-size:clamp(2rem,4vw,3rem)}
+.dinner p{max-width:54ch;margin:15px auto;text-wrap:balance}
+.dinner figure{max-width:650px;margin:18px auto 10px;padding:8px;background:var(--white)}
+.postcard{width:100%;border-radius:15px;overflow:hidden}
+.dinner .actions,.locked .actions{justify-content:center;margin-top:12px}
+.dinner .btn,.dinner .actions button{font:600 1rem var(--round);padding:10px 15px}
+.courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:645px;margin:12px auto}
+.courses a{display:grid;align-content:center;min-height:44px;font:550 1rem var(--round);color:var(--red);text-wrap:balance}
+.courses a:hover{text-decoration:underline}
+@media(max-width:500px){
+  .dinner .actions{gap:7px}
+  .dinner .btn,.dinner .actions button{font-size:.92rem;padding:8px 10px}
+  .courses a{font-size:.9rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .guest,.course,.medal{animation:dinner-entry .7s var(--wait) cubic-bezier(.15,.83,.3,1.3) both}
+  .medal{animation-name:stamp}
+  .dinner-long{animation:arrival 2.3s ease-out both}
+  .envelope{animation:pop-up .6s .35s ease-out both}
+}
+@keyframes dinner-entry{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
+@keyframes arrival{0%{transform:translate(-810px,80px)}65%{transform:translate(-120px,-24px)}100%{transform:none}}

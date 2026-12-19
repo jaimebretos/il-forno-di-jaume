@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5df">
+  <title>La Bottega de Asia · Il Forno di Jaume</title>
+  <meta name="description" content="Aprende a cocinar arroz, guisos, bocados, fideos y dulces de Asia. Calcula raciones, juega en el festival de los faroles y aprende con Neko en La Accademia.">
+  <link rel="canonical" href="https://asia.fornodijaume.com/">
+  <link rel="icon" type="image/svg+xml" href="./sello.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@72,800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="./estanteria.css">
+  <link rel="stylesheet" href="./asia.css">
+  <link rel="stylesheet" href="./festival.css">
+  <script type="module" src="./portal.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="portal" hidden>
+    <div id="viaje" aria-hidden="true"><!--torii--></div>
+    <div class="night" aria-hidden="true">
+      <svg viewBox="0 0 400 160" fill="none" stroke="#fdc789" stroke-linecap="round" stroke-width="2">
+        <defs>
+          <g id="kumo">
+            <path d="M-23 45h165a10 10 0 1 0 0-20h-21a15 15 0 0 0-25-10 26 26 0 0 0-47 6 19 19 0 0 0-31 6h-40" fill="#584564"/>
+            <path d="M86 46H51a8 8 0 0 1 0-16h28m-61 5h12m60-5h19m-84 27h70m15 0h17"/>
+          </g>
+        </defs>
+        <g class="clouds"><use href="#kumo" x="-14" y="58"/><use href="#kumo" transform="translate(417 87) scale(-.91 .91)"/></g>
+        <g class="sparks">
+          <use href="#glint" x="36" y="40"/><use href="#glint" x="104" y="22"/>
+          <use href="#glint" x="174" y="92"/><use href="#glint" x="235" y="56"/>
+          <use href="#glint" x="224" y="126"/><use href="#glint" x="301" y="76"/>
+        </g>
+      </svg>
+    </div>
+    <div class="paso"><small>Il Forno di Jaume</small><span id="frase">Sigue al gato…</span></div>
+    <button id="saltar">Saltar viaje →</button>
+  </div>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="mast"><div class="wrap">
+    <a class="brand" href="#inicio"><img alt="" src="./sello.svg" width="46" height="46"><span>Il Forno di Jaume <b>Asia</b></span></a>
+    <nav aria-label="Secciones">
+      <a href="#recetas">Recetas</a><a href="#laboratorio">Calculadora</a><a href="#despensa">Despensa</a>
+      <a href="#taller">Taller</a><a href="#festival">Festival</a><a class="school" href="#accademia">Accademia</a>
+    </nav>
+    <button id="menu" aria-haspopup="dialog">Índice ☰</button>
+  </div></header>
+  <dialog id="indice" aria-label="Índice de Asia"><button autofocus>Cerrar ×</button><nav>
+    <a href="#inicio">La Bottega de Asia</a><a href="#recetas">Recetario</a><a href="#laboratorio">Calculadora de arroz</a>
+    <a href="#despensa">La despensa</a><a href="#taller">El taller</a><a href="#estanteria">La biblioteca</a>
+    <a href="#festival">Jugar en el festival</a><a href="#album">El álbum de Neko</a>
+    <a href="#accademia">La Accademia</a><a href="https://fornodijaume.com/#portal-asia">← Volver a Il Forno</a>
+  </nav></dialog>
+  <dialog id="descubrimiento" aria-labelledby="nombre-cromo"></dialog>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <h1>La Bottega de Asia</h1>
+    <noscript>Activa JavaScript para consultar las recetas y jugar.</noscript>
+  </main>
+  <footer class="wrap"><a href="https://fornodijaume.com/#portal-asia">← Volver a Il Forno</a><a href="#portal">Repetir el viaje</a><a href="https://fornodijaume.com/legal/privacidad">Privacidad</a></footer>
+</body></html>

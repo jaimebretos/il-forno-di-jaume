@@ -58,6 +58,12 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Razón inferida** — Un visitante puede confirmar una plaza o reservar con su código sin obtener acceso administrativo. Una cuenta verificada permite recuperar su historial y partidas.
 - **Coste** — Cada operación necesita declarar qué identidad acepta. Revisa la [matriz de acceso](ARCHITECTURE.md#api) y prueba el rechazo de credenciales de otro contexto.
 
+## ADR-010 · Aislar el primer cuaderno de Asia
+
+- **Evidencia** — [preparar.mjs](../asia/preparar.mjs) combina las fuentes de Asia con la ilustración del portal y tres recursos de la estantería. [Asia](asia.md) tiene su propio dominio y publicación.
+- **Razón** — Experimentar con otra cocina y sus lecciones sin alterar el pasaporte italiano, los pedidos ni la economía de juego. El viaje se anima en el destino para poder mostrar la cocina en cuanto acaba.
+- **Coste** — Los avances quedan en cada navegador. Si cambia un recurso compartido, hay que probar los dos sitios y volver a generar los archivos de Asia.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.
