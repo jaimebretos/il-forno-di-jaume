@@ -241,7 +241,7 @@ export const tejados={
       gato.setAttribute('stroke-width',6);
       gato.setAttribute('stroke-linecap','round');
       gato.setAttribute('stroke-linejoin','round');
-      move('.bt-tail',57,11,[3670,0,0],[4010,0,0,-38],[4310,0,0,16],[4620,0,0,-30],[4930,0,0]);
+      move(gato.querySelector('.bt-tail'),57,11,[3670,0,0],[4010,0,0,-38],[4310,0,0,16],[4620,0,0,-30],[4930,0,0]);
     }else gato.innerHTML='<g transform="translate(-114 -196) scale(.8)">'+dibujo('poligato')+'</g>';
     q('.swing').before(gato);
     move(gato,0,0,[3500,590,333],[3920,451,245,21,.78],[4210,310,134,-13,.82],
