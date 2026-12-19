@@ -33,9 +33,11 @@ El movimiento reducido activa el modo sin reloj en wok y río. El índice y las 
 
 ## La prisión del farol
 
-El Festival ofrece una entrada libre a `/farol` ([farol.html](../asia/site/farol.html)). El Mundo I tiene cinco habitaciones, objetos interactivos, tres pistas por sala, música opcional de efectos, transiciones saltables y movimiento reducido. La salida «Festival» vuelve a `/#festival`. Se carga como documento independiente para no incrementar el coste de entrada de los juegos anteriores.
+El Festival ofrece una entrada libre a `/farol` ([farol.html](../asia/site/farol.html)). El Mundo I tiene cinco habitaciones, objetos interactivos, tres pistas por sala, efectos de sonido opcionales, transiciones saltables y movimiento reducido. La salida «Festival» vuelve a `/#festival`. Se carga como documento independiente para no incrementar el coste de entrada de los juegos anteriores.
 
 [farol.js](../asia/site/farol.js) monta el prototipo y [farol-reglas.js](../asia/site/farol-reglas.js) contiene las reglas puras. `ifj_asia_farol_v1` conserva la sala y configuración válida en almacenamiento local; acepta el progreso de la maqueta si existe. Durante una transición se guarda el destino. No requiere cuenta, API ni premios. `preparar.mjs` incluye la página y las fuentes locales. El calabozo original permanece independiente.
+
+[farol-sonido.js](../asia/site/farol-sonido.js) guarda la preferencia en `ifj_asia_farol_sonido_v1`. Activar sonido emite tres notas. Al volver a la pestaña, la siguiente jugada reanuda el audio.
 
 Prueba `node --test tests/asia-farol.test.mjs` y recorre las cinco salas, el regreso al Festival, recarga y movimiento reducido.
 
