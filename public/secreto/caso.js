@@ -63,6 +63,7 @@
       if(document.querySelector('dialog[open]'))return;
       document.body.append(dlg);
       arresto(root,dlg,Number(document.querySelector('#cart-badge')?.textContent)>0,reduced(),fijar);
+      window.dispatchEvent(new CustomEvent('forno:cell',{detail:{root}}));
     }catch{
       // Sin módulos o sin conexión, conservar la salida original y la bolsa.
       dlg.remove();

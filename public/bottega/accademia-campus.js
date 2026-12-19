@@ -1,6 +1,7 @@
+import {centerpiece} from './accademia-escenas.js';
 // Collegio della Luna. La sillería, los arcos ojivales y la cúpula se
 // componen a dos escalas para conservar la silueta en las pantallas pequeñas.
-import {art,at,repeat,glint,star,pizza,props} from './accademia-taller.js';
+import {art,at,repeat,glint,star,pizza,props} from './accademia-taller.js?v=viaje3';
 
 export const halls=['El patio de los relojes','La galería de los oficios','La torre de astronomía','La biblioteca circular','El gran salón'];
 const twilights=[
@@ -163,7 +164,7 @@ export function college(layout,chapter,id,path){
    ${at(s?340:698,s?191:131,.52,`<g class="post-owl">${owl}</g>`)}
    ${repeat(s?4:7,i=>at(53+i*179%w,ground-41-(i%3)*23,.73,`<g style="--wait:-${i*.63}s">${candle}</g>`))}
    ${repeat(60,i=>at(29+i*53%w,ground+28+i*53%(h-ground-30),.22+i%4*.12,glint))}
-   ${path||at(w/2,h-117,s?.78:1.04,exhibit(chapter))}
+   ${path?at(w/2,s?317:228,s?.79:.87,centerpiece(10,chapter))+path:at(w/2-189,h-111,.88,exhibit(chapter))+at(w/2+130,h-70,1.15,centerpiece(10,chapter))}
    ${repeat(Math.ceil(w/57)+1,i=>at(57*i,h+4,1.3,hedge))}
    ${[34,w-33].map(x=>at(x,h-25,1.53,lamp)).join('')}
    ${repeat(10,i=>at(49+i*103%(w-70),h-22-i*37%36,.5+i%3*.11,`<g style="--wait:-${i*.27}s">${candle}</g>`))}`;

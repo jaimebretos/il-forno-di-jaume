@@ -436,15 +436,21 @@ async function openCell(origin){
     full=true;
     plated=false;
     begin('idle');
-    oven.focus({preventScroll:true});
+    (origin?.matches('[data-corner]')?origin:oven).focus({preventScroll:true});
   };
   find('main').tabIndex=-1;
   find('main').autofocus=true;
   document.body.append(modal);
   if(film&&!reduce.matches&&host.animate){
-    film.chase(root,modal,origin,requested);
+    film.chase(root,modal,origin===scene?origin:null,requested);
   }else modal.showModal();
+  window.dispatchEvent(new CustomEvent('forno:cell',{detail:{root,brigade:true}}));
 }
+
+// El acceso de la colección repite la detención sin reiniciar el horno.
+window.addEventListener('forno:brigade',({detail})=>{
+  if(phase!=='prison'&&!document.querySelector('dialog[open]'))openCell(detail)
+});
 
 // En Pages se pueden ver las tres tomas directamente sin alterar el sorteo real.
 const sceneKey=location.hash.split('/')[0];

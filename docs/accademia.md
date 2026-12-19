@@ -30,7 +30,7 @@ El mapa muestra un capítulo a la vez. La ficha roja indica la siguiente parada 
 - Basta con responder una vez a cada pregunta para completar el bloque, incluso si hay cero aciertos. Las metas de 3/3, 8/10 y 9/10 siguen orientando al jugador. Cada error se guarda en **Pendientes** de inmediato y un nuevo fallo lo mueve al final de la cola sin duplicarlo. El resultado permite avanzar o practicar solo los fallos que quedan de esa tanda.
 - Se conceden 30 XP una sola vez por parada. El máximo con el prólogo es de 9.150 XP. Los rangos son Aprendiz, Ayudante tras el prólogo, Pizzaiolo con tres sellos, Especialista con seis y Maestro del Forno con diez. Los premios son simbólicos y quedan separados de los pedidos y premios comerciales.
 - La racha cuenta días locales consecutivos con una parada completada, incluso en repetición. El repaso por listas va en grupos de hasta diez. Acertar elimina el fallo. Las preguntas marcadas se mantienen hasta quitar la marca.
-- La partida se guarda en el navegador. La clave `ifj_accademia_v2` conserva identificadores completados en orden, fechas, fallos, marcas, audio e intento actual. Se importa el progreso continuo y las fechas de `ifj_accademia_v1` sin borrar la clave anterior. Los XP, rango y sellos se calculan a partir del progreso. Borrar el almacenamiento del navegador puede eliminar la partida.
+- Las partidas de invitado quedan en el navegador. Las cuentas conservan una copia local separada y sincronizan el avance con el servidor. El rango, los sellos y los XP se calculan a partir de las paradas completadas. Borrar los datos del navegador elimina la partida de invitado y cualquier cambio que esté pendiente de envío.
 
 ## Fase 2 · Secretos y animaciones
 
@@ -57,12 +57,53 @@ El mundo diez conserva las misiones e identificadores de **La Prova del Maestro*
 
 ### Partidas guardadas y comprobaciones
 
-La misma clave v2 añade `perfect` (paradas con estrella), `films` (cine), `cycle` (sorteo en curso), `arrival` (siguiente llegada), `found` (objetos), `hat` (gorro) y `record` (mejor ronda). Las partidas anteriores conservan la ruta y las preguntas pendientes. Si había una corrección en curso se toma la nota de la primera vuelta y se respetan los fallos ya resueltos. Los logros nuevos empiezan vacíos porque antes no se guardaba ese detalle. Una vista previa y el dominio de producción guardan partidas independientes.
+El formato v2 incluye `perfect` (paradas con estrella), `films` (cine), `cycle` (sorteo en curso), `arrival` (siguiente llegada), `found` (objetos), `hat` (gorro) y `record` (mejor ronda). Las partidas anteriores conservan la ruta y las preguntas pendientes. Si había una corrección en curso se toma la nota de la primera vuelta y se respetan los fallos ya resueltos. Los logros nuevos empiezan vacíos porque antes no se guardaba ese detalle. Una vista previa y el dominio de producción guardan partidas independientes.
 
 1. En el prólogo, falla una respuesta. Termina el bloque y comprueba que puedes avanzar. Recarga, abre **Pendientes** y resuelve esa pregunta. Comprueba que sigues en la siguiente parada con 30 XP.
 2. Vuelve a la primera parada y consigue un pleno. Comprueba la estrella, reproduce la escena en **Mi cuaderno → Cine de plenos** y verifica que sigues con 30 XP.
 3. Encuentra la llave entre los limones y entra en la buhardilla. Juega una ronda sin sonido y otra con audio. Sal durante la demostración y comprueba que deja de sonar.
 4. Abre las postales de los mundos, visita el colegio y elige una de las cinco vistas. Prueba tres preguntas y vuelve al mapa para comprobar que la visita conserva la partida.
+
+## Fase 3 · El viaje de Jaume
+
+### Del mercado al gran salón
+
+En [el atlas](../public/bottega/accademia-atlas.js), cada mundo tiene su propia luz, horizonte, suelo y camino. El prólogo conserva la bahía original. [Las escenas](../public/bottega/accademia-escenas.js) se ordenan como los cinco capítulos de cada mundo del manifiesto. Por ejemplo, las cinco mesas de la plaza dan paso al puesto con cinco cajas sin etiqueta. En el molino, el viaje va del grano al ensayo de la harina. En el colegio, el aprendiz termina defendiendo su propia receta.
+
+Se puede visitar cualquier mundo desde `/bottega/accademia/#atlas` y cambiar de capítulo con los botones del 1 al 5. Las flechas pasan de mundo. El enlace se puede compartir con el capítulo seleccionado, por ejemplo `/bottega/accademia/#visita-1-2` para El puesto del mercado. Las tres preguntas de muestra proceden del capítulo visible. Esta visita enseña la ilustración y el relato. Para coleccionar la postal hay que llegar al capítulo en la aventura y tocar el sobre del mapa. **Mi cuaderno → Postales de Jaume** reúne los [50 consejos](../public/bottega/accademia-postales.js). Cada postal usa un número estable, de 0 a 49 en el guardado. Un cambio de orden exige migrar los identificadores.
+
+### El llavero de la portada
+
+[Mis rincones](../public/rincones/secretos.js) aparece al descubrir el primer lugar, con un acceso junto a la carta y una sección en `/#segreti`. Las partidas antiguas permiten deducir qué colecciones de La Accademia estaban abiertas. Los lugares externos que antes carecían de guardado aparecen al visitarlos de nuevo.
+
+| Acceso | Cuándo se añade |
+| --- | --- |
+| La Accademia | Abrir el libro o recuperar una partida con progreso |
+| La buhardilla | Encontrar el primer objeto escondido |
+| El cine de Jaume | Conseguir la primera escena de pleno |
+| Postales de Jaume | Recoger el primer sobre |
+| El calabozo | Llegar a la celda por la piña o por el caso 112 |
+| La brigada | Llegar a la celda por el incidente del obrador |
+| La fuga | Seguir el enlace de fuga en la celda |
+| Parejas del huerto y Pizza al punto | Iniciar la partida de cada juego |
+| El callejón | Empezar la persecución del ticket. El acceso abre la versión pública del juego |
+
+La celda y la fuga se abren en otra pestaña desde la colección para conservar el pedido. Los accesos carecen de efectos sobre invitaciones, premios y reservas.
+
+### Continuidad de la partida
+
+[El cliente](../public/pasaporte.js) usa la sesión habitual de la pizzería. Recupera `ifj_accademia_v1` y `ifj_accademia_v2` como invitado y mantiene las claves originales. La copia de invitado y las de cada usuario viven en claves distintas con prefijo `ifj_viaje_1/`. Para llevar una partida antigua a otro dispositivo, inicia sesión en el navegador original, pulsa **Unir a mi cuenta** y espera a **Partida sincronizada**. Se conserva una copia local de la importación vinculada al perfil que la aceptó. **Mantener separada** oculta el aviso durante esa visita. Se puede volver a la opción desde el estado del guardado.
+
+[La API](../functions/api/aventura.js) atiende GET y PUT en `/api/aventura`. Verifica la sesión con Supabase y utiliza el identificador de usuario obtenido del servidor. Guarda solo las propiedades admitidas de la partida en la tabla `aventura_partidas` del enlace D1 `FATTORIA_DB`. Se crea en la primera lectura autenticada si falta. También se puede preparar con [004_aventura.sql](../migrations/004_aventura.sql). Las bases de vista previa y producción están separadas. Un servidor de ficheros local solo permite probar el modo invitado.
+
+Cada envío incluye la revisión leída. Un conflicto devuelve la última versión con HTTP 409. [La combinación](../public/viaje.js) conserva la ruta más avanzada, el intento más largo en esa parada, las colecciones y el mejor récord. Si dos dispositivos responden al mismo punto con la misma longitud, prevalece la respuesta ya guardada en el servidor. Para las preguntas pendientes y las marcas se comparan los dos cambios con la última copia compartida. Una respuesta corregida no reaparece por abrir una copia anterior. Tras un fallo de red, el cliente reintenta al recuperar la conexión, al volver a la página y con pausas crecientes. La partida se consulta de nuevo al regresar a la pestaña.
+
+### Comprobación antes de publicar
+
+1. Ejecuta `node --test tests/accademia*.mjs` en Node con `node:sqlite`. Las [pruebas de continuidad](../tests/accademia-sync.test.mjs) simulan sesiones independientes con una base en memoria.
+2. En un teléfono y una tableta, inicia sesión con la misma cuenta en el mismo entorno. Responde parte de una misión y espera a que se confirme el guardado. Abre el libro en el otro dispositivo y comprueba la pregunta en curso, los XP, los fallos y los sobres.
+3. En portada, comprueba los enlaces ganados y entra de nuevo. Cierra la sesión y verifica que el invitado y otra cuenta quedan separados.
+4. Comprueba los mapas en móvil y escritorio, con teclado y con movimiento reducido. Revisa la plaza, el mercado y el colegio en la visita y en el mapa jugable.
 
 ## Cómo se han escrito las preguntas
 

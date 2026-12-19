@@ -1,5 +1,5 @@
-import {maestro,loft,singer,names,tones,newPhrase,clues} from './accademia-taller.js';
-import {musicRounds} from './accademia-rules.js?v=luna1';
+import {maestro,loft,singer,names,tones,newPhrase,clues} from './accademia-taller.js?v=viaje3';
+import {musicRounds} from './accademia-rules.js';
 
 // Solo vive mientras la sala está abierta. No se toca el intento de la aventura.
 export function orchestra({panel,sheet,btn,soundBtn,chime,save,getState}){

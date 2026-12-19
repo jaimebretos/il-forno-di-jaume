@@ -1,4 +1,5 @@
-import {college} from './accademia-campus.js';
+import {college} from './accademia-campus.js?v=viaje3';
+import {worldLayout,district,pigments} from './accademia-atlas.js';
 // Escenografía propia de La Bottega. Piezas compartidas por mapa, lección y álbum.
 const ink='#36221d';
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -173,16 +174,16 @@ const observatory=`<g stroke-width="3">
  <g transform="translate(21 -106) rotate(-33)"><path d="M-6-6h42v12H-6Z" fill="#e58438"/><path d="M20-12h43v24H20Z" fill="#ffcd5e"/><ellipse cx="59" rx="6" ry="12" fill="#b4eaf5"/></g></g>`;
 const landmarks=[mill,group(0,0,.98,village(3)),mill,fountain,orchard,group(0,0,.77,tower),shop,stall,oven,observatory,oven];
 
-export function geometry(small, count,world=0){
- if(world===10)return small?
-   {w:620,h:640,coords:[[102,499],[302,477],[510,500],[510,324],[310,310],[102,338]]}:
-   {w:1200,h:492,coords:[[132,349],[316,270],[506,354],[688,271],[875,348],[1062,265]]};
+export function geometry(small,count,world=0,chapter=0){
+ if(world)return worldLayout(small,world,chapter);
  const coords=small?
    (count===5?[[123,486],[313,405],[485,480],[458,281],[231,216]]:[[95,506],[280,459],[495,495],[475,295],[290,317],[122,209]]) :
    (count===5?[[167,342],[390,234],[620,326],[830,205],[1050,294]]:[[130,340],[310,223],[505,336],[685,222],[870,332],[1060,234]]);
  return {w:small?620:1200,h:small?640:492,coords}
 }
-function road(coords,w,h,cleared,night){
+function road(coords,w,h,cleared,world){
+ const night=world===10,theme=pigments[world-1];
+ const paving=['#ffe8ad','#ffdf9a','#f7bd78','#fff6bd','#8c4353','#ffe6ab','#ffe4a0','#f59048','#b3eee3','#514172'][world-1];
  let trail='';
  let d=`M-35 ${h+6}`,px=-35,py=h+6;
  for (const [x,y] of coords){
@@ -192,16 +193,18 @@ function road(coords,w,h,cleared,night){
     px=x;py=y;
     if(cleared>0){trail=d;cleared--}
  }
- return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${night?'#251f42':'#855832'}" stroke-width="49"/>
- <path d="${d}" stroke="${night?'#e3b276':'#f5c780'}" stroke-width="44"/><path d="${d}" stroke="${night?'#514172':'#ffe8ad'}" stroke-width="33"/>
- <path d="${d}" stroke="${night?'#ffd983':'#a96738'}" stroke-width="5" stroke-dasharray="7 13"/>
+ return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${theme?.[4]||'#855832'}" stroke-width="49"/>
+ <path d="${d}" stroke="${night?'#e3b276':'#f5c780'}" stroke-width="44"/><path d="${d}" stroke="${paving||'#ffe8ad'}" stroke-width="33"/>
+ <path d="${d}" stroke="${night||world===5?'#ffd983':theme?.[4]||'#a96738'}" stroke-width="5" stroke-dasharray="7 13"/>
  ${trail?`<path d="${trail}" stroke="#edb648" stroke-width="31"/><path d="${trail}" stroke="#ffed8e" stroke-width="23"/><path d="${trail}" stroke="#a96223" stroke-width="6" stroke-dasharray="5 13"/>`:''}</g>`;
 }
 
 export function landscape(layout,world,cleared=0,chapter=0,id='atlas',panorama=false){
+ if(panorama)layout={...layout,h:492};
  const {w,h,coords}=layout,s=w<700;
- const path=panorama?'':road(coords,w,h,cleared,world===10);
+ const path=panorama?'':road(coords,w,h,cleared,world);
  if(world===10)return college(layout,chapter,id,path);
+ if(world)return district(layout,world,chapter,id,path,cleared,{house,tree,shrub,bloom,mill,tower,shop,orchard,oven,fountain,stall,observatory});
  const [sky,dawn,far,grass,wheat,leaf,sea]=palettes[world];
  const base=s?244:196;
  const sun=s?320+chapter*9:629+chapter*28;
