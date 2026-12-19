@@ -1,3 +1,4 @@
+import {puestos,regalos,estantes,tecnicas} from './puestos.js';
 // Cantidades de referencia para dos. La olla es de fondo grueso y tapa ajustada.
 export const recetas=[
   {
@@ -110,6 +111,7 @@ export const recetas=[
     next:'jazmin'
   }
 ];
+recetas.push(...puestos,...regalos);
 export const despensa=[
  ['Arroz japonés','Grano corto que se mantiene unido al cocer. Elige uno etiquetado para sushi si vas a formar piezas.','sushi'],
  ['Arroz jazmín','Grano largo y aromático. Úsalo como base para guisos con bastante salsa.','jazmin'],
@@ -132,6 +134,8 @@ export const taller=[
  ['El roux','curry','Cocina el mismo peso de harina y mantequilla durante unos minutos. Al agregar caldo, el almidón de la harina espesa el líquido.','Para evitar grumos, incorpora primero solo un poco de caldo y bate hasta obtener una crema antes de seguir.','kare'],
  ['El tadka','dal','Calienta el aceite y añade el comino en grano. Cuando desprenda aroma incorpora el ajo. Pasa la mezcla al guiso en cuanto el ajo se dore.','Ten los ingredientes medidos y la olla cerca. Son unos segundos de diferencia entre tostado y quemado.','dal']
 ];
+despensa.push(...estantes);
+taller.push(...tecnicas);
 export const weights={gohan:1.25,sushi:1.25,jazmin:1.5,congee:9};
 export function formula(tipo,g){
   if(!Object.hasOwn(weights,tipo)||!Number.isInteger(g)||g<50||g>1000)return null;

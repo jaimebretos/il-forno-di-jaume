@@ -1,3 +1,4 @@
+import {clases} from './clases.js';
 // Cada lección lleva a una receta. La primera opción es la clave y se baraja al jugar.
 export const mundos=['Los arrozales','El mercado','La colina de los templos','La calle de los faroles'];
 export const lecciones=[
@@ -62,6 +63,8 @@ export const lecciones=[
   ['El congee ha quedado demasiado compacto al reposar. ¿Qué añades?','Agua o caldo caliente poco a poco','Harina y mantequilla','Un puñado de arroz seco','Remueve mientras añades líquido para recuperar la textura que quieres.'],
   ['Tienes tres comensales y tu receta de dos lleva 100 g de arroz. ¿Cuánto pesas?','150 g','200 g','300 g','Cada ración de este congee usa 50 g en crudo. Multiplica el peso por tres.']]
 ];
+mundos.push('El barrio del vapor','El callejón del wok','Los puestos del puerto','La terraza dulce');
+lecciones.push(...clases);
 export const total=lecciones.reduce((s,l)=>s+l.length-2,0);
 export function opciones(){
   const indices=[1,2,3];

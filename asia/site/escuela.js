@@ -25,6 +25,7 @@ let data;
 try{data=JSON.parse(localStorage.getItem(key))}catch{}
 const state=progress(data);
 const {hits,review,score,done,next}=state;
+export const etapasCompletas=(completed=done)=>mundos.map((_,i)=>series.slice(i*3,i*3+3).every(completed));
 // Actualiza la siguiente jugada cuando se avanza en otra pestaña de este dominio.
 if(typeof window!=='undefined')window.addEventListener('storage',e=>{
   if(e.key!==key&&e.key!==null)return;
@@ -67,7 +68,7 @@ export function school(main){
   main.innerHTML=`<a class="back" href="#inicio">← La Bottega</a>
     <div class="academy"><div><small>Escuela de cocina · Asia</small>
       <h1>La Accademia</h1>
-      <p>${hits.size===total?'¡Has reunido los doce sellos!':'Gana un sello por cada lección en la que aciertes las cuatro preguntas.'}</p>
+      <p>${hits.size===total?'¡Has reunido los 24 sellos!':'Gana un sello por cada lección en la que aciertes las cuatro preguntas.'}</p>
       <div class="actions"><a class="btn red" href="${direct()}">${resume()} →</a>
         ${review.size&&next()?`<a class="btn" href="#repaso">Repasar fallos (${review.size})</a>`:''}</div>
     </div><div class="tally">${neko()}<b>${hits.size} de ${total} aciertos</b>${meter(hits.size,total,'Preguntas acertadas')}</div></div>

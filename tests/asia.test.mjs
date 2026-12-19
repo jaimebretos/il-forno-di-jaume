@@ -64,7 +64,9 @@ test('El sitio independiente incluye el juego y resuelve las importaciones sin A
 
 test('Las fichas, el taller y la despensa enlazan a platos que existen',()=>{
   const ids=new Set(recetas.map(r=>r.id));
-  assert.equal(ids.size,10);
+  assert.equal(ids.size,24);
+  assert.equal(despensa.length,24);
+  assert.equal(taller.length,12);
   assert.equal(new Set(recetas.map(r=>food(r.art))).size,ids.size);
   assert.equal(recetas.filter(r=>r.type==='Guisos').length,6);
   for(const r of recetas){
@@ -96,11 +98,17 @@ test('El laboratorio parte de arroz crudo, coincide con las recetas y limita las
   for(const id of ['pasta','__proto__','toString'])assert.equal(formula(id,120),null);
 });
 
-test('Cuatro etapas de tres sellos. Preguntas distintas, con explicación y receta',()=>{
+test('Ocho etapas de tres sellos. Preguntas distintas, con explicación y receta',()=>{
   const unique=new Set();
   assert.equal(lecciones.length,mundos.length*3);
-  assert.equal(total,48);
+  assert.equal(total,96);
   assert.ok(total<=100);
+  assert.equal(mundos.length,8);
+  assert.equal(new Set(mundos.map((_,n)=>landscape(n))).size,8);
+  for(const [i] of mundos.entries())assert.doesNotMatch(landscape(i),/undefined|NaN/);
+  const old=progress({hits:Array.from({length:48},(_,i)=>Math.floor(i/4)+'-'+(i%4))});
+  assert.equal(old.hits.size,48);
+  assert.equal(old.next().index,12);
   for(const [name,id,...items] of lecciones){
     assert.ok(name&&recetas.some(r=>r.id===id));
     assert.equal(items.length,4);
@@ -127,7 +135,7 @@ test('El repaso elimina fallos resueltos, conserva sellos y descarta datos extra
   assert.equal(p.next().index,1);
   const reload=progress({hits:[...p.hits],review:[...p.review]});
   assert.deepEqual([...reload.review],['0-0']);
-  for(let i=0;i<12;i++)for(let j=0;j<4;j++)reload.score(i+'-'+j,true);
+  for(let i=0;i<lecciones.length;i++)for(let j=0;j<4;j++)reload.score(i+'-'+j,true);
   assert.equal(reload.hits.size,total);
   assert.equal(reload.review.size,0);
   assert.equal(reload.next(),undefined);

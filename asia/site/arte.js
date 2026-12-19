@@ -1,3 +1,4 @@
+import {platos} from './vajilla.js';
 const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const ink='#281d29';
 const svg=(contents,box='0 0 220 166',style='art',w=4.5)=>`<svg viewBox="${box}" aria-hidden="true" class="${style}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${contents}</svg>`;
@@ -83,7 +84,7 @@ const adobo=`<path d="M18 86Q-4 86 8 104l30 11m160-29q28-2 14 18l-30 11" fill="#
     <rect width="29" height="27" rx="6" fill="${i%2?'#ffcd79':'#7f5883'}"/>
     <path d="M3 9h23" stroke="${i%2?'#e98443':'#c998ae'}" stroke-width="5"/></g>`)}
   <path d="M115 74q0-34 40-43-4 39-40 43Z" fill="#89ad53"/></g>${steam}`;
-const foods={rice:bowl('rice'),jasmine,congee,soup:bowl('soup'),dal:bowl('dal'),sushi,pot:hotpot,curry,tofu,cooker,jars,pan,adobo};
+const foods={...platos,rice:bowl('rice'),jasmine,congee,soup:bowl('soup'),dal:bowl('dal'),sushi,pot:hotpot,curry,tofu,cooker,jars,pan,adobo};
 export function food(k){
   return svg(`<ellipse fill="#4e2f3028" stroke="none" cx="110" cy="147" rx="80" ry="10"/>${foods[k]}`);
 }
@@ -118,7 +119,7 @@ export function shop(){
   <path d="M121 141H640" stroke-width="9"/>
   <g transform="translate(112 211) scale(.9)"><use href="#lantern"/></g>
   <g transform="translate(649 211) scale(.9)"><use href="#lantern"/></g>
-  <g transform="translate(396 368) scale(1.02)"><use href="#cat-head"/></g>
+  <g transform="translate(396 368) scale(1.02)"><g class="neko-shop"><use href="#cat-head"/></g></g>
   <rect x="85" y="351" width="591" height="48" rx="9" fill="#ac5939"/>
   <rect x="76" y="338" width="608" height="23" rx="8" fill="#ffc16e"/>
   <path d="M99 376h91m63 5h111m129-6h72" stroke="#783936"/>
@@ -126,10 +127,10 @@ export function shop(){
   <g transform="translate(468 188) scale(1.01)">${hotpot}</g>
   <g fill="#ffd188"><path d="M313 336q17-28 48 0 13 20-16 20h-21q-20-2-11-20Z"/><path d="M431 336q20-28 48 0 13 20-16 20h-21q-20-2-11-20Z"/></g>
   <path d="M25 400h702" stroke-width="7"/>
-  <path d="M689 337Q656 164 754 71L779 40 779 144Q694 211 700 352Z" fill="#603b39"/>
+  <g class="tree-shop"><path d="M689 337Q656 164 754 71L779 40 779 144Q694 211 700 352Z" fill="#603b39"/>
   <path d="M738 136Q681 75 572 72M697 205q-27-56-109-38" stroke-width="11"/>
   ${rep(24,i=>blossom(564+i*43%204,44+i*13%82,.58+(i%5)*.24))}
-  ${rep(9,i=>blossom(598+i*19,150+i%3*13,.72))}
+  ${rep(9,i=>blossom(598+i*19,150+i%3*13,.72))}</g>
   ${rep(12,i=>`<path transform="translate(${36+i*183%641} ${100+i*109%258}) rotate(${i*35})" d="M0 0q-9-9 3-16 8 13-3 16" stroke="none" fill="#fb8891"/>`)}
  `,'0 0 758 430','shop',5.5);
 }
@@ -137,15 +138,15 @@ export function paperLamp(){
   return '<path d="M300 -45V12" stroke="#1b1623" stroke-width="7"/><path d="M281 56h38l110 290H171Z" fill="url(#lib-glow)"/><use href="#lantern" transform="translate(300 42) scale(.76)"/>';
 }
 export function landscape(n){
-  const sky=['#ffdc96','#ffbe8e','#afa6d4','#384068'][n];
-  const land=['#67a081','#d36a45','#766c91','#386674'][n];
-  const disc=['#ff8354','#f67544','#ffe8a6','#fff0bc'][n];
+  const sky=['#ffdc96','#ffbe8e','#afa6d4','#384068','#a5d6ca','#fa9479','#90cae4','#575393'][n];
+  const land=['#67a081','#d36a45','#766c91','#386674','#368277','#9b4a57','#558693','#694075'][n];
+  const disc=['#ff8354','#f67544','#ffe8a6','#fff0bc','#fff2ad','#ffe880','#fffad2','#ffe0c5'][n];
   return svg(`<rect width="780" height="320" fill="${sky}" stroke="none"/>
-  <circle cx="${180+139*n}" cy="97" r="66" fill="${disc}" stroke="none"/>
+  <circle cx="${180+139*(n%4)}" cy="97" r="66" fill="${disc}" stroke="none"/>
   <path d="M53 68h163m-71 17h116m290 19h139m-90-12h40" stroke="#ffefd7" opacity=".8" stroke-width="7"/>
   <path d="M0 230L158 108l73 54L375 68l107 90 61-28 244 111v92H0Z" fill="${land}"/>
   <path d="M290 124l85-56 79 66-59-21-19 17-28-21Z" fill="#fff7d9"/>
-  ${n===0?`<path d="M0 197Q352 125 780 218V321H0Z" fill="#a2c864"/>${rep(10,i=>`<path d="M${i*110-130} 320 365 168" stroke="#649756" stroke-width="12"/>`)}`:
+  ${n>3?newView(n):n===0?`<path d="M0 197Q352 125 780 218V321H0Z" fill="#a2c864"/>${rep(10,i=>`<path d="M${i*110-130} 320 365 168" stroke="#649756" stroke-width="12"/>`)}`:
   n===1?`${rep(4,i=>`<g transform="translate(${i*211-32} 150)"><rect width="197" height="172" fill="#af5439"/><rect x="23" y="36" width="152" height="71" fill="#ffcd75"/>${rep(5,j=>`<path d="M${40*j} 0h40v29a20 20 0 0 1-40 0Z" fill="${j%2?'#fff5d5':'#3e8979'}"/>`)}<use href="#lantern" transform="translate(163 90) scale(.46)"/></g>`)}`:
   `<path d="M0 203Q204 171 329 211T785 208v127H0Z" fill="#467e8b"/>${rep(17,i=>`<path d="M${40*i+22} ${214+i*19%84}h30" stroke="#95c5b7" stroke-width="3"/>`)}
   ${rep(4,i=>`<use href="#roof" transform="translate(${i*167+90} ${i%2?128:166}) scale(${i%2?1.38:.78})"/>`)}`}
@@ -154,3 +155,23 @@ export function landscape(n){
   <path d="M-5 290Q344 73 787 271" fill="none" stroke-width="40"/><path d="M-5 290Q344 73 787 271" stroke="#ffe0a2" stroke-width="31"/>
   `,'0 0 780 320','hills',4);
 }
+
+function newView(n){
+  if(n===4)return `<path d="M0 220h780v100H0Z" fill="#498973"/>
+    ${rep(6,i=>`<g transform="translate(${22+i*142} ${i%2?109:146})">
+     <rect width="126" height="202" fill="#db9254"/><path d="M-10 0h145l-20-20H10Z" fill="#386763"/>
+     <path d="M18 45h86v72H18Z" fill="#83453a"/>
+     <g class="steam" stroke="#fffbea" stroke-width="8"><path d="M30-30q-10-12 0-23t0-23m24 52q10-12 0-25t0-19"/></g></g>`)}`;
+  if(n===5)return `<path d="M0 98 390 244 780 90v260H0Z" fill="#ab5545"/>
+    ${rep(9,i=>`<g transform="translate(${i*96} ${115+57*Math.sin(i*.39)})"><rect width="93" height="163" fill="#673744"/>
+    <path d="M0 32h92v54H0Z" fill="#ffb05e"/><path d="M-8 0h111l-17-24H10Z" fill="#36283f"/>${useLamp(47)}</g>`)}`;
+  if(n===6)return `<path d="M0 163H780V323H0Z" fill="#4689a0"/>
+    ${rep(6,i=>`<g transform="translate(${12+i*145} ${148+i%2*41})"><path d="M0 0h120L99 19H22Z" fill="#96433b"/>
+      <path d="M56-10V-102L4-10Z" fill="#ffe1aa"/><path d="M61-88V-6h48Z" fill="#f97351"/></g>`)}
+    ${rep(18,i=>`<path d="M${i*103%760} ${190+i*37%112}h37" stroke="#97cfce"/>`)}`;
+  return `<rect y="195" width="780" height="128" fill="#b96367"/>
+    ${rep(12,i=>`<path d="M${12+i*69} 290V${118+i%3*14}" stroke="#422c47" stroke-width="12"/>`)}
+    ${rep(38,i=>blossom(10+i*83%760,129+i*57%45,.6+i%4*.31))}
+    ${rep(24,i=>`<g class="brillo"> <use href="#glint" x="${i*97%780}" y="${21+i*17%83}"/></g>`)}`;
+}
+const useLamp=x=>`<use href="#lantern" transform="translate(${x} 39) scale(.5)"/>`;

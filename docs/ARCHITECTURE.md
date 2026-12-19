@@ -149,7 +149,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | Archivo | Activación | Contrato |
 |---|---|---|
 | [workers/avisos.js](../workers/avisos.js) | `scheduled` | [fattoria/_alerts.js](../functions/api/fattoria/_alerts.js) registra `reward_device` y, si procede, `reward_mail`. El Worker lee `fattoria_audit_log` por `env.FARM`, reserva hasta 20 trabajos por ejecución durante 10 minutos, envía con `env.MAIL` a `env.TO` y marca `reward_sent`. Borra `reward_device` de más de 30 días. |
-| [asia/preparar.mjs](../asia/preparar.mjs) | Archivos estáticos del Worker `forno-asia` en `asia.fornodijaume.com` | Desde `/#portal-asia` de la portada hacia [Asia](asia.md) en `/#portal`. Recetas, calculadora, estantería y `/#accademia` se resuelven por fragmento. Sin funciones, cuentas ni tablas. |
+| [asia/preparar.mjs](../asia/preparar.mjs) | Archivos estáticos del Worker `forno-asia` en `asia.fornodijaume.com` | Desde `/#portal-asia` de la portada hacia [Asia](asia.md) en `/#portal`. Recetas, calculadora, estantería, `/#accademia`, `/#festival`, `/#juego/{wok,te,bento,rio}`, `/#album` y `/#banquete` se resuelven por fragmento. El progreso y la generación de postales son locales. Sin funciones, cuentas ni tablas. |
 | [workers/jail.js](../workers/jail.js) | `fetch` en `jail.fornodijaume.com` | GET y HEAD de `/` y `/robots.txt`. Otras rutas devuelven 404 y otros métodos del dominio, 405. Prueba en [calabozo.test.mjs](../tests/calabozo.test.mjs). |
 
 ## Alertas y deuda técnica
