@@ -1,0 +1,250 @@
+La mesa uno quiere el mismo borde en todos los discos. ¿Qué mides desde la salsa hasta el extremo?
+La bandeja no entra en el estante por su dimensión mayor. ¿Qué cota le pasas al carpintero?
+Quieres saber si la pinsa cabe de punta a punta en la caja. ¿Qué dimensión tomas sobre su eje mayor?
+Dos focaccias tienen los mismos pozos de aceite pero repartidos de forma distinta. ¿Qué distancia comparas entre marcas vecinas?
+Las tostadas de una misma hogaza tardan tiempos diferentes. ¿Qué medida del corte igualas primero?
+Has pesado el agua del cultivo y conoces su masa total. ¿Qué dato para el cálculo panadero obtienes al restarlas si solo lleva harina y agua?
+La jarra estaba tarada. Acabas de dar por buena la textura y dejas parte del agua sin añadir. ¿Qué pesas para descontarla de la receta?
+La ficha dice 2,6 % de sal. Quieres verificar en gramos qué cantidad llegó realmente a la cuba. ¿Qué anotas?
+Cambias la cantidad de impulsor biológico instantáneo manteniendo iguales agua y temperatura. ¿Qué valor registras como variable de la prueba?
+Pesas el colador con tomate antes y después de escurrirlo. Si solo sale líquido, ¿qué diferencia has medido?
+Quieres dividir una tira de masa de un solo movimiento. ¿Qué dimensión de la rasqueta debe cubrir toda la tira?
+Las bolas son iguales. Quieres poder repetir su distribución inicial a partir de las marcas bajo el centro de cada una. ¿Qué distancia copias?
+El exterior ya está frío pero sospechas que el núcleo sigue templado. ¿Qué dato debe darte la sonda?
+El disco cabe en el horno y sobresale por ambos lados del utensilio de carga. ¿Qué medida falta en la ficha de compra?
+Compruebas si la base se ablanda menos tras dejarla respirar. ¿Qué intervalo cuentas antes de pasarla al plato?
+Dos pizzas circulares parecen del mismo tamaño. ¿Qué mides de borde a borde pasando por el centro?
+Dibujas una plantilla circular con una punta fija y otra en el contorno. ¿Qué distancia de la herramienta coincide con el radio?
+El disco está bien de tamaño, pero queda una isla gruesa justo en el eje. ¿Qué medirías ahí entre cara superior e inferior?
+El tomate ha invadido parte del borde. ¿Qué longitud radial quieres igualar al repartir la salsa?
+Quieres dividir una pizza circular en cuñas iguales con un transportador. ¿Qué magnitud lees en el vértice común?
+Comparas dos procesos directos desde que empiezas a mezclar hasta que terminas de hornear. ¿Qué intervalo documentas?
+Dos pequeñas láminas de masa aguantan sin romperse. Quieres comparar lo anchas que han quedado. ¿Qué cota marcas?
+La última bola sale menor que las demás. ¿Qué control de balanza repites tras la división?
+Una cara empieza a colorear demasiado antes de cambiar la orientación. ¿Qué intervalo cronometras desde la entrada en el horno?
+Quieres cortar una porción de una sola tijeretada. ¿Qué medida del filo te interesa comprobar?
+Separas las fracciones del grano. ¿Qué pesas para saber cuánto has recuperado de la parte interior rica en almidón?
+La criba ha apartado las capas externas. ¿Qué peso anotas para cuantificar esa fracción?
+Has aislado el embrión del grano. ¿Qué fracción pones en la balanza?
+Dos tamices tienen hilos del mismo grosor. ¿Qué cota define el tamaño de las partículas que pueden pasar entre ellos?
+El laboratorio entrega el peso final del material inorgánico que queda en el crisol, descontado el recipiente. ¿Qué valor copias?
+Pruebas una harina débil en un proceso breve. ¿Qué duración debes consignar para repetir el ensayo?
+Quieres comparar la fuerza W de una harina intermedia con la del proveedor habitual. ¿Qué magnitud de la curva buscas?
+La receta combina una harina débil con manitoba. ¿Qué cantidad de la segunda anotas para poder repetir el refuerzo?
+Necesitas comparar dos mezclas de distinto peso con la misma fracción de harina de grano entero. ¿Qué dato relativo te lo permite?
+Sustituyes parte de la harina por trigo duro remolido. ¿Qué ingrediente pesas aparte para cuantificar ese cambio?
+Marcas la longitud de una tira bajo tensión y al soltarla. ¿Qué distancia ha recuperado de inmediato?
+Tras estirar y soltar una tira, queda más larga que al inicio. ¿Qué diferencia respecto a su longitud original te interesa?
+Anotas hasta dónde puedes abrir una película sin que aparezca el primer orificio. ¿Qué extensión estás midiendo?
+Añades agua hasta obtener la misma consistencia en dos harinas. ¿Qué dato comparas una vez normalizadas ambas a 1 kg?
+Conservas una tira estirada a longitud fija. Tras un minuto, ¿qué valor lees todavía en el dinamómetro?
+Necesitas la ordenada máxima del alveograma. ¿Qué cota vertical buscas?
+En el alveograma sigues el eje horizontal hasta la rotura. ¿Qué distancia lees?
+Ya conoces la altura P y la longitud L. ¿Qué indicador obtienes al dividir la primera por la segunda?
+El laboratorio integra el área de la curva de inflado. ¿Qué magnitud energética te devuelve?
+Dos curvas altas tienen picos idénticos. ¿Qué dimensión horizontal permite distinguir la que se rompe antes?
+El proveedor indica el momento más tardío en que su masa de prueba aún se abría bien. ¿Qué tope guardas para contrastarlo?
+Mantienes fija la harina total y cambias parte de la blanca por integral. ¿Qué cantidad del saco original retiras?
+La jarra tiene un resto de agua tras alcanzar la textura buscada. ¿Qué cantidad falta por descontar del agua preparada?
+Mides un disco antes de soltarlo y un minuto después. Si se ha encogido, ¿qué diferencia anotas como retracción?
+Dos sacos llevan el mismo código de lote y distinto formato de venta. ¿Qué dato en kg distingue los envases además del código?
+La receta usa una sola harina y la toma como el 100 %. ¿Qué cantidad necesitas para calcular todos los demás pesos?
+Divides los gramos de aceite entre los gramos de harina y multiplicas por cien. ¿Qué acabas de obtener?
+Multiplicas los gramos de harina por la tasa de sal expresada como decimal. ¿Qué resultado pasas a la balanza?
+Sumas todas las tasas panaderas, incluida la base de 100. ¿Qué masa en gramos representa ese número para 100 g de harina?
+Sabes cuántas bolas necesitas y su peso individual. Antes de calcular la harina, ¿qué dato obtienes al multiplicarlos si no hay merma?
+La hidratación anotada solo contempla el agua de la jarra. Si incorporas masa madre, ¿qué aporte líquido falta?
+La receta reserva un segundo vertido. ¿Qué cantidad de agua por kg registras justo después del primero?
+Con la harina fija, quieres pasar del 65 % al 66 %. ¿Qué equivalencia en gramos te da dividir el peso de harina entre cien?
+En el ajuste final das tres vertidos de igual tamaño. ¿Qué dato de uno de ellos permitiría reconstruir cuánto añadiste en total?
+Al dejar reposar una masa, su contorno se ensancha sin tocarla. ¿Qué cambio horizontal puedes cuantificar con una regla?
+Investigas el efecto de variar la sal respecto a la harina en el ritmo de fermentación. ¿Qué porcentaje debes fijar para cada grupo?
+Un dinamómetro tira de dos masas con distinta sal. ¿Qué valor comparas en newtons para una misma extensión?
+El aceite va en dos destinos. ¿Qué parte del total debes pesar para saber cuánta grasa entra en la masa antes del boleado?
+Alguien ha contado todos los líquidos de la masa como agua. Si solo usó agua y aceite, ¿qué cantidad debes restar?
+Quieres dosificar la sal sobre el tomate ya escurrido. ¿Qué cantidad pesas para usarla como base del porcentaje?
+Sumas el peso de todas las bolas encargadas sin contar el recipiente. ¿Qué magnitud has obtenido?
+Divides el nuevo pedido entre la cantidad que rinde la receta base. ¿Qué número usarás para multiplicar los ingredientes?
+La fórmula ya está escalada y quedan ocho unidades iguales por sacar. ¿Qué masa compruebas en la balanza tras cada corte?
+Dos bandejas tienen áreas distintas y piden la misma cantidad de masa por unidad de área. ¿Qué razón en g/dm² debes mantener?
+Comparas el total de los pesos ya redondeados con el total exacto. ¿Qué diferencia buscas antes de cerrar la ficha?
+Pones el recipiente vacío sobre la balanza. ¿Qué dato utiliza el aparato para descontarlo?
+En una mezcla sin pérdidas, ¿qué total anterior al amasado debe coincidir con la masa final?
+El prefermento líquido se elaboró con igual peso de agua y harina. ¿Qué parte seca aporta a la fórmula?
+Al vaciar la amasadora queda una película en las paredes. ¿Qué mides pesando la cuba sucia y descontando su tara?
+Después de preparar todas las bolas completas queda un pequeño recorte en la mesa. ¿Qué anotas al pesarlo?
+El aparato de recogida marca mililitros de CO₂. ¿Qué lectura usarías para comparar la producción entre fermentos?
+Dos masas producen gas parecido. En recipientes cilíndricos idénticos y con la misma altura inicial, ¿qué cota vertical comparas al final para observar su expansión?
+La tabla de sustitución parte de levadura prensada. ¿Qué cantidad de la receta original necesitas antes de convertirla a seca?
+Apartas parte del agua total para deshacer la levadura antes de mezclar. ¿Qué parte debes descontar del vertido principal?
+Divides la diferencia de altura de la masa por las horas transcurridas. ¿Qué indicador te da el cociente?
+El cultivo lleva partes iguales de harina y agua. ¿Qué peso total divides por dos para conocer el aporte de cada una?
+Preparas un cultivo con dos partes de harina por una de agua. ¿Qué peso total divides por tres para calcular su agua?
+El nivel del cultivo ya ha bajado. ¿Qué dato de la marca más alta necesitas para reconstruir el pico?
+La masa final procede del cultivo y de ingredientes nuevos. Restas el peso de estos últimos al total sin merma. ¿Qué queda?
+Has anotado la hora del último refresco. ¿Qué intervalo calculas para comparar dos tarros a la misma edad de fermentación?
+Antes de alimentar el tarro retiras una parte y dejas otra como semilla. ¿Qué porción pesas antes de añadir harina y agua?
+El refresco sigue la relación 1∶2∶2 en peso. Divides el total previsto entre cinco. ¿Qué representa el resultado?
+Quieres sumar toda el agua tras alimentar la masa madre. Ya conoces la de la semilla. ¿Qué aporte falta sumar?
+Acabas de mezclar y nivelar el cultivo en el tarro. ¿Qué medida vertical marcas antes de que empiece a crecer?
+El nivel pasa de la primera línea al doble en un recipiente recto. ¿Qué intervalo registras al alcanzar la segunda marca?
+Preparas un prefermento líquido con masas iguales de harina y agua. ¿Qué cantidad líquida igualas al peso de su harina?
+En la ficha de un prefermento firme italiano conoces la harina y su hidratación. ¿Qué cantidad de líquido calculas para esa primera fase?
+Divides la harina que fermenta la víspera entre la harina de toda la receta y multiplicas por cien. ¿Qué porcentaje lees?
+Una marca seca queda por encima del nivel actual del prefermento líquido. ¿Qué distancia indica cuánto ha bajado?
+Ya restaste del agua total todo el líquido del prefermento. ¿Qué cantidad de agua queda para terminar de mezclar?
+Comparas una receta con fermento previo frente a otra de una sola mezcla. ¿Qué masa total compruebas en el grupo de referencia sin prefermento?
+Reformulas la receta con cultivo natural. ¿Qué componente nuevo pesas antes de descomponerlo en harina y agua?
+Varios tarros ocupan zonas distintas de la sala. Sospechas que uno recibe más calor. ¿Qué lectura comparas entre ellos?
+Quieres convertir centímetros de subida en volumen para tarros cilíndricos. ¿Qué medida interior horizontal necesitas para hallar su sección?
+Dos masas alcanzan igual volumen. Ahora comparas cuánto se alarga una tira de cada una hasta que cede. ¿Qué distancia lees?
+La tabla compara todas las fermentaciones con la de 22 °C. ¿Qué duración a esa temperatura debes tomar como referencia?
+El modelo compara un periodo fresco con otro más cálido. Ya conoces los grados del primero. ¿Qué lectura falta para calcular el salto térmico?
+La simulación separa el paso en cámara del tiempo en mesa. ¿Qué tramo multiplicas por el factor de ritmo en frío?
+La cámara alcanza su consigna antes que el centro de la bola. ¿Qué intervalo separa esos dos momentos?
+Has calculado cuándo se duplicaría una muestra. Para calibrar el modelo, ¿qué tiempo medido comparas con la predicción?
+Entre el final del amasado y el primer corte la masa permanece en bloque. ¿Qué duración anotas?
+Cronometras desde el primer corte del bloque hasta que terminas de porcionar la última pieza. ¿Qué fase estás midiendo?
+Una vez formadas las bolas, esperas antes de abrirlas. ¿Qué intervalo anotas por pieza?
+Comparas una muestra tapada con otra expuesta. Las pesas al principio y al final para estudiar el secado. ¿Qué diferencia buscas?
+Quieres repetir el tacto que tenían las bolas ya atemperadas. ¿Qué valor del termómetro registras justo antes de estirar?
+En una prueba de actividad amilásica, ¿qué sustrato de la harina cuantificas antes de estudiar su degradación?
+Estudias el efecto de las proteasas. ¿De qué familia de macromoléculas necesitas conocer la cantidad de partida?
+Tu curva de referencia usa un azúcar formado por dos unidades de glucosa con enlace α(1→4). ¿Qué sustancia pesas para el patrón?
+Un ensayo aplica la misma carga a dos tiras hasta que ceden. ¿Qué duración compara el inicio de la rotura?
+El panel puntúa solo el olor, desde imperceptible hasta muy intenso. ¿Qué resultado documentas?
+Conoces la hora de entrega y el instante en que hay que empezar. ¿Qué intervalo mínimo debes comunicar al cliente para hacer el pedido?
+La primera serie de pliegues cae dentro del reposo en bloque. ¿Qué distancia temporal sitúa esa serie desde el comienzo del reposo?
+Anotas la hora a la que salen dos pizzas consecutivas del horno. ¿Qué dato de ritmo da la resta?
+La pizza está lista en la pala y queda decorar y pasar al plato. ¿Qué reserva de tiempo asignas a este último paso?
+La primera bola ya se deja estirar y conoces el último momento en que aún conserva su forma. ¿Qué duración delimitan esos extremos?
+La receta indica a cuántos grados quieres terminar de amasar. ¿Qué consigna comparas con la sonda al vaciar la cuba?
+La amasadora calienta la mezcla. ¿Qué corrección en grados recoge el efecto del trabajo de la máquina en el cálculo del agua?
+En el método de tres factores ya has descontado ambiente, harina y fricción del triple de la temperatura deseada. ¿Qué temperatura queda?
+Conoces la masa de agua y su calor específico. ¿Qué propiedad en julios por kelvin obtienes al multiplicarlos?
+El modelo multiplica la capacidad térmica por el aumento de temperatura. ¿Qué aporte en julios está estimando?
+La harina descansa solo con agua antes de añadir sal y fermento. ¿Qué duración anotas para repetir ese paso?
+Mezclas harina y agua con masa madre y dejas reposar antes de salar. ¿Qué pausa cronometras?
+Detienes el reloj al desaparecer el último parche de harina seca, justo antes del primer reposo. ¿Qué tiempo has registrado?
+El parte de máquina distingue minutos de motor en marcha y minutos de descanso. ¿Qué duración necesitas para comparar el trabajo activo?
+La receta divide la harina en tres aportes. Conoces el total y los dos primeros. ¿Qué cantidad obtienes por diferencia?
+Quieres estirar muestras de tamaño comparable en la prueba de ventana. ¿Qué valor igualas en la balanza antes de relajarlas?
+La luz atraviesa una zona casi circular de la película. ¿Qué distancia de lado a lado permite comparar su tamaño?
+La masa necesitó una pasada extra tras el primer ensayo fallido. ¿Qué duración sumas a los minutos de amasado previstos?
+La tira se acorta al retirar la pesa. ¿Qué distancia representa la recuperación inmediata?
+En una prueba de deformación lenta quieres reproducir la carga suspendida. ¿Qué dato de la pesa compruebas en gramos?
+Al llevar una solapa sobre la otra, una parte queda cubierta dos veces. ¿Qué longitud mides en esa zona común?
+Después de completar una ronda manual esperas para repetirla. ¿Qué intervalo registras entre el final de una y el comienzo de otra?
+Programas una alarma contando desde la mezcla inicial para la segunda ronda de pliegues. ¿Qué intervalo introduces?
+Para comparar el sostén de dos masas miras cuánto se extienden de lado a lado al terminar la última vuelta. ¿Qué dimensión lees?
+En la tanda de prueba has quitado parte del agua. ¿Qué diferencia en gramos por kg de harina permite repetir el ajuste?
+Estás a punto de bolear y quieres corregir el tamaño de cada pieza ya dividida. ¿Qué lees en la balanza?
+Al dar la vuelta a la bola ves una costura ancha en la base. ¿Qué cota tomarías de un lado al otro de esa costura?
+Marcas sobre la mesa el inicio y el fin del arrastre en línea recta al cerrar la bola. ¿Qué distancia has medido?
+Aparece una grieta al tensar la piel del bollo. ¿Qué medida comparas entre sus dos extremos?
+Las bolas se pegan al crecer. ¿Qué espacio libre mides de piel a piel al colocarlas en la caja?
+Has pesado la sémola que echaste en la mesa. Para estimar cuánta se quedó en el disco, ¿qué cantidad recogida restas si no hubo otras pérdidas?
+Al presionar desde el centro, te detienes antes de tocar la corona. ¿Qué distancia recorren las yemas desde el eje?
+Quieres completar una vuelta con varias pasadas idénticas. ¿Qué ángulo debes registrar después de cada pasada?
+La masa cuelga sobre un dorso demasiado estrecho. ¿Qué anchura de la mano compararías con la de otro pizzaiolo?
+Anotas el diámetro al soltar la pizza y vuelves a medir tras dejarla relajar. ¿Qué valor final comparas con el primero?
+La salsa se prepara sin cocción. ¿Qué ingrediente principal pesas tras quitarle la piel y antes de sazonar?
+Dos salsas llevan el mismo tomate. Una se ha triturado mucho más. ¿Qué dimensión media de los fragmentos compararías?
+Aligeras la pulpa poco a poco con el líquido que apartaste. ¿Qué cantidad de ese líquido queda disponible antes del primer vertido?
+Quieres repetir el punto salado del tomate con el mismo peso de pulpa. ¿Qué cantidad de condimento mineral documentas?
+El cocinero termina el cuenco de tomate con un hilo de grasa vegetal. ¿Qué cantidad anotas para poder repetirlo?
+La mozzarella entra en el escurridor antes de repartirse. ¿Qué peso por unidad necesitas para saber cuántas pizzas puedes montar?
+Preparas una base untuosa batiendo un queso de suero. ¿Qué crema pesas al extenderla?
+La segunda pizza blanca lleva un queso de pasta hilada ahumado en esta receta. ¿Qué porción sacas de la despensa?
+El toque final es un queso madurado que cae como virutas finas. ¿Qué cantidad pesas ya rallada?
+Acabas la pizza con hebras de queso en nata después del horno. ¿Qué cobertura pesas para ese último paso?
+Descuentas el recipiente y pesas el líquido que soltó la mozzarella en el colador. ¿Qué pérdida cuantificas?
+La receta mantiene el queso total, pero aleja parte de él del centro. ¿Qué peso dentro de la zona central comparas?
+Conoces la presión de vapor del agua pura a la misma temperatura. ¿Qué presión necesitas para completar el cociente de actividad de agua?
+El balance del centro atribuye toda la pérdida de masa al paso de agua a vapor. ¿Qué cantidad multiplicas por el calor latente?
+Se forma vaho bajo la pizza en el plato. Pruebas a dejarla primero en una rejilla. ¿Qué intervalo previo al emplatado debes controlar?
+El primer ingrediente se ha cocinado a fuego lento hasta quedar dulce y blando. ¿Qué tiempo de la receta de cebolla quieres repetir?
+Quieres ajustar el picante cambiando solo la cantidad del aceite aromatizado con guindilla. ¿Qué parte del aliño pesas?
+Añades aroma cítrico sin zumo. ¿Qué parte de la piel de la fruta pesas una vez rallada?
+La carta pide un acabado de carrillera de cerdo curada y dorada, con romero. ¿Qué ingrediente cárnico pesas tras cocinarlo?
+Preparas el crujiente verde con un fruto seco picado. ¿Qué cantidad reservas para una sola pizza?
+El cocinero sustituye el tomate por una crema blanca. ¿Qué dosis de ese fondo debe repetirse en cada pizza?
+La mozzarella hace de fondo sobre la masa y también se usa para terminar. ¿Qué fracción pesas antes de añadir los demás ingredientes?
+El queso llega en cubos. Para comparar la velocidad de fusión a igual masa total, ¿qué arista mides?
+Cronometras desde que extiendes el primer ingrediente hasta que la pizza entra en el horno. ¿Qué intervalo queda registrado?
+Sujetas una porción por la corteza y marcas cuánto baja su extremo libre. ¿Qué desplazamiento comparas entre dos montajes?
+Quieres estimar el área circular que toca directamente la piedra. ¿Qué distancia de lado a lado de la marca de apoyo necesitas?
+El modelo de efusividad ya tiene conductividad y calor específico. ¿Qué propiedad del material en kg/m³ te falta?
+Dos placas tienen el mismo espesor. Para comparar cómo se propaga el calentamiento al interior, ¿qué intervalo cronometras hasta alcanzar la referencia interna?
+Dos soleras del mismo material y área almacenan distinta energía al mismo salto térmico. ¿Qué dimensión entre sus caras permite explicar la diferencia?
+Retiras una pizza y esperas a que la zona de apoyo vuelva a la consigna. ¿Qué tiempo separa ambos momentos?
+La pizza sube de estante y queda más cerca del techo radiante. ¿Qué distancia vertical comparas?
+Un anemómetro mide el movimiento del aire junto al borde. ¿Qué lectura del modelo convectivo puedes contrastar?
+Vas a elevar la temperatura del techo a la cuarta potencia para modelar la radiación. ¿Qué temperatura expresada en kelvin debes usar?
+El modelo compara la emisión de una superficie con la de un cuerpo negro a la misma temperatura. ¿Qué coeficiente adimensional asignas?
+Restas los vatios emitidos a los vatios absorbidos por la pizza. ¿Qué saldo por unidad de tiempo obtienes?
+Queda por documentar la prueba en el horno convencional de la cocina de casa. ¿Qué tiempo de cocción copias?
+El simulador distingue una cámara pequeña de sobremesa del horno doméstico grande y del de leña. ¿Qué duración asignas a la primera?
+Revisas la curva simulada del horno alimentado con troncos. ¿Qué tiempo de esa curva debes anotar?
+Apuntas el instrumento infrarrojo al punto donde se apoyará la siguiente pizza. ¿Qué temperatura superficial registras?
+Conoces el valor al principio y al final de un tramo recto de la curva. Para interpolar entre ellos, ¿qué dato temporal del punto buscado falta?
+El jurado puntúa de claro a tostado el color medio de la corteza. ¿Qué valor de la escala recoge esa percepción?
+El control de caramelización se prepara sin aminoácidos. ¿Qué masa de sustrato dulce necesitas para repetir el ensayo?
+Aumentas la imagen de una mancha redonda del borde. ¿Qué distancia mides entre extremos pasando por su centro?
+La cámara registra la altura de la corona justo antes y después del golpe de horno. ¿Qué diferencia buscas?
+El exterior ya tiene color. Para estudiar cómo se fija la miga, ¿qué lectura en grados tomas en el interior?
+La cara inferior llega al color elegido antes que la corona. ¿Qué intervalo cuantifica el adelanto de la base?
+Quieres averiguar cuánto tarda en dorarse la parte alta desde que la pizza entra en el horno. ¿Qué tiempo buscas?
+La zona pálida de la pizza debe mirar hacia la zona más caliente del horno. ¿Qué diferencia en grados de giro separa ambas direcciones?
+Notas un sabor tostado amargo y sospechas del exceso de espolvoreo. ¿Qué residuo pesas bajo el disco?
+La cocción se alarga y la base se seca. ¿Qué diferencia de masa registras entre la entrada y la salida?
+Una perforación aparece siempre en una zona parecida del disco. Para saber si está próxima al eje, ¿qué distancia anotas?
+La corona no sube igual en todas las tandas. ¿Qué cota vertical comparas al sacar dos pizzas del horno?
+Recoges con una cuchara el charco que se formó sobre la parte media de la pizza. ¿Qué masa llevas a la ficha?
+Al final del amasado la mezcla se pega más de lo habitual y sospechas calentamiento. ¿Qué lectura tomas antes de vaciar la máquina?
+El primer catador muerde nada más salir la pizza y el segundo varios minutos después. ¿Qué intervalo igualarías para comparar textura?
+Tu hipótesis anticipa que el disco se abrirá más. Antes del ensayo, ¿qué variación en milímetros debes dejar por escrito?
+Sospechas que el frío explica la rigidez mejor que la harina. ¿Qué dato térmico cambias en una segunda muestra?
+Tu hipótesis predecía menos encogimiento al soltar la masa. ¿Qué resultado en sentido contrario debes conservar en el informe?
+Observas que las pizzas más tostadas también llevan más grasa. ¿Qué dosis de ese grupo documentas para estudiar la asociación?
+Antes de hornear decides el máximo peso que permites perder a una pieza. ¿Qué valor fijas como criterio de aceptación?
+La única diferencia planificada entre dos masas es la hidratación. ¿Qué dosis por kg de harina asignas a cada grupo?
+Quieres observar el efecto del reposo sobre el tamaño de un disco abierto con la misma técnica. ¿Qué medida final tomas de lado a lado?
+Todas las pruebas con harina B se hicieron por la tarde con más calor. ¿Qué lectura del local te ayuda a cuantificar ese posible sesgo?
+Sorteas las bolas entre tratamientos. ¿Qué masa inicial compararías para detectar si por azar un grupo recibió piezas más pesadas?
+Agrupas las pruebas por hornos. La placa de características indica vatios. ¿Qué propiedad nominal distingue los equipos de los bloques?
+El indicador cambia a saltos pequeños. ¿Qué diferencia mínima entre dos cifras consecutivas describe su resolución?
+Pesas diez veces una referencia conocida y restas su valor certificado a la media. ¿Qué desviación estimas?
+Para valorar la repetibilidad pesas cinco veces el mismo objeto. ¿Qué obtienes si restas la lectura más baja a la más alta?
+Repites la lectura de un patrón al abrir y cerrar el local. Para estimar la deriva por hora, ¿qué duración necesitas?
+Has pasado a gramos todas las cantidades de un informe que mezclaba gramos y kilos. ¿Qué valor guardas para poder comparar la misma muestra?
+Cada réplica empieza con una mezcla nueva del mismo tamaño. ¿Qué consumo de harina por mezcla sirve para planificar las compras?
+Un reposo extra aumenta el diámetro en las dos harinas. Ya conoces el efecto con la segunda. ¿Qué diferencia falta para comparar los efectos?
+En una tanda pesas todas las bolas y restas la más ligera de la más pesada. ¿Qué indicador de dispersión has calculado?
+El primer resultado parece prometedor y programas una prueba nueva para verificarlo. ¿Qué duración reservas en el calendario para esa comprobación?
+Quieres saber si una recomendación se puede extender a un horno más caliente. ¿Qué valor máximo contrastas con la nueva consigna?
+Has expresado la receta en porcentajes. Para volver a gramos, ¿qué cantidad representa la base del 100 %?
+La masa ya tiene la consistencia buscada y queda agua en la jarra. ¿Qué cantidad restas del agua prevista para documentar la real?
+Vas a eliminar una parte de masa madre y devolver su agua y su harina por separado. ¿Qué masa debes descomponer?
+El local está hoy más cálido que durante la prueba de referencia. ¿Qué diferencia en grados necesita el modelo de ajuste?
+La bandeja tiene un reborde que no se cubre. Para mantener los gramos por cm², ¿qué área debes usar al escalar?
+Has contado los discos y las raciones de salsa. ¿Qué existencia en gramos te falta para comprobar cuántas Margheritas completas puedes servir?
+La amasadora necesita dividir un pedido grande en ciclos. ¿Qué carga máxima operativa te permite calcular cuántos hacen falta?
+Todas las estaciones trabajan en cadena, a una pieza por ciclo. ¿Qué intervalo limita la cadencia una vez que la línea está llena?
+Dos cocineros comparten el único instrumento de pesaje. ¿Qué duración de uso exclusivo reservas a cada uno en el horario?
+El servicio está planificado para acabar antes del límite de entrega. ¿Qué margen temporal queda para absorber retrasos?
+La masa ya iba caliente al entrar en cámara. ¿Qué lectura anterior al enfriamiento necesitas para investigar el origen del adelanto?
+El disco sale con el borde bajo. Para comprobar si la bola ya venía poco desarrollada, ¿qué altura necesitas antes de estirarla?
+Cada pizza entra con la piedra algo más fría. ¿Qué caída térmica comparas entre dos entradas sucesivas?
+La cobertura húmeda forma un círculo alrededor del centro. ¿Qué distancia desde el eje hasta el límite del círculo registra su concentración?
+La base sale crujiente y se ablanda en el pase. ¿Qué intervalo mides hasta que llega a la mesa?
+Sirves porciones codificadas en platos iguales. Para que el tamaño no delate la receta, ¿qué valor igualas en la balanza?
+Alternas el orden de las muestras y permites recuperar el paladar. ¿Qué duración igualas entre un bocado y el siguiente?
+Cada juez da dos puntuaciones, una por receta. ¿Qué resultado con signo obtienes al restar la segunda de la primera?
+Antes de empezar presentas una corteza patrón y le asignas una puntuación fija. ¿Qué valor sirve de ancla a los jueces?
+Reúnes de nuevo al jurado para intentar reproducir el resultado. ¿Qué duración de esta segunda sesión comparas con la original?
+Conoces cuántas pizzas vendibles salieron del turno. Para estimar el gasto de ingredientes por unidad, ¿qué importe total divides entre ellas?
+Descuentas los recortes descartados del peso preparado. ¿Qué cantidad de masa útil resulta?
+El encargo exige calidad y puntualidad a la vez. ¿Qué límite de tiempo comparas con el momento real de terminación?
+Repites la receta en la sala más fría y en la más cálida. ¿Qué diferencia de temperaturas expresa hasta dónde has ensayado su resistencia al cambio?
+El relevo quiere saber el tiempo completo que consta en la receta, desde el inicio hasta la entrega. ¿Qué duración transcribes?

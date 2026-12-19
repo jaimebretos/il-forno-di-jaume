@@ -1,0 +1,1995 @@
+{
+  "version": 2,
+  "worlds": [
+    {
+      "title": "La Città della Pizza",
+      "seal": "La llave de cobre",
+      "intro": "El libro se ha tragado la llave de la pizzería. Sigue las migas por los tejados hasta encontrar la puerta del obrador.",
+      "ending": "La llave gira. Detrás de la puerta, un saco lleva el dibujo de un molino.",
+      "chapters": [
+        {
+          "title": "Las cinco mesas",
+          "scene": "El viento ha mezclado las comandas de la plaza. Devuelve cada masa a su mesa.",
+          "id": "W01-C01",
+          "resolution": "Las mesas recuperan sus comandas. Bajo el último plato hay una etiqueta del mercado.",
+          "missions": [
+            {
+              "id": "W01-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W01-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W01-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W01-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El puesto del mercado",
+          "scene": "Cinco cajas han perdido la etiqueta. Averigua qué aporta cada ingrediente.",
+          "id": "W01-C02",
+          "resolution": "Vuelven los nombres a las cinco cajas. La de madera esconde una rasqueta.",
+          "missions": [
+            {
+              "id": "W01-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W01-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W01-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W01-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La mesa de Jaume",
+          "scene": "La primera comanda llega en unos minutos. Pon a punto la estación de trabajo.",
+          "id": "W01-C03",
+          "resolution": "La estación está lista. Jaume desenrolla un plano manchado de tomate.",
+          "missions": [
+            {
+              "id": "W01-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W01-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W01-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W01-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El compás del pizzaiolo",
+          "scene": "Una mancha de salsa oculta el plano de la pizza. Recupera sus medidas.",
+          "id": "W01-C04",
+          "resolution": "Al cerrar el compás aparece la dirección de la primera entrega.",
+          "missions": [
+            {
+              "id": "W01-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W01-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W01-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W01-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El primer servicio",
+          "scene": "La llave está dentro de una caja de reparto. Ordena el recorrido de una pizza hasta la mesa.",
+          "id": "W01-C05",
+          "resolution": "La caja se abre.",
+          "missions": [
+            {
+              "id": "W01-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W01-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W01-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W01-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W01-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W01"
+    },
+    {
+      "title": "Il Mulino",
+      "seal": "La espiga dorada",
+      "intro": "En el molino nadie recuerda qué saco corresponde al panadero. Sigue el rastro del grano hasta la mesa de pruebas.",
+      "ending": "De la última criba cae una espiga de oro. Su punta señala la fuente de la plaza.",
+      "chapters": [
+        {
+          "title": "Anatomía de un saco",
+          "scene": "Gira la rueda del molino y separa las fracciones del trigo.",
+          "id": "W02-C01",
+          "resolution": "La rueda vuelve a girar y escupe una etiqueta arrugada.",
+          "missions": [
+            {
+              "id": "W02-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W02-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W02-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W02-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Las etiquetas cambiadas",
+          "scene": "Reconstruye el catálogo antes de que el molinero cierre el almacén.",
+          "id": "W02-C02",
+          "resolution": "El molinero entrega dos tiras de masa recién cortadas.",
+          "missions": [
+            {
+              "id": "W02-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W02-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W02-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W02-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Los hilos invisibles",
+          "scene": "Una ventana de masa se ha rasgado. Descubre qué sostiene sus paredes.",
+          "id": "W02-C03",
+          "resolution": "A contraluz ves en la película cinco curvas diminutas.",
+          "missions": [
+            {
+              "id": "W02-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W02-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W02-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W02-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El mapa de las curvas",
+          "scene": "El molinero te entrega cinco trazos sin leyenda. Interpreta el alveograma.",
+          "id": "W02-C04",
+          "resolution": "Una curva azul dibuja los dientes del engranaje perdido.",
+          "missions": [
+            {
+              "id": "W02-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W02-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W02-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W02-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El pedido del panadero",
+          "scene": "Combina lotes, contrasta sus fichas y libera el último engranaje.",
+          "id": "W02-C05",
+          "resolution": "El engranaje encaja y la criba se inclina.",
+          "missions": [
+            {
+              "id": "W02-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W02-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W02-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W02-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W02-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W02"
+    },
+    {
+      "title": "La Fonte",
+      "seal": "La gota de cristal",
+      "intro": "El agua de la fuente se ha detenido. Las proporciones grabadas en sus cinco caños esconden la combinación.",
+      "ending": "Vuelve el agua y aparece una gota de cristal. Dentro flota una burbuja verde.",
+      "chapters": [
+        {
+          "title": "El código del cien",
+          "scene": "Reconstruye la base de las fórmulas borradas por el agua.",
+          "id": "W03-C01",
+          "resolution": "El primer caño deja caer una gota sobre dos jarras.",
+          "missions": [
+            {
+              "id": "W03-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W03-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W03-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W03-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Las dos jarras",
+          "scene": "Una jarra está llena y la otra a medias. Descubre qué agua ha entrado de verdad.",
+          "id": "W03-C02",
+          "resolution": "El segundo caño cobra vida y deshace una costra de sal.",
+          "missions": [
+            {
+              "id": "W03-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W03-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W03-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W03-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El salero y la aceitera",
+          "scene": "Recompón una receta cuyas columnas se han desplazado.",
+          "id": "W03-C03",
+          "resolution": "Bajo el salero aparece una comanda con dos mesas nuevas.",
+          "missions": [
+            {
+              "id": "W03-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W03-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W03-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W03-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La comanda que crece",
+          "scene": "A la mesa se ha unido otra familia. Redimensiona la hornada sin cambiar su fórmula.",
+          "id": "W03-C04",
+          "resolution": "Todas las familias tienen sitio. El agua señala una balanza de cobre.",
+          "missions": [
+            {
+              "id": "W03-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W03-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W03-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W03-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La balanza escondida",
+          "scene": "El último caño solo se abre cuando coinciden las entradas y las salidas.",
+          "id": "W03-C05",
+          "resolution": "Los platillos se equilibran.",
+          "missions": [
+            {
+              "id": "W03-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W03-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W03-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W03-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W03-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W03"
+    },
+    {
+      "title": "Il Giardino Vivo",
+      "seal": "La burbuja de ámbar",
+      "intro": "Una burbuja atraviesa el invernadero y se esconde entre cinco tarros. Reconoce cada fermento por sus señales.",
+      "ending": "La burbuja se endurece como el ámbar. En su centro late un reloj.",
+      "chapters": [
+        {
+          "title": "El motor de las burbujas",
+          "scene": "Las notas de la jardinera mezclan ingredientes, tiempos y gases. Pon cada dato en su sitio.",
+          "id": "W04-C01",
+          "resolution": "Una burbuja sale del tarro y se posa en una etiqueta en blanco.",
+          "missions": [
+            {
+              "id": "W04-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W04-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W04-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W04-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El tarro de la abuela",
+          "scene": "Reconstruye la ficha de una masa madre que ha perdido su etiqueta.",
+          "id": "W04-C02",
+          "resolution": "Se revela una fecha en el vidrio y la abuela te presta su diario.",
+          "missions": [
+            {
+              "id": "W04-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W04-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W04-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W04-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El diario de los refrescos",
+          "scene": "Tres cucharas y dos marcas en el vidrio dan las pistas para rehacer el registro.",
+          "id": "W04-C03",
+          "resolution": "En el fondo del diario encuentras dos recetas dobladas.",
+          "missions": [
+            {
+              "id": "W04-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W04-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W04-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W04-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Los dos prefermentos",
+          "scene": "Una masa fluye y otra se deshace en migas. Identifica los dos encargos del jardín.",
+          "id": "W04-C04",
+          "resolution": "Los dos prefermentos llegan a su mesa. El guardián destapa dos muestras.",
+          "missions": [
+            {
+              "id": "W04-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W04-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W04-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W04-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La elección del jardín",
+          "scene": "El guardián solo entrega la burbuja si puedes comparar dos fermentaciones con rigor.",
+          "id": "W04-C05",
+          "resolution": "El guardián abre la mano.",
+          "missions": [
+            {
+              "id": "W04-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W04-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W04-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W04-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W04-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W04"
+    },
+    {
+      "title": "La Torre del Tempo",
+      "seal": "El péndulo de latón",
+      "intro": "Los relojes de la torre marcan horas distintas. Haz que las masas lleguen juntas a la cena del campanero.",
+      "ending": "Las agujas vuelven a coincidir. El péndulo abre una trampilla sobre la sala de amasado.",
+      "chapters": [
+        {
+          "title": "La sombra del reloj",
+          "scene": "Convierte horas de reloj en información útil sobre la masa.",
+          "id": "W05-C01",
+          "resolution": "La sombra del reloj se divide en dos tramos.",
+          "missions": [
+            {
+              "id": "W05-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W05-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W05-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W05-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Los dos descansos",
+          "scene": "Distingue los intervalos antes y después de dividir el bloque.",
+          "id": "W05-C02",
+          "resolution": "El campanero te deja entrar en la cámara de los cambios.",
+          "missions": [
+            {
+              "id": "W05-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W05-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W05-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W05-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La cámara de los cambios",
+          "scene": "Averigua qué le ocurre a la masa mientras nadie toca el reloj.",
+          "id": "W05-C03",
+          "resolution": "La puerta se abre al sonar la primera campanada de la cena.",
+          "missions": [
+            {
+              "id": "W05-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W05-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W05-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W05-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Las campanadas del servicio",
+          "scene": "Calcula hacia atrás desde la cena y deja margen para los imprevistos.",
+          "id": "W05-C04",
+          "resolution": "Las campanas coinciden. Falta ajustar el reloj bajo el agua.",
+          "missions": [
+            {
+              "id": "W05-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W05-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W05-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W05-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El reloj sumergido",
+          "scene": "Ajusta el agua de amasado y sincroniza los relojes de la torre.",
+          "id": "W05-C05",
+          "resolution": "La última aguja se coloca en su sitio.",
+          "missions": [
+            {
+              "id": "W05-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W05-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W05-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W05-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W05-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W05"
+    },
+    {
+      "title": "La Sala dell’Impasto",
+      "seal": "La mano de bronce",
+      "intro": "Del techo cuelgan las manos de los antiguos maestros. Una de ellas señala una mesa con cinco piezas sin formar.",
+      "ending": "La mano de bronce deja caer una hoja de albahaca. Hay luz bajo la puerta de la despensa.",
+      "chapters": [
+        {
+          "title": "La cuba de madera",
+          "scene": "Ordena las etapas de mezcla en las dos recetas de la casa.",
+          "id": "W06-C01",
+          "resolution": "La cuba deja ver una pequeña ventana de luz.",
+          "missions": [
+            {
+              "id": "W06-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W06-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W06-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W06-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La ventana de la masa",
+          "scene": "Busca el punto justo de desarrollo antes de que se rompa la película.",
+          "id": "W06-C02",
+          "resolution": "Una mano de bronce señala dos extremos de la mesa.",
+          "missions": [
+            {
+              "id": "W06-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W06-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W06-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W06-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La mesa de pliegues",
+          "scene": "Coordina las manos del taller con los tiempos de reposo.",
+          "id": "W06-C03",
+          "resolution": "La mesa se llena de pequeñas esferas de harina.",
+          "missions": [
+            {
+              "id": "W06-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W06-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W06-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W06-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La plaza de las esferas",
+          "scene": "Prepara bolas iguales para la fiesta sin desgarrar su piel.",
+          "id": "W06-C04",
+          "resolution": "Sobre cada bola se dibuja un círculo. El banquete está a punto de empezar.",
+          "missions": [
+            {
+              "id": "W06-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W06-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W06-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W06-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El disco del banquete",
+          "scene": "Abre la última pizza antes de que las manos de bronce vuelvan a dormirse.",
+          "id": "W06-C05",
+          "resolution": "Las manos de bronce se detienen.",
+          "missions": [
+            {
+              "id": "W06-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W06-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W06-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W06-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W06-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W06"
+    },
+    {
+      "title": "La Dispensa",
+      "seal": "La hoja de albahaca",
+      "intro": "La puerta huele a limón. La despensa guarda las combinaciones de la carta en cinco cajones sin tirador.",
+      "ending": "Entre dos hojas del recetario aparece una brasa que no se apaga. El horno te llama.",
+      "chapters": [
+        {
+          "title": "El rojo del mercado",
+          "scene": "Restaura la salsa de la casa siguiendo los apuntes del puesto de tomates.",
+          "id": "W07-C01",
+          "resolution": "El vendedor de tomates te devuelve la llave de la cámara.",
+          "missions": [
+            {
+              "id": "W07-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W07-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W07-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W07-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La cámara de los quesos",
+          "scene": "Reconstruye las tres pizzas blancas y prepara el queso para el horno.",
+          "id": "W07-C02",
+          "resolution": "El último cuenco deja un pequeño cerco de líquido.",
+          "missions": [
+            {
+              "id": "W07-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W07-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W07-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W07-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El misterio del charco",
+          "scene": "Una porción se dobla bajo el peso del centro. Sigue el rastro del líquido.",
+          "id": "W07-C03",
+          "resolution": "Se disipa el vaho y aparece una nota escrita con aceite.",
+          "missions": [
+            {
+              "id": "W07-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W07-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W07-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W07-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Las notas del cocinero",
+          "scene": "Usa las pistas de sabor del cuaderno para completar los acabados del menú.",
+          "id": "W07-C04",
+          "resolution": "La última nota lleva la firma de quien escribió la carta.",
+          "missions": [
+            {
+              "id": "W07-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W07-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W07-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W07-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La carta secreta",
+          "scene": "Entrega las cinco comandas del archivo con el orden y las cantidades que se han pactado.",
+          "id": "W07-C05",
+          "resolution": "Una hoja de albahaca se desprende de la carta.",
+          "missions": [
+            {
+              "id": "W07-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W07-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W07-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W07-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W07-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W07"
+    },
+    {
+      "title": "Il Regno del Fuoco",
+      "seal": "La brasa azul",
+      "intro": "Hace generaciones que la bóveda y la piedra no se ponen de acuerdo. Devuélveles el equilibrio para encender la brasa azul.",
+      "ending": "La brasa dibuja una huella en la pala. Apunta a una puerta con cinco cerraduras.",
+      "chapters": [
+        {
+          "title": "La piedra y el disco",
+          "scene": "Lee el mapa de calor de la solera antes de lanzar la siguiente pizza.",
+          "id": "W08-C01",
+          "resolution": "La piedra recupera el color del mapa. Una flecha apunta hacia arriba.",
+          "missions": [
+            {
+              "id": "W08-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W08-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W08-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W08-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La bóveda encendida",
+          "scene": "Separa el efecto del aire del que producen las paredes calientes.",
+          "id": "W08-C02",
+          "resolution": "Una línea dorada une las tres puertas de la sala.",
+          "missions": [
+            {
+              "id": "W08-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W08-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W08-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W08-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Los tres hornos",
+          "scene": "Identifica el equipo del registro y elige qué lectura sirve para cada zona.",
+          "id": "W08-C03",
+          "resolution": "Un punto oscuro aparece en la primera foto de la corteza.",
+          "missions": [
+            {
+              "id": "W08-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W08-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W08-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W08-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El color del borde",
+          "scene": "Descifra el dibujo de las motas en una corteza recién horneada.",
+          "id": "W08-C04",
+          "resolution": "El moteado forma la silueta de una llama.",
+          "missions": [
+            {
+              "id": "W08-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W08-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W08-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W08-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La última brasa",
+          "scene": "Cruza las lecturas de base y corona para recuperar la llama azul.",
+          "id": "W08-C05",
+          "resolution": "La brasa cambia de color.",
+          "missions": [
+            {
+              "id": "W08-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W08-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W08-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W08-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W08-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W08"
+    },
+    {
+      "title": "Il Laboratorio",
+      "seal": "La lente de cuarzo",
+      "intro": "Cinco expedientes sin resolver esperan bajo la lupa. Antes de culpar a un ingrediente, encuentra la prueba que falta.",
+      "ending": "La lente revela unas letras diminutas en el lomo del libro. Es una invitación a dirigir el Forno.",
+      "chapters": [
+        {
+          "title": "La mesa de indicios",
+          "scene": "Clasifica lo que se observa sin dar por demostrada una causa.",
+          "id": "W09-C01",
+          "resolution": "La lupa revela un segundo expediente debajo de la foto.",
+          "missions": [
+            {
+              "id": "W09-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W09-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W09-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W09-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La hipótesis del molino",
+          "scene": "Encuentra una explicación que se pueda poner a prueba y señala qué la debilitaría.",
+          "id": "W09-C02",
+          "resolution": "El molinero entrega dos piezas idénticas y un sobre con números.",
+          "missions": [
+            {
+              "id": "W09-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W09-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W09-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W09-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "Los gemelos de harina",
+          "scene": "Diseña una comparación justa entre dos recetas del archivo.",
+          "id": "W09-C03",
+          "resolution": "Los dos hornos entregan una misma pista, una pesa marcada.",
+          "missions": [
+            {
+              "id": "W09-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W09-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W09-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W09-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El cuaderno de medidas",
+          "scene": "Recupera las lecturas fiables antes de abrir el último expediente.",
+          "id": "W09-C04",
+          "resolution": "El fiel de la balanza apunta a la última cerradura.",
+          "missions": [
+            {
+              "id": "W09-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W09-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W09-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W09-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El veredicto de la lupa",
+          "scene": "Decide qué pruebas debe repetir Jaume antes de cambiar el recetario.",
+          "id": "W09-C05",
+          "resolution": "La quinta cerradura cede y se enciende la lupa.",
+          "missions": [
+            {
+              "id": "W09-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W09-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W09-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W09-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W09-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W09"
+    },
+    {
+      "title": "La Prova del Maestro",
+      "seal": "El sello del Forno",
+      "intro": "Esta noche tú llevas la pizzería. El libro solo conserva una página en blanco. La última receta lleva tu firma.",
+      "ending": "Los diez sellos encajan. Il Professore deja su delantal en tu silla y abre la puerta a los nuevos aprendices.",
+      "chapters": [
+        {
+          "title": "La fórmula de la casa",
+          "scene": "Compón una receta completa a partir de los límites del encargo.",
+          "id": "W10-C01",
+          "resolution": "La receta se escribe sola y empiezan a llegar los pedidos.",
+          "missions": [
+            {
+              "id": "W10-C01-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C01-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W10-C01-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W10-C01-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W10-C01-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C01-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "La noche de las comandas",
+          "scene": "Organiza equipo, materiales y turnos para que todas las mesas reciban su pizza.",
+          "id": "W10-C02",
+          "resolution": "Las comandas quedan ordenadas. El inspector aparta la tercera pizza.",
+          "missions": [
+            {
+              "id": "W10-C02-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C02-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W10-C02-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W10-C02-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W10-C02-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C02-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El inspector de hornadas",
+          "scene": "Cruza las señales de la cuba, el disco y el horno para localizar el primer desvío.",
+          "id": "W10-C03",
+          "resolution": "El inspector entrega dos porciones con sendos códigos.",
+          "missions": [
+            {
+              "id": "W10-C03-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C03-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W10-C03-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W10-C03-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W10-C03-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C03-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El jurado a ciegas",
+          "scene": "Entrega una comparación que otra persona pueda repetir sin conocer tu receta favorita.",
+          "id": "W10-C04",
+          "resolution": "Los jueces firman el acta. Il Professore abre la página en blanco.",
+          "missions": [
+            {
+              "id": "W10-C04-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C04-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W10-C04-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W10-C04-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W10-C04-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C04-M06",
+              "title": "La prueba del capítulo",
+              "exam": true
+            }
+          ]
+        },
+        {
+          "title": "El último servicio",
+          "scene": "Defiende ante Il Professore la decisión que dejarás escrita en el libro.",
+          "id": "W10-C05",
+          "resolution": "Jaume estampa el sello del Forno junto a tu firma.",
+          "missions": [
+            {
+              "id": "W10-C05-M01",
+              "title": "Las primeras pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C05-M02",
+              "title": "Manos a la masa",
+              "exam": false
+            },
+            {
+              "id": "W10-C05-M03",
+              "title": "El parte de incidencias",
+              "exam": false
+            },
+            {
+              "id": "W10-C05-M04",
+              "title": "El banco de pruebas",
+              "exam": false
+            },
+            {
+              "id": "W10-C05-M05",
+              "title": "Cruce de pistas",
+              "exam": false
+            },
+            {
+              "id": "W10-C05-M06",
+              "title": "El desafío del sello",
+              "exam": true
+            }
+          ]
+        }
+      ],
+      "id": "W10"
+    }
+  ]
+}

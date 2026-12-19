@@ -1,0 +1,100 @@
+Llegan dos teglie de 8 porciones y una focaccia de 6. ¿Cuántas porciones puedes servir sin volver a cortar?|2×8+6|porciones|16|24
+Tres mesas comparten 4 pinse cada una. Si salen dos por bandeja, ¿cuántas bandejas completas harán falta?|3×4÷2|bandejas|12|8
+Mezclas 550 g de harina blanca y 250 g de integral. ¿Qué peso usarás como base panadera?|550+250|g|550|300
+Para cada cuenco hacen falta 400 g de tomate. De una lata de 900 g reservas 100 g de jugo. ¿Cuántos cuencos completos salen?|(900−100)÷400|cuencos|3|4
+Cada caja tiene tres filas de cuatro bolas. De dos cajas completas ya has usado cinco bolas. ¿Cuántas quedan?|2×3×4−5|bolas|7|21
+La balanza con la bandeja marca 865 g. La bandeja vacía pesa 355 g. ¿Cuánto pesa cada una de las dos bolas iguales?|(865−355)÷2|g|510|305
+El disco mide 32 cm de diámetro. Reservas 2 cm de borde en todo el contorno. ¿Qué diámetro queda para la salsa?|32−2×2|cm|30|14
+La comanda requiere diez cuñas con el mismo ángulo central. ¿Qué ángulo forma cada una de las porciones?|360÷10|°|45|30
+Van a salir cinco pizzas de una en una, cada 2 min. ¿Cuánto transcurre de la primera salida a la última?|(5−1)×2|min|10|12
+Para servir a la vez faltan 80 s de horno y luego 35 s en rejilla. El emplatado dura otros 25 s. ¿Qué espera queda?|80+35+25|s|115|105
+De 2 kg de grano de esta muestra, el 83 % es endospermo. ¿Qué masa representa en gramos?|2000×0,83|g|166|340
+Una criba recibe 800 g y retiene 124 g sin pérdidas. ¿Qué fracción en porcentaje atravesó la malla?|(800−124)÷800×100|%|15,5|87
+Un saco contiene 5 kg de harina. Apartas el 20 % para probar otra mezcla. ¿Cuántos kilos quedan para el servicio?|5×(1−0,2)|kg|1|4,8
+Necesitas 1.200 g de mezcla con 15 % de sémola y el resto de blanca. ¿Cuánta blanca pesas?|1200×(1−0,15)|g|180|1050
+Una tira de masa pasa de 80 a 120 mm bajo una carga. ¿Cuál es su alargamiento porcentual respecto al inicio?|(120−80)÷80×100|%|40|150
+Tras soltar la tira de 140 mm vuelve a 110 mm. Si empezó en 90 mm, ¿qué porcentaje del estiramiento recuperó?|(140−110)÷(140−90)×100|%|40|30
+El alveograma del saco verde tiene P de 75 y L de 125 en las unidades de la ficha. ¿Cuál es su P/L?|75÷125|unidades|1,67|0,75
+Para un P/L de 0,65 y L de 120 mm, ¿qué P exige el perfil del encargo?|0,65×120|mm|65|185
+Un lote admite 640 g de agua por kilo y el segundo 670. ¿Qué aumento total hay al cambiar 3 kg del primero por el segundo?|(670−640)×3|g|30|60
+Hay dos lotes de 2 kg al 11 % y 3 kg al 13 % de proteína. ¿Qué porcentaje tiene la mezcla en la misma base de medida?|(2×11+3×13)÷5|%|12|12,5
+La fórmula usa 24 g de sal en 960 g de harina total. ¿Qué tasa panadera representa?|24÷960×100|%|2,4|4
+La suma de porcentajes es 170 %. Para producir 2.550 g sin mermas, ¿cuánta harina total hace falta?|2550÷1,7|g|1785|4335
+Una masa con 800 g de harina total debe pasar del 62 al 71 % de hidratación. ¿Cuánto líquido falta si todo es agua?|800×(0,71−0,62)|g|90|56
+Hay 1.100 g de harina total, 90 g de agua en el cultivo y 620 g ya en la cuba. ¿Qué agua adicional alcanza el 68 %?|1100×0,68−90−620|g|128|48
+Quieres 2,8 % de sal sobre 1.250 g de harina. Tu mezcla previa aporta ya 9 g de esa sal. ¿Cuánto falta?|1250×0,028−9|g|35|44
+Con 900 g de harina añades 4 % de aceite a la masa y otros 15 g a la bandeja. ¿Qué aceite total sale de la botella?|900×0,04+15|g|36|45
+Escala 630 g de agua de una receta de 6 piezas de 250 g a 8 piezas de 275 g. ¿Cuánta agua mantiene la proporción?|630×8×275÷(6×250)|g|840|693
+Una bandeja de 30 por 40 cm recibe 720 g de masa. ¿Qué masa mantiene la carga en otra de 40 por 50 cm?|720×40×50÷(30×40)|g|960|1080
+Se pesan 2.080 g de masa y quedan 40 g en la cuba. Tras ocho bolas de 245 g, ¿cuánto sobra?|2080−40−8×245|g|120|40
+Tu pedido necesita 2.425 g netos. Si solo se aprovecha el 97 % de la masa inicial, ¿qué peso inicial debes preparar?|2425÷0,97|g|2497,75|2352,25
+El envase de prueba propone 1 g de instantánea por 3 g de fresca. Si hacen falta 7,5 g de fresca, ¿cuánta instantánea corresponde?|7,5÷3|g|22,5|3,5
+Una muestra sube de 24 a 60 mm en 3 h en un tarro recto. ¿Cuál fue el ritmo medio de subida?| (60−24)÷3|mm/h|20|36
+Añades 180 g de cultivo firme al 50 % de hidratación. Si solo se consideran harina y agua, ¿cuánta harina aporta?|180÷1,5|g|90|60
+Sustituyes 180 g de cultivo líquido al 100 % por 180 g al 50 %. ¿Cuánta agua adicional necesita la cuba para mantener el agua total?|180÷2−180÷3|g|60|90
+Usas una razón en masa 1 a 3 a 3 de cultivo, harina y agua. ¿Qué cultivo de partida produce 350 g tras el refresco?|350÷(1+3+3)|g|70|150
+Un cultivo de 150 g al 50 % recibe 100 g de harina y 90 g de agua. ¿Cuál es la hidratación resultante?| (150÷3+90)÷(150÷1,5+100)×100|%|90|65
+El poolish contiene el 30 % de los 1.500 g de harina total y el mismo peso de agua. Sin contar levadura, ¿cuánto pesa?|1500×0,3×2|g|450|750
+Una biga lleva el 40 % de los 1.250 g de harina al 48 % de hidratación. Para llegar al 70 % global, ¿cuánta agua queda por añadir?|1250×0,7−1250×0,4×0,48|g|875|600
+Dos tarros rectos tienen la misma sección. Uno pasa de 40 a 90 mm y el otro de 60 a 120. ¿En cuántos puntos porcentuales supera el crecimiento relativo del primero al segundo?|(90÷40−120÷60)×100|puntos|10|50
+El ensayo A con 4 réplicas y el B con 3 consumen 225 g de harina por réplica. Quedan 300 g. ¿Cuánto había al empezar sin otras salidas?|(4+3)×225+300|g|1575|1275
+Según La Bottega una hora a 4 °C pesa 0,1 h a 22 °C. ¿Qué tiempo equivalente suman 18 h frías y 5 h a 22 °C?|18×0,1+5|h|23|5,18
+Con Q₁₀ de 2 y temperatura uniforme, el ritmo se duplica de 16 a 26 °C. Para igual desarrollo teórico, ¿cuánto duran a 26 °C las 7 h a 16 °C?|7÷2|h|14|5
+Un proceso de 24 h incluye 1,5 h en bloque a temperatura ambiente y 3,5 h en bola fuera del frío. El resto es refrigeración. ¿Cuánto dura el tramo frío?|24−1,5−3,5|h|20,5|22,5
+Del inicio del formado a la apertura pasan 230 minutos. Formar las piezas ocupa los primeros 20. Si el descanso común empieza al acabar, ¿cuántas horas dura?| (230−20)÷60|h|3,83|4,17
+La tira de referencia se rompe a los 160 mm y la madura a los 200 mm. ¿Cuánto aumenta la extensión de rotura respecto a la referencia?|(200−160)÷160×100|%|20|40
+Se hacen lecturas cada 90 min a lo largo de 9 h, incluida una al inicio y otra al final. ¿Cuántas lecturas quedan anotadas?|9×60÷90+1|lecturas|6|8
+Se sirve a las 21 h. Restan 3 h de reposo y 45 min de trabajo sucesivo. ¿Cuántos minutos después de las 17 h debes empezar?|4×60−3×60−45|min|45|75
+Durante 90 min de reposo haces dos pliegues de 3 min ya incluidos y después dedicas 12 min a dividir. ¿Qué tiempo de reloj consumen las etapas?|90+12|min|108|96
+Para masa directa usa agua igual al triple de la DDT menos sala, harina y fricción. Si son 24, 26, 25 y 6 °C respectivamente, ¿qué temperatura de agua sale?|3×24−26−25−6|°C|21|27
+En el modelo de tres factores, el triple de la temperatura final equivale a sala, harina, agua y fricción sumadas. Con final 25 °C, sala 27 °C, harina 24 °C y agua 17 °C, ¿qué fricción resulta?|3×25−27−24−17|°C|5|9
+Para la primera mezcla de la directa entran cuatro quintos de 1.350 g de harina. ¿Cuánto se reserva para la segunda fase?|1350×(1−4÷5)|g|1080|337,5
+Entran 620 g de agua por kilo en la autólisis y quedan 160 g para completar la fórmula con 2 kg de harina. ¿Qué hidratación final consigues?|(620×2+160)÷2000×100|%|78|68
+De una muestra de 64 g sacas cuatro porciones iguales. Descartas la primera y divides cada una de las otras en dos. ¿Cuánto pesa cada fragmento final?|64÷4÷2|g|16|6
+Una tira se alarga de 75 a 120 mm y después queda en 90 mm. ¿Cuántos milímetros del alargamiento inicial permanecen tras retirar la carga?|90−75|mm|45|30
+La primera serie comienza en el minuto 0. Cada serie dura 2 min y hay pausas completas de 10 min entre ellas. ¿Cuándo termina la tercera serie?|3×2+2×10|min|36|22
+Después de cada pliegue se mide el ancho a los 5 minutos. Los pliegues son a los 30 y 60 min de una etapa de 120 min. ¿Qué tiempo queda después de la segunda medida?|120−60−5|min|60|65
+Una tanda de 2.240 g pierde 20 g al vaciarse. Apartas 100 g para pruebas. ¿Cuánto pesa cada una de ocho bolas iguales?|(2240−20−100)÷8|g|280|275
+Colocas cuatro bolas de 90 mm de diámetro en fila con tres huecos de 30 mm y dos márgenes de 15 mm. ¿Qué longitud mínima ocupa la fila?|4×90+3×30+2×15|mm|450|510
+Se amplía un disco circular de 20 a 30 cm de diámetro. Si el área varía con el cuadrado del diámetro, ¿por qué factor se multiplica el área?|30×30÷(20×20)|veces|1,5|3
+El disco abierto debe medir 288 mm después de retraerse un 10 % de su diámetro inicial. ¿Con qué diámetro debe comenzar?|288÷0,9|mm|316,8|300
+Para la salsa de la casa usas 400 g de tomate, 4 g de sal y 8 g de aceite. Sin pérdidas, ¿qué masa corresponde a cada uno de cuatro cuencos?|(400+4+8)÷4|g|100|102
+De 1.500 g de tomate se reserva el 12 % como jugo. Se sala la pulpa que queda al 1 % de su peso. ¿Cuánta sal se pesa?|1500×0,88×0,01|g|15|18
+Necesitas 12 pizzas con 85 g de queso escurrido. Si tras drenar queda el 85 % del peso inicial, ¿cuánto queso compras?|12×85÷0,85|g|1020|1173
+La tercera blanca lleva 80 g de queso como base única y otros 15 g de curado. En ocho pizzas iguales, ¿cuánto queso suman ambas capas sin contar acabados?|8×(80+15)|g|1400|640
+El modelo ideal requiere 2,26 kJ por gramo para vaporizar agua a 100 °C. Ya está a esa temperatura. ¿Cuánta energía requieren 15 g?|15×2,26|kJ|22,6|37,9
+Para este ensayo la actividad de agua es presión de la muestra entre presión del agua pura a igual temperatura. Con 1.840 y 2.000 Pa, respectivamente, ¿qué valor resulta?|1840÷2000|unidades|0,08|1,09
+En la prueba de cebolla entran 500 g y salen 225 g de producto. ¿Qué porcentaje representa el peso de salida respecto a la cebolla inicial?|225÷500×100|%|55|40
+Cada pizza de la carta usa 12 g de pistacho y 30 g de mortadela. Con 100 g del primero y 210 g de la segunda, ¿cuántas completas permite el ingrediente limitante?|210÷30|pizzas|8|9
+Tres blancas usan 70 g de crema cada una y otras dos llevan 65 g por pieza. Si quedan 40 g de crema tras servir, ¿cuánto se preparó?|3×70+2×65+40|g|340|300
+Con 15 pizzas, dos quintos de calabaza y el resto de ricotta, ¿qué ricotta debes batir si cada una de las suyas lleva 65 g?|15×(1−2÷5)×65|g|390|975
+Una placa de 2 kg tiene calor específico de 900 J por kg y grado. Con 36.000 J netos perdidos, ¿cuántos grados baja su media según el balance uniforme?|36000÷(2×900)|°C|40|10
+En una cocción entran 22,5 kJ y la pizza retira 72,5 kJ. Con 250 J por segundo netos al recuperar, ¿cuántos segundos compensan el déficit?|(72,5−22,5)×1000÷250|s|290|90
+A igual emisividad, la potencia ideal emitida varía con la cuarta potencia de los kelvin. Al duplicar la temperatura absoluta del modelo, ¿por cuánto se multiplica la emisión?|2×2×2×2|veces|4|8
+En el modelo llegan 600 W radiantes al disco y este emite 140 W. Sin otros intercambios, ¿qué energía neta recibe en 30 segundos?|(600−140)×30|J|22200|18000
+El perfil compacto de 110 s tiene cuatro intervalos iguales. ¿En qué segundo comienza el cuarto intervalo?|110÷4×3|s|27,5|88
+Un simulador lineal marca 100 °C a los 20 s y 160 °C a los 50 s. ¿Qué temperatura estima en el segundo 35?|100+(160−100)×(35−20)÷(50−20)|°C|120|140
+En ocho sectores de borde de igual longitud hay tres más oscuros que el patrón. ¿Qué porcentaje de perímetro representan?|3÷8×100|%|62,5|25
+Un alvéolo pasa de 4 a 6 mm de diámetro aparente. Si su sección se modela como círculo, ¿qué aumento porcentual tiene el área?|(6×6÷(4×4)−1)×100|%|50|225
+La base alcanza el color objetivo a los 65 s y la corona a los 103. Tras un cambio la base se retrasa 18 s y la corona se adelanta 7 s. ¿Qué desfase queda?|(103−7)−(65+18)|s|27|38
+Se hornean seis discos en serie con 100 s por disco y recuperaciones de 80 s solo entre discos. ¿Cuánto dura desde el primer lanzamiento hasta la última salida?|6×100+5×80|s|1080|900
+En 24 discos hay 8 con roturas y 6 con charco. Dos presentan ambos defectos. ¿Cuántos quedan sin ninguno de los dos?|24−(8+6−2)|discos|10|14
+La base pierde 22 g y la cobertura pierde 18 g en una pizza de 400 g iniciales. ¿Cuál es la merma total porcentual?|(22+18)÷400×100|%|5,5|40
+Se esperaba reducir el retroceso de 30 a 18 mm y se llegó a 21 mm. ¿Qué porcentaje de la reducción prevista se logró?|(30−21)÷(30−18)×100|%|30|70
+La hipótesis fijaba como mínimo un 20 % de mejora sobre 45 puntos de textura. Se alcanzan 52. ¿Cuántos puntos faltan para el umbral?|45×1,2−52|puntos|7|9
+Se prueban 3 harinas con 4 hidrataciones y 2 hornos, con 3 amasados por combinación. ¿Cuántos amasados requiere el diseño completo?|3×4×2×3|amasados|24|36
+Cada uno de 4 turnos compara 3 recetas, con 2 tandas de 6 piezas por receta y turno. ¿Cuántas piezas corresponden a una sola receta en todo el ensayo?|4×2×6|piezas|144|24
+Al pesar un patrón de 200 g se leen 202, 205 y 202 g. ¿Qué sesgo medio, calculado como lectura menos referencia, se observa?|(202+205+202)÷3−200|g|5|2
+La sonda lee 1,5 °C por encima del patrón de forma constante. Si indica 26,2 °C, ¿qué lectura corregida corresponde?|26,2−1,5|°C|27,7|25,7
+Con harina A el diámetro pasa de 260 a 295 mm al cambiar el agua. Con B pasa de 270 a 285. ¿Cuánto mayor es la ganancia con A?|(295−260)−(285−270)|mm|10|50
+El rango de tres pesos de 251, 265 y 259 g se reduce hasta 7 g al ajustar el proceso. ¿Qué reducción porcentual supone respecto al rango original?|((265−251)−7)÷(265−251)×100|%|7|25
+Necesitas 10 bolas de 255 g con una fórmula que rinde 170 g de masa por 100 de harina. De la harina total, 25 % va al poolish. ¿Qué harina queda para la cuba?|10×255÷1,7×0,75|g|1500|375
+Una receta de 2 kg de harina al 72 % lleva 300 g de masa madre al 50 % y 120 g de agua reservada para el final. ¿Qué agua libre entra al principio?|2000×0,72−300÷3−120|g|1320|1190
+Un horno termina tres piezas cada seis minutos a ritmo estable y el montaje cuatro cada diez. ¿Qué producción por hora permite la estación más lenta?|60÷10×4|pizzas|30|54
+Hay 14 pedidos de 265 g. La cuba admite 2 kg por ciclo y se reparten por igual en el mínimo número de ciclos. ¿Qué masa recibe cada ciclo?|14×265÷2|g|3710|1325
+La piedra pierde 48 kJ por pizza y recupera 35 kJ entre pizzas. Tras cuatro pizzas sin recuperar al final, ¿qué déficit queda respecto al inicio?|4×48−3×35|kJ|52|61
+Una mozzarella pierde el 20 % al drenar. De 1.250 g iniciales apartas después 100 g escurridos. ¿Cuánto recibe cada una de diez pizzas iguales?|(1250×0,8−100)÷10|g|92|100
+Tres jueces puntúan A y B por parejas con 8 y 6, 7 y 8, 9 y 7. ¿Cuál es la media de las diferencias A menos B?|((8−6)+(7−8)+(9−7))÷3|puntos|3|2
+Hay 18 jueces, cada uno prueba dos muestras de 45 g. Preparas además un 10 % sobre lo necesario. ¿Qué peso total produces?|18×2×45×1,1|g|1620|891
+Una jornada cuesta 84 € en ingredientes. De 32 piezas se descartan cuatro. ¿Cuál es el coste por pieza aprovechable?|84÷(32−4)|€|2,625|3,5
+La cena exige 36 pizzas. Tienes 9.800 g de masa bruta, pierdes 200 g al dividir y apartas 240 g de control. ¿Qué peso exacto permite hacer las 36 piezas iguales sin sobrante?|(9800−200−240)÷36|g|265|270
