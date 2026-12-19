@@ -14,7 +14,9 @@
   <link rel="stylesheet" href="../estanteria.css?v=2">
   <link rel="stylesheet" href="../accademia.css?v=luna1">
   <link rel="stylesheet" href="../accademia-magia.css?v=luna1">
-  <script type="module" src="../accademia.js?v=luna1"></script>
+  <link rel="stylesheet" href="../accademia-viaje.css">
+  <script src="/auth-client.js?v=2"></script>
+  <script type="module" src="../accademia.js?v=viaje3"></script>
 </head>
 <body class="accademia">
   <header><div class="wrap bar">
@@ -22,11 +24,12 @@
     <a class="back" href="/bottega/#estanteria">Biblioteca</a>
     <div id="stats"></div>
   </div></header>
+  <aside class="join-trip wrap" hidden></aside>
   <main id="academy" class="wrap" tabindex="-1" aria-label="La Accademia">
     <p class="loading" role="status">Abriendo el libro…</p>
   </main>
   <dialog id="panel" aria-labelledby="sheet-title"></dialog>
-  <footer class="wrap"><span id="save"></span><button data-do="help">Cómo jugar</button></footer>
+  <footer class="wrap"><button id="save" type="button" data-do="sync"></button><button data-do="help">Cómo jugar</button></footer>
   <noscript>Activa JavaScript para jugar. <a href="/bottega/#estanteria">Volver a la biblioteca</a></noscript>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import {at,art,repeat,glint,star,props,pizza,maestro,dough,singers} from './accademia-taller.js';
-import {professor} from './accademia-art.js?v=luna1';
-import {owl} from './accademia-campus.js';
+import {at,art,repeat,glint,star,props,pizza,maestro,dough,singers} from './accademia-taller.js?v=viaje3';
+import {professor} from './accademia-art.js?v=viaje3';
+import {owl} from './accademia-campus.js?v=viaje3';
 
 // Cada número es una pequeña escena, con su propia coreografía. Los fotogramas
 // fijan tiempo relativo, posición del pivote, ángulo y escala en los dos ejes.

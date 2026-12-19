@@ -35,6 +35,7 @@
       <small>Demo · Desliza el dedo o usa las flechas</small>
     </div>
   </main>
+  <script src="/auth-client.js?v=2"></script>
   <script type="module">
     import {play} from './carrera.js';
     import {paint} from './paisaje.js';
@@ -45,7 +46,12 @@
     runner(270,544,1.45,true,4.2,true,-.14);
     at(206,462,1.3,ticket,-.29);
     for(const [x,y] of [[177,414],[319,356],[195,504],[70,229],[316,280]])star(x,y,11,'#ffda34',.18);
-    document.querySelector('#demo-start').onclick=()=>play();
+    document.querySelector('#demo-start').onclick=()=>{
+      play();
+      import('../pasaporte.js').then(({connect})=>connect()).then(p=>p.unlock('ticket'))
+        .catch(()=>{}); // La persecución funciona aunque falle el guardado.
+      document.querySelector('#demo-start').onclick=()=>play();
+    };
   </script>
 </body>
 </html>

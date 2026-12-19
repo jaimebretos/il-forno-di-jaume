@@ -57,6 +57,7 @@ export function restore(lessons,record,old){
     // ya actualizaron errors, por lo que conservamos solo la vuelta inicial.
     run:resume?{id:run.id,picks:run.picks.slice(0,lessons[count].count)}:null,
     perfect:unique(v?.perfect,id=>done.includes(id)),films,cycle:unique(v?.cycle,x=>films.includes(x)),
+    cards:unique(v?.cards,i=>Number.isInteger(i)&&i>=0&&i<50&&prologue+6*i<=count),
     found,hat:found.length>0&&v?.hat===true,
     record:found.length&&Number.isInteger(v?.record)&&v.record>=0&&v.record<=musicRounds?v.record:0,
     arrival:v?.arrival===arrival?arrival:null};

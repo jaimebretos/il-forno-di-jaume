@@ -49,16 +49,16 @@ export const charm=i=>art('-43 -43 86 86',props[i],'charm');
 // junto al dibujo aunque cambie la proporción de la pantalla.
 export const clues=[
  ['La llave del ático','Entre los limones del rincón inferior derecho hay algo que no crece en un árbol.','Es la llave de mi buhardilla. Si oyes música al subir, es que las masas ya están ensayando.',[1121,448],[554,592]],
- ['El tomate de gala','A la izquierda, mira debajo de las casas de la plaza.','Este tomate llegó de punta en blanco a mi primera clase. Acabó en la pizarra dibujando círculos.',[91,239],[53,343]],
- ['El saco que silba','Escucha las aspas del molino de la izquierda.','El viento de este saco se cuela entre los costales y afina las notas graves.',[125,171],[53,316]],
- ['La tinta de la fuente','En el agua, a la derecha del velero grande, flota un frasco.','Una gota basta para que una receta escrita en el margen se convierta en una canción.',[611,217],[386,252]],
- ['La masa dormilona','Entre las hojas del jardín, a la izquierda, alguien se ha echado la siesta.','Esta pequeña creció tanto durante el ensayo que se quedó con el taburete de Jaume.',[112,160],[48,327]],
- ['El reloj sin prisa','El reloj está en la torre de la izquierda. Hay que mirar de cerca.','La aguja se detiene cuando la miras. Aprovecha para dejar descansar las manos.',[124,193],[58,313]],
- ['El rodillo travieso','Busca algo de madera entre las ramas del rincón inferior izquierdo.','Lo jubilé de la mesa de pizzas. Ahora marca el compás de la orquesta.',[53,446],[30,598]],
- ['La hoja cantora','Una hoja del mercado ha volado hasta el cielo, cerca del sol.','Es la única albahaca que da un do de pecho cuando llueve.',[497,89],[402,152]],
- ['La brasa errante','Se ha escapado del horno y se esconde en la ladera derecha.','Esta brasa azul solo calienta la tetera en las noches de examen.',[1065,364],[551,422]],
- ['La lente de Galileo','Busca un brillo por encima de la montaña, entre las estrellas.','Apunta al cielo y verás once notas escritas en las estrellas.',[479,77],[382,145]],
- ['La pluma de la luna','Se ha quedado flotando al lado de la luna del colegio.','En el reverso de la última receta dice que los mejores maestros dejan sitio en la mesa.',[783,75],[379,140]]
+ ['El tomate de gala','Entre las casas de la izquierda se asoma un tomate de gala.','Este tomate llegó de punta en blanco a mi primera clase. Acabó en la pizarra dibujando círculos.',[143,178],[61,258]],
+ ['El saco que silba','Busca entre el trigo y los edificios de la izquierda.','El viento de este saco se cuela entre los costales y afina las notas graves.',[161,195],[48,278]],
+ ['La tinta de la fuente','En el lado derecho del acueducto, cerca del agua, se esconde un frasco.','Una gota basta para que una receta escrita en el margen se convierta en una canción.',[846,184],[553,286]],
+ ['La masa dormilona','Entre las hojas del jardín, a la izquierda, alguien se ha echado la siesta.','Esta pequeña creció tanto durante el ensayo que se quedó con el taburete de Jaume.',[128,181],[51,237]],
+ ['El reloj sin prisa','Hay un reloj de bolsillo entre los engranajes de la izquierda.','La aguja se detiene cuando la miras. Aprovecha para dejar descansar las manos.',[171,153],[92,189]],
+ ['El rodillo travieso','Busca el rodillo donde termina la mesa, en la esquina inferior izquierda.','Lo jubilé de la mesa de pizzas. Ahora marca el compás de la orquesta.',[52,512],[54,703]],
+ ['La hoja cantora','Una hoja del mercado se esconde en la parte alta de la despensa, a la derecha.','Es la única albahaca que da un do de pecho cuando llueve.',[853,91],[535,155]],
+ ['La brasa errante','Una llama azul baila cerca de los hornos de la derecha.','Esta brasa azul solo calienta la tetera en las noches de examen.',[1069,167],[566,255]],
+ ['La lente de Galileo','Busca una segunda lente entre las estrellas, a la izquierda.','Apunta al cielo y verás once notas escritas en las estrellas.',[387,107],[85,157]],
+ ['La pluma de la luna','Se ha quedado flotando al lado de la luna del colegio.','En el reverso de la última receta dice que los mejores maestros dejan sitio en la mesa.',[777,61],[384,136]]
 ];
 export const names=['Pomodoro','Basilico','Farina','Viola'];
 export const tones=[392,494,587,784];
@@ -113,4 +113,3 @@ export function newPhrase(previous=[],rand=Math.random){
   }
   return phrase
 }
-
