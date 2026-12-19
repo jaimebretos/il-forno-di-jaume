@@ -14,7 +14,7 @@ La última sección de `public/index.html`, después del pie legal, enlaza desde
 
 ## Festival y secretos
 
-Propuesta de juego independiente en diseño · [La prisión del farol](asia-prision-del-farol.md).
+Diseño de diez mundos · [La prisión del farol](asia-prision-del-farol.md).
 
 [festival.js](../asia/site/festival.js) monta los juegos y se encarga de los controles y del sonido opcional. [fiesta-arte.js](../asia/site/fiesta-arte.js) y [festival.css](../asia/site/festival.css) componen las escenas. [festival-reglas.js](../asia/site/festival-reglas.js) contiene las reglas puras. Desde `#festival` se puede ganar un farol por puesto en cualquier orden.
 
@@ -30,6 +30,14 @@ El movimiento reducido activa el modo sin reloj en wok y río. El índice y las 
 - [album.js](../asia/site/album.js) gestiona `#album`, las cuatro pistas y la colección. Para probarla, acaricia tres veces al gato, sacude el cerezo, introduce 888 g en la calculadora y abre la grulla, busca «piña» en el recetario y toca la fruta. Se abre `#receta/pina`.
 - Tras ambas recetas, [banquete.js](../asia/site/banquete.js) abre `#banquete`. Hay tres menús. Una estrella por etapa completa de la Accademia y una corona al completar las ocho. La postal se genera localmente en PNG de 1920 × 1440, con alternativa en SVG. No se envían datos. Al cambiar de menú o salir se libera la URL temporal.
 - `ifj_asia_faroles_v1` guarda solo identificadores de juegos ganados y pegatinas en `localStorage`. Si el almacenamiento falla, la partida continúa en memoria. Es progreso lúdico editable en el navegador, sin efectos en la tienda o la granja.
+
+## La prisión del farol
+
+El Festival ofrece una entrada libre a `/farol` ([farol.html](../asia/site/farol.html)). El Mundo I tiene cinco habitaciones, objetos interactivos, tres pistas por sala, música opcional de efectos, transiciones saltables y movimiento reducido. La salida «Festival» vuelve a `/#festival`. Se carga como documento independiente para no incrementar el coste de entrada de los juegos anteriores.
+
+[farol.js](../asia/site/farol.js) monta el prototipo y [farol-reglas.js](../asia/site/farol-reglas.js) contiene las reglas puras. `ifj_asia_farol_v1` conserva la sala y configuración válida en almacenamiento local; acepta el progreso de la maqueta si existe. Durante una transición se guarda el destino. No requiere cuenta, API ni premios. `preparar.mjs` incluye la página y las fuentes locales. El calabozo original permanece independiente.
+
+Prueba `node --test tests/asia-farol.test.mjs` y recorre las cinco salas, el regreso al Festival, recarga y movimiento reducido.
 
 ## Verificación y publicación
 

@@ -1,6 +1,6 @@
 # La prisión del farol
 
-[Asia](asia.md) · Propuesta de diseño para una aventura de escape del Festival. No altera la web en producción. Las duraciones son objetivos de diseño pendientes de pruebas con jugadores. Incluye soluciones y final.
+[Asia](asia.md) · Diseño de la aventura de escape del Festival. Mundo I implementado en la página independiente; los mundos II a X siguen en diseño. Las duraciones son objetivos de diseño pendientes de pruebas con jugadores. Incluye soluciones y final.
 
 ## Un farol, diez mundos, cincuenta habitaciones
 
@@ -357,7 +357,7 @@ El primer plano sale del propio puesto del Festival. La harina atraviesa la tela
 
 ## Encaje previsto en Asia
 
-- **Entrada y salida.** Proponer una única entrada desde `#festival` y una ruta `#farol` en [route()](../asia/site/app.js). Devolver el foco al farol al salir. No exigir los otros juegos, una cuenta, el álbum ni una compra. El calabozo actual y su Worker quedan separados.
+- **Entrada y salida.** Entrada desde `#festival` mediante el enlace a `/farol` y regreso al Festival. No exigir los otros juegos, una cuenta, el álbum ni una compra. El calabozo actual y su Worker quedan separados.
 - **Estado.** Guardar en el origen de Asia con una clave nueva y versionada, por ejemplo `ifj_asia_farol_v1`. Conservar mundo, sala, objetos, escamas, vestuario y preferencias. Confirmar la nueva sala antes de animar. Si se recarga durante el vuelo, abrir el destino una sola vez. Si el almacenamiento falla, permitir jugar durante la sesión.
 - **Fluidez.** Cargar la aventura al entrar, preparar solo la escena contigua y pausar al ocultarse la pestaña. Animar transformaciones y opacidad. Retirar eventos, audio, temporizadores y escenas al salir. Evitar que el Festival o la portada descarguen las demás salas.
 - **Pruebas del primer mundo.** Comprobar las 6 configuraciones de luz y capa, las 8 del puente, las 27 de los panes, las 27 de los rollos y las 16 de los focos. Debe haber 1, 1, 2, 1 y 1 soluciones respectivamente. Probar desde cada estado que existe un camino de salida. Verificar que el primer recuento de tres sombras vivas nunca da la victoria.
