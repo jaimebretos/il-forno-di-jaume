@@ -309,3 +309,5 @@
 }
 @keyframes dinner-entry{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
 @keyframes arrival{0%{transform:translate(-810px,80px)}65%{transform:translate(-120px,-24px)}100%{transform:none}}
+
+.farol-entry{display:flex;align-items:center;gap:14px;color:#ffefc8;background:linear-gradient(122deg,#542940,#301e40);border:1px solid #eeb365;border-radius:20px;margin:0 clamp(12px,4vw,36px) 25px;padding:17px;text-decoration:none;box-shadow:0 6px 20px #11142e55}.farol-entry:hover{background:#693546}.farol-entry:focus-visible{outline:3px solid #ffd47e;outline-offset:4px}.farol-icon{font-size:clamp(2rem,4vw,3rem)}.farol-entry small,.farol-entry b,.farol-entry span span{display:block}.farol-entry small{color:#ffcb78;font-weight:800}.farol-entry b{font:600 clamp(1.25rem,3vw,1.8rem) var(--round)}.farol-entry span span{font-size:.94rem}.farol-entry strong{margin-left:auto;color:#ffcb78;white-space:nowrap}@media(max-width:500px){.farol-entry{flex-wrap:wrap;gap:10px}.farol-entry>span:nth-child(2){flex:1;min-width:0}.farol-entry strong{margin-left:auto;font-size:.95rem}}

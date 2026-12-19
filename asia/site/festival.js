@@ -22,6 +22,7 @@ export function festival(){
       `<a class="btn" href="#juego/rio">El río de las estrellas →</a>${won?'<a class="prize" href="#receta/luna">La receta del dragón →</a>':''}`}
       ${won?sobre(s):''}
     </div>
+    <a class="farol-entry" href="./farol.html"><span class="farol-icon" aria-hidden="true">🏮</span><span><small>Nueva aventura · Mundo I</small><b>La prisión del farol</b><span>Cinco habitaciones mágicas con Jaume, Neko y PoliGato.</span></span><strong aria-hidden="true">Entrar →</strong></a>
   </section>`;
 }
 
