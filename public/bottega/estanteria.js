@@ -1,6 +1,6 @@
 import {room, spine, grimoire, bindings, validBindings} from './estanteria-art.js?v=2';
 
-const titles=['El libro rojo','La harina','El agua','La levadura','El amasado','El tomate','El horno'];
+const originales=['El libro rojo','La harina','El agua','La levadura','El amasado','El tomate','El horno'];
 const key='ifj_estante_regreso_v2';
 const ordered=[1,2,3,4,5,6,0];
 export const solved=row=>ordered.every((n,i)=>n===row[i]) && row.length===7;
@@ -88,7 +88,7 @@ export function shelf(){
   </section>`;
 }
 
-export function mountShelf(el){
+export function mountShelf(el,{titles=originales,openBook}={}){
   const {s,move,action,cancel,shuffle}=game(restore());
   const $=selector=>el.querySelector(selector);
   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -221,6 +221,7 @@ export function mountShelf(el){
     if(!dialog.isConnected || !dialog.open)return;
     // No se confirma un movimiento pendiente por abrir el libro.
     try{sessionStorage.setItem(key,JSON.stringify(current))}catch{}
+    if(openBook){reset();openBook();return}
     location.assign('/bottega/accademia/#libro');
   }
   function reveal(){

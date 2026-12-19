@@ -56,6 +56,10 @@ Las entradas editoriales son texto revisado del repositorio. Antes de importar c
 - El comparador distingue datos del molino de ventanas orientativas. Referencias de Caputo para [Pizzeria](https://www.mulinocaputo.it/en/prodotti/pizzeria/), [Nuvola](https://www.mulinocaputo.it/en/prodotti/nuvola/) y [Saccorosso de 5 kg](https://www.mulinocaputo.it/es/prodotti/saccorosso-5kg/). Revisar formato y ficha antes de actualizar valores.
 - Las curvas de horno interpolan hitos de ejemplo. Para sustituirlas por medidas, anotar equipo, ubicación del sensor y muestras con marca temporal. Los resultados de `LOG-001` y `LOG-002` proceden del borrador y faltan las series originales. `LOG-003` sigue abierto.
 
+## Estantería compartida
+
+`mountShelf(elemento)` conserva la biblioteca italiana y el destino original del libro. [Asia](asia.md) aporta sus propios `titles` y la función `openBook` al montar la misma sala en otro origen. Al cambiar de ruta, ejecuta la función de limpieza devuelta por `mountShelf`.
+
 ## Datos del lector y pruebas
 
 El progreso reside en `ifj_bottega_leidas_v1`. Cada ensayo tiene su clave `ifj_bottega_<id>` en el almacenamiento local del navegador. La imagen se reduce a JPEG de 900 px como máximo en su lado largo. Exportar a JSON guarda una copia de la prueba con su foto. Cambiar de navegador, de dominio o de dispositivo no transfiere los datos. Borrar los datos del sitio también elimina las pruebas locales.

@@ -296,7 +296,7 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css?v=masa2"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+<link rel="stylesheet" href="/entrada.css?v=asia1"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
 <link rel="stylesheet" href="/secreto/caso.css">
 <link rel="stylesheet" href="/rincones/secretos.css">
 <style>
@@ -847,6 +847,25 @@
       <button onclick="openCookieSettings()" class="inline-flex items-center min-h-[44px] hover:text-[var(--carbon)] underline">Configurar cookies</button>
     </nav>
   </footer>
+
+  <section id="portal-asia" class="forno-place" aria-labelledby="asia-title">
+    <div class="bt-scene">
+      <a class="bt-front" href="https://asia.fornodijaume.com/#portal" rel="noopener noreferrer" aria-label="Seguir al gato ninja hasta Asia">
+        <img src="/rincones/portal-asia.svg" loading="lazy" decoding="async" width="720" height="510" alt="">
+      </a>
+    </div>
+    <div class="bt-invite">
+      <h2 id="asia-title"><span class="bt-label">El portal ninja</span>Un salto a <em>Asia</em></h2>
+      <p>El gato ha cambiado la pala por los palillos. Síguele hasta su cocina de arroces y guisos.</p>
+      <a class="bt-enter" href="https://asia.fornodijaume.com/#portal" rel="noopener noreferrer">Cruzar el portal <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <script>
+    // Conserva en esta pestaña los pedidos que todavía no se han enviado.
+    document.querySelectorAll('#portal-asia a').forEach(link=>link.addEventListener('click',()=>{
+      link.target=Number(document.getElementById('cart-badge').textContent)>0?'_blank':'_self';
+    }));
+  </script>
 
   <!-- BANNER DE COOKIES (Normativa Española AEPD / LSSI-CE) -->
   <div id="cookie-banner" tabindex="-1" aria-modal="true" role="dialog" aria-label="Aviso de cookies" class="fixed bottom-20 sm:bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 hidden">

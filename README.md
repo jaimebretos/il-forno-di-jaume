@@ -49,6 +49,10 @@ Abre [la portada local](http://127.0.0.1:8788/), [La Bottega](http://127.0.0.1:8
 | Cuenta y partida sincronizada | Usa un proyecto de prueba de Supabase con `SUPABASE_URL` y `SUPABASE_ANON_KEY` publicable, y permite el retorno a `/auth/callback/` en el origen local. El cliente obtiene la configuración desde `/api/auth/config`. |
 | Avisos de pedidos | Las credenciales de WhatsApp Cloud son opcionales para el recorrido local. Consulta [reservas y avisos](docs/ARCHITECTURE.md#reserva-cancelación-y-avisos) antes de habilitarlos. |
 
+### Bottega de Asia
+
+[Asia](docs/asia.md) se sirve desde otro origen sin D1 ni cuenta. Con Node 24, desde la raíz, ejecuta `python3 -m http.server 8263 --directory "$(node asia/preparar.mjs)"`. Abre [el portal](http://localhost:8263/#portal) o [la Accademia](http://localhost:8263/#accademia). Repite la preparación al editar los archivos.
+
 ## Pruebas
 
 ```sh
