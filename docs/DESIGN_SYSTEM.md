@@ -1,0 +1,84 @@
+# Diseño y voz de Il Forno
+
+[Mapa](../AGENTS.md) · [Añadir un espacio](INTEGRATION_GUIDE.md) · [Narrativa de La Accademia](accademia.md)
+
+Empieza por el HTML del espacio. Comprueba qué hojas carga y en qué orden. La identidad común viene del papel cálido, la tinta oscura, los contornos redondeados y los objetos del obrador. Cada página define su propia cascada.
+
+## Paleta y alcance
+
+La portada declara estas variables en el `:root` de [public/index.html](../public/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
+
+| Variable | Color | Uso de referencia |
+|---|---|---|
+| `--crema` | `#FFF4E0` | Fondo principal |
+| `--crema-horneada` | `#F6DFB5` | Fondos secundarios |
+| `--carbon` | `#2B1B14` | Texto, borde y sombra sólida |
+| `--corteza` | `#8A4B24` | Rótulos y separadores |
+| `--tomate` | `#C8321E` | Acción principal y palabras destacadas |
+| `--brasa` | `#F29B26` | Detalles naranjas |
+| `--mantequilla` | `#FFC93C` | Destacados y controles activos al pasar el cursor |
+| `--albahaca` | `#2F6B3A` | Enlaces y foco de la granja |
+
+| Hoja y ámbito | Variables o valores locales |
+|---|---|
+| [recoger/pedido.css](../public/recoger/pedido.css) · `#carta` y `#recogida` | `--ink:var(--carbon)`, `--paper:var(--crema)`, `--red:var(--tomate)` |
+| [bottega/bottega.css](../public/bottega/bottega.css) · `:root` | `--paper #fff6e5`, `--card #fffbf1`, `--ink #301d17`, `--muted #735744`, `--line #ddc8a9`, `--tomato #ae3422`, `--leaf #245b3a`, `--butter #ffcf66` |
+| [bottega/accademia.css](../public/bottega/accademia.css) · `:root` | `--paper #fff6e5`, `--card #fffbef`, `--ink #35221c`, `--red #ac3625`, `--leaf #296044`, `--gold #ffcb54`, `--line #ddc39c`, `--dim #74533b` |
+| [fattoria/farm.css](../public/fattoria/farm.css) · segundo `:root` | `--ink #462b1c`, `--paper #fffaf0`, `--leaf #23603d`, `--shadow 0 3px 0 #63341430` |
+| [patata/obrador.css](../public/patata/obrador.css) · `@media screen` y `#obrador` | Literales de fondo `#fff4e0`, tinta `#2b1b14`, tarjeta `#fffdf6` y pestaña activa con sombra `#f29b26`. Preserva la impresión. |
+| [historia/historia.css](../public/historia/historia.css) · `:root` | `--tomate #c8321e`, `--brasa #f29b26`, `--paper #fff4df`, `--ink #351f19`. `--p` empieza en 0 y representa el progreso. |
+
+Al añadir una página independiente, declara en ella las variables que necesite. Un enlace a `entrada.css` por sí solo deja sin definir las variables que hereda de la portada. Evita importar hojas completas de otras secciones que redefinen `body`, `button` o `:root`.
+
+## Texto, retícula y controles
+
+| Espacio | Tipografía | Medidas tomadas del CSS |
+|---|---|---|
+| Bienvenida | Nunito para leer, Fredoka 600 en titulares. `.welcome h1` usa `clamp(2rem,10vw,4.7rem)` y altura de línea 1,04. | `.welcome` y `.opening` miden `min(1100px,92%)`. `.copy p` limita el texto a `29em`. |
+| Entrada a un espacio | `.bt-label` en Nunito 800, mayúsculas y espaciado `.18em`. `.bt-enter` en Fredoka 600. | `.forno-place` usa margen superior `clamp(28px,4vw,48px)`, borde de 2 px, radio de 24 px, fondo `#fffaec` y sombra `0 5px var(--carbon)`. Entre dos espacios consecutivos se reduce el margen. |
+| Acción y carta | `.bt-enter` toma `var(--acento,var(--tomate))`. La etiqueta explica el destino. | Base de 50 px de alto mínimo, radio de 40 px, relleno `12px clamp(16px,5vw,26px)` y sombra de 4 px. `pedido.css` aplica `padding:10px` y `gap:0 12px` a `#menu-cards article`. Controles de cantidad y recogida de al menos 44 × 44 px. |
+| La Bottega | Nunito `600 16px/1.53`. `--serif` usa Fraunces y Georgia, `--round` Fredoka y Trebuchet MS, `--mono` ui-monospace, SFMono-Regular y Consolas. | `.wrap` de `min(1140px,93%)`, índice de 265 px en `.layout`. Cuadrícula de papel de 27 px en `body[data-space=home]`. Foco de 3 px en `#166997`. |
+| La Accademia | Nunito `700 16px/1.45`, `--serif` en títulos y `--round` en acciones. | Papel cuadriculado de 27 px. `.wrap` de `min(1140px,94%)`. `.primary` base con mínimo de 55 px, radio de 17 px y relleno `12px 22px`. Foco de 4 px en `#1770a1`. |
+| La Fattoria | Nunito para el cuerpo, Fredoka para títulos. | La última regla de `main` limita el ancho a 680 px y deja 12 px laterales y `calc(105px + env(safe-area-inset-bottom))` abajo. Respeta las barras fijas. |
+| Obrador | Nunito en controles y Fredoka para títulos, marca y pestañas. | `#obrador .card` usa borde de 2 px y sombra de 4 px. `.tabs` reparte seis columnas con `gap:7px`. |
+
+## Adaptación a pantalla
+
+Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima del que afecte al componente. Incluye una pantalla baja y comprueba foco, desbordamiento y botones con textos largos.
+
+| Referencia | Consultas que conviene probar |
+|---|---|
+| `entrada.css`, `rincones/secretos.css` | Desde 730, la bienvenida reparte 54/46 y se adapta el estante. Desde 750, `.forno-place` reserva 55 % a la escena. Ajustes entre 750 y 950 y hasta 365. |
+| `recoger/pedido.css` | Desde 730 y hasta 540 y 370. Revisa carta y pasos de recogida por separado. |
+| `bottega/bottega.css` | Hasta 1040, 880, 700 y 390. Prueba índice lateral, menú móvil y buscador. [taller.css](../public/bottega/taller.css) también define impresión. |
+| [estanteria.css](../public/bottega/estanteria.css) | Hasta 620, de 621 a 1020 y apaisado de poca altura (500 y 520). |
+| `accademia.css`, [accademia-magia.css](../public/bottega/accademia-magia.css) y [accademia-viaje.css](../public/bottega/accademia-viaje.css) | Hasta 900 y 680. En 680 se pasa a `calc(100% - 24px)` y [accademia.js](../public/bottega/accademia.js) cambia el mapa con `matchMedia`. Hay ajustes hasta 450, 400, 365 y 350 según la hoja. |
+| `fattoria/farm.css` | Hasta 500, 440, 425, 400 y 355 de ancho y 650 de alto. Comprueba el inventario y los controles inferiores. |
+| `patata/obrador.css` | Hasta 800, 740 (tres columnas de pestañas) y 560. Hay reglas desde 440. |
+| `historia/historia.css` | Desde 800 de ancho o en apaisado hasta 540 de alto. Revisa los siete actos y el final con desplazamiento reducido. |
+
+## Cómo dibujar una entrada
+
+1. Busca `#la-bottega` en [public/index.html](../public/index.html). `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.
+2. Mantén el formato 720 × 510 de [escaparate.svg](../public/assets/cartoon/escaparate.svg), [valle.svg](../public/rincones/valle.svg) y [horno.svg](../public/rincones/horno.svg). Declara tamaño en el HTML y usa `loading="lazy"` y `decoding="async"` para las escenas bajo la primera pantalla.
+3. Dibuja siluetas legibles con rellenos cálidos, bordes oscuros y uniones redondas. El horno usa trazo 5 en `#321c15`. [ing-basil.svg](../public/assets/cartoon/ing-basil.svg) usa 3,2 sobre 48 × 48 y [coin.svg](../public/fattoria/art/coin.svg) usa 2,5 sobre 64 × 64. Ajusta el trazo al tamaño visible.
+4. Si el enlace ya tiene nombre accesible, marca el adorno con `alt=""` o `aria-hidden="true"`. Si el dibujo transmite información, da una alternativa. Conserva el foco visible. Una flecha puede heredar `currentColor`.
+5. Para ilustrar un capítulo, busca en [accademia-atlas.js](../public/bottega/accademia-atlas.js) la geometría y los pigmentos, en [accademia-escenas.js](../public/bottega/accademia-escenas.js) el objeto de `centerpiece(w,c)` y en [accademia-campus.js](../public/bottega/accademia-campus.js) las salas finales. Elige un objeto que explique la lección. El molino y el horno tienen funciones distintas en el relato.
+
+## Movimiento y accesibilidad
+
+| Efecto | Implementación | Duración observada |
+|---|---|---|
+| Cambio de documento | [movimiento.css](../public/movimiento.css) con `@view-transition` y `prefers-reduced-motion: no-preference` | `salidaForno` 140 ms, `entradaForno` 280 ms |
+| Apertura de diálogo, cambio de panel y paso de recogida | `abrirForno`, `entradaForno` y `pasoForno` con `--paso-x` | 310, 240 y 250 ms respectivamente |
+| Puerta y gato del escaparate | [escaparate.js](../public/bottega/escaparate.js) respeta teclas modificadoras y movimiento reducido. Limpia al salir con `pagehide`. | Puerta 445 ms, gato 320 ms |
+| Flecha de entrada | `entrada.css` toma `--spring` de la portada, `cubic-bezier(0.34, 1.56, 0.64, 1)`. | 240 ms para desplazarla 4 px |
+
+Conserva el `href` y el resultado de la acción aunque se omita la animación. Para efectos nuevos, comprueba la preferencia en CSS y en el JS que arranca temporizadores o dibuja fotogramas. Detén el trabajo al salir. En portada, [dialogos.js](../public/dialogos.js) observa la clase `hidden` de los diálogos ya presentes, apila paneles, aplica `inert` y devuelve el foco. Un diálogo creado después necesita gestionar su propio ciclo.
+
+## Voz y secretos
+
+- Conserva los nombres propios italianos de la casa, como **La Bottega**, **Il Quaderno**, **La Fattoria**, **La Accademia** e **Il Professore**. Explica las acciones en español y de tú. Usa los nombres exactos en la navegación.
+- La portada invita con «Hoy amasas tú» y «Del campo al horno». Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
+- El gato enlaza con `/bottega/#estanteria`. El libro rojo lleva a `/bottega/accademia/#libro`. La piña activa el caso de [secreto/caso.js](../public/secreto/caso.js). La sorpresa debe permitir volver al pedido.
+- En «Mis rincones secretos», [rincones/secretos.js](../public/rincones/secretos.js) dibuja solo llaves obtenidas. Los títulos, iconos y destinos salen de `corners`. Los progresos alimentan `doors` en [viaje.js](../public/viaje.js). Mantén destinos fijos y diferencia enlaces de botones que abren juegos.

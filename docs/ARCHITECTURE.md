@@ -1,0 +1,168 @@
+# Arquitectura de Il Forno di Jaume
+
+[Mapa por módulo](../AGENTS.md) · [API](#api) · [Identidad](#identidad) · [D1](#d1) · [Flujos](#flujos) · [Workers](#workers) · [Alertas](#alertas-y-deuda-técnica)
+
+## Recorrido de una petición
+
+1. [wrangler.toml](../wrangler.toml) publica `public/` en Cloudflare Pages. `/` abre [public/index.html](../public/index.html). Las páginas de cada espacio cargan sus propios JS y CSS. Un fragmento como `/bottega/#REC-01` se resuelve en el navegador.
+2. Una petición a `/api/*` pasa por [functions/api/_middleware.js](../functions/api/_middleware.js). Comprueba dominio, origen y cuerpo según el método, llama a `next()`, convierte excepciones imprevistas en 500 y añade cabeceras a la respuesta. Los estáticos usan [public/_headers](../public/_headers).
+3. El manejador valida permisos y datos. Puede consultar Supabase Auth, leer o escribir D1 y, en pedidos, intentar un aviso por WhatsApp. Devuelve JSON. El cliente debe comprobar el estado HTTP.
+4. La granja puede dejar avisos en D1 para un Worker programado. El calabozo atiende otro dominio. Ninguno de los dos Workers forma parte de la cadena síncrona de `next()`.
+
+| Punto de entrada del navegador | Código que une las piezas | Destino |
+|---|---|---|
+| Portada y recogida | `public/index.html`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
+| Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
+| Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
+| Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
+| Aventura y puertas de la portada | `public/bottega/accademia.js`, `public/rincones/secretos.js`, `public/pasaporte.js`, `public/viaje.js` | Almacenamiento local y `/api/aventura` con cuenta |
+
+## API
+
+16 rutas, 31 combinaciones explícitas de ruta y método. Cada ruta enlaza a su manejador en `functions/api/`. Los archivos auxiliares con prefijo `_` se importan internamente. El inventario recoge los métodos de aplicación, sin inferir otros verbos del servidor HTTP.
+
+- **Panel** requiere `isAdminAuthorized`. **Cuenta** requiere Bearer de Supabase verificado por `account`. **Granja** permite cuenta o el modo invitado descrito en [identidad](#identidad).
+- **Origen estricto** exige que `Origin` exista y coincida con `new URL(request.url).origin`. Las demás escrituras siguen sujetas al [control común](CONVENTIONS_AND_SECURITY.md#peticiones-y-cabeceras).
+- Los códigos, tokens y tickets dan acceso a operaciones concretas. Evita copiarlos en informes o trazas.
+
+### Acceso, carta y reservas
+
+| Ruta | Método | Acceso | Operación |
+|---|---|---|---|
+| [`/api/auth/config`](../functions/api/auth/config.js) | GET | Público | URL, clave publicable y proveedores disponibles, o `{}` si la configuración es inválida. |
+| [`/api/admin/verify`](../functions/api/admin/verify.js) | POST | Clave Bearer del panel o sesión de panel | Con clave abre sesión. Con cookie y cabecera comprueba la vigente. Devuelve la URL y disponibilidad de WhatsApp. |
+| [`/api/admin/verify`](../functions/api/admin/verify.js) | DELETE | `X-Forno-Panel: 1` | Cierra la sesión de la cookie si existe y la caduca. |
+| [`/api/menu-settings`](../functions/api/menu-settings.js) | GET | Público | Inicializa ajustes y revisión de precios. Devuelve ingredientes, destacadas y permiso de personalización. |
+| [`/api/menu-settings`](../functions/api/menu-settings.js) | PUT | Panel | Valida y guarda los ajustes de carta suministrados. |
+| [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200. |
+| [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 invitaciones por lote y guarda descuentos de 0, 50 o 100 %. |
+| [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado. Los premios `FJ-` no se reactivan. |
+| [`/api/dates`](../functions/api/dates.js) | GET | Público. Panel con `?all=1` | Fechas y cupos por franja o listado completo administrativo. |
+| [`/api/dates`](../functions/api/dates.js) | POST | Panel | Crea o actualiza el día por `service_date` con cupo, antelación y franjas. |
+| [`/api/dates`](../functions/api/dates.js) | PATCH | Panel | Cambia `is_open` o `max_pizzas` por `id`. |
+| [`/api/dates`](../functions/api/dates.js) | DELETE | Panel | Elimina por `?id=` solo con `booked_pizzas=0`. |
+| [`/api/order`](../functions/api/order.js) | GET | Panel | Lista hasta 250 pedidos por fecha, franja y creación. |
+| [`/api/order`](../functions/api/order.js) | POST | `token_code` activo, cuenta opcional | Recalcula la cesta y valida consentimiento, plazo y cupos. Consume código, registra pedido e intenta avisar. |
+| [`/api/order`](../functions/api/order.js) | PATCH | Panel | `validate`, `deliver` o `cancel`. En cancelación admite `reactivate_token`. |
+| [`/api/order-manage`](../functions/api/order-manage.js) | GET | `id` y `token` en la consulta | Devuelve el pedido asociado y las opciones de franja. |
+| [`/api/order-manage`](../functions/api/order-manage.js) | PATCH | `id` y `token` en JSON | `change_slot` con `new_slot` o `cancel` dentro del plazo. |
+| [`/api/events`](../functions/api/events.js) | GET | Panel | Lista eventos con sus invitaciones. |
+| [`/api/events`](../functions/api/events.js) | POST | Panel para `save`, `issue` y `revoke`. Invitado con `id` y `ticket` para `view` y `confirm` | Edita con revisión, emite o revoca una plaza. El invitado solo recibe su vista y confirma fecha y hora. |
+| [`/api/analytics`](../functions/api/analytics.js) | POST | Público, consentimiento gestionado en portada | Admite `view_pizzas`, `add_ingredient`, `open_order` y `submit_reservation`. Intenta registrar el paso. |
+
+### Aventura y granja
+
+| Ruta | Método | Acceso | Operación |
+|---|---|---|---|
+| [`/api/aventura`](../functions/api/aventura.js) | GET | Cuenta | Lee `revision` y `state`. Sin fila devuelve una partida inicial con revisión 0. |
+| [`/api/aventura`](../functions/api/aventura.js) | PUT | Cuenta y origen estricto | Normaliza estado v2 y combina progreso. Devuelve estado vigente y 409 si hay conflicto. |
+| [`/api/fattoria/game`](../functions/api/fattoria/game.js) | GET | Granja | Abre o crea la granja, emite cookie de invitado si procede y devuelve estado, configuración, revisión y tiempos. |
+| [`/api/fattoria/game`](../functions/api/fattoria/game.js) | POST | Granja y origen estricto | Aplica una acción por `kind`, `id` UUID y `revision`. Invitado con cookie existente. |
+| [`/api/fattoria/action`](../functions/api/fattoria/action.js) | POST | Igual que POST de `game` | El cliente envía aquí sus acciones. Delega en `game.js`. |
+| [`/api/fattoria/claim-guest`](../functions/api/fattoria/claim-guest.js) | POST | Cuenta, cookie de invitado y origen estricto | Solo `{"welcome":true}`. Concede una bienvenida única si el invitado reúne las condiciones y la cuenta carece de progreso. |
+| [`/api/fattoria/orders`](../functions/api/fattoria/orders.js) | GET | Cuenta con correo confirmado | Hasta 50 pedidos de `DB` por correo verificado, con datos resumidos. |
+| [`/api/fattoria/settings`](../functions/api/fattoria/settings.js) | GET | Público | Resuelve economía y configuración guardada en `DB`. |
+| [`/api/fattoria/settings`](../functions/api/fattoria/settings.js) | PUT | Panel | Valida y guarda `fattoria_config`. |
+| [`/api/fattoria/prizes`](../functions/api/fattoria/prizes.js) | GET | Panel | Premios, recuento activo, datos de dispositivo y auditoría reciente. |
+| [`/api/fattoria/prizes`](../functions/api/fattoria/prizes.js) | POST | Panel y origen estricto | Canje `PIZZA-` o conciliación de `FJ-` con un pedido ya registrado. |
+
+## Identidad
+
+| Contexto | Cómo se obtiene | Comprobación y alcance |
+|---|---|---|
+| Cuenta | [public/auth-client.js](../public/auth-client.js) expone `window.ifjAuthReady`, consulta `/api/auth/config` y carga Supabase JS v2 desde jsDelivr si hace falta. | [fattoria/_session.js](../functions/api/fattoria/_session.js) envía el Bearer a `/auth/v1/user` con `apikey`. Verifica UUID y deriva `user:<id>`, correo normalizado y confirmación. |
+| Invitado de granja | `?modo=juego`, o `FATTORIA_GUEST=preview` en `*.pages.dev`. Al abrir el juego sin Bearer, GET puede emitir `__Host-fattoria` por 30 días. | `guestOwner` extrae `guest:<uuid>` de la cookie Secure, HttpOnly, SameSite=Lax. El POST requiere conservarla y seguir en modo invitado. Si se aporta Authorization, se valida la cuenta. |
+| Invitado de pedido | Código activo para reservar. El enlace posterior usa `/?manage=…&token=…`. | `order-manage.js` exige la pareja correcta de ID y código. Verificar una cuenta es opcional al pedir y obligatorio para consultar su historial. |
+| Invitado de evento | `/evento/#<id>.<ticket>`. El cliente extrae el fragmento. | `events.js` verifica en POST el ticket dentro del evento. Usa hora de Madrid, cupo y revisión propios. |
+| Panel | `/patata/` carga [panel.js](../public/patata/panel.js). `apiHeaders` y `/api/admin/verify` gestionan el acceso. | [_admin.js](../functions/api/_admin.js) valida el secreto o la sesión de panel. Una cuenta de Supabase no concede este permiso. |
+
+### Entrada de una cuenta
+
+1. [auth/config.js](../functions/api/auth/config.js) exige `SUPABASE_URL` HTTPS y `SUPABASE_ANON_KEY` publicable o de rol `anon`. Consulta `/auth/v1/settings` para Google, Apple y correo. Si falla esta consulta aún se puede restaurar una sesión.
+2. En la portada, `initAuth` usa el cliente con PKCE y `detectSessionInUrl: false`. Se inicia OAuth con `signInWithOAuth` o correo con `signInWithOtp`.
+3. [public/auth/callback/index.html](../public/auth/callback/index.html) recoge `code`, limpia la URL con `history.replaceState`, usa `exchangeCodeForSession` y vuelve a `/` si hay éxito. Autoriza en Supabase el retorno `/auth/callback/` del entorno correspondiente.
+4. El cliente pasa el token de acceso a la API. `account` devuelve un error de sesión si la identidad no es válida (401) o no puede verificarse por configuración o red (503). `SUPABASE_JWT_SECRET` figura en un comentario de Wrangler. La comprobación activa es remota.
+
+**Dónde configurar el acceso** — Los campos Supabase vacíos y el comentario de `public/config.js` son anteriores al flujo de `/api/auth/config`. La configuración efectiva procede de `env` en Pages. [La Fattoria](../public/fattoria/index.html) omite el SDK al abrir `?modo=juego` y lo carga antes de importar `/auth-client.js` en los demás casos.
+
+### Sesión del obrador
+
+- El panel presenta `ADMIN_SECRET` como Bearer al entrar. La validación por Bearer sigue admitida para clientes administrativos anteriores. Se limita a ocho intentos por origen y minuto mediante HMAC de la IP y contador en D1. Un acierto borra el contador.
+- `openSession` genera un identificador opaco. La cookie `__Host-ifj-panel` dura dos horas, con `Path=/`, Secure, HttpOnly y SameSite=Strict. D1 guarda su HMAC como parte de la clave y la caducidad como valor.
+- En la vía de sesión, cada operación requiere la cookie y `X-Forno-Panel: 1`. `closeSession` borra el registro y caduca la cookie. Rotar `ADMIN_SECRET` invalida las sesiones existentes.
+
+## D1
+
+Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varía por entorno según [wrangler.toml](../wrangler.toml).
+
+| Enlace | Producción | `env.preview` | Fuente del esquema |
+|---|---|---|---|
+| `DB` | `il-forno-db` | `il-forno-fattoria-preview` | [schema.sql](../schema.sql) y creación de `app_settings` en [menu-settings.js](../functions/api/menu-settings.js) |
+| `FATTORIA_DB` | `il-forno-fattoria-production` | `il-forno-fattoria-preview` | [002_la_fattoria.sql](../migrations/002_la_fattoria.sql), [003_la_fattoria_phase2.sql](../migrations/003_la_fattoria_phase2.sql), [004_aventura.sql](../migrations/004_aventura.sql) |
+
+| Enlace y fuente | Tabla | Clave y columnas relevantes | Invariante |
+|---|---|---|---|
+| `DB` · esquema | `available_dates` | `id`, `service_date` única, `max_pizzas`, `booked_pizzas`, `cutoff_hours`, `slots_json`, `is_open`, `notes` | Cupo diario almacenado. La ocupación por franja se calcula desde pedidos sin cancelar. |
+| `DB` · esquema | `invite_tokens` | `code` PK, `status`, `max_pizzas_allowed`, `label`, `used_at`, `used_by_email`, `order_id` | `active`, `used` o `revoked`. El código se consume condicionalmente. |
+| `DB` · esquema | `orders` | `id` PK, `token_code` → `invite_tokens.code`, `user_email`, `user_name`, `user_phone`, `service_date`, `pickup_slot`, `items_json`, `total_pizzas`, `total_price`, `customer_notes`, `status` | La API inserta `pending`. Hay índices de fecha en pedidos y disponibilidad y de estado en códigos. |
+| `DB` · en ejecución | `app_settings` | `key` PK, `value_json`, `updated_at` | La crea `ensureTable` al acceder a la carta. Inicialízala antes de usar el panel, eventos o granja en una base vacía. |
+| `FATTORIA_DB` · 002 | `fattoria_farms` | `owner` PK, `revision`, `state`, `last_request`, `last_action` | Actualización condicionada a la revisión. |
+| `FATTORIA_DB` · 002 | `fattoria_actions` | PK compuesta `(owner, request_id)`, `action` | El disparador `fattoria_record_action` escribe tras cada UPDATE de la granja. Conserva los dos campos `last_*`. |
+| `FATTORIA_DB` · 003 | `fattoria_prizes` | `id` PK, `code` único, `owner`, `user_email`, `prize_label`, `demo`, `created_at`, `expires_at`, `redeemed_at`, `redeemed_by` | Canje único. Índice por propietario y fecha. |
+| `FATTORIA_DB` · 003 | `fattoria_audit_log` | `id` PK, `owner`, `event_type`, `detail_json`, `ip_hash`, `created_at` | Índice temporal e índice único parcial `idx_fattoria_guest_claim_once` por propietario para `guest_claimed`. |
+| `FATTORIA_DB` · 004 | `aventura_partidas` | `owner` PK, `revision`, `partida`, `updated_at` | Una partida por cuenta. `aventura.js` también puede crear la tabla si falta tras verificar la sesión. |
+
+**Claves de `app_settings`**. Los prefijos con `…` representan valores variables.
+
+| Claves | Quién las usa |
+|---|---|
+| `disabled_ingredients`, `custom_ingredients`, `featured_pizzas`, `custom_pizzas_enabled` | `menu-settings.js` y `_pricing.js` |
+| `prices_revision_20261211`, `price_backup_20261211_…` | `ensurePriceRevision` conserva los valores anteriores y aplica una vez el factor 0,8 a precios almacenados de ingredientes propios y destacadas. |
+| `invite_discount:…`, `fattoria_config` | `tokens.js`, `_pricing.js`, `fattoria/_reservation.js` y `fattoria/settings.js` |
+| `event:…` | `events.js` guarda evento, revisión e invitados en un documento JSON. |
+| `panel:session:…`, `panel:attempt:…` | `_admin.js` mantiene caducidades y contadores. |
+
+## Flujos
+
+### Reserva, cancelación y avisos
+
+1. La portada lee `?code=`, carta y fechas. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
+2. `isDateBookable` en [_utils.js](../functions/api/_utils.js) toma las 20:00 UTC del día y resta `cutoff_hours` (48 por defecto). Este reloj difiere de `Europe/Madrid` en eventos y misiones.
+3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409.
+4. El panel valida `pending` → `validated` y entrega `validated` o `confirmed` → `delivered`. `cancelOrder` permite cancelar `pending`, `validated` o `confirmed` una sola vez. Libera el cupo y puede reactivar un código ordinario. La gestión por cliente pide reactivación al cancelar.
+5. `order.js` intenta notificar al obrador al reservar y al cliente al validar. Lee `ADMIN_WHATSAPP_PHONE` o `WHATSAPP_PHONE`, `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y las opciones `WHATSAPP_ADMIN_TEMPLATE` y `WHATSAPP_CUSTOMER_TEMPLATE`. El resultado del aviso va separado de la escritura del pedido. `SITE_URL` define el enlace de gestión.
+
+### Granja y canje entre bases
+
+- `fattoria/game.js` carga la granja, normaliza estado y prepara misiones en hora de Madrid. `_game.js` reutiliza `public/fattoria/game-rules.js`. El servidor aplica la acción, controla el reloj y resuelve sorteos en `_tickets.js`. Revisión e identificador distinguen un reintento de un conflicto.
+- [fattoria/_reservation.js](../functions/api/fattoria/_reservation.js) comprueba el premio `FJ-` en `FATTORIA_DB`. `reservationReward` crea con `INSERT OR IGNORE` el código y descuento en `DB`. Puede ocurrir en GET de códigos. Repetir la consulta conserva el estado del código.
+- Tras guardar el pedido en `DB`, `recordReservation` marca el premio en `FATTORIA_DB`. Si falla esta segunda escritura, el código sigue gastado. El panel puede conciliarlo mediante POST de premios. Ningún lote cubre ambas bases.
+
+### Aventura en varios dispositivos
+
+- [pasaporte.js](../public/pasaporte.js) separa las copias locales por identidad con el prefijo `ifj_viaje_1/`. Distingue invitado y cuenta y permite importar el progreso local. Conserva compatibilidad con `ifj_accademia_v1` y `ifj_accademia_v2`.
+- [viaje.js](../public/viaje.js) normaliza el formato y combina base, progreso local y remoto. [aventura.js](../functions/api/aventura.js) comprueba `state.version === 2`, `done` y revisión. Una escritura concurrente devuelve 409 con la copia actual para combinar los cambios.
+- Los sellos, postales y accesos son simbólicos. Mantén separados este guardado y la economía de la granja. Véanse [La Accademia](accademia.md) y [las pruebas de sincronización](../tests/accademia-sync.test.mjs).
+
+## Workers
+
+| Archivo | Activación | Contrato |
+|---|---|---|
+| [workers/avisos.js](../workers/avisos.js) | `scheduled` | [fattoria/_alerts.js](../functions/api/fattoria/_alerts.js) registra `reward_device` y, si procede, `reward_mail`. El Worker lee `fattoria_audit_log` por `env.FARM`, reserva hasta 20 trabajos por ejecución durante 10 minutos, envía con `env.MAIL` a `env.TO` y marca `reward_sent`. Borra `reward_device` de más de 30 días. |
+| [workers/jail.js](../workers/jail.js) | `fetch` en `jail.fornodijaume.com` | GET y HEAD de `/` y `/robots.txt`. Otras rutas devuelven 404 y otros métodos del dominio, 405. Prueba en [calabozo.test.mjs](../tests/calabozo.test.mjs). |
+
+## Alertas y deuda técnica
+
+| Evidencia | Consecuencia para el próximo cambio |
+|---|---|
+| [index.html](../index.html) y [public/index.html](../public/index.html) difieren. También coexisten `public/historia.js` y `public/historia.css` con sus homónimos en `public/historia/`. | Pages sirve la portada en `public/`. `/historia/` enlaza los archivos de su propia carpeta. Verifica referencias antes de sincronizar o retirar copias. |
+| La portada supera 140 kB. `public/patata/scatolina-a1.js` ronda 435 kB. Los diez JSON de mundos suman unos 2,7 MB. | Busca por símbolo, abre solo el mundo afectado y edita el original en `content/accademia/`. Mantén los avisos de licencia del código de exportación. |
+| El script `npm run dev` fija `--d1=DB`. Con Wrangler 3.114.17 abrió `local-DB` en lugar de la base inicializada por `db:init:local`. | Usa el [arranque local probado](../README.md#arranque-local). El runtime local también avisó de que usaba 2025-07-18 frente a `compatibility_date = "2026-01-01"`. |
+| En vista previa ambos enlaces D1 apuntan a la misma base y `SITE_URL` fija un subdominio de rama. | Una prueba allí puede ocultar un enlace equivocado o producir URLs de otra rama. Prueba también con dos bases locales. |
+| [evento/editor.html](../public/evento/editor.html) y el modo de laboratorio de [fattoria/game.js](../functions/api/fattoria/game.js) comprueban nombres concretos de ramas en `pages.dev`. | El editor de muestra y la aceleración de la granja solo se activan en sus respectivos dominios de prueba. |
+| `schema.sql` omite `app_settings` y da a `orders.status` el valor inicial `confirmed`. | Inicializa primero la carta. Sigue las transiciones de `order.js`. Un GET de carta puede ejecutar la revisión de precios. |
+| [analytics.js](../functions/api/analytics.js) intenta escribir `funnel_events(step, session_id, meta_json)`. Falta su definición en el SQL versionado. | Se ignora el fallo de escritura. `ok: true` no garantiza que el evento se haya guardado. |
+| `_alerts.js` incluye la IP de conexión en `detail_json` de `reward_device` aunque exista `ip_hash`. | Revisa acceso, minimización y ejecución de la limpieza programada. No copies esos datos a incidencias ni pruebas. |
+| El TOML de Pages no describe la programación ni los enlaces de `avisos.js`. [calabozo.js](../public/secreto/calabozo.js) enlaza `/fuga/#entrada` en el dominio del Worker, ruta ausente en `jail.js`. | Comprueba por separado la configuración efectiva de Workers y el destino de la fuga antes de modificar esa experiencia. |
+| `tests/fattoria-v2.test.mjs` prepara una pizza personalizada sin activar `custom_pizzas_enabled` en la prueba de asociación del pedido. | Se observó 400 frente a 200. Consulta [pruebas](../README.md#pruebas) y conserva la validación de la carta. |
+| [PENDIENTES.md](../PENDIENTES.md) mantiene datos de negocio, alérgenos y campos legales por confirmar. | Contrasta los valores con el obrador antes de publicarlos. |
