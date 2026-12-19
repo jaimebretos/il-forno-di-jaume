@@ -32,3 +32,31 @@ test('La prisión es accesible desde el festival sin desbloquear, y puede volver
   assert.match(html,/href="\.\/#festival"/);
   assert.match(html,/src="\.\/farol\.js"/);
 });
+
+import {crearSonido} from '../asia/site/farol-sonido.js';
+test('El sonido espera al contexto, se recupera tras una interrupción y respeta el silencio',async()=>{
+  let state='suspended',fail=false,created=0,stopped=0,stored,visibility;
+  const button={setAttribute(){}};
+  const view={
+    navigator:{audioSession:{type:'auto'}},
+    document:{addEventListener(_,fn){visibility=fn}},
+    localStorage:{getItem(){return stored},setItem(_,v){stored=v}},
+    AudioContext:class{
+      currentTime=0;
+      get state(){return state}
+      async resume(){if(fail)throw Error();state='running'}
+      async suspend(){state='suspended'}
+      createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+      createOscillator(){return {frequency:{},connect(){},disconnect(){},start(){created++},stop(at){if(!at)stopped++}}}
+    }
+  };
+  const play=crearSonido(view,button);
+  await play([440]);assert.equal(created,0);
+  button.onclick();await new Promise(r=>setImmediate(r));assert.equal(created,3);
+  assert.equal(view.navigator.audioSession.type,'playback');
+  view.document.hidden=true;visibility();assert.equal(stopped,3);
+  view.document.hidden=false;state='interrupted';await play([330]);assert.equal(created,4);
+  state='suspended';fail=true;await play([220]);assert.equal(button.textContent,'Reintentar sonido');
+  fail=false;button.onclick();button.onclick();await new Promise(r=>setImmediate(r));
+  assert.equal(created,4);assert.equal(stored,'0');
+});

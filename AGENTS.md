@@ -27,7 +27,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), vuelta manual |
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
-| `../asia/site/` | [Prisión del farol](docs/asia.md#la-prisión-del-farol) | `farol.html`, `farol.js`, `farol-reglas.js`, `festival.js` | `asia-farol.test.mjs`, manual |
+| `../asia/site/` | [Prisión del farol](docs/asia.md#la-prisión-del-farol) | `farol.html`, `farol.js`, `farol-reglas.js`, `farol-sonido.js`, `festival.js` | `asia-farol.test.mjs`, manual |
 | `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs` |
 | `bottega/` | Il Quaderno, recetas y glosario | `#quaderno`, `biblioteca-data.js`, `bottega-data.js` | `bottega.test.mjs` |
 | `bottega/` | Il Laboratorio, cálculo y ensayos | `#laboratorio`, `tools.js`, `calculator.js`, `lab-data.js`, `ensayo.js` | `bottega.test.mjs` |
