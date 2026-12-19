@@ -1,6 +1,14 @@
 # Il Forno di Jaume · entrada obligatoria para agentes
 
-Lee este archivo antes de editar. Selecciona una fila del mapa, abre la guía pertinente y comprueba el código y el test que vas a cambiar. Busca por símbolo antes de leer un archivo grande. Trabaja desde la raíz.
+Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `jaimebretos/il-forno-di-jaume`.
+
+## Inicio rápido y continuidad entre chats
+
+1. **Sitúate.** Comprueba la rama, el último commit y los cambios locales con `git status --short --branch` y `git log -1 --oneline`. Si trabajas desde GitHub, consulta la revisión de la rama del encargo, por defecto `main`. Preserva los cambios paralelos.
+2. **Acota la lectura.** Busca la tarea en [atajos](#atajos-para-archivos-grandes) o en el [mapa](#mapa-de-trabajo). Abre la sección pertinente de la guía, el símbolo y su prueba. Amplía la búsqueda si hay dependencias, riesgos o discrepancias. El código vigente manda.
+3. **Si retomas un cambio**, parte del commit o PR anterior cuando esté disponible. Compara los archivos afectados y los cambios sin confirmar. Reutiliza lo ya comprobado que siga vigente. Si falta contexto, consulta el último cambio del archivo antes de recorrer el historial.
+4. **Verifica el resultado.** Prueba el recorrido del usuario y los casos límite. Sigue las [reglas de oro](#reglas-de-oro) para validar el cambio antes de entregarlo.
+5. **Facilita la continuación.** Si queda trabajo pendiente, indica en la entrega o en la PR la rama o el commit, el archivo y el símbolo, qué se probó y el siguiente paso. Reserva este índice para información estable.
 
 ## Arquitectura en un minuto
 
@@ -74,5 +82,5 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 ## Alertas para ahorrar lecturas y evitar errores
 
 - Edita `public/index.html`. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
-- Busca `rg -n 'submitOrder|loadMenuSettings' public/index.html`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
+- Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/index.html`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
 - El script `dev` cambia el enlace local de D1. Sigue el README. `schema.sql` por sí solo deja tablas fuera. La vista previa comparte una base para los dos enlaces. Consulta [alertas y deuda técnica](docs/ARCHITECTURE.md#alertas-y-deuda-técnica).
