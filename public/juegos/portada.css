@@ -57,3 +57,5 @@ dialog.forno-sala:not([open]){display:none}
   .forno-sala .otra,.forno-sala .salida{font-size:16px;margin:4px auto 0}
   .forno-sala .jugar{font-size:18px}
 }
+.forno-sala .paginacion select{min-height:44px;width:100%;max-width:320px;border:2px solid #ffc95e;border-radius:22px;background:#281a21;color:#fff4dc;font:600 16px Fredoka,system-ui;padding:6px 12px}
+.forno-sala .paginacion{width:92%;margin:4px auto;min-width:0}

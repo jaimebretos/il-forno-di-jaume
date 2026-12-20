@@ -1,3 +1,4 @@
+import {sesiones,cargar} from './sesiones.js';
 import {art} from './arte.js';
 import {titles} from './catalogo.js';
 import {personajes} from './reparto.js';
@@ -7,10 +8,15 @@ const historias={
   vicolo:['El ticket dorado','Ciro te ha robado la invitación.\n¡Píllalo antes de que se enfríe la pizza!','Perseguir a Ciro'],
   navidad:['Una entrega de alto vuelo','Esta noche, Papá Noel reparte pizzas.\n¿Le echas una mano?','Lanzar la primera pizza'],
   doomsday:['El último horno','Il Basilico ha roto tu ticket.\nSalta de un mundo a otro para recuperarlo.','Atravesar el portal'],
-  nonna:['La prueba de la Nonna','Recuerda el orden de los ingredientes.\nY por lo que más quieras, ni una piña.','Aceptar el desafío']
+  nonna:['La prueba de la Nonna','Recuerda el orden de los ingredientes.\nY por lo que más quieras, ni una piña.','Aceptar el desafío'],
+  ...Object.fromEntries(Object.entries(sesiones).map(([id,ficha])=>[id,ficha.slice(1,4)])),
 };
 
 async function ilustracion(id,g,quiet){
+  if(sesiones[id]){
+    const game=(await cargar(id))(g,quiet);
+    return t=>g.place(0,-195,1,()=>game.render(t,false,0))
+  }
   const {chef,trineo}=personajes(g,quiet);
   const {c,box,line,path,star,place,oval,pizza}=g;
   const {tint,halo}=efectos(g,quiet);
@@ -106,10 +112,7 @@ export function mount(root,id,start,exit){
     $('h2').textContent=fixed?label:titles[id];
     $('.cuento').textContent=copy;
     $('.jugar span').textContent=verb;
-    for(const dot of dots.children){
-      if(dot.dataset.id===id)dot.setAttribute('aria-current','true');
-      else dot.removeAttribute('aria-current')
-    }
+    if(!fixed)dots.firstChild.value=id;
     $('.aviso').textContent='';
     cancelAnimationFrame(frame);
     try{
@@ -156,18 +159,18 @@ export function mount(root,id,start,exit){
   }else{
     $('.otra').textContent='Sorpréndeme';
     on($('.otra'),'click',()=>change(1+Math.floor(Math.random()*(ids.length-1))));
-    ids.forEach((slug,index)=>{
-      const b=document.createElement('button');b.dataset.id=slug;
-      b.setAttribute('aria-label',titles[slug]);dots.append(b);
-      on(b,'click',()=>change(index-ids.indexOf(id)))
-    });
+    const menu=document.createElement('select');
+    menu.setAttribute('aria-label','Elegir juego');
+    for(const slug of ids)menu.add(new Option(titles[slug],slug));
+    dots.append(menu);
+    on(menu,'change',()=>{if(!btn.disabled)show(menu.value);else menu.value=id});
     let x;
     on(panel,'pointerdown',e=>{if(e.target===canvas){x=e.clientX;panel.setPointerCapture(e.pointerId)}});
     on(panel,'pointerup',e=>{if(Math.abs(e.clientX-x)>40)change(e.clientX<x?1:-1);x=undefined});
     on(panel,'pointercancel',()=>x=undefined);
     on($('.girar'),'click',()=>change(-1));on($('.dcha'),'click',()=>change(1));
     on(document,'keydown',e=>{
-      if(!document.querySelector('dialog[open]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+      if(e.target.tagName!=='SELECT'&&!document.querySelector('dialog[open]')&&['ArrowLeft','ArrowRight'].includes(e.key)){
         e.preventDefault();change(e.key==='ArrowRight'?1:-1)
       }
     })

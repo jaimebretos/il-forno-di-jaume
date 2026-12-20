@@ -1,3 +1,4 @@
+import {sesiones,cargar} from './sesiones.js';
 import {soundtrack} from './sonido.js';
 import {art} from './arte.js';
 import {titles} from './catalogo.js';
@@ -8,6 +9,10 @@ export const editions={
   doomsday:{tag:'Batalla final',greeting:'¡Nápoles a salvo!',tip:'Toca para cambiar de altura. En el duelo toca al coincidir los aros.',color:'#00583e',paper:'#aaffce',load:()=>import('./doomsday.js')},
   nonna:{tag:'La famiglia',tip:'Repite la receta en el mismo orden',color:'#21604a',paper:'#ffe1a3',load:()=>import('./nonna.js')}
 };
+
+for(const [id,[,tag,tip,,color]] of Object.entries(sesiones)){
+  editions[id]={tag,tip,color,paper:'#fff2d6',load:async()=>({[id]:await cargar(id)})}
+}
 
 export async function prepare(id){
   if(id==='vicolo')return (await import('../vicolo/carrera.js')).play;
@@ -35,7 +40,7 @@ function openGame(id,edition,make,invitation){
   const box=document.createElement('dialog');
   box.id='festival';
   const audio=id==='nonna'?null:soundtrack(id);
-  if(audio)box.dataset.theme=id;
+  if(audio&&!sesiones[id])box.dataset.theme=id;
   box.style.setProperty('--acento',edition.color);
   box.style.setProperty('--papel',edition.paper);
   box.setAttribute('aria-label',titles[id]);
@@ -235,6 +240,9 @@ function openGame(id,edition,make,invitation){
   on(box,'cancel',e=>{e.preventDefault();exit()});
   on(box,'keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||done)return;
+    if(game.key&&!paused&&!done&&!finish&&!intro&&/^(Arrow(Left|Right|Up|Down)|[1-9])$/.test(e.key)){
+      e.preventDefault();audio?.unlock();game.key(e.key);refresh();return
+    }
     if(e.repeat){if(e.code==='Space')e.preventDefault();return}
     if(e.key.toLowerCase()==='p'){toggle();return}
     if(paused)return;
@@ -266,6 +274,26 @@ function openGame(id,edition,make,invitation){
     if(!game.actions||done||paused||finish)return;
     reset();audio?.unlock();game.turbo();refresh()
   }
+  if(game.touch){
+    const send=(e,phase)=>{
+      const r=scene.getBoundingClientRect();
+      game.touch(phase,390*(e.clientX-r.left)/r.width,760*(e.clientY-r.top)/r.height);
+      refresh()
+    };
+    on(scene,'pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||paused||done||finish)return;
+      if(intro){fire();return}
+      audio?.unlock();scene.focus({preventScroll:true});
+      pointer=e.pointerId;scene.setPointerCapture(pointer);send(e,'down')
+    });
+    on(scene,'pointermove',e=>{if(pointer===e.pointerId&&!finish)send(e,'move')});
+    on(scene,'pointerup',e=>{
+      if(pointer===e.pointerId&&!finish){pointer=null;send(e,'up')}
+    });
+    on(scene,'pointercancel',reset);
+    on(scene,'lostpointercapture',e=>{if(pointer===e.pointerId)reset()});
+    on(window,'blur',reset)
+  }
   if(game.hold){
     on(turbo,'click',boost);
     on(box,'keyup',e=>{
@@ -295,7 +323,7 @@ function openGame(id,edition,make,invitation){
     on(box,'lostpointercapture',e=>{if(pointer?.id===e.pointerId)reset()})
   }
   on(scene,'pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||game.choices&&!intro||game.hold&&game.actions)return;
+    if(game.touch||!e.isPrimary||e.button!==0||game.choices&&!intro||game.hold&&game.actions)return;
     const side=e.offsetX<scene.clientWidth/2?0:1;
     fire(game.actions?.[side])
   });

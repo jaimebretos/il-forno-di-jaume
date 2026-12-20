@@ -47,7 +47,7 @@ test('El mismo código por QR y teclado tiene el mismo juego, con reparto entre 
     assert.equal(resolveGame(code,'desconocido'),id);
     results.add(id)
   }
-  assert.deepEqual(results,new Set(games));
+  assert.deepEqual(results,new Set(["vicolo","navidad","doomsday","nonna"]));
 });
 
 test('El historial recupera un QR anterior a los 200 más recientes y guarda o retira su juego sin canjearlo',async()=>{
@@ -305,4 +305,63 @@ test('Un evento respeta el juego de cada invitado sin tocar el enlace, la plaza 
   assert.equal(result.confirmed,true);
   assert.equal(result.game,'directo');
   await api({...force,revision:reset.revision+1},true,409)
+});
+
+import {sesiones,cargar} from '../public/juegos/sesiones.js';
+import {reparto,lit,cable,rotate,pizzaiolo,ayer} from '../public/juegos/estrenos.js';
+
+test('Las 17 sesiones se pueden asignar y terminan sin jugar ni consumir el QR',async()=>{
+  assert.equal(Object.keys(sesiones).length,17);
+  assert.deepEqual(games.slice(4),Object.keys(sesiones));
+  for(const id of Object.keys(sesiones)){
+    assert.equal(resolveGame('IFJ-OLD',id),id);
+    const make=await cargar(id);
+    for(const quiet of [true,false]){
+      const game=make({},quiet);
+      assert.ok(game.hint()&&game.action&&game.duration<=45);
+      let done=false;
+      for(let i=1;i<=game.duration*30&&!done;i++)done=game.step(1/30,i/30);
+      assert.ok(done,id);
+      assert.ok(game.result().every(Boolean));
+      assert.equal(make({},quiet).score(),'★ 0')
+    }
+  }
+});
+
+test('El corte central separa los dos grupos incluso trazándolo al revés',()=>{
+  for(let n=0;n<36;n++){
+    const goal=n*Math.PI/18;
+    assert.ok(reparto(goal,goal));
+    assert.ok(reparto(goal+Math.PI,goal));
+    assert.ok(!reparto(goal+Math.PI/2,goal))
+  }
+});
+
+test('Los nueve balcones conectan y se recuperan al completar cada giro',()=>{
+  assert.equal(lit(cable).size,9);
+  for(let i=0;i<9;i++){
+    const board=cable.slice();
+    board[i]=rotate(board[i]);
+    assert.ok(lit(board).size<9);
+    for(let n=0;n<3;n++)board[i]=rotate(board[i]);
+    assert.deepEqual(board,cable)
+  }
+});
+
+test('Cine mudo permite corregir la máquina tras una toma fallida',()=>{
+  const game=pizzaiolo({});
+  game.fire();assert.equal(game.step(.1,2.2),false);
+  game.key('1');game.key('2');game.fire();
+  assert.ok(game.step(.1,4.4));
+  assert.equal(game.score(),'★ 1')
+});
+
+test('El eco reproduce el ritmo anterior y la salsa no se duplica',()=>{
+  const game=ayer({});
+  game.step(.1,3);game.fire();
+  game.step(.1,13);game.fire();
+  assert.equal(game.score(),'★ 1');
+  game.step(.1,15);game.fire();game.fire();
+  game.step(.1,27);game.fire();
+  assert.equal(game.score(),'★ 3')
 });

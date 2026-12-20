@@ -3,7 +3,24 @@ export const titles = {
   vicolo:'El ticket dorado',
   navidad:'Operazione Babbo Natale',
   doomsday:'Forno Doomsday',
-  nonna:'Nonna sabe más'
+  nonna:'Nonna sabe más',
+  maledizione:'La maledizione del Forno',
+  vesuvio:'Vesuvio 450°',
+  premio:'Gran Premio di Napoli',
+  jurassic:'Jurassic Forno',
+  golpe:'El golpe del siglo',
+  amore:'Amore a prima pizza',
+  houston:'Houston, tenemos una pizza',
+  encierro:'El encierro de las masas',
+  porcion:'La última porción',
+  ayer:'Las 48 horas de ayer',
+  radio:'Radio Forno',
+  sombra:'La sombra del pizzaiolo',
+  juicio:'El juicio de la piña',
+  belen:'El belén de los balcones',
+  fantasma:'El fantasma de la fila 7',
+  mantel:'El truco del mantel',
+  pizzaiolo:'El primer pizzaiolo del mundo'
 };
 export const games = Object.keys(titles);
 export const modes = ['auto',...games,'directo'];
