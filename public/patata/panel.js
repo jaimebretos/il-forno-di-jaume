@@ -256,10 +256,18 @@ function renderQRCards(tokens) {
   });
 }
 
+const introNotice = document.getElementById('aviso-juego');
+const introSearch = document.getElementById('buscar-codigo');
+const introCatalog = () => import('/juegos/catalogo.js');
+let tokenListRequest = 0;
 async function loadTokens() {
-  const res = await fetch("/api/tokens", { headers: apiHeaders() });
+  const requestId = ++tokenListRequest;
+  const {titles} = await introCatalog();
+  const search = encodeURIComponent(introSearch.value.trim());
+  const res = await fetch('/api/tokens?buscar='+search, { headers: apiHeaders() });
   const data = await res.json();
-  if (!data.ok) return;
+  if (!data.ok || requestId !== tokenListRequest) return;
+  introNotice.textContent=data.tokens.length?"":"No se encontraron invitaciones.";
   document.getElementById("tokens-tbody").innerHTML = (listedTokens = data.tokens).map((t,index) => {
     const badge = t.status === "active" ? `<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Activo</span>`
       : t.status === "used" ? `<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-semibold">Usado</span>`
@@ -269,6 +277,12 @@ async function loadTokens() {
       <td data-title="Estado" class="py-2">${badge}</td>
       <td data-title="Máximo" class="py-2">${t.max_pizzas_allowed}<br><small>${t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Carta"}</small></td>
       <td data-title="Uso" class="py-2 text-[#6E6E73]">${FornoArt.esc(t.label || "")} ${t.used_by_email ? `(${FornoArt.esc(t.used_by_email)})` : ""}</td>
+      <td data-title="Intro" class="py-2">
+        ${t.status==="active"?`<select aria-label="Intro de ${FornoArt.esc(t.code)}" data-intro-index="${index}" style="max-width:100%">
+          ${Object.entries({...titles,auto:'Automática',directo:'Sin intro'}).map(([id,title])=>
+            `<option value="${id}" ${id===t.game_mode?'selected':''}>${title}</option>`).join('')}
+        </select>`:'—'}
+      </td>
       <td data-title="Acciones" class="py-2 text-right space-x-1 whitespace-nowrap">
         <button data-panel="preview" data-key="${index}" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Ver QR</button>
         <button data-panel="link" data-key="${index}" class="px-2 py-1 rounded-lg bg-[#F5F5F7]">Enlace</button>
@@ -279,6 +293,29 @@ async function loadTokens() {
     </tr>`;
   }).join("");
 }
+
+document.getElementById('buscar-invitacion').addEventListener('submit',event=>{
+  event.preventDefault();
+  loadTokens().catch(()=>{introNotice.textContent='No se pudo buscar la invitación.'});
+});
+document.getElementById('tokens-tbody').addEventListener('change',async ({target})=>{
+  if(!target.matches('select[data-intro-index]'))return;
+  const token=listedTokens[Number(target.dataset.introIndex)];
+  const choice=target.value;
+  target.disabled=true;
+  introNotice.textContent='Guardando intro…';
+  try{
+    const response=await fetch('/api/tokens',{method:'PATCH',headers:apiHeaders(),
+      body:JSON.stringify({code:token.code,game_mode:choice})});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    token.game_mode=result.game_mode;
+    introNotice.textContent='Intro guardada para '+token.code+'.';
+  }catch(error){
+    target.value=token.game_mode;
+    introNotice.textContent=error.message||'No se pudo guardar la intro.';
+  }finally{target.disabled=false}
+});
 
 async function setTokenStatus(code, status) {
   const result = await fetch("/api/tokens", { method: "PATCH", headers: apiHeaders(), body: JSON.stringify({ code, status }) });

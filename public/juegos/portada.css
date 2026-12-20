@@ -1,0 +1,59 @@
+@import url('/fonts/forno.css');
+html:has(#forno-entrada[open]){overflow:hidden}
+.forno-sala{
+  --noche:#19151c;--papel:#fff3d6;--luz:#f8cf6b;--sec:#e8ceba;
+  color:var(--papel);background:var(--noche);font:700 16px/1.35 Nunito,system-ui,sans-serif;
+  text-align:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))
+}
+dialog.forno-sala:not([open]){display:none}
+#forno-entrada{margin:0;max-width:none;max-height:none;inset:0;border:0;width:100%;height:100dvh;overflow:auto;overscroll-behavior:contain}
+.forno-sala *{box-sizing:border-box}
+.forno-sala [hidden]{display:none!important}
+.forno-sala .cartel{margin:auto;width:min(100%,520px);container-type:inline-size}
+.forno-sala .marca-forno{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.27em;text-transform:uppercase;font:800 clamp(11px,3.2cqw,15px) Nunito,sans-serif;letter-spacing:.27em;color:var(--luz)}
+.forno-sala .marca-forno::before,.forno-sala .marca-forno::after{content:'';background:#a2714b;width:8%;height:2px}
+.forno-sala h1{font:800 clamp(22px,9.3cqw,47px)/1.07 Fraunces,Georgia,serif;color:var(--papel);letter-spacing:-.043em;margin:12px auto 6px;text-wrap:balance}
+.forno-sala [data-portada=navidad] h1{font-size:min(7.7cqw,39px)}
+.forno-sala .lamina{display:grid;align-items:center;justify-items:center;position:relative;touch-action:pan-y;user-select:none}
+.forno-sala .lamina canvas{display:block;width:min(100%,51dvh);height:auto;max-width:100%}
+.forno-sala :is(a,button){border:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;min-width:44px;background:none;color:var(--papel);cursor:pointer;font:600 clamp(16px,4.7cqw,21px)/1.15 Fredoka,Nunito,system-ui,sans-serif;touch-action:manipulation}
+.forno-sala :is(a,button):focus-visible{outline:2px solid var(--luz);outline-offset:3px;border-radius:20px}
+.forno-sala .girar{position:absolute;top:45%;height:56px;left:-4px}
+.forno-sala .girar.dcha{left:auto;right:-4px}
+.forno-sala .girar::before{content:'';width:13px;height:13px;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(225deg);border-radius:1px}
+.forno-sala .dcha::before{transform:rotate(45deg)}
+.forno-sala .girar:hover{color:var(--luz)}
+.forno-sala .paginacion{margin:-10px auto 0;display:flex;justify-content:center}
+.forno-sala .paginacion button::before{content:'';width:10px;height:10px;border-radius:50%;background:#a58d79}
+.forno-sala .paginacion button[aria-current]::before{background:var(--luz);transform:scale(1.3)}
+.forno-sala h2{color:var(--papel);margin:10px 0 7px;font:700 clamp(19px,6.6cqw,31px)/1.13 Fredoka,Nunito,sans-serif;letter-spacing:-.02em}
+.forno-sala .cuento{white-space:pre-line;font-size:clamp(14px,4.25cqw,20px);line-height:1.38;color:var(--sec);margin:0 auto 20px;text-wrap:balance}
+.forno-sala .jugar{border:2px solid #ffe59d;border-radius:60px;background:var(--luz);color:#281a20;min-height:51px;box-shadow:0 6px #995b32;padding:12px 25px;gap:12px;font-size:clamp(17px,5.25cqw,24px)}
+.forno-sala .jugar:active{transform:translateY(4px);box-shadow:0 2px #995b32}
+.forno-sala .jugar:hover{background:#ffdb80}
+.forno-sala .otra{display:flex;margin:14px auto 4px;width:max-content}
+.forno-sala .salida{color:var(--sec);margin:5px auto 0}
+.forno-sala.apagada .lamina canvas{filter:brightness(.5) saturate(.65)}
+.forno-sala .aviso:empty{display:none}
+@media(max-height:700px) and (orientation:portrait){
+  .forno-sala .lamina canvas{width:44dvh}
+  .forno-sala .cuento{margin-bottom:10px}
+  .forno-sala .salida,.forno-sala h2{margin-top:0}
+  .forno-sala .otra{margin:8px auto 0}
+  .forno-sala h1{margin-top:6px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .forno-sala .cartel{width:min(100%,920px);display:grid;grid-template-columns:45% 55%;align-items:center;justify-items:center}
+  .forno-sala .lamina{grid-area:1/1/7/2;width:100%}
+  .forno-sala .lamina canvas{width:min(92%,78dvh)}
+  .forno-sala .paginacion{grid-area:7/1}
+  .forno-sala .cartel>:not(.lamina,.paginacion){grid-column:2}
+  .forno-sala h1,.forno-sala [data-portada] h1{font-size:min(4.5cqw,7.8dvh);margin:4px auto}
+  .forno-sala .marca-forno{font-size:11px;width:100%}
+  .forno-sala .cuento{font-size:clamp(13px,3.8dvh,18px);margin-bottom:12px}
+  .forno-sala h2{font-size:clamp(16px,5.4dvh,24px)}
+  .forno-sala .otra,.forno-sala .salida{font-size:16px;margin:4px auto 0}
+  .forno-sala .jugar{font-size:18px}
+}
