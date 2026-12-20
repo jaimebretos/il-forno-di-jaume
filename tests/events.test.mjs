@@ -27,7 +27,8 @@ test('Eventos privados: última plaza, confirmación única, anulación y aislam
  const e=await api(draft,true);
  await api({...e,action:'save',open:true},true,400);
  const saved=await api({...e,action:'save',time:'14:30',open:true,capacity:1},true);
- const issue={action:'issue',name:'Persona privada',id:e.id,revision:saved.revision};
+ const issue={action:'issue',name:'Persona privada',id:e.id,revision:saved.revision,game_mode:'nonna'};
+ await api({...issue,game_mode:'otro'},true,400);
  // Cualquiera de las dos solicitudes puede llegar primero.
  const responses=await Promise.all([call(issue,true),call(issue,true)]);
  responses.sort((a,b)=>a.status-b.status);
@@ -39,6 +40,7 @@ test('Eventos privados: última plaza, confirmación única, anulación y aislam
  await api({...view,ticket:'a'.repeat(32)},false,404);
  const details=await api(view);
  assert.equal(details.confirmed,false);
+ assert.equal(details.game,"nonna");
  assert.equal(details.guests,undefined);
  const answer={...view,action:'confirm',date:details.date,time:details.time};
  assert.equal((await api(answer)).confirmed,true);

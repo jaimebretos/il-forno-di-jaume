@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>La sala de juegos · Il Forno di Jaume</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/fonts/forno.css">
+  <link rel="stylesheet" href="/juegos/festival.css">
+  <link rel="stylesheet" href="/movimiento.css">
+  <style>body{margin:0;background:#19151c;color:#fff3d6}a{color:inherit}</style>
+</head>
+<body>
+  <main class="forno-sala"><a href="/">Volver a la pizzería</a></main>
+  <script type="module">
+    import {prepare} from './festival.js';
+    import {mount} from './portada.js';
+    const id=new URLSearchParams(location.search).get('juego');
+    mount(document.querySelector('main'),id,async game=>{
+      const play=await prepare(game);
+      play(null)
+    })
+  </script>
+</body>
+</html>

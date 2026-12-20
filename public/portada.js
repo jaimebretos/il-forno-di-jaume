@@ -586,7 +586,7 @@ async function validateInviteCode(code) {
     const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
     const data = await res.json();
     if (res.ok && data.valid) {
-      state.invite = { code: data.code, valid: true, maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
+      state.invite = { code: data.code, valid: true, game: data.game || "vicolo", maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
       sessionStorage.setItem("ifj_invite_code", data.code);
       updateInviteUI(); showToast(`🎟️ Invitación ${data.code} activa`);
       return true;
@@ -598,7 +598,7 @@ async function validateInviteCode(code) {
 
 function updateInviteUI() {
   document.getElementById('vicolo-jugar').hidden = !state.invite.valid ||
-    !qrCode || state.invite.code !== qrCode.trim().toUpperCase() || params.has('manage');
+    state.invite.game === 'directo' || params.has('manage');
   const have=document.querySelector('.choose button');
   have.textContent=state.invite.valid?'Código activo ✓':'Ya tengo código';
   document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
@@ -1294,9 +1294,11 @@ async function startChase() {
   if (chase.hidden || chase.disabled || document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) return;
   chase.disabled = true;
   try {
-    const game = await import('/vicolo/carrera.js');
-    if (!chase.hidden && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
-      game.play({max:state.invite.maxPizzas,address:CFG.direccion});
+    const invitation=state.invite;
+    const {prepare}=await import('/juegos/festival.js');
+    const play=await prepare(invitation.game);
+    if (state.invite===invitation && !chase.hidden && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
+      play({max:invitation.maxPizzas,address:CFG.direccion});
       window.dispatchEvent(new Event('forno:ticket'));
     }
   } catch {
@@ -1310,7 +1312,7 @@ if (urlCode) validateInviteCode(urlCode).then(valid => {
   function launch() {
     if (document.querySelector('#cookie-banner:not(.hidden),#cookie-settings-modal:not(.hidden)')) return;
     cookies.disconnect();
-    if (scrollY < 100 && !location.hash) startChase();
+    if (qrCode && state.invite.code===qrCode.trim().toUpperCase() && scrollY < 100 && !location.hash) startChase();
   }
   for (const id of ['cookie-banner','cookie-settings-modal']) {
     cookies.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});

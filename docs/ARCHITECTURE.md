@@ -35,9 +35,9 @@
 | [`/api/admin/verify`](../functions/api/admin/verify.js) | DELETE | `X-Forno-Panel: 1` | Cierra la sesión de la cookie si existe y la caduca. |
 | [`/api/menu-settings`](../functions/api/menu-settings.js) | GET | Público | Inicializa ajustes y revisión de precios. Devuelve ingredientes, destacadas y permiso de personalización. |
 | [`/api/menu-settings`](../functions/api/menu-settings.js) | PUT | Panel | Valida y guarda los ajustes de carta suministrados. |
-| [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200. |
+| [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200 y admite buscar por código exacto con `?buscar=`. La validación devuelve la intro asignada. |
 | [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 invitaciones por lote y guarda descuentos de 0, 50 o 100 %. |
-| [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado. Los premios `FJ-` no se reactivan. |
+| [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado, o guarda la intro de un código activo. Los premios `FJ-` no se reactivan. |
 | [`/api/dates`](../functions/api/dates.js) | GET | Público. Panel con `?all=1` | Fechas y cupos por franja o listado completo administrativo. |
 | [`/api/dates`](../functions/api/dates.js) | POST | Panel | Crea o actualiza el día por `service_date` con cupo, antelación y franjas. |
 | [`/api/dates`](../functions/api/dates.js) | PATCH | Panel | Cambia `is_open` o `max_pizzas` por `id`. |
@@ -48,7 +48,7 @@
 | [`/api/order-manage`](../functions/api/order-manage.js) | GET | `id` y `token` en la consulta | Devuelve el pedido asociado y las opciones de franja. |
 | [`/api/order-manage`](../functions/api/order-manage.js) | PATCH | `id` y `token` en JSON | `change_slot` con `new_slot` o `cancel` dentro del plazo. |
 | [`/api/events`](../functions/api/events.js) | GET | Panel | Lista eventos con sus invitaciones. |
-| [`/api/events`](../functions/api/events.js) | POST | Panel para `save`, `issue` y `revoke`. Invitado con `id` y `ticket` para `view` y `confirm` | Edita con revisión, emite o revoca una plaza. El invitado solo recibe su vista y confirma fecha y hora. |
+| [`/api/events`](../functions/api/events.js) | POST | Panel para `save`, `issue`, `game` y `revoke`. Invitado con `id` y `ticket` para `view` y `confirm` | Edita con revisión, emite o revoca una plaza y asigna la intro del evento o la de un QR pendiente. El invitado solo recibe su vista y confirma fecha y hora. |
 | [`/api/analytics`](../functions/api/analytics.js) | POST | Público, consentimiento gestionado en portada | Admite `view_pizzas`, `add_ingredient`, `open_order` y `submit_reservation`. Intenta registrar el paso. |
 
 ### Aventura y granja
@@ -120,6 +120,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | `disabled_ingredients`, `custom_ingredients`, `featured_pizzas`, `custom_pizzas_enabled` | `menu-settings.js` y `_pricing.js` |
 | `prices_revision_20261211`, `price_backup_20261211_…` | `ensurePriceRevision` conserva los valores anteriores y aplica una vez el factor 0,8 a precios almacenados de ingredientes propios y destacadas. |
 | `invite_discount:…`, `fattoria_config` | `tokens.js`, `_pricing.js`, `fattoria/_reservation.js` y `fattoria/settings.js` |
+| `invite_game:…` | `tokens.js` guarda la intro de cada invitación de reserva por código. |
 | `event:…` | `events.js` guarda evento, revisión e invitados en un documento JSON. |
 | `panel:session:…`, `panel:attempt:…` | `_admin.js` mantiene caducidades y contadores. |
 

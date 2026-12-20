@@ -1,6 +1,15 @@
+import { modes, resolveGame } from '../../public/juegos/catalogo.js';
 import { reservationReward } from './fattoria/_reservation.js';
 import { inviteDiscount } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, generateInviteCode } from "./_utils.js";
+
+function readMode(stored) {
+  try {
+    const value=JSON.parse(stored);
+    if(modes.includes(value))return value;
+  } catch {}
+  return 'vicolo';
+}
 
 // GET /api/tokens?code=IFJ-XXXX-XXXX -> Público: validar un token
 // GET /api/tokens (con Bearer ADMIN_SECRET) -> Admin: listar todos los tokens
@@ -13,7 +22,7 @@ export async function onRequestGet({ request, env }) {
     const reward = await reservationReward(env,code);
     if (reward === false) return json({ok:false, valid:false,reason:'Invitación caducada, canjeada o no válida.'},410);
     const token = await env.DB.prepare(
-      "SELECT code, status, max_pizzas_allowed, label, used_at FROM invite_tokens WHERE code = ?"
+      "SELECT t.code, t.status, t.max_pizzas_allowed, t.label, t.used_at, g.value_json AS game_json FROM invite_tokens t LEFT JOIN app_settings g ON g.key='invite_game:'||t.code WHERE t.code = ?"
     ).bind(code).first();
 
     if (!token) {
@@ -33,6 +42,7 @@ export async function onRequestGet({ request, env }) {
       ok: true,
       valid: true,
       code: token.code,
+      game: resolveGame(token.code,readMode(token.game_json)),
       reward: reward?.label,
       discount_percent: reward?.discount ?? await inviteDiscount(env.DB,token.code),
       max_pizzas_allowed: token.max_pizzas_allowed
@@ -44,11 +54,19 @@ export async function onRequestGet({ request, env }) {
     return errorJson("No autorizado.", 401);
   }
 
-  const { results } = await env.DB.prepare(
-    "SELECT t.*, COALESCE(CAST(s.value_json AS INTEGER),0) AS discount_percent FROM invite_tokens t LEFT JOIN app_settings s ON s.key='invite_discount:'||t.code ORDER BY t.created_at DESC LIMIT 200"
-  ).all();
-
-  return json({ ok: true, tokens: results });
+  const search=(url.searchParams.get('buscar')||'').trim().toUpperCase();
+  if(search.length>128)return errorJson('Código no válido.');
+  const statement=env.DB.prepare(`
+    SELECT t.*, COALESCE(CAST(s.value_json AS INTEGER),0) AS discount_percent, g.value_json AS game_json
+    FROM invite_tokens t
+    LEFT JOIN app_settings s ON s.key='invite_discount:'||t.code
+    LEFT JOIN app_settings g ON g.key='invite_game:'||t.code
+    ${search?'WHERE t.code=?':''}
+    ORDER BY t.created_at DESC LIMIT 200`);
+  const {results}=await (search?statement.bind(search):statement).all();
+  return json({ok:true,tokens:results.map(({game_json,...token})=>({
+    ...token,game_mode:readMode(game_json),automatic_game:resolveGame(token.code)
+  }))});
 }
 
 // POST /api/tokens (Admin) -> Generar lote de 1..50 códigos de un solo uso
@@ -88,6 +106,19 @@ export async function onRequestPatch({ request, env }) {
     return errorJson("No autorizado.", 401);
   }
   const body = await request.json().catch(() => null);
+  if (body && Object.hasOwn(body,'game_mode')) {
+    const code=typeof body.code==='string'?body.code.trim().toUpperCase():'';
+    if (!code || code.length>128 || !modes.includes(body.game_mode) || Object.hasOwn(body,'status')) {
+      return errorJson('Selecciona una invitación y un juego válidos.');
+    }
+    const change=await env.DB.prepare(`
+      INSERT INTO app_settings(key,value_json)
+      SELECT 'invite_game:'||code, ? FROM invite_tokens WHERE code=? AND status='active'
+      ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json
+    `).bind(JSON.stringify(body.game_mode),code).run();
+    if(!change.meta.changes)return errorJson('Solo se puede cambiar el juego de una invitación activa.',409);
+    return json({ok:true,game_mode:body.game_mode});
+  }
   if (!body || !body.code || !["active", "revoked"].includes(body.status)) {
     return errorJson("Parámetros inválidos (code y status: active | revoked).");
   }

@@ -37,7 +37,8 @@ export function play(invitation=null){
   }
   function exit(){
     stop();
-    if(invitation) location.hash='carta';
+    if(invitation?.onExit) invitation.onExit();
+    else if(invitation) location.hash='carta';
     else document.querySelector('#demo-start')?.focus()
   }
   function toggle(){
@@ -55,6 +56,7 @@ export function play(invitation=null){
   on($('.skip'),'click',exit);
   on($('.go'),'click',exit);
   on($('.again'),'click',()=>{stop();play(invitation)});
+  if(invitation?.eventInfo){$('.skip').textContent='Ver invitación';$('.go').textContent='Volver a la invitación'}
   if(!invitation){$('.skip').textContent='Salir';$('.go').textContent='Salir de la demo'}
   box.querySelectorAll('.arrow').forEach((el,i)=>on(el,'click',()=>turn(i?1:-1)));
   on(box,'keydown',e=>{
@@ -90,9 +92,9 @@ export function play(invitation=null){
     $('.rank').textContent=rank;
     $('.summary').textContent=coins+' estrellas · '+pizzas+' '+(pizzas===1?'Margherita':'Margheritas')+' · '+Math.round(elapsed)+' s';
     $('.stamp').textContent=invitation?'INVITACIÓN ACTIVA':'DEMO · SIN CANJE';
-    $('.info').textContent=invitation?
+    $('.info').textContent=invitation?.eventInfo || (invitation?
       [invitation.max?'Hasta '+invitation.max+(Number(invitation.max)===1?' pizza.':' pizzas.'):'',invitation.address,'Elige fecha y hora al reservar.'].filter(Boolean).join(' '):
-      'En una invitación real, aquí pasarías a la carta.';
+      'En una invitación real, aquí pasarías a la carta.');
     $('.result').hidden=false;$('.go').focus()
   }
 
