@@ -71,7 +71,7 @@ export function reparto(g,quiet){
         path('M-22 -17L0 4L17 -22',null,2.5,'#01603e');
         star(0,4,8,'#fff8bf')
       },spring*.052)
-    },stunned?-.14:wave*.04)
+    },stunned?-.14:wave*.04,1,'cabeza')
   }
 
   // Cometa y Centella, una pareja de guardianes con distintas siluetas y estelas.

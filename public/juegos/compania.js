@@ -44,7 +44,7 @@ export function actor(g,id,t,accent,emotion=0,pose=0){
     line(0,0,21,17,ink,22);line(0,0,21,17,coat,15);
     oval(24,18,13,12,human?fur:cream,3.8);
     if(id==='houston')line(19,14,30,22,ink,3)
-  },d===1?-.7-.95*pose+.24*wave:emotion>0?-1.5+.2*wave:.18*breathe));
+  },d===1?-.7-.95*pose+.24*wave:emotion>0?-1.5+.2*wave:.18*breathe,1,d===1?'saludo':null));
   path('M-39 24Q0 38 39 24L34 40Q2 51 -34 39Z',id==='encierro'?red:accent,3);
   if(id==='mantel'||id==='pizzaiolo'||id==='radio'){
     path('M0 39L-21 29V50L0 43L21 50V29Z',accent,3);oval(0,40,6,6,gold,3)
@@ -134,5 +134,5 @@ export function actor(g,id,t,accent,emotion=0,pose=0){
     }else if(id==='sombra')path('M-32 -33L-7 -97L1 -70L31 -33Z',coat,4);
     else if(id==='fantasma')box(-33,-56,64,28,ink,6,2,gold);
     if(id==='fantasma')g.text('7',0,-35,20,gold)
-  },.035*breathe+.06*emotion)
+  },.035*breathe+.06*emotion,1,'cabeza')
 }

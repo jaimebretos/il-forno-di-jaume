@@ -67,7 +67,7 @@ export function personajes(g,quiet=false){
       ojos(sleep||(!quiet&&t%4.75>4.58));
       path(wake?'M-9 25Q-1 48 10 25Z':sleep?'M-4 30Q0 35 4 30':'M-8 30Q0 37 9 29',wake?dark:null,3,dark);
       bigote(cream)
-    },sleep?-.32+.05*Math.sin(t*4):.035*Math.sin(t*2));
+    },sleep?-.32+.05*Math.sin(t*4):.035*Math.sin(t*2),1,'cabeza');
     line(21,51,51,51,dark,25);line(21,51,51,51,red,17);
     box(34,37,14,28,cream,6,3,dark);oval(55,51,11,11,'#78483a',3,dark)
   }

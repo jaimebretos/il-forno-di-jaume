@@ -4,11 +4,13 @@ export const tau=Math.PI*2;
 export function efectos(g,quiet){
   const {c,star,place,line,oval,box}=g;
   function tint(y,h,...colors){
+    if(g.degradado)return g.degradado(y,h,colors);
     const fill=c.createLinearGradient(0,y,0,y+h);
     colors.forEach((v,i)=>fill.addColorStop(i/(colors.length-1),v));
     return fill
   }
   function halo(x,y,r,color,alpha=1){
+    if(g.halo)return g.halo(x,y,r,color,alpha);
     const f=c.createRadialGradient(x,y,0,x,y,r);
     f.addColorStop(0,color);f.addColorStop(1,color+'00');
     c.save();c.globalAlpha*=clamp(alpha);c.fillStyle=f;c.fillRect(x-r,y-r,2*r,2*r);c.restore()

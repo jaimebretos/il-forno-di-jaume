@@ -39,11 +39,12 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js`, `clock.js` | `fattoria-v2.test.mjs`, `fattoria-clock.test.mjs` |
 | `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js`, `editor.js`, `qr-share.js` | `fattoria-v2.test.mjs` (API), manual |
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
-| `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js` | `vicolo.test.mjs` |
+| `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
 | `rincones/` | Puertas, juegos del escaparate y persecución | `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
 | `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
-| `juegos/` | [Carteles, animación y selección visual en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `carteles.js`, `carteles/`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |
+| `juegos/` | [Menús vectoriales y selección de intro en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `portada.js`, `escenas.js`, `vector.js`, `arte.js`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |
+| `juegos/` | [Catálogo de personajes y retratos](docs/minijuegos.md#personajes) | `elenco.js` → `retrato`, `compania.js`, `abuela.js`, `reparto.js`, `basilico.js`, `../vicolo/corredores.js` | `juegos.test.mjs`, `vicolo.test.mjs`, manual |
 | `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | Manual, `custom-pizzas.test.mjs` solo precios |
 | `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
 | `historia/` | Relato con desplazamiento | `index.html`, `historia.js`, `historia.css` | Manual |

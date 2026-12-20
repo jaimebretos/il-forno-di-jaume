@@ -1,20 +1,37 @@
 # Il Forno di Jaume · Hoja de ruta de minijuegos de invitación
 
-**Estado** · Cuatro juegos originales y 17 aventuras con personaje, entrada animada, variaciones y dos finales cada una. En la sala de demos, «Final cómico» y «Final de éxito» reproducen las escenas sin jugar. Vuelve a tocar el botón activo para recuperar el cartel. Las invitaciones solo muestran el desenlace de la partida. Los guiones extensos de A y B son referencias de diseño, con algunas ideas aún sin implementar.
+**Estado** · Cuatro juegos originales y 17 aventuras con personaje, entrada animada, variaciones y dos finales cada una. En la sala de demos, «Final cómico» y «Final de éxito» reproducen las escenas sin jugar. Vuelve a tocar el botón activo para recuperar el menú. Las invitaciones solo muestran el desenlace de la partida. Los guiones extensos de A y B son referencias de diseño, con algunas ideas aún sin implementar.
 
 [Catálogo](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs)
 
 ## Cartelera
 
-[/juegos/](../public/juegos/index.html) muestra 21 ilustraciones y permite filtrar por género. En Patata, «Carteles» abre la misma colección junto a los selectores de reserva, evento, emisión e invitado pendiente. [selectorVisual](../public/juegos/cartelera.js) usa el select existente y los eventos locales de formulario. La selección por imagen mantiene los permisos, el guardado y la restauración de valor si falla la API. Tras restablecer valores por código se envía `ifj-sync` al select. Los modos sin juego fijo se muestran por separado.
+[/juegos/](../public/juegos/index.html) muestra 21 escenas SVG que se pueden filtrar por género. En Patata, «Galería» abre el mismo menú junto a los selectores de reserva, evento, emisión e invitado pendiente. [selectorVisual](../public/juegos/cartelera.js) usa el select existente y los eventos locales de formulario. La selección mantiene los permisos, el guardado y la restauración de valor si falla la API. Tras restablecer valores por código se envía `ifj-sync` al select. Los modos sin juego fijo se muestran por separado. Las filas con el mismo juego comparten la definición SVG mediante `use`.
 
-Las miniaturas usan una sola imagen WebP de 7 columnas por 3 filas de 224 px en [carteles/sala.webp](../public/juegos/carteles/sala.webp). Al sustituir carteles, regenerar el mosaico por filas en el orden de `generos` y comprobarlo en móvil. Cada ficha carga solo su lámina de 500 × 500 desde `carteles/<id>.webp`. [lamina](../public/juegos/carteles.js) añade movimiento al primer plano en Canvas. Las invitaciones van directamente al juego asignado. Los cuatro juegos originales conservan sus motores.
+[escena](../public/juegos/escenas.js) compone cada escenario en 360 × 252 unidades lógicas. [arte](../public/juegos/arte.js) y [vector](../public/juegos/vector.js) permiten dibujar la misma escena en el Canvas de la partida y en el SVG de [portada](../public/juegos/portada.js). Cada pista de movimiento indica posición relativa, grados, escala y opacidad. Las miniaturas se animan al recibir el foco o el puntero. En pantallas táctiles se anima una de las tarjetas visibles. Con movimiento reducido se usa el primer fotograma y las fichas cambian sin giro. La portada detiene la animación al abrir la partida. Los cuatro juegos originales conservan sus motores.
+
+## Personajes
+
+[elenco](../public/juegos/elenco.js) asocia a cada protagonista con un identificador estable, nombre, rol, color, frase y juego. `protagonistas.premio` busca por juego y `elenco.lola` por personaje. Usa el identificador de personaje para el futuro álbum. La posición en la galería y el nombre visible pueden cambiar.
+
+```js
+import {retrato} from '/juegos/elenco.js';
+import {animar} from '/juegos/vector.js';
+
+const lola = retrato('lola', {gesto: 1, saludo: 1});
+contenedor.append(lola);
+animar(lola, !matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Al ocultar la ficha
+animar(lola, false);
+```
+
+El retrato es un SVG independiente de fondo transparente con un encuadre de 224 × 224. Para componer en Canvas, llama a `interpretar(g, id, opciones)` dentro de `g.place`. Los accesorios y gestos dependen del personaje. «Ver ficha» en cada portada muestra el retrato y la frase. La colección y el progreso del álbum quedan para la siguiente fase.
 
 [rodaje](../public/juegos/rodaje.js) dispone a los personajes y objetos de cada final. [cine](../public/juegos/cine.js) revela la escena siguiente mediante un recorte distinto por aventura. [acentos](../public/juegos/acentos.js) reúne las reacciones, tintas y secuencias de notas que interpreta [sonido](../public/juegos/sonido.js) en Web Audio. En las pruebas de navegador comprobar las dos vistas previas de cada ficha, el paso al juego, la vuelta al QR, el silencio y la reducción de movimiento.
 
 ## Probar las aventuras
 
-En la sala elige un cartel o añade el identificador a `/juegos/?juego=`. Espacio activa el botón, P pausa y las flechas cambian la selección. Los números corresponden a las posiciones de izquierda a derecha. En la carrera de Lola suelta al llegar al arco dorado del asfalto. En Jurassic Forno usa la trayectoria de puntos para apuntar a la boca de Pipo. En ambos puedes pulsar dos veces el botón inferior o mantener y soltar sobre la escena.
+En la sala elige una portada o añade el identificador a `/juegos/?juego=`. Espacio activa el botón, P pausa y las flechas cambian la selección. Los números corresponden a las posiciones de izquierda a derecha. En la carrera de Lola suelta al llegar al arco dorado del asfalto. En Jurassic Forno usa la trayectoria de puntos para apuntar a la boca de Pipo. En ambos puedes pulsar dos veces el botón inferior o mantener y soltar sobre la escena.
 
 | ID | Control de la versión jugable |
 |---|---|

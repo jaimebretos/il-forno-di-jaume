@@ -36,6 +36,12 @@ export function art(canvas,w=390,h=760){
   function sky(a,b,y=760){
     const g=c.createLinearGradient(0,0,0,y);g.addColorStop(0,a);g.addColorStop(1,b);box(0,0,390,760,g)
   }
+  return figuras({c,box,oval,line,path,place,text,sky})
+}
+
+// Los dos soportes comparten las mismas siluetas y proporciones.
+export function figuras(base){
+  const {box,oval,line,path,place}=base;
   function star(x,y,s,color=gold){
     place(x,y,s,()=>path('M0 -1Q.1 -.12 .8 0Q.1 .1 0 1Q-.16 .1 -.8 0Q-.16 -.1 0 -1',color,0))
   }
@@ -96,5 +102,5 @@ export function art(canvas,w=390,h=760){
     }
     place(x,y,1,()=>path('M-5 9Q0 16 5 9',null,2.4))
   }
-  return {c,box,oval,line,path,place,text,sky,star,ticket,pizza,ingredient,face}
+  return {...base,star,ticket,pizza,ingredient,face}
 }

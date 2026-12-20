@@ -2,7 +2,7 @@ import {acentos,reaccion} from './acentos.js';
 import {actor} from './compania.js';
 import {decorado} from './decorados.js';
 import {rodaje} from './rodaje.js';
-import {lamina,cargarCartel} from './carteles.js';
+import {escena as menu} from './escenas.js';
 import {guiones,desenlace} from './guiones.js';
 import {efectos} from './efectos.js';
 import {ink,paper,gold,red,ease} from './arte.js';
@@ -11,10 +11,9 @@ import {titles} from './catalogo.js';
 export const duracionFinal=3.6;
 const tintas=['#ff6458','#62e0c3','#ffc54a'];
 export function cine(g,id,color,quiet,variant){
-  const cover=typeof Image==='undefined'||quiet?null:cargarCartel(id);
   const fondo=decorado(g,id,color,quiet,variant);
   const {c,place,box,oval,text}=g;
-  const {halo,title,badge}=efectos(g,quiet);
+  const {title,badge}=efectos(g,quiet);
   const accent=tintas[variant];
   const [nombre,meta,frase]=guiones[id];
 
@@ -56,12 +55,10 @@ export function cine(g,id,color,quiet,variant){
       }
       return
     }
-    if(cover?.naturalWidth){
-      place(0,156,1,()=>lamina(g,id,cover,time,quiet))
-    }else{
-      halo(195,330,190,accent,.54);
-      retrato(195,335,1.52,time,0,1,.08*Math.sin(time*3))
-    }
+    place(0,181,390/360,()=>{
+      c.beginPath();c.rect(0,0,360,252);c.clip();
+      menu(g,id,time)
+    });
     if(!poster){
       title(titles[id],195,134,29,gold,355,ink);
       box(0,481,390,65,'#140c1dbd');

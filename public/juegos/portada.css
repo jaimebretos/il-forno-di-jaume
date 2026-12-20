@@ -1,78 +1,89 @@
 @import url('/fonts/forno.css');
 html:has(#forno-entrada[open]){overflow:hidden}
 .forno-sala{
-  --noche:#19151c;--papel:#fff3d6;--luz:#f8cf6b;--sec:#e8ceba;
-  color:var(--papel);background:var(--noche);font:700 16px/1.35 Nunito,system-ui,sans-serif;
-  text-align:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;
-  display:flex;align-items:center;justify-content:center;flex-direction:column;
-  padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))
+  --papel:#fff3d6;--luz:#ffd266;--sec:#f3dccb;
+  color:var(--papel);background:radial-gradient(ellipse at 42% 26%,var(--tono,#50302b),#19151c 77%);
+  font:700 16px/1.35 Nunito,system-ui,sans-serif;text-align:center;box-sizing:border-box;
+  min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:max(15px,env(safe-area-inset-top)) max(16px,4vw) max(15px,env(safe-area-inset-bottom))
 }
 dialog.forno-sala:not([open]){display:none}
 #forno-entrada{margin:0;max-width:none;max-height:none;inset:0;border:0;width:100%;height:100dvh;overflow:auto;overscroll-behavior:contain}
 .forno-sala *{box-sizing:border-box}
-.forno-sala [hidden]{display:none!important}
-.forno-sala .cartel{margin:auto;width:min(100%,520px);container-type:inline-size}
-.forno-sala .marca-forno{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.27em;text-transform:uppercase;font:800 clamp(11px,3.2cqw,15px) Nunito,sans-serif;letter-spacing:.27em;color:var(--luz)}
-.forno-sala .marca-forno::before,.forno-sala .marca-forno::after{content:'';background:#a2714b;width:8%;height:2px}
-.forno-sala h1{font:800 clamp(22px,9.3cqw,47px)/1.07 Fraunces,Georgia,serif;color:var(--papel);letter-spacing:-.043em;margin:12px auto 6px;text-wrap:balance}
-.forno-sala [data-portada=navidad] h1{font-size:min(7.7cqw,39px)}
-.forno-sala .lamina{display:grid;align-items:center;justify-items:center;position:relative;touch-action:pan-y;user-select:none}
-.forno-sala .lamina canvas{display:block;width:min(100%,51dvh);height:auto;max-width:100%}
-.forno-sala :is(a,button){border:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;min-width:44px;background:none;color:var(--papel);cursor:pointer;font:600 clamp(16px,4.7cqw,21px)/1.15 Fredoka,Nunito,system-ui,sans-serif;touch-action:manipulation}
-.forno-sala :is(a,button):focus-visible{outline:2px solid var(--luz);outline-offset:3px;border-radius:20px}
-.forno-sala .girar{position:absolute;top:45%;height:56px;left:-4px}
-.forno-sala .girar.dcha{left:auto;right:-4px}
-.forno-sala .girar::before{content:'';width:13px;height:13px;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(225deg);border-radius:1px}
-.forno-sala .dcha::before{transform:rotate(45deg)}
-.forno-sala .girar:hover{color:var(--luz)}
-.forno-sala .paginacion{margin:-10px auto 0;display:flex;justify-content:center}
-.forno-sala .paginacion button::before{content:'';width:10px;height:10px;border-radius:50%;background:#a58d79}
-.forno-sala .paginacion button[aria-current]::before{background:var(--luz);transform:scale(1.3)}
-.forno-sala h2{color:var(--papel);margin:10px 0 7px;font:700 clamp(19px,6.6cqw,31px)/1.13 Fredoka,Nunito,sans-serif;letter-spacing:-.02em}
-.forno-sala .cuento{white-space:pre-line;font-size:clamp(14px,4.25cqw,20px);line-height:1.38;color:var(--sec);margin:0 auto 20px;text-wrap:balance}
-.forno-sala .jugar{border:2px solid #ffe59d;border-radius:60px;background:var(--luz);color:#281a20;min-height:51px;box-shadow:0 6px #995b32;padding:12px 25px;gap:12px;font-size:clamp(17px,5.25cqw,24px)}
-.forno-sala .jugar:active{transform:translateY(4px);box-shadow:0 2px #995b32}
-.forno-sala .jugar:hover{background:#ffdb80}
-.forno-sala .otra{display:flex;margin:14px auto 4px;width:max-content}
-.forno-sala .salida{color:var(--sec);margin:5px auto 0}
-.forno-sala.apagada .lamina canvas{filter:brightness(.5) saturate(.65)}
-.forno-sala .aviso:empty{display:none}
-@media(max-height:700px) and (orientation:portrait){
-  .forno-sala .lamina canvas{width:44dvh}
-  .forno-sala .cuento{margin-bottom:10px}
-  .forno-sala .salida,.forno-sala h2{margin-top:0}
-  .forno-sala .otra{margin:8px auto 0}
-  .forno-sala h1{margin-top:6px}
+.forno-sala [hidden],.forno-sala .aviso:empty{display:none!important}
+.forno-sala .cartel{margin:auto;display:grid;align-items:center;gap:clamp(14px,2.4dvh,26px);width:min(100%,510px)}
+.forno-sala .marca-forno{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.22em;text-transform:uppercase;font:800 13px Nunito,sans-serif;color:var(--luz)}
+.forno-sala .marca-forno::before,.forno-sala .marca-forno::after{content:'';background:currentColor;width:8%;height:2px}
+.forno-sala h1{font:800 clamp(30px,min(9.4vw,5.5dvh),53px)/1.01 Fraunces,Georgia,serif;color:var(--papel);letter-spacing:-.043em;margin:10px auto 0;text-wrap:balance}
+.forno-sala .escaparate{width:min(100%,51dvh);margin:auto;overflow:hidden;border:3px solid #301d1a;box-shadow:0 6px #301d1a,0 16px 21px #190e154d;border-radius:26px;background:var(--papel)}
+.forno-sala .lamina{aspect-ratio:10/7;display:grid;place-items:center;position:relative;transform-style:preserve-3d;user-select:none}
+.forno-sala .lamina>:is(svg,canvas){backface-visibility:hidden;background:var(--tono);display:block;width:100%;height:100%;min-height:0;object-fit:contain;overflow:hidden}
+.forno-sala button.reparto{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;padding:10px 16px;border-top:3px solid #301d1a;color:#301d1a}
+.forno-sala .reparto strong{font:700 clamp(18px,5.4vw,25px)/1.15 Fredoka,sans-serif;text-align:left}
+.forno-sala .reparto span{display:grid;gap:2px;text-align:left}
+.forno-sala .reparto small{font:800 clamp(13px,3.6vw,16px)/1.18 Nunito,system-ui}
+.forno-sala .reparto b{font:600 clamp(14px,4vw,18px)/1 Fredoka,sans-serif;background:#ffd266;border:2px solid #301d1a;border-radius:20px;white-space:nowrap;padding:7px 10px}
+.forno-sala .reparto:hover b{background:#ffbb35}
+.forno-sala button.reparto:focus-visible{outline:3px solid #196592;outline-offset:-5px}
+.forno-sala .escaparate{perspective:1200px}
+.forno-sala .volteada .lamina{transform:rotateY(180deg)}
+.forno-sala .reverso{position:absolute;inset:0;display:grid;justify-items:center;grid-template-rows:minmax(0,1fr) auto;container-type:inline-size;backface-visibility:hidden;transform:rotateY(180deg);background:repeating-conic-gradient(from 6deg at 50% 40%,#fff5 0 10deg,transparent 10deg 20deg),var(--acento);padding:3%}
+.forno-sala .medallon{height:100%;aspect-ratio:1;border:3px solid #301d1a;border-radius:50%;background:#fff3d6;box-shadow:0 3px #301d1a}
+.forno-sala .medallon svg{display:block;width:100%;height:100%}
+.forno-sala .reverso q{font:600 clamp(14px,5.4cqw,26px)/1.08 Fredoka,sans-serif;color:#fff4db;background:#301d1a;border-radius:1em;padding:.35em .72em;margin-top:3%;text-wrap:balance;quotes:'«' '»'}
+.forno-sala button{border:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;background:none;color:var(--papel);cursor:pointer;font:600 clamp(15px,4vw,18px)/1.15 Fredoka,Nunito,system-ui,sans-serif;touch-action:manipulation}
+.forno-sala button:focus-visible{outline:3px solid var(--luz);outline-offset:3px;border-radius:20px}
+.forno-sala h2{color:var(--papel);margin:2px 0 7px;font:700 clamp(21px,6.6vw,32px)/1.12 Fredoka,Nunito,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.forno-sala .cuento{white-space:pre-line;font-size:clamp(15px,4.25vw,20px);line-height:1.35;color:var(--sec);margin:0 auto 18px;text-wrap:balance}
+.forno-sala .jugar{border:3px solid #301d1a;border-radius:60px;background:var(--luz);color:#301d1a;min-height:54px;box-shadow:0 5px #301d1a;padding:12px 25px;gap:12px;font-size:clamp(18px,5.25vw,25px)}
+.forno-sala .jugar:active{transform:translateY(4px);box-shadow:0 1px #301d1a}
+.forno-sala .jugar:hover{background:#ffdf92}
+.forno-sala.apagada .escaparate{filter:brightness(.5) saturate(.65)}
+.forno-sala .finales{display:flex;justify-content:center;gap:8px;margin:19px auto 0}
+.forno-sala .finales button{border:1px solid #ffd38788;border-radius:25px;padding:4px 14px}
+.forno-sala .finales button[aria-pressed=true]{background:var(--papel);color:#281a20}
+.forno-sala footer{display:flex;gap:20px;justify-content:center;align-items:center;border-top:1px solid #fff3d634}
+.forno-sala footer .otra{color:var(--luz)}
+.forno-sala footer .salida{color:var(--sec)}
+@media(min-width:850px),(orientation:landscape) and (max-height:600px){
+  .forno-sala .cartel{width:min(100%,1160px);grid-template-columns:50% minmax(0,1fr);column-gap:4%;row-gap:24px}
+  .forno-sala .escaparate{grid-area:1/1/4/2;width:100%}
+  .forno-sala header,.forno-sala section,.forno-sala footer{grid-column:2}
+  .forno-sala h1{font-size:clamp(32px,4.8vw,64px)}
+}
+@media(max-height:700px){
+  .forno-sala{padding:10px 14px}
+  .forno-sala .cartel{row-gap:10px}
+  .forno-sala .escaparate{width:min(100%,44dvh)}
+  .forno-sala .cuento{margin-bottom:8px;font-size:15px}
+  .forno-sala .marca-forno{font-size:11px}
+  .forno-sala h1{font-size:clamp(24px,7dvh,32px);margin-top:5px}
+  .forno-sala h2{font-size:20px}
+  .forno-sala button.reparto{padding:6px 12px}
+  .forno-sala button{font-size:15px}
+  .forno-sala .jugar{font-size:18px;min-height:44px;padding:7px 16px}
+  .forno-sala .finales{margin-top:12px}
 }
 @media(orientation:landscape) and (max-height:600px){
-  .forno-sala .cartel{width:min(100%,920px);display:grid;grid-template-columns:45% 55%;align-items:center;justify-items:center}
-  .forno-sala .lamina{grid-area:1/1/7/2;width:100%}
-  .forno-sala .lamina canvas{width:min(92%,78dvh)}
-  .forno-sala .paginacion{grid-area:7/1}
-  .forno-sala .cartel>:not(.lamina,.paginacion){grid-column:2}
-  .forno-sala h1,.forno-sala [data-portada] h1{font-size:min(4.5cqw,7.8dvh);margin:4px auto}
-  .forno-sala .marca-forno{font-size:11px;width:100%}
-  .forno-sala .cuento{font-size:clamp(13px,3.8dvh,18px);margin-bottom:12px}
-  .forno-sala h2{font-size:clamp(16px,5.4dvh,24px)}
-  .forno-sala .otra,.forno-sala .salida{font-size:16px;margin:4px auto 0}
-  .forno-sala .jugar{font-size:18px}
+  .forno-sala .escaparate{width:min(100%,104dvh)}
+  .forno-sala .reparto strong{font-size:18px}
+  .forno-sala .reparto small{font-size:13px}
+  .forno-sala .cartel{row-gap:5px}
+  .forno-sala .finales button{padding-inline:7px;font-size:14px}
+  .forno-sala .cuento{font-size:14px}
 }
-.forno-sala .paginacion select{min-height:44px;width:100%;max-width:320px;border:2px solid #ffc95e;border-radius:22px;background:#281a21;color:#fff4dc;font:600 16px Fredoka,system-ui;padding:6px 12px}
-.forno-sala .paginacion{width:92%;margin:4px auto;min-width:0}
-.forno-sala .finales{display:flex;justify-content:center;gap:8px;margin:17px auto 0}
-.forno-sala .finales button{border:1px solid #ffd38777;border-radius:20px;padding:4px 14px;font-size:clamp(14px,4cqw,18px)}
-.forno-sala .finales button[aria-pressed=true]{background:var(--papel);color:#281a20}
-.forno-sala .cartel:has(.finales:not([hidden])) canvas{border-radius:26px}
-.forno-sala .cartel:has(.finales:not([hidden])) .girar{border-radius:50%;background:#19151ce6;height:44px}
-@media (orientation:landscape) and (max-height:600px){
-  .forno-sala .finales{margin:7px auto 0}
+@media(max-height:610px) and (orientation:portrait){
+  .forno-sala .escaparate{width:min(100%,36dvh)}
+  .forno-sala .reparto small{display:none}
+  .forno-sala .reparto b{padding:5px 8px}
 }
-main.forno-sala{background:radial-gradient(ellipse at 50% 20%,var(--tono,#50302b) 0%,#19151c 73%)}
-.forno-sala .lamina canvas{border-radius:24px;box-shadow:0 12px 30px #0803055e,0 0 0 2px #ffd88472}
-main.forno-sala .lamina canvas{width:min(100%,43dvh)}
-main.forno-sala .cartel{padding-block:6px}
-main.forno-sala h1{margin-bottom:18px}
-main.forno-sala h2{margin-top:19px}
-@media (orientation:landscape) and (max-height:600px){
-  main.forno-sala .lamina canvas{width:min(100%,80dvh)}
+@media(prefers-reduced-motion:no-preference){
+ .forno-sala .lamina{transition:transform .49s cubic-bezier(.27,.68,.26,1)}
+ .forno-sala .escaparate{animation:ifj-entrada .42s cubic-bezier(.15,.82,.22,1.15)}
+ @keyframes ifj-entrada{from{opacity:0;transform:translateY(15px) rotate(-2deg)}}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .forno-sala .lamina,.forno-sala .volteada .lamina,.forno-sala .reverso{transform:none;transform-style:flat}
+  .forno-sala .reverso[aria-hidden=true],.forno-sala .volteada .lamina>svg{visibility:hidden}
 }

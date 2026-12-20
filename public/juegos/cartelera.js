@@ -1,3 +1,6 @@
+import {portadaSVG} from './escenas.js';
+import {animar} from './vector.js';
+import {protagonistas} from './elenco.js';
 import {games,titles} from './catalogo.js';
 import {sesiones} from './sesiones.js';
 
@@ -15,19 +18,52 @@ function node(tag,cls,copy){
   if(tag==='button')el.type='button';
   return el
 }
-// Coordenadas del atlas de miniaturas en el orden estable del catálogo.
+// Las filas de Patata comparten una definición por juego incluso con muchos QR.
 function mini(img,id){
-  const i=Object.keys(generos).indexOf(id);
-  img.hidden=i<0;
-  if(i>=0)img.style.backgroundPosition=((i%7)*100/6)+'% '+(Math.floor(i/7)*50)+'%'
+  img.hidden=!games.includes(id);
+  img.replaceChildren();
+  if(img.hidden)return;
+  const ns='http://www.w3.org/2000/svg',ref='ifj-mini-'+id;
+  if(!document.getElementById(ref)){
+    const def=portadaSVG(id),group=document.createElementNS(ns,'g');
+    group.id=ref;
+    group.setAttribute('stroke-linecap','round');group.setAttribute('stroke-linejoin','round');
+    group.append(...def.children);def.append(group);
+    def.removeAttribute('data-escena');
+    def.setAttribute('width',0);def.setAttribute('height',0);
+    def.style.position='absolute';
+    document.body.append(def)
+  }
+  const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+  svg.setAttribute('viewBox','0 0 360 252');svg.setAttribute('aria-hidden','true');
+  use.setAttribute('href','#'+ref);use.setAttribute('width',360);use.setAttribute('height',252);
+  svg.append(use);img.append(svg)
 }
+
 function galeria(root,choose,selected){
   const nav=node('div','ifj-generos'),grid=node('div','ifj-peliculas');
   nav.setAttribute('role','group');nav.setAttribute('aria-label','Filtrar juegos');
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+  let active;
+  function play(card){
+    if(active)animar(active,false);
+    active=card?.querySelector('svg');
+    if(active&&!quiet.matches)animar(active,true)
+  }
+  const observer=typeof IntersectionObserver==='function'&&matchMedia('(hover: none)').matches
+    ?new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.toggleAttribute('data-visible',entry.intersectionRatio>=.85);
+      play(grid.querySelector('[data-visible]:not([hidden])'))
+    },{threshold:.85}):null;
+  const reset=()=>play(null);
+  quiet.addEventListener('change',reset);
+  const destroy=()=>{reset();observer?.disconnect();quiet.removeEventListener('change',reset)};
+  if(choose)root.addEventListener('close',destroy,{once:true});
   for(const genre of ['Todos',...new Set(Object.values(generos))]){
     const b=node('button','',genre);
     b.setAttribute('aria-pressed',String(genre==='Todos'));
     b.onclick=()=>{
+      reset();
       for(const option of nav.children)option.setAttribute('aria-pressed',String(option===b));
       for(const card of grid.children)card.hidden=genre!=='Todos'&&generos[card.dataset.id]!==genre
     };
@@ -35,13 +71,19 @@ function galeria(root,choose,selected){
   }
   for(const id of games){
     const card=node(choose?'button':'a','ifj-pelicula'),img=node('span','ifj-mini');
-    card.dataset.id=id;mini(img,id);
+    card.dataset.id=id;
+    img.append(portadaSVG(id));
+    card.onpointerenter=()=>play(card);
+    card.onpointerleave=()=>{if(!card.matches(':focus-visible'))reset()};
+    card.onfocus=()=>play(card);card.onblur=reset;
+    observer?.observe(card);
     if(choose){
       card.onclick=()=>choose(id);
       card.setAttribute('aria-pressed',String(selected===id))
     }else card.href='/juegos/?juego='+id;
     const duration=sesiones[id]?.[0]||({navidad:53,nonna:55,doomsday:53})[id];
     card.append(img,node('small','',generos[id]+(duration?'  ·  '+duration+' s':'')),node('strong','',titles[id]));
+    card.append(node('span','ifj-personaje',protagonistas[id].nombre));
     grid.append(card)
   }
   root.append(nav,grid)
@@ -89,13 +131,13 @@ export function selectorVisual(select){
   if(!select||select.parentNode?.classList.contains('ifj-selector'))return;
   const wrap=node('span','ifj-selector'),b=node('button','ifj-abrir'),img=node('span','ifj-mini');
   b.setAttribute('aria-haspopup','dialog');
-  b.title='Elegir por imagen';
-  b.append(img,node('span','ifj-ver','Carteles'));
+  b.title='Elegir intro en la galería';
+  b.append(img,node('span','ifj-ver','Galería'));
   b.onclick=e=>{e.preventDefault();if(!select.disabled)abrir(select)};
   select.before(wrap);wrap.append(b,select);
   const update=()=>{
     mini(img,select.value);
-    b.setAttribute('aria-label','Elegir por imagen · '+(select.selectedOptions[0]?.textContent||'Intro'))
+    b.setAttribute('aria-label','Elegir intro en la galería · '+(select.selectedOptions[0]?.textContent||'Intro'))
   };
   select.addEventListener('change',()=>queueMicrotask(update));
   select.addEventListener('ifj-sync',update);

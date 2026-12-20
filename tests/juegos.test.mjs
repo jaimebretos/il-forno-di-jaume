@@ -448,42 +448,88 @@ test('Cada protagonista tiene dos postales y un resultado alcanzable con los con
   assert.equal(names.size,17);assert.equal(ranks.size,34)
 });
 
-import {readFileSync} from 'node:fs';
 import {generos} from '../public/juegos/cartelera.js';
-import {lamina} from '../public/juegos/carteles.js';
+import {elenco,protagonistas,retrato} from '../public/juegos/elenco.js';
+import {escena,portadaSVG} from '../public/juegos/escenas.js';
+import {animar} from '../public/juegos/vector.js';
 import {acentos} from '../public/juegos/acentos.js';
 
-test('La cartelera asigna un WebP individual a cada juego y respeta el orden del mosaico',()=>{
-  const read=id=>readFileSync(new URL('../public/juegos/carteles/'+id+'.webp',import.meta.url));
+test('La sala conserva los protagonistas aunque se reordene la selección',()=>{
   assert.deepEqual(Object.keys(generos),games);
-  const sheets=games.map(read);
-  for(const image of [...sheets,read('sala')]){
-    assert.equal(image.toString('ascii',8,12),'WEBP');
-    assert.ok(image.length>1000&&image.length<512000)
+  assert.deepEqual(Object.keys(protagonistas).sort(),[...games].sort());
+  assert.equal(Object.keys(elenco).length,21);
+  for(const id of games){
+    const ficha=protagonistas[id];
+    assert.equal(ficha.juego,id);
+    assert.equal(elenco[ficha.id],ficha);
+    assert.ok(ficha.rol&&ficha.frase&&ficha.nombre);
+    if(guiones[id])assert.equal(ficha.nombre,guiones[id][0])
   }
-  for(const [i,image] of sheets.entries()){
-    assert.ok(!sheets.slice(0,i).some(other=>other.equals(image)),games[i])
-  }
+  assert.equal(elenco.lola.juego,'premio');
+  assert.equal(elenco.ciro.juego,'vicolo')
 });
 
-test('Cada lámina tiene un movimiento propio y permite una versión estática',()=>{
-  function strokes(id,t,quiet){
+test('21 retratos autónomos y 21 escenarios SVG con movimiento cancelable',t=>{
+  const previous=globalThis.document;
+  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous});
+  const running=new Set(),ids=new Set(),portraitShapes=new Set(),scenes=new Set();
+  globalThis.document={
+    createElementNS(ns,tag){
+      assert.equal(ns,'http://www.w3.org/2000/svg');
+      assert.ok(['svg','g','defs','stop','linearGradient','radialGradient','path','ellipse','line','rect','text'].includes(tag),tag);
+      return {
+        tag,attrs:{},children:[],
+        setAttribute(k,v){
+          assert.doesNotMatch(String(v),/NaN|Infinity|undefined/);
+          if(k==='id'){assert.ok(!ids.has(v));ids.add(v)}
+          this.attrs[k]=v
+        },
+        removeAttribute(k){delete this.attrs[k]},
+        append(n){this.children.push(n)},
+        animate(keys,opts){
+          assert.ok(opts.duration>0&&keys.length>=2);
+          running.add(this);
+          return {cancel:()=>running.delete(this)}
+        }
+      }
+    }
+  };
+  for(const id of games){
+    const p=protagonistas[id],face=retrato(p.id);
+    assert.equal(face.attrs['aria-label'],p.nombre);
+    assert.equal(face.attrs.viewBox,'-112 -112 224 224');
+    assert.doesNotMatch(JSON.stringify(face),/data-escena/);
+    portraitShapes.add(JSON.stringify(face.children));
+    const svg=portadaSVG(id);
+    assert.equal(svg.attrs.viewBox,'0 0 360 252');
+    assert.equal(svg.attrs['data-escena'],id);
+    scenes.add(JSON.stringify(svg.children));
+    assert.equal(running.size,0);
+    animar(svg,true);
+    assert.ok(running.size>=2,id);
+    animar(svg,false);
+    assert.equal(running.size,0)
+  }
+  assert.equal(scenes.size,games.length);
+  assert.equal(portraitShapes.size,games.length);
+  assert.throws(()=>retrato('constructor'),RangeError)
+});
+
+test('El reloj de la partida mueve las 21 escenas sin depender de imágenes ni del DOM',()=>{
+  function strokes(id,t){
     const ops=[];
     const paint=(name,...args)=>ops.push([name,...args.filter(v=>typeof v!=='object')]);
     const gradient={addColorStop(){}};
-    const c=new Proxy({createRadialGradient:()=>gradient},{get(o,k){return o[k]||((...args)=>paint(k,...args))}});
-    const g=new Proxy({c,place(x,y,s,fn,r){paint('place',x,y,s,r);fn()}},{get(o,k){return o[k]||((...args)=>paint(k,...args))}});
-    lamina(g,id,{},t,quiet);
+    const c=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get(o,k){return o[k]||((...args)=>paint(k,...args))}});
+    const g={c,place(x,y,s,fn,r){paint('place',x,y,s,r);fn()}};
+    for(const k of ['box','oval','path','line','star','text','ingredient','pizza','face','ticket'])g[k]=(...args)=>paint(k,...args);
+    escena(g,id,t);
     return JSON.stringify(ops)
   }
-  const moving=new Set();
   for(const id of games){
-    const frame=strokes(id,.27,false);
-    moving.add(frame);
-    assert.notEqual(frame,strokes(id,1.52,false),id);
-    assert.equal(strokes(id,.27,true),strokes(id,1.52,true),id)
+    assert.equal(strokes(id,0),strokes(id,0),id);
+    assert.notEqual(strokes(id,.27),strokes(id,1.52),id)
   }
-  assert.equal(moving.size,games.length)
 });
 
 test('Cada estreno tiene una frase musical propia y Radio Forno coincide con los instrumentos',()=>{
