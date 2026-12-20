@@ -24,6 +24,17 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 4. Si el acceso es un enlace, deja un `href` funcional sin animación. Si abre un juego, usa un botón con `aria-haspopup="dialog"`. Devuelve el foco al cerrarlo. Para un espacio secreto sigue el apartado siguiente y oculta el acceso hasta el descubrimiento.
 5. Comprueba la página por URL directa, desde portada, con recarga y con Atrás. Para páginas públicas indexables revisa URL canónica y [public/sitemap.xml](../public/sitemap.xml). Respeta el tratamiento de páginas ocultas de [robots.txt](../public/robots.txt) y [public/_headers](../public/_headers).
 
+### Cabecera compartida
+
+Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. La portada actual conserva su cabecera con carrito, código y cuenta.
+
+```js
+import {montarCabecera} from '/navegacion/cabecera.js';
+montarCabecera(document.querySelector('header'), 'cuaderno');
+```
+
+El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`, `juegos`, `biografia`, `pizzas` o `cuenta`. Monta una vez por documento. El HTML se construye con valores internos. Mantén destinos fijos y deja la cuenta a cargo de su vista. Al activar una nueva ruta cambia el enlace y su expectativa en [cabecera.mjs](../tests/web/cabecera.mjs). Mantén [las entradas antiguas](../tests/web/rutas.mjs) y ejecuta [la comparación móvil](../README.md#compatibilidad-de-la-web).
+
 ### Ejemplo de integración en La Bottega
 
 - Sigue `TOOL-02` desde [biblioteca-data.js](../public/bottega/biblioteca-data.js). El grupo pertenece a un espacio mediante `spaces` y `owner`. Para otra ficha conserva el formato de `add(id,group,title,summary,links,extra)`, asigna ID único y usa enlaces a fichas reales.

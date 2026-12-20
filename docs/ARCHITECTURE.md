@@ -11,6 +11,7 @@
 
 | Punto de entrada del navegador | Código que une las piezas | Destino |
 |---|---|---|
+| [Cabecera compartida](INTEGRATION_GUIDE.md#cabecera-compartida) | `public/navegacion/cabecera.js` → `montarCabecera` | [Rutas actuales y transición](fase-2-web.md). Solo enlaces, sin lecturas de cuenta, API ni almacenamiento. |
 | Portada y recogida | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |

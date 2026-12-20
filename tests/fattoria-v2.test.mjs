@@ -597,9 +597,43 @@ test('invitado obtiene código real canjeable cuando los premios están activos'
 
 import { onRequest as apiGuard } from '../functions/api/_middleware.js';
 import { onRequestPost as login, onRequestDelete as logout } from '../functions/api/admin/verify.js';
-import { onRequestPatch as manage } from '../functions/api/order-manage.js';
+import { onRequestPatch as manage, onRequestGet as readOrder } from '../functions/api/order-manage.js';
 import { onRequestGet as listTokens, onRequestPatch as changeToken } from '../functions/api/tokens.js';
 import { onRequestPatch as adminOrder } from '../functions/api/order.js';
+
+test('QR de un uso, enlace de gestión privado y avisos simulados de reserva y validación', async t => {
+  const {env,sqlite}=createDb();
+  t.after(()=>sqlite.close());
+  createOrders(sqlite);
+  sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('IFJ-DEMO','active',1),('BAJA','revoked',1)");
+  Object.assign(env,{SITE_URL:origin+'/',WHATSAPP_CLOUD_TOKEN:'local',WHATSAPP_PHONE_NUMBER_ID:'demo',WHATSAPP_PHONE:'000000000'});
+  const notices=t.mock.method(globalThis,'fetch',async()=>Response.json({messages:[{id:'local'}]}));
+  const check=(code='ifj-demo')=>token({env,request:new Request(origin+'/api/tokens?code='+code)});
+  assert.equal((await check('BAJA')).status,410);
+  assert.equal((await reserve(env,'BAJA')).status,409);
+  assert.equal((await (await check()).json()).valid,true);
+  const result=await (await reserve(env,'IFJ-DEMO')).json();
+  assert.equal(result.admin_notified,true);
+  assert.equal((await check()).status,410);
+  assert.equal((await reserve(env,'IFJ-DEMO')).status,409);
+  const {origin:host,pathname,searchParams}=new URL(result.manage_url);
+  assert.equal(host+pathname,origin+'/');
+  assert.deepEqual(Object.fromEntries(searchParams),{manage:result.order_id,token:'IFJ-DEMO'});
+  const details=key=>readOrder({env,request:new Request(origin+'/api/order-manage?'+
+    new URLSearchParams({id:searchParams.get('manage'),token:key}))});
+  assert.equal((await details('OTRO')).status,404);
+  const {order:pedido}=await (await details(searchParams.get('token'))).json();
+  assert.equal(pedido.id,result.order_id);
+  for(const key of ['user_name','user_email','user_phone','token_code','customer_notes'])assert.ok(!(key in pedido));
+  const validated=await adminOrder({env,request:new Request(origin+'/api/order',{method:'PATCH',
+    headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({id:pedido.id,action:'validate'})})});
+  assert.equal((await validated.json()).whatsapp_auto_sent,true);
+  assert.equal(notices.mock.callCount(),2);
+  for(const {arguments:[url,init]} of notices.mock.calls){
+    assert.equal(new URL(url).pathname.endsWith('/demo/messages'),true);
+    assert.equal(init.method,'POST');
+  }
+});
 
 test('Patata: sesión caduca, exige la cabecera del panel y se revoca al salir o rotar la clave', async () => {
   const {env,sqlite}=createDb();

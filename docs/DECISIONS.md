@@ -64,6 +64,13 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Razón** — Experimentar con otra cocina y sus lecciones sin alterar el pasaporte italiano, los pedidos ni la economía de juego. El viaje se anima en el destino para poder mostrar la cocina en cuanto acaba.
 - **Coste** — Los avances quedan en cada navegador. Si cambia un recurso compartido, hay que probar los dos sitios y volver a generar los archivos de Asia.
 
+## ADR-011 · Activar cada destino cuando se pueda recorrer
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la migración.
+- **Decisión** — Preparar [la navegación compartida](INTEGRATION_GUIDE.md#cabecera-compartida) en aislamiento y conservar las entradas que ya funcionan. Activar cada destino después de verificar enlaces directos, vuelta y recarga.
+- **Motivo** — Un cambio simultáneo de portada y reservas dificultaría aislar fallos en los QR ya entregados. La cabecera solo necesita rutas fijas. El servidor conserva identidad, cupo y precios.
+- **Seguimiento** — El [relevo](fase-2-web.md) identifica la etapa y la fuente de cada dato. Si falla un destino nuevo, recuperar el enlace anterior y repetir [las pruebas de compatibilidad](../README.md#compatibilidad-de-la-web).
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.

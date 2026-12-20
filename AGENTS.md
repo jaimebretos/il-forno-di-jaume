@@ -2,6 +2,8 @@
 
 Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `jaimebretos/il-forno-di-jaume`.
 
+**Migración web** · En `fase-2-web`, continúa desde [el relevo de la rama](docs/fase-2-web.md). Revisa los cambios desde su último cierre y [repite los recorridos](README.md#compatibilidad-de-la-web). Para trabajar sin publicar, comprueba los ajustes de Pages y antepón `[CF-Pages-Skip]` al mensaje del commit que envías.
+
 ## Inicio rápido y continuidad entre chats
 
 1. **Sitúate.** Comprueba la rama, el último commit y los cambios locales con `git status --short --branch` y `git log -1 --oneline`. Si trabajas desde GitHub, consulta la revisión de la rama del encargo, por defecto `main`. Preserva los cambios paralelos.
@@ -23,8 +25,9 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 
 | Carpeta | Responsabilidad | Entrada o símbolo | Prueba asociada |
 |---|---|---|---|
-| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `portada.js` → `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido), manual |
-| `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), vuelta manual |
+| `navegacion/` | [Cabecera compartida](docs/INTEGRATION_GUIDE.md#cabecera-compartida) | `cabecera.js` → `montarCabecera`, `cabecera.css`, `iconos.svg` | `web/cabecera.mjs`, `web/rutas.mjs`, `web/movil.mjs` con `npm run test:web` |
+| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `portada.js` → `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), manual |
+| `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), `web/rutas.mjs` (retorno simulado) |
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
 | `../asia/site/` | [Prisión del farol](docs/asia.md#la-prisión-del-farol) | `farol.html`, `farol.js`, `farol-reglas.js`, `farol-sonido.js`, `festival.js` | `asia-farol.test.mjs`, manual |

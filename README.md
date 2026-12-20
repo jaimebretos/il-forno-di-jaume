@@ -65,6 +65,38 @@ La última orden ejecuta la suite completa. Para editar el banco de preguntas ta
 
 La prueba de asociación del pedido habilita las pizzas personalizadas en su base de prueba. Para el reloj de La Fattoria ejecuta `node --test tests/fattoria-clock.test.mjs`.
 
+### Compatibilidad de la web
+
+En un clon de `fase-2-web`, sigue [el arranque local](#arranque-local) con Node 24, las dos D1 vacías y los tres HTTP 200. Usa `SITE_URL="http://127.0.0.1:8788"` en el archivo local `.dev.vars`, sin credenciales. Mantén Pages en 8788 y arranca Asia en otra terminal desde la raíz.
+
+```sh
+python3 -m http.server 8263 --bind 127.0.0.1 --directory "$(node asia/preparar.mjs)"
+```
+
+En una tercera terminal instala Chromium para Playwright una vez o define `CHROMIUM_PATH` con la ruta de un Chromium compatible. Las pruebas de navegador son independientes de la suite de Node.
+
+```bash
+npx playwright install chromium --only-shell
+node --test tests/{bottega,events,accademia-sync,asia,estanteria,fattoria-v2,juegos,taller,custom-pizzas}.test.mjs
+npm run test:web
+node --test tests/*.test.mjs
+```
+
+[El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes.
+
+Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
+
+```sh
+cierre=$(git log -1 --diff-filter=A --format=%H -- docs/fase-2-web.md)
+git worktree add --detach ../forno-base "${cierre}^"
+```
+
+En ese directorio repite instalación, D1, arranque y consultas con el puerto 8789 y su propio estado local. Arranca también Asia desde esa copia en 8263 tras detener la anterior. Ejecuta allí `node --test tests/*.test.mjs`. Desde la rama de trabajo, prueba la copia antigua con el mismo navegador y los mismos casos compatibles.
+
+```sh
+FORNO_PORT=8789 node --test --test-concurrency=1 tests/web/rutas.mjs tests/web/movil.mjs
+```
+
 ### Estilos de portada y páginas legales
 
 Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la portada, en la recogida o en las páginas legales, ejecuta `npm run css` después de instalar las dependencias y guarda `public/utilidades.css`. Mantén las clases completas en las plantillas. El script de `package.json` enumera las fuentes que examina.
@@ -74,6 +106,7 @@ Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la port
 | Necesito… | Abrir |
 |---|---|
 | Encontrar el archivo y la prueba de un módulo | [AGENTS.md](AGENTS.md) |
+| Retomar la migración y comparar rutas y cargas | [Relevo de fase 2](docs/fase-2-web.md) |
 | Entender la API, las cuentas, D1, Workers y la deuda técnica | [Arquitectura](docs/ARCHITECTURE.md) |
 | Mantener colores, tipografía, gráficos y voz | [Sistema de diseño](docs/DESIGN_SYSTEM.md) |
 | Añadir una sección, juego, endpoint o migración | [Guía de integración](docs/INTEGRATION_GUIDE.md) |

@@ -1,0 +1,50 @@
+# Fase 2 · Relevo de la web
+
+**01 cerrada · sigue 02 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+
+El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
+
+Pages sigue `main` en producción y admite vistas previas de todas las ramas. Sin workflows de despliegue en el repositorio. Para trabajar sin publicar, comprueba los ajustes y empieza el mensaje del commit de envío con [`[CF-Pages-Skip]`](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/). Solo avance normal de `fase-2-web`. Sin D1 remota.
+
+## Mapa de rutas y responsables
+
+La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) se prueba aparte. La portada activa, su carrito, las copias anteriores y los enlaces recibidos siguen intactos. [Cambiar cada destino cuando funcione](DECISIONS.md#adr-011--activar-cada-destino-cuando-se-pueda-recorrer).
+
+| Entrada vigente | Dato y responsable | Transición |
+|---|---|---|
+| Pizzas · Solo por invitación → `/#pedido`. `/#carta`, `/?codigo=…`, `/?code=…`, `/?manage=…&token=…` | `portada.js` mantiene la bolsa en memoria y `ifj_invite_code` en sesión. `tokens.js`, `_pricing.js`, `order.js` y `order-manage.js` validan invitación, precio, aforo y pedido en `DB`. | 02 · primero `/pizzas/`, después `/`. Mantener parámetros y anclas de entrada. |
+| `/patata/`, `/evento/#id.ticket` | Sesión del panel en `_admin.js`. Carta, fechas e invitados a cargo del panel y las API en `DB`. `events.js` recibe el par en el cuerpo. | Conservar el acceso privado y las intros. |
+| `/#cuenta`, `/auth/callback/?code=…`, `/legal/{privacidad,aviso-legal,cookies}` | Supabase y `auth-client.js` gestionan identidad y retorno PKCE. `config.js` aporta los datos legales. Consentimiento local en `ifj_cookie_consent`. | El código de retorno solo se intercambia en el callback. |
+| Cuaderno de recetas → `/bottega/#quaderno` | `app.js:route` y `biblioteca-data.js` mantienen fichas y alias. Lecturas y ensayos locales. | 03 · conservar `#biblioteca`, `#recetas`, `#ricettario`, `#REC-01` y `#estanteria`. |
+| Taller → `/bottega/#officina` · Sobre mí → `/bottega/#ingegnere` | `tools.js`, `ensayo.js`, `officina.js` y `ingegnere.js`. `/historia/` cuenta el proceso de la pizza. | 04 · `/bottega/#taller` y `/sobre-mi/`. Mantener `#laboratorio`, `#ensayos`, `#calculadora`, `#TOOL-02/ddt` y `#CAD-01/…`. |
+| Juegos y secretos → `/juegos/`, `?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · `/universo/`. Respetar la visibilidad de las puertas. |
+| `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | El futuro álbum `/coleccion/` mantendrá separados progreso, campañas y QR. |
+| `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
+
+## Referencia móvil de 01
+
+[Reproducción](../README.md#compatibilidad-de-la-web) con Node 24.24.0, Wrangler 3.114.17 y Chromium 149.0.7827.0. Tres cargas por ruta y revisión a 360 × 800. Bytes de cuerpos y peticiones por carga idénticos en ambas revisiones, cero errores. Tiempos locales de fin de carga en ms, sensibles al equipo.
+
+| Ruta | Bytes | Peticiones | Base | Rama |
+|---|---:|---:|---|---|
+| `/` | 404638 | 41 | 327, 216, 206 | 224, 153, 156 |
+| QR ficticio | 404719 | 42 | 215, 200, 224 | 172, 158, 145 |
+| `/bottega/#quaderno` | 243871 | 16 | 94, 91, 93 | 70, 78, 90 |
+| `/juegos/` | 230993 | 28 | 179, 139, 117 | 123, 130, 126 |
+
+**Límites de 01.** D1 locales separadas y tres consultas de arranque con HTTP 200. Avisos, autenticación, fuentes externas y datos privados simulados. Sin simular la CDN de producción. En la base, Asia pide Google Fonts y su prueba sin red bloqueaba `/css2`. Se respondió con las fuentes locales en ambas revisiones. Wrangler 3 reduce la fecha de compatibilidad a 2025-07-18. En este entorno se acotó la detección de interfaces de Wrangler a localhost. Solo Chromium emulado.
+
+## Cierres
+
+| Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
+|---|---|---|---|---|---|---|
+| 01 · Base | Cerrada | `e8f9ca740c722a45ef190d191a17a6dabc09573f` | `montarCabecera`, `accesos`, `visita` | Node afectadas 88→89, suite 123→124. Web 12→17, todas verdes. Cabecera 360/768/1440, teclado, tacto y movimiento reducido. | Ninguno en la suite. Límites arriba. | 02 · extraer pizzas y probar continuidad antes de activar la portada. |
+| 02 · Pizzas | Pendiente | — | — | — | — | — |
+| 03 · Cuaderno | Pendiente | — | — | — | — | — |
+| 04 · Taller y biografía | Pendiente | — | — | — | — | — |
+| 05 · Universo | Pendiente | — | — | — | — | — |
+| 06 · Álbum | Pendiente | — | — | — | — | — |
+| 07 · Economía | Pendiente | — | — | — | — | — |
+| 08 · Cuenta | Pendiente | — | — | — | — | — |
+| 09 · Códigos | Pendiente | — | — | — | — | — |
+| 10 · Salida | Pendiente | — | — | — | — | — |

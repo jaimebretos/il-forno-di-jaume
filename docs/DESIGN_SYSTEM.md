@@ -52,6 +52,7 @@ Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima d
 
 | Referencia | Consultas que conviene probar |
 |---|---|
+| [Cabecera compartida](../public/navegacion/cabecera.css) | A 360 px una columna, a 768 dos y a 1440 barra abierta. Probar a ambos lados de 38 y 78 rem. El menú admite Intro, Espacio y Escape. |
 | `entrada.css`, `rincones/secretos.css` | Desde 730, la bienvenida reparte 54/46 y se adapta el estante. Desde 750, `.forno-place` reserva 55 % a la escena. Ajustes entre 750 y 950 y hasta 365. |
 | `recoger/pedido.css` | Desde 730 y hasta 540 y 370. Revisa carta y pasos de recogida por separado. |
 | `bottega/bottega.css` | Hasta 1040, 880, 700 y 390. Prueba índice lateral, menú móvil y buscador. [taller.css](../public/bottega/taller.css) también define impresión. |
@@ -60,6 +61,8 @@ Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima d
 | `fattoria/farm.css` | Hasta 500, 440, 425, 400 y 355 de ancho y 650 de alto. Comprueba el inventario y los controles inferiores. |
 | `patata/obrador.css` | Hasta 800, 740 (tres columnas de pestañas) y 560. Hay reglas desde 440. |
 | `historia/historia.css` | Desde 800 de ancho o en apaisado hasta 540 de alto. Revisa los siete actos y el final con desplazamiento reducido. |
+
+En la [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) reutiliza los símbolos de [iconos.svg](../public/navegacion/iconos.svg) con `use` y el logo del horno. Reserva el borde discontinuo para la invitación. El subrayado identifica el destino actual. Conserva objetivos de 44 × 44 px y foco azul de 3 px. El pequeño giro al enfocar solo se activa con movimiento permitido.
 
 ## Cómo dibujar una entrada
 
