@@ -1,0 +1,61 @@
+// Nombre, objetivo en estrellas, frase inicial y dos desenlaces [rango, remate].
+// Los retos con una condición especial (aterrizar, terminar la máquina…) la evalúan en su juego.
+export const guiones={
+  maledizione:['Jaume',12,'¿Quién ha apagado el Forno?',
+    ['Fantasma de guardia','¡Era Jaume! Se le ha roto el saco de harina.'],
+    ['Exorcista del Forno','Enciendes la última ventana y Jaume se sacude el disfraz.']],
+  vesuvio:['Lava',6,'¡Mi volcán escupe la cena!',
+    ['Aprendiz del cráter','Lava rescata una pizza de carbón. Cruje un poquito.'],
+    ['Maestro del Vesubio','Lava estampa tu mejor pizza en el ticket.']],
+  premio:['Lola',5,'¡El puerto es nuestro!',
+    ['Piloto de paseo','Lola toma el desvío de los helados. Llegáis de postre.'],
+    ['As del puerto','¡Primera fila! Lola convierte la bandera en tu entrada.']],
+  jurassic:['Pipo',4,'¿Me lanzas una porción?',
+    ['Catador jurásico','Pipo mordisquea la caja. ¡Dentro estaba tu invitación!'],
+    ['Chef del Cretácico','Pipo sonríe y descubre el ticket entre los dientes.']],
+  golpe:['Bruno',3,'¡Han robado el parmesano!',
+    ['Sospechoso con coartada','Bruno te ficha por dejar migas. La piña paga la fianza.'],
+    ['Detective de oro','Bruno encuentra el queso y arresta a la piña.']],
+  amore:['Bianca',2,'Mi tomate vive enfrente…',
+    ['Cupido de balcón','Bianca manda un beso. El tomate le devuelve una pizza.'],
+    ['Celestina del Forno','¡Se encuentran en el toldo y forman una pizza de corazón!']],
+  houston:['Olio',3,'Próxima parada, la Luna.',
+    ['Explorador de cráteres','Olio planta la bandera en un cráter de salsa.'],
+    ['Comandante lunar','¡Alunizaje suave! Olio iza la bandera del Forno.']],
+  encierro:['Txiki',7,'¡Viva San Fermín!',
+    ['Mozo del obrador','Dos masas chocan en la plaza. ¡Sale una familiar!'],
+    ['Pastor de masas','Txiki estira la última masa y te guarda sitio en la plaza.']],
+  porcion:['Mora',3,'Yo solo quiero el borde.',
+    ['Mediador de sobremesa','Mora se queda los dos bordes. Ahora sí hay empate.'],
+    ['Geómetra de la pizza','El reparto perfecto deja al descubierto tu entrada.']],
+  ayer:['Tic',3,'Estos doce segundos me suenan.',
+    ['Viajero del aperitivo','Tus copias llegan tarde. La Nonna ya ha hecho la cena.'],
+    ['Dueño del tiempo','Tres turnos, tres copias de Tic y una sola invitación.']],
+  radio:['Pep',12,'¡En directo desde la cocina!',
+    ['Telonero del horno','Pep pincha una pizza. El tocadiscos huele a orégano.'],
+    ['Cabeza de cartel','El solo de Pep convierte el vinilo en una Margherita.']],
+  sombra:['Fiamma',3,'Hay un animal en la pared…',
+    ['Ilusionista en prácticas','La sombra escapa. Fiamma la engaña con una aceituna.'],
+    ['Maestro de las sombras','¡La sombra cobra vida y firma tu invitación!']],
+  juicio:['Ada',3,'¡Orden en la pizzería!',
+    ['Jurado hambriento','Ada levanta la sesión. La piña pide abogado y extra de queso.'],
+    ['Fiscal del Forno','¡Absuelta! Era una rodaja de pepperoni disfrazada.']],
+  belen:['Stella',9,'Sin luz no encuentro el belén.',
+    ['Farolero de Nápoles','Stella trae una vela. Esta noche se cena a su luz.'],
+    ['Estrella del callejón','Nueve casas encendidas. Stella corona el belén.']],
+  fantasma:['Lino',3,'¿Me guardas la butaca siete?',
+    ['Acomodador de fantasmas','Lino se cuela en la foto y te regala el negativo.'],
+    ['Cazador de fotogramas','Lino sale de la pantalla y te entrega la fila siete.']],
+  mantel:['Enzo',3,'¡El ticket está debajo!',
+    ['Sumiller de postres','Enzo estrena sombrero de tiramisú. El ticket está a salvo.'],
+    ['Mago de la sobremesa','¡Ni una miga en el suelo! Enzo te sirve la invitación.']],
+  pizzaiolo:['Nico',1,'Toma uno. ¡Silencio en la sala!',
+    ['Director de comedia','Nico inventa la lluvia de harina. ¡El público pide otra toma!'],
+    ['Pionero del cine','Tu primera Margherita devuelve el color a la película.']]
+};
+export function desenlace(id,points,especial){
+  const [nombre,meta,,fallo,exito]=guiones[id];
+  const ok=especial??(points>=meta);
+  const [rango,frase]=ok?exito:fallo;
+  return {nombre,ok,rango,frase}
+}

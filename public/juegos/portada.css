@@ -59,3 +59,11 @@ dialog.forno-sala:not([open]){display:none}
 }
 .forno-sala .paginacion select{min-height:44px;width:100%;max-width:320px;border:2px solid #ffc95e;border-radius:22px;background:#281a21;color:#fff4dc;font:600 16px Fredoka,system-ui;padding:6px 12px}
 .forno-sala .paginacion{width:92%;margin:4px auto;min-width:0}
+.forno-sala .finales{display:flex;justify-content:center;gap:8px;margin:17px auto 0}
+.forno-sala .finales button{border:1px solid #ffd38777;border-radius:20px;padding:4px 14px;font-size:clamp(14px,4cqw,18px)}
+.forno-sala .finales button[aria-pressed=true]{background:var(--papel);color:#281a20}
+.forno-sala .cartel:has(.finales:not([hidden])) canvas{border-radius:26px}
+.forno-sala .cartel:has(.finales:not([hidden])) .girar{border-radius:50%;background:#19151ce6;height:44px}
+@media (orientation:landscape) and (max-height:600px){
+  .forno-sala .finales{margin:7px auto 0}
+}

@@ -15,7 +15,7 @@ const historias={
 async function ilustracion(id,g,quiet){
   if(sesiones[id]){
     const game=(await cargar(id))(g,quiet);
-    return t=>g.place(0,-195,1,()=>game.render(t,false,0))
+    return game
   }
   const {chef,trineo}=personajes(g,quiet);
   const {c,box,line,path,star,place,oval,pizza}=g;
@@ -90,21 +90,27 @@ export function mount(root,id,start,exit){
     <div class="paginacion"></div>
     <div aria-live="polite" aria-atomic="true"><h2></h2><p class="cuento"></p></div>
     <button class="jugar" id="start"><span></span><span aria-hidden="true">→</span></button>
+    <div class="finales" hidden><button type="button" aria-pressed="false">Final cómico</button><button type="button" aria-pressed="false">Final de éxito</button></div>
     <button class="otra"></button>
     <a class="salida" href="/">Volver a la pizzería</a>
     <p class="aviso" role="status"></p></div>`;
   const $=s=>root.querySelector(s),btn=$('.jugar'),panel=$('.lamina'),canvas=$('canvas'),dots=$('.paginacion');
   const g=art(canvas,390,330);
   let frame,last=-100,paint,off=false,revision=0;
+  const finales=$('.finales');
+  let preview,from;
   function draw(now){
     if(now-last>40||quiet){
       last=now;g.c.clearRect(0,0,390,330);
-      paint(quiet?0:now*.001,off)
+      if(paint.poster)paint.poster(quiet?0:Math.max(0,now-from)*.001,preview);
+      else paint(quiet?0:now*.001,off)
     }
-    if(!quiet)frame=requestAnimationFrame(draw)
+    if(!quiet&&(preview===undefined||now-from<3750))frame=requestAnimationFrame(draw)
   }
   async function show(next){
     const seq=++revision;
+    preview=undefined;finales.hidden=true;paint=null;
+    for(const button of finales.children)button.setAttribute('aria-pressed','false');
     id=next;
     const [label,copy,verb]=historias[id];
     $('.cartel').dataset.portada=id;
@@ -118,10 +124,19 @@ export function mount(root,id,start,exit){
     try{
       const render=await ilustracion(id,g,quiet);
       if(seq!==revision)return;
-      paint=render;last=-100;draw(performance.now());
+      paint=render;last=-100;from=performance.now();
+      finales.hidden=!!exit||!paint.poster;
+      if(!document.querySelector('#festival[open]'))draw(from);
       if(!quiet)canvas.animate([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'})
     }catch{if(seq===revision)$('.aviso').textContent='Ilustración no disponible. Puedes iniciar la partida.'}
   }
+  Array.from(finales.children).forEach((button,i)=>on(button,'click',()=>{
+    if(!paint?.poster)return;
+    preview=preview===!!i?undefined:!!i;
+    for(const b of finales.children)b.setAttribute('aria-pressed',String(b===button&&preview!==undefined));
+    $('.cuento').textContent=preview===undefined?historias[id][1]:paint.preview(preview);
+    cancelAnimationFrame(frame);last=-100;from=performance.now();draw(from)
+  }));
   function change(n){if(!btn.disabled)show(ids[(ids.indexOf(id)+n+ids.length)%ids.length])}
   on(btn,'click',async()=>{
     btn.disabled=true;

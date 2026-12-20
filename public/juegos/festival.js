@@ -39,6 +39,7 @@ function openGame(id,edition,make,invitation){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box=document.createElement('dialog');
   box.id='festival';
+  if(sesiones[id])box.classList.add('estreno');
   const audio=id==='nonna'?null:soundtrack(id);
   if(audio&&!sesiones[id])box.dataset.theme=id;
   box.style.setProperty('--acento',edition.color);
@@ -210,7 +211,13 @@ function openGame(id,edition,make,invitation){
     const postcard=$('.postal canvas');
     const christmas=id==='navidad';
     if(christmas)$('.postal h3').textContent=game.end;
-    postcard.getContext('2d').drawImage(scene,0,scene.height*(christmas ? .24 : .25),scene.width,scene.height*.36,0,0,postcard.width,postcard.height);
+    const crop=sesiones[id]?[202/760,258/760]:[christmas ? .24:.25,.36];
+    if(sesiones[id]){
+      postcard.height=410;
+      postcard.style.filter=scene.style.filter;
+      postcard.setAttribute('aria-label',game.end)
+    }
+    postcard.getContext('2d').drawImage(scene,0,scene.height*crop[0],scene.width,scene.height*crop[1],0,0,postcard.width,postcard.height);
     $('.pie').hidden=true;$('.marcador').hidden=true;$('.tiempo').hidden=true;
     $('.fin').hidden=false;$('.continuar').focus({preventScroll:true})
   }
@@ -220,12 +227,15 @@ function openGame(id,edition,make,invitation){
     const dt=previous===undefined?0:Math.min(.1,(now-previous)/1000);
     previous=now;
     if(intro>0)intro=Math.max(0,intro-dt);
-    else if(finish)finish+=dt;
+    else if(finish){
+      if(game.finalSound&&finish<2.1&&finish+dt>=2.1)audio?.play('launch');
+      finish+=dt
+    }
     else{
       elapsed+=dt;
       audio?.tick(elapsed);
       if(game.step(dt,elapsed)||elapsed>=game.duration){
-        finish=.001;audio?.play('final')
+        finish=.001;audio?.play(game.finalSound||'final')
       }
     }
     const finalLength=game.finalSeconds||2.2;

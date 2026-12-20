@@ -308,7 +308,8 @@ test('Un evento respeta el juego de cada invitado sin tocar el enlace, la plaza 
 });
 
 import {sesiones,cargar} from '../public/juegos/sesiones.js';
-import {reparto,lit,cable,rotate,pizzaiolo,ayer} from '../public/juegos/estrenos.js';
+import {guiones,desenlace} from '../public/juegos/guiones.js';
+import {reparto,lit,cable,rotate,pizzaiolo,ayer,recorridos,circuito} from '../public/juegos/estrenos.js';
 
 test('Las 17 sesiones se pueden asignar y terminan sin jugar ni consumir el QR',async()=>{
   assert.equal(Object.keys(sesiones).length,17);
@@ -323,6 +324,7 @@ test('Las 17 sesiones se pueden asignar y terminan sin jugar ni consumir el QR',
       for(let i=1;i<=game.duration*30&&!done;i++)done=game.step(1/30,i/30);
       assert.ok(done,id);
       assert.ok(game.result().every(Boolean));
+      assert.equal(game.end,game.preview(false),id);
       assert.equal(make({},quiet).score(),'★ 0')
     }
   }
@@ -348,12 +350,17 @@ test('Los nueve balcones conectan y se recuperan al completar cada giro',()=>{
   }
 });
 
-test('Cine mudo permite corregir la máquina tras una toma fallida',()=>{
-  const game=pizzaiolo({});
-  game.fire();assert.equal(game.step(.1,2.2),false);
-  game.key('1');game.key('2');game.fire();
-  assert.ok(game.step(.1,4.4));
-  assert.equal(game.score(),'★ 1')
+test('Cine mudo permite corregir las tres máquinas tras una toma fallida',t=>{
+  for(const [i,keys] of ['12','1','2'].entries()){
+    const rng=t.mock.method(Math,'random',()=>i/3);
+    const game=pizzaiolo({});
+    rng.mock.restore();
+    game.fire();assert.equal(game.step(.1,2.2),false);
+    for(const k of keys)game.key(k);
+    game.fire();
+    assert.ok(game.step(.1,4.4));
+    assert.equal(game.score(),'★ 1')
+  }
 });
 
 test('El eco reproduce el ritmo anterior y la salsa no se duplica',()=>{
@@ -364,4 +371,79 @@ test('El eco reproduce el ritmo anterior y la salsa no se duplica',()=>{
   game.step(.1,15);game.fire();game.fire();
   game.step(.1,27);game.fire();
   assert.equal(game.score(),'★ 3')
+});
+
+test('Los tres circuitos del belén parten de soluciones completas y diferentes',()=>{
+  const keys=new Set();
+  for(const path of recorridos){
+    const board=circuito(path);
+    keys.add(board.join(','));
+    assert.equal(lit(board).size,9);
+    assert.equal(new Set(path).size,9);
+    for(const [i,n] of board.entries()){
+      const changed=board.slice();
+      changed[i]=rotate(n);
+      assert.ok(lit(changed).size<9)
+    }
+  }
+  assert.equal(keys.size,3)
+});
+
+test('Cada protagonista tiene dos postales y un resultado alcanzable con los controles de juego',async t=>{
+  t.mock.method(Math,'random',()=>0);
+  const names=new Set(),ranks=new Set();
+  const turns={
+    maledizione(g,tick){
+      for(let i=0;i<3;i++){tick(i*2.51);for(const n of '126')g.key(n)}
+    },
+    vesuvio(g,tick){
+      g.key('3');for(let i=1;i<=12*30;i++)tick(i/30)
+    },
+    premio(g,tick){
+      let t=0;
+      for(const force of [.4,.7,.32,.52]){
+        g.fire();tick(t+=force*1.45);g.fire();tick(t+=.73)
+      }
+    },
+    jurassic(g,tick){turns.premio(g,tick)},
+    golpe(g,tick){tick(2);g.fire();tick(3.57);g.fire();tick(6.6);g.key('2')},
+    amore(g,tick){
+      for(const [i,y] of [300,380].entries()){
+        g.touch('down',320,y);g.touch('up',320,y);tick(1.2*(i+1))
+      }
+    },
+    houston(g,tick){
+      tick(38);
+      for(let n=1;n<180;n++){if(n===110)g.fire();tick(38+n*.01)}
+    },
+    encierro(g,tick){
+      g.key('2');for(let n=1;n<=10;n++)tick(3.3*n)
+    },
+    porcion(g){
+      for(const angle of [.35,1.48,2.61]){
+        g.touch('down',195+120*Math.cos(angle),358+120*Math.sin(angle));g.fire()
+      }
+    },
+    ayer(g,tick){for(const t of [3,15,27]){tick(t);g.fire()}},
+    radio(g,tick){for(let i=0;i<12;i++){tick((8+i*4)*.234);g.key('1')}},
+    sombra(g){for(const n of '312')g.key(n)},
+    juicio(g,tick){for(let i=1;i<=3;i++){g.key('2');tick(2*i)}},
+    belen(g){for(const n of '23456')for(let i=0;i<3;i++)g.key(n)},
+    fantasma(g,tick){for(let i=1;i<=3;i++){tick(i*2.28);g.key(String(i))}},
+    mantel(g,tick){g.fire();tick(Math.PI/3);g.fire();tick(2*Math.PI/2.15);g.fire()},
+    pizzaiolo(g,tick){g.key('1');g.key('2');g.fire();tick(2.2)}
+  };
+  assert.deepEqual(Object.keys(turns),Object.keys(sesiones));
+  for(const id of Object.keys(sesiones)){
+    const game=(await cargar(id))({},true);
+    let elapsed=0;
+    turns[id](game,time=>{game.step(time-elapsed,time);elapsed=time});
+    const {nombre,rango,frase}=desenlace(id,guiones[id][1]);
+    names.add(nombre);ranks.add(rango);ranks.add(desenlace(id,0).rango);
+    assert.equal(game.end,frase,id+' '+game.score());
+    assert.equal(game.result()[0],rango);
+    assert.notEqual(game.preview(false),game.preview(true));
+    assert.equal(game.preview(true),frase)
+  }
+  assert.equal(names.size,17);assert.equal(ranks.size,34)
 });

@@ -42,7 +42,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
 | `rincones/` | Puertas, juegos del escaparate y persecución | `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
-| `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
+| `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
 | `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | Manual, `custom-pizzas.test.mjs` solo precios |
 | `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
 | `historia/` | Relato con desplazamiento | `index.html`, `historia.js`, `historia.css` | Manual |

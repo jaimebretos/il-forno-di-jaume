@@ -169,3 +169,13 @@ html:has(#festival[open]){overflow:hidden}
   @keyframes vuelo{from{opacity:.34;transform:scale(.97)}}
   @keyframes desplegar{from{transform:perspective(750px) rotateX(-76deg);opacity:0}to{transform:perspective(750px) rotateX(0)}}
 }
+/* La postal conserva al personaje y el sello también en teléfonos apaisados. */
+#festival.estreno .fin{align-items:safe center}
+#festival.estreno .postal canvas{object-fit:contain;background:var(--acento)}
+@media(orientation:landscape) and (max-height:590px){
+  #festival.estreno .fin{padding:8px}
+  #festival.estreno .fin section{width:100%;padding:10px 12px}
+  #festival.estreno .postal{float:left;width:42%;margin:12px 12px 0 0}
+  #festival.estreno .postal canvas{display:block;max-height:40dvh}
+  #festival.estreno .fin .continuar{width:51%;padding:6px}
+}

@@ -4,14 +4,15 @@ import {shuffled} from './reglas.js';
 
 export function encierro(g,q){
   return sesion('encierro',g,q,s=>{
-    let right=false,big=pick([true,false]),time=0,count=0;
+    let right=pick([true,false]),big=pick([true,false]),time=0,count=0;
+    const run=[3.2,3.5,3.8][s.variant];
     function fire(){right=!right}
     return {
       fire,down:fire,key(k){right=delta(k)>0||k==='2'},
       action:()=>right?'Desviar al obrador':'Desviar al horno',
       step(dt){
         time+=dt;
-        if(time<3.6)return;
+        if(time<run)return;
         s.mark(right===big,right===big?'¡Viva San Fermín!':'¡Se escapó la masa!');
         big=pick([true,false]);time=0;if(++count===10)s.done=true
       },
@@ -23,8 +24,12 @@ export function encierro(g,q){
         }
         g.line(195,216,195,355,'#c48558',70);
         g.line(195,355,right?270:120,429,gold,15);
-        const f=ease((time-2.7)/.9);
-        g.place(195+(right?112:-112)*f,253+100*Math.min(1,time/2.7)+100*f,big?1.14:.72,()=>{
+        const f=ease((time-run+.9)/.9);
+        if(!q)for(let i=0;i<5;i++){
+          const d=(time*2+i/5)%1;
+          g.oval(195+19*Math.sin(i*3),220+83*time/run-d*43,6*d,5*d,'#fff6ddaa')
+        }
+        g.place(195+(right?112:-112)*f,258+95*Math.min(1,time/(run-.9))+100*f,big?1.14:.72,()=>{
           g.oval(0,0,38,34,paper,4);g.face(0,-6);
           g.path('M-34 13Q0 35 34 13L16 32L35 49L3 38L-21 34Z',red)
         },Math.sin(t*7)*.15)
@@ -39,18 +44,26 @@ export function reparto(angle,goal){
 }
 export function porcion(g,q){
   return sesion('porcion',g,q,s=>{
-    let goal=pick([.35,1,1.8,2.4]),angle=0,round=1;
+    let goal=pick([.35,1,1.8,2.4]),angle=0,round=1,cut=-1;
     const move=(x,y)=>{if(Math.hypot(x-195,y-358)>25)angle=Math.atan2(y-358,x-195)};
     function fire(){
+      if(!q&&s.t-cut<.38)return;
       const ok=reparto(angle,goal);
       s.mark(ok,ok?'¡Mitad y mitad!':'Se mezclaron los ingredientes');
-      if(ok){if(++round>3)s.done=true;goal+=1.2}
+      if(ok){if(++round>3)s.done=true;else{goal+=pick([1.13,1.43,1.91]);cut=s.t}}
     }
     return {
       fire,move,down:move,up:fire,key(k){angle+=delta(k)*.13},
       action:()=>'Cortar por la línea',
       draw(){
         s.label('Pizza '+Math.min(round,3)+' de 3 · dos mitades');
+        if(!q&&s.t-cut<.38){
+          const f=ease((s.t-cut)/.38);
+          for(const d of [-1,1])g.place(195+d*f*188,358,1,()=>{
+            g.c.beginPath();g.c.rect(d<0?-150:0,-150,150,300);g.c.clip();g.pizza(0,0,3,[])
+          },angle-Math.PI/2);
+          return
+        }
         g.pizza(195,358,3,[]);
         g.place(195,358,1,()=>{
           for(const d of [-1,1])for(const a of [-.57,0,.57]){
@@ -70,6 +83,8 @@ export function porcion(g,q){
 export function ayer(g,q){
   return sesion('ayer',g,q,s=>{
     let turn=0,echo=[],record=[],time=0,last=-1;
+    const emergency=[[2,5,8,11],[1,3,7,9],[2,4,6,10]][s.variant];
+    const belt=[109,120,128][s.variant];
     const verbs=['Amasar','Echar salsa','Hornear'];
     function fire(){
       if(time-last<.8)return;
@@ -78,12 +93,12 @@ export function ayer(g,q){
       s.mark(ok,ok?verbs[turn]+' ✓':'Espera a tu eco')
     }
     return {
-      fire,down:fire,action:()=>verbs[turn],
+      won:()=>turn===2&&record.length>0,fire,down:fire,action:()=>verbs[turn],
       hint:()=>turn?'Pulsa cuando la pizza pase por el aro':'Pulsa varias veces para crear tu ritmo',
       step(dt,t){
         const next=Math.min(2,Math.floor(t/12));
         if(next!==turn){
-          echo=record.length?record:[2,5,8,11];record=[];turn=next;last=-1
+          echo=record.length?record:emergency;record=[];turn=next;last=-1
         }
         time=t%12
       },
@@ -93,9 +108,14 @@ export function ayer(g,q){
         for(let i=0;i<12;i++)g.oval(195+57*Math.sin(i*Math.PI/6),281-57*Math.cos(i*Math.PI/6),4,4,ink);
         g.line(195,281,195+44*Math.sin(time*Math.PI/6),281-44*Math.cos(time*Math.PI/6),red,7);
         g.box(10,397,370,92,'#563234',34,4);
+        for(let i=0;i<12;i++){
+          const x=12+(i*30+360-(t*belt)%360)%360;
+          g.oval(x,475,4,4,'#efc490')
+        }
         g.oval(195,443,45,45,ink,5,gold);
+        if(!q&&turn&&time<.6)g.oval(195,281,70+time*125,70+time*125,null,5,'#ffdea67a');
         for(const n of echo){
-          const x=195+120*(n-time);
+          const x=195+belt*(n-time);
           if(x>-50&&x<440)g.pizza(x,443,.72,turn===1?[]:null)
         }
         if(time-last<.55)g.ingredient(turn?'tomato':'cheese',195,443,1.45);
@@ -116,12 +136,12 @@ function utensil(g,i,x,y,color){
 
 export function radio(g,q){
   return sesion('radio',g,q,s=>{
-    const notes=Array.from({length:34},(_,i)=>({lane:pick([0,1,2]),at:2+i*.936}));
-    let cursor=0;
+    const notes=Array.from({length:34},(_,i)=>({lane:pick([0,1,2]),at:(8+i*4)*.234}));
+    let cursor=0,last=-1,solo=-1;
     function hit(i){
       const note=notes.find(n=>!n.hit&&n.lane===i&&Math.abs(n.at-s.t)<.28);
-      if(note)note.hit=true;
-      s.mark(!!note,note?['¡Tin!','¡Clac!','¡Toc!'][i]:'Sigue el pulso')
+      if(note){note.hit=true;last=s.t;solo=i}
+      s.mark(!!note,note?['¡Tin!','¡Clac!','¡Toc!'][i]:'Sigue el pulso',1,note?['campana','bajo','caja'][i]:'miss')
     }
     return {
       fire:()=>hit(cursor),down:x=>hit(lane(x)),key(k){cursor=cycle(cursor,k);if(+k)hit(cursor)},
@@ -130,10 +150,11 @@ export function radio(g,q){
         s.label('Toca al pasar por el oro');
         for(let i=0;i<3;i++){
           const x=center(i);
-          g.box(x-43,211,86,298,'#291729',28,3);utensil(g,i,x,435,'#90534a');
+          const live=solo===i&&s.t-last<.38;
+          g.box(x-43,211,86,298,live?'#a43756':'#291729',28,3,i===cursor?gold:ink);utensil(g,i,x,435,'#90534a');
           g.text(i+1,x,502,19,paper)
         }
-        g.line(30,434,360,434,gold,7);
+        g.line(30,434,360,434,gold,q?7:7+4*Math.cos(s.t*Math.PI/.468));
         for(const n of notes){
           const y=434+133*(s.t-n.at);
           if(!n.hit&&y>190&&y<513)utensil(g,n.lane,center(n.lane),y,paper)
@@ -146,7 +167,7 @@ export function radio(g,q){
 export function sombra(g,q){
   return sesion('sombra',g,q,s=>{
     const targets=shuffled([0,1,2]),locked=new Set();
-    let piece=0,slot=0,drag=null;
+    let piece=s.variant,slot=0,drag=null;
     function fire(){
       if(locked.has(piece))return;
       const ok=targets[slot]===piece;s.mark(ok);
@@ -162,11 +183,13 @@ export function sombra(g,q){
       down(x,y){if(y>380){if(!locked.has(lane(x))){piece=lane(x);drag=[x,y]}}else{slot=lane(x);fire()}},
       move(x,y){if(drag)drag=[x,y]},up(x,y){if(drag&&y<380){slot=lane(x);fire()}drag=null},
       cancel(){drag=null},
-      draw(){
+      draw(t){
         s.label('Cada pieza con su sombra');
         g.box(23,209,344,166,'#e99847',29,4);
         targets.forEach((v,i)=>{
-          utensil(g,v,center(i),281,locked.has(v)?paper:ink);g.text(i+1,center(i),360,20)
+          const x=center(i);
+          if(locked.has(v))g.star(x-28,237,10+4*Math.sin(t*5));
+          utensil(g,v,x,281+2*Math.sin(t*3+i),locked.has(v)?paper:ink);g.text(i+1,center(i),360,20)
         });
         for(let i=0;i<3;i++)if(!locked.has(i)&&(!drag||piece!==i))utensil(g,i,center(i),465,i===piece?gold:paper);
         if(drag)utensil(g,piece,...drag,gold)
@@ -202,7 +225,9 @@ export function juicio(g,q){
       step(){if(until&&s.t>=until){until=0;if(++trial===3)s.done=true;else deal()}},
       draw(t){
         s.label('Audiencia '+Math.min(3,trial+1)+' de 3');
-        g.ingredient('pina',195,265+Math.sin(4*t)*4,2);g.face(195,264);
+        g.place(195,265+Math.sin(4*t)*4,1,()=>{
+          g.ingredient('pina',0,0,2);g.face(0,0,!!until)
+        },until ? .14*Math.sin(t*12):0);
         g.box(32,325,326,52,paper,25,3);g.text('«'+clues.claim+'»',195,358,21);
         clues.items.forEach((v,i)=>{
           const x=center(i);
@@ -215,7 +240,19 @@ export function juicio(g,q){
 }
 
 // Máscara N E S O. Una conexión requiere dos extremos enfrentados.
-export const cable=[6,10,12,3,12,5,2,9,1];
+// Cada recorrido visita las nueve casas una vez desde el horno (7).
+export const recorridos=[
+  [6,7,4,3,0,1,2,5,8],[6,3,0,1,4,7,8,5,2],[6,7,8,5,2,1,0,3,4]
+];
+export function circuito(path){
+  const board=Array(9).fill(0);
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],d=[-3,1,3,-1].indexOf(b-a);
+    board[a]|=1<<d;board[b]|=1<<((d+2)%4)
+  }
+  return board
+}
+export const cable=circuito(recorridos[0]);
 export const rotate=n=>((n<<1)&15)|(n>>3);
 export function lit(board){
   const on=new Set([6]);
@@ -230,12 +267,12 @@ export function lit(board){
 
 export function belen(g,q){
   return sesion('belen',g,q,s=>{
-    const board=cable.slice();
+    const board=circuito(recorridos[s.variant]),rotated=Array(9).fill(-1);
     for(const i of shuffled([0,1,2,3,4,5,6,7,8]).slice(0,5))board[i]=rotate(board[i]);
     let cursor=0,on=lit(board);
     function turn(i){
       const prev=on.size;
-      board[i]=rotate(board[i]);on=lit(board);
+      board[i]=rotate(board[i]);rotated[i]=s.t;on=lit(board);
       if(on.size===9){s.mark(true,'¡Buon Natale!',9);s.done=true}
       else if(on.size>prev)s.mark(true,'¡Se hizo la luz!',0)
     }
@@ -243,12 +280,19 @@ export function belen(g,q){
       fire:()=>turn(cursor),key(k){cursor=cycle(cursor,k,9);if(+k)turn(cursor)},
       down(x,y){if(y>=203&&y<518)turn(lane(x)+3*Math.floor((y-203)/105))},
       action:()=>'Girar balcón '+(cursor+1),
-      draw(){
+      draw(t){
         s.label('Desde el 7 · '+on.size+'/9 encendidos');
         board.forEach((bits,i)=>{
           const x=center(i%3),y=255+105*Math.floor(i/3),light=on.has(i);
           g.box(x-52,y-50,104,101,light?'#a44732':'#182638',14,3,i===cursor?paper:ink);
-          for(let d=0;d<4;d++)if(bits&(1<<d))g.line(x,y,x+55*Math.sin(d*Math.PI/2),y-53*Math.cos(d*Math.PI/2),light?gold:paper,10);
+          g.place(x,y,1,()=>{
+            for(let d=0;d<4;d++)if(bits&(1<<d)){
+              const dx=Math.sin(d*Math.PI/2),dy=-Math.cos(d*Math.PI/2);
+              g.line(0,0,55*dx,53*dy,light?gold:paper,10);
+              const f=22+(t*55)%33;
+              if(light)g.oval(f*dx,f*dy,4,4,paper)
+            }
+          },q?0:(ease((s.t-rotated[i])/.18)-1)*Math.PI/2);
           g.oval(x,y,20,20,light?gold:paper,3);g.text(i+1,x,y+7,19)
         })
       }
@@ -259,7 +303,8 @@ export function belen(g,q){
 export function fantasma(g,q){
   return sesion('fantasma',g,q,s=>{
     let target=pick([0,1,2]),time=0,drag=false,cursor=0,scene=1;
-    const height=()=>Math.max(0,-Math.cos(time*Math.PI/2))*98;
+    const reel=shuffled(['olive','tomato','cheese','pina','pepper']).slice(0,3);
+    const height=()=>Math.max(0,-Math.cos((time+.28*(s.variant-1))*Math.PI/2))*98;
     function hit(i){
       const ok=i===target&&height()>20;
       s.mark(ok,ok?'¡Fotograma atrapado!':'Busca el que levita');
@@ -270,14 +315,15 @@ export function fantasma(g,q){
     return {
       fire:()=>hit(cursor),key(k){cursor=cycle(cursor,k);if(+k)hit(cursor)},
       down(x,y){if(y>462){drag=true;move(x)}else hit(lane(x))},move,up:stop,cancel:stop,
-      step(dt){if(!drag)time=(time+dt*(s.t>22?.6:1))%4},
+      step(dt){if(!drag)time=(time+dt*(s.t>22 ? .6:1))%4},
       action:()=>'Capturar '+(cursor+1),
       draw(){
         s.label('Fila 7 · escena '+Math.min(scene,3));
         g.box(13,214,364,230,'#f3d9ac',12,6);
         for(let i=0;i<3;i++){
           const x=center(i);
-          g.oval(x,389,45,12,'#b58662');g.ingredient(['olive','tomato','cheese'][i],x,355-(target===i?height():0),1.45);
+          g.oval(x,389,45,12,'#b58662');g.ingredient(reel[i],x,355-(target===i?height():0),1.45);
+          if(target===i&&height()>20)g.star(x+26,373,11);
           g.text(i+1,x,430,19)
         }
         g.box(24,464,342,58,ink,7);
@@ -290,10 +336,13 @@ export function fantasma(g,q){
 
 export function mantel(g,q){
   return sesion('mantel',g,q,s=>{
-    let round=1,start=null,offset=0;
-    const sway=()=>Math.sin(s.t*(1.9+round*.45));
+    let round=1,start=null,offset=0,pulled=-1;
+    const weights=shuffled([2.15,2.6,3]);
+    const sway=()=>Math.sin(s.t*weights[Math.min(round,3)-1]+s.variant);
     function pull(quick){
+      if(s.t-pulled<.56){start=null;offset=0;return}
       const ok=quick&&Math.abs(sway())<.38;
+      if(ok)pulled=s.t;
       s.mark(ok,ok?'¡Ticket liberado!':quick?'¡Tiramisú de sombrero!':'Más rápido');
       start=null;offset=0;if(ok&&++round>3)s.done=true
     }
@@ -304,8 +353,9 @@ export function mantel(g,q){
       cancel(){start=null;offset=0},
       draw(){
         s.label('Mesa '+Math.min(round,3)+' de 3 · tira en el oro');
-        g.ticket(195,400,1.6);g.box(23+offset,357,344,97,paper,8,3);
-        for(let i=0;i<11;i++)g.box(29+offset+i*31,360,15,91,red);
+        const cloth=offset+(q?0:398*Math.sin(Math.PI*limit((s.t-pulled)/.56,0,1)));
+        g.ticket(195,400,1.6);g.box(23+cloth,357,344,97,paper,8,3);
+        for(let i=0;i<11;i++)g.box(29+cloth+i*31,360,15,91,[red,'#238451','#326186'][s.variant]);
         for(const x of [93,195,297])g.place(x,354,1,()=>{
           g.box(-35,-12,70,12,paper,6,3);
           if(x===195)for(let i=0;i<3;i++)g.box(-33+i*4,-38-i*26,66-i*8,26,i===1?paper:'#b86e42',4,3);
@@ -321,7 +371,7 @@ export function mantel(g,q){
 export function pizzaiolo(g,q){
   return sesion('pizzaiolo',g,q,s=>{
     const options=[['Colador','Embudo'],['Tambor','Cojín']];
-    const parts=[0,1];
+    const parts=[[0,1],[0,0],[1,1]][s.variant];
     let start=null,message='Lleva la harina hasta el horno';
     function change(i){if(start===null)parts[i]=1-parts[i]}
     function fire(){if(start===null)start=s.t}
@@ -335,10 +385,10 @@ export function pizzaiolo(g,q){
         message=!parts[0]?'La harina se escapa por los agujeros':parts[1]?'La masa necesita rebotar':'¡La primera pizza!';
         s.mark(ok,message);s.done=!!ok;start=null
       },
-      draw(){
+      draw(t){
         s.label('Toca las piezas para cambiarlas');
         g.box(17,207,356,244,'#dfdcd0',9,5);
-        for(let i=0;i<15;i++)for(const y of [216,432])g.box(25+i*23,y,13,9,ink);
+        for(let i=0;i<15;i++)for(const y of [216,432])g.box(25+(i*23+t*24)%345,y,13,9,ink);
         g.path('M40 266H141L105 313V335H78V313Z','#918e87');
         if(!parts[0])for(let i=0;i<4;i++)g.oval(66+16*i,285,4,4,ink);
         g.box(144,367,90,47,'#898682',parts[1]?23:4,4);

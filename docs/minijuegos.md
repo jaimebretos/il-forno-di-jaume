@@ -1,10 +1,10 @@
 # Il Forno di Jaume · Hoja de ruta de minijuegos de invitación
 
-**Estado** · Cuatro juegos originales y 17 prototipos jugables. Los apartados A y B describen la dirección creativa completa. Cada prototipo desarrolla la mecánica central. Quedan por producir las escenas narrativas de cierre, variantes y efectos específicos descritos en el guion. Todos usan la postal común y permiten salir sin puntuación.
+**Estado** · Cuatro juegos originales y 17 aventuras con personaje, entrada animada, variaciones y dos finales cada una. En la sala de demos, «Final cómico» y «Final de éxito» reproducen las escenas sin jugar. Vuelve a tocar el botón activo para recuperar el cartel. Las invitaciones solo muestran el desenlace de la partida. Los guiones extensos de A y B son referencias de diseño, con algunas ideas aún sin implementar.
 
 [Catálogo](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs)
 
-## Probar los prototipos
+## Probar las aventuras
 
 En la sala usa el selector o añade el identificador a `/juegos/?juego=`. Espacio activa el botón, P pausa y las flechas cambian la selección. Los números corresponden a las posiciones de izquierda a derecha. En los juegos de carga puedes pulsar dos veces el botón inferior o mantener y soltar sobre la escena.
 
@@ -30,7 +30,33 @@ En la sala usa el selector o añade el identificador a `/juegos/?juego=`. Espaci
 
 [Sesiones](../public/juegos/sesiones.js) registra las fichas y carga bajo demanda [aventuras A](../public/juegos/aventuras.js) o [estrenos B](../public/juegos/estrenos.js). [Sesión](../public/juegos/sesion.js) adapta los gestos, el reloj y el resultado al motor común. El modo automático conserva los cuatro originales. Los 17 nuevos se eligen expresamente en Patata para reservas, eventos o invitados.
 
-Los prototipos simplifican la simulación. Amore mueve el extremo de una rampa, el encierro usa un cruce y el reparto corta por el centro. El eco guarda pulsaciones en memoria, Radio usa el pulso común y las sombras se encajan en tres huecos. El belén tiene un circuito de nueve piezas y el cine mudo combina dos pares de utensilios.
+## Animación y desenlaces
+
+[Guiones](../public/juegos/guiones.js) define el reparto, la meta y dos parejas de rango y frase. [Cine](../public/juegos/cine.js) anima la apertura, el personaje durante el juego y el desenlace de 3,6 segundos con el reloj de Festival. [Compañía](../public/juegos/compania.js) dibuja los personajes, [decorados](../public/juegos/decorados.js) reutiliza el fondo y [finales](../public/juegos/finales.js) transforma los objetos y dibuja cada sello. No hay temporizadores externos. Con movimiento reducido se omite la introducción y se muestra el último fotograma del final. La postal usa la zona entre 202 y 460 del lienzo de 390 × 760.
+
+| Juego | Protagonista | Final de éxito | Qué puede cambiar |
+|---|---|---|---|
+| A01 | Jaume | 12 luces encendidas | Fachada y ventana doble |
+| A02 | Lava | 6 aciertos | Receta y lluvia de ingredientes |
+| A03 | Lola | 5 estrellas | Velocidad de carga, rival y curvas |
+| A04 | Pipo | 4 estrellas | Distancias y tamaño de los bocados |
+| A05 | Bruno | 3 pruebas | Pulso, caja y sentido del cambio |
+| A06 | Bianca | 2 encuentros | Altura del balcón |
+| A07 | Olio | Aterrizar a menos de 95 px/s | Gravedad y órbita de la albahaca |
+| B01 | Txiki | 7 aciertos | Tamaño, velocidad y barrera inicial |
+| B02 | Mora | 3 cortes | Eje de los grupos de ingredientes |
+| B03 | Tic | Hornear siguiendo el eco en el tercer turno | Cinta y ritmo de emergencia |
+| B04 | Pep | 12 notas | Secuencia de instrumentos |
+| B05 | Fiamma | 3 encajes | Orden de sombras y pieza inicial |
+| B06 | Ada | 3 contradicciones | Expedientes y pruebas |
+| B07 | Stella | 9 balcones | Tres recorridos completos y giros |
+| B08 | Lino | 3 fotogramas | Objetos, momento y posición |
+| B09 | Enzo | 3 tirones | Ritmo, peso y mantel |
+| B10 | Nico | Hornear una pizza | Tres máquinas iniciales reparables |
+
+Sin intervención se muestra el final cómico. `won()` tiene prioridad sobre los puntos cuando la meta exige una acción concreta. El sorteo se realiza al abrir la partida o al cambiar de ronda. Las animaciones decorativas nunca sortean valores por fotograma. Repetir crea una sesión nueva sin modificar el código ni el RSVP.
+
+Amore usa una rampa, el encierro un cruce y el reparto un corte central. El eco guarda pulsaciones en memoria, Radio usa el pulso común con tres timbres y las sombras se encajan en tres huecos. El cine mudo combina dos pares de utensilios.
 
 ## Experiencia que queremos conservar
 
