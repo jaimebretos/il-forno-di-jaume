@@ -2,8 +2,8 @@
 export const sesiones={
   maledizione:[35,'Caza fantasmas','Toca los monstruos. Respeta las cajas.','Encender el Forno','#512d65'],
   vesuvio:[40,'Lluvia volcánica','Desliza la pala bajo el ingrediente pedido.','Sacar la pala','#94342c'],
-  premio:[45,'Curvas del puerto','Mantén antes de la franja y suelta en el oro.','Derrapar','#145367'],
-  jurassic:[40,'Cena prehistórica','Mantén para apuntar y suelta sobre el dinosaurio.','Lanzar pizza','#246043'],
+  premio:[45,'Curvas del puerto','Mantén y suelta la moto en el tramo dorado.','Derrapar','#145367'],
+  jurassic:[40,'Cena prehistórica','Mantén y suelta al apuntar a la boca de Pipo.','Lanzar pizza','#246043'],
   golpe:[45,'El parmesano perdido','Cruza sin láser, abre la caja y sigue el queso.','Entrar al museo','#373157'],
   amore:[35,'Dos balcones','Arrastra el extremo de la rampa para unirlos.','Tender el puente','#912f50'],
   houston:[45,'Órbita de mozzarella','Mantén para subir, suelta para bajar.','Despegar','#20285b'],

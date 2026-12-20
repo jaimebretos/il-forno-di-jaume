@@ -1,3 +1,4 @@
+import {acentos} from './acentos.js';
 import {sesiones} from './sesiones.js';
 import {cine,duracionFinal} from './cine.js';
 import {desenlace} from './guiones.js';
@@ -37,7 +38,7 @@ export function sesion(id,g,quiet,build){
     played=true;game[action](...args)
   }
   return {
-    duration,finalSeconds:duracionFinal,poster:movie.poster,
+    duration,tint:acentos[id][0],finalSeconds:duracionFinal,poster:movie.poster,
     preview:ok=>desenlace(id,0,ok).frase,
     connect(fn){play=fn},intro:()=>tip,
     get action(){return game.action?.()||verb},

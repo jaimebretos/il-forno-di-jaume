@@ -1,23 +1,14 @@
 import {ink,paper,gold,green,red,ease,clamp} from './arte.js';
 import {efectos,tau} from './efectos.js';
 
-// Segundo acto de cada escena. Origen (0,0) en la mitad derecha de la postal.
+// Segundo acto de cada escena. El origen (0,0) lo sitúa rodaje.js para cada objeto.
 // u recorre la transformación, t mantiene la animación secundaria de cada objeto.
 export function atrezzo(g,id,t,u,ok,variant){
-  const {c,place,box,line,path,star,pizza,ingredient,text,oval,face}=g;
+  const {place,box,line,path,star,pizza,ingredient,text,oval,face}=g;
   const {spark}=efectos(g,false);
   const a=Math.sin(t*4),jump=Math.sin(Math.PI*u),spin=tau*u;
   const pie=(x,y,r)=>pizza(x,y,r,['tomato','cheese','basil','olive'].slice(0,variant+2));
   switch(id){
-    case 'maledizione':
-      box(-53,-82,106,141,'#7c3d37',[48,48,4,4],5);
-      box(-43,-69,86,120,ok?'#ffbb3c':'#2f2544',[42,42,0,0],4);
-      place(0,3-21*u+a*5,.95,()=>{
-        path('M-34 34V-11A34 34 0 0 1 34 -11V34L17 23L0 34L-17 23Z',paper,4);face(0,-7,!ok)
-      },jump*.3);
-      box(-62,48,124,15,'#cb7450',4,4);
-      for(let i=0;i<5;i++)oval(-48+24*i,69,7,7,ok||i%2?gold:ink,2);
-      break;
     case 'vesuvio':
       path('M-89 70L-16 -23L6 -16L26 -25L85 70Z','#7e4145',4);
       path('M-51 23L-16 -23L6 -16L26 -25L57 29L22 7L4 43L-14 3Z','#ff723c',3);
@@ -89,13 +80,6 @@ export function atrezzo(g,id,t,u,ok,variant){
         },.25*a)
       }
       break;
-    case 'porcion':
-      for(const d of [-1,1])place(d*u*17,-8,1,()=>{
-        c.beginPath();c.rect(d===1?0:-65,-68,65,136);c.clip();pizza(0,0,1.2,[]);
-        for(let i=-1;i<2;i++)ingredient(d===1?'tomato':'olive',d*25,i*24,.47)
-      },d*(.19*u+.08*a));
-      if(!ok)for(const d of [-1,1])oval(d*62,-3,19,23,'#713c30',3);
-      break;
     case 'ayer':
       oval(0,-7,65,65,ink,4,gold);
       for(let i=0;i<12;i++)oval(53*Math.sin(i*tau/12),-7+53*Math.cos(i*tau/12),3,3,paper);
@@ -142,14 +126,6 @@ export function atrezzo(g,id,t,u,ok,variant){
         box(-63,-37,126,74,ok?'#af3c4a':'#739ea9',4);
         text('7',0,24,67,ok?gold:ink)
       },-.17+.35*jump);
-      break;
-    case 'mantel':
-      g.oval(0,39,73,15,paper,4);
-      if(ok||u<.55){
-        for(let i=0;i<5;i++)box(-44,i*17-57,88,18,i%2?paper:'#985232',4,2);
-        oval(0,-62,13,13,red,3)
-      }
-      for(let i=0;i<7;i++)box(-68+20*i+204*u,52,21,30,i%2?paper:red,2);
       break;
     case 'pizzaiolo':
       place(0,0,1,()=>{

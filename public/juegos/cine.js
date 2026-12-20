@@ -1,17 +1,20 @@
+import {acentos,reaccion} from './acentos.js';
 import {actor} from './compania.js';
 import {decorado} from './decorados.js';
-import {atrezzo,sello} from './finales.js';
+import {rodaje} from './rodaje.js';
+import {lamina,cargarCartel} from './carteles.js';
 import {guiones,desenlace} from './guiones.js';
-import {efectos,tau} from './efectos.js';
+import {efectos} from './efectos.js';
 import {ink,paper,gold,red,ease} from './arte.js';
 import {titles} from './catalogo.js';
 
 export const duracionFinal=3.6;
 const tintas=['#ff6458','#62e0c3','#ffc54a'];
 export function cine(g,id,color,quiet,variant){
+  const cover=typeof Image==='undefined'||quiet?null:cargarCartel(id);
   const fondo=decorado(g,id,color,quiet,variant);
-  const {c,place,box,oval,text,star,ticket}=g;
-  const {halo,burst,title,badge}=efectos(g,quiet);
+  const {c,place,box,oval,text}=g;
+  const {halo,title,badge}=efectos(g,quiet);
   const accent=tintas[variant];
   const [nombre,meta,frase]=guiones[id];
 
@@ -24,98 +27,47 @@ export function cine(g,id,color,quiet,variant){
     const bounce=!quiet&&hit?Math.sin(Math.PI*age/.67):0;
     oval(46,132,34,34,ink,3,hit?(impact.ok?gold:red):paper);
     retrato(46,134-6*bounce,.34+.04*bounce,t,hit?(impact.ok?1:-1):0,bounce);
-    title(titles[id],228,137,24,gold,286,ink);
+    const tint=acentos[id][0];
+    if(['houston','golpe','radio','ayer'].includes(id)){
+      box(85,106,291,48,ink,8,2,tint);
+      text(titles[id].toUpperCase(),231,137,21,tint,273)
+    }else if(['amore','porcion','juicio','belen','pizzaiolo'].includes(id)){
+      box(83,106,294,46,tint,22,3);
+      c.save();c.textAlign='center';c.font='800 23px Fraunces,Georgia,serif';c.fillStyle=ink;
+      c.fillText(titles[id],231,136,273);c.restore()
+    }else title(titles[id],228,137,24,tint,286,ink);
     box(28,164,335,32,'#201626d9',16);
     draw(t);
     if(hit&&!quiet){
-      if(impact.ok)burst(46,130,age/.66,gold,61,12);
-      else text('!',79,121-9*bounce,24,paper)
+      reaccion(g,id,age,impact.ok);
+      if(!impact.ok)text('!',79,121-9*bounce,24,paper)
     }
   }
 
-  // La lámina de la sala y la postal usan el mismo encuadre que la película.
   function escena(t,final,outcome,poster=false){
-    const ending=!!outcome,ok=outcome?.ok??true;
     const time=quiet?0:t;
-    const enter=quiet||poster?1:ease((ending?final:t)/.72);
-    const u=ending?ease((final-.72)/1.45):0;
-    const reveal=ending?ease((final-2.03)/.86):0;
-    const arc=Math.sin(u*Math.PI),bob=Math.sin(time*3.3+variant);
-    const dir=ok?1:-1;
     fondo(time);
-    halo(185,320,226,accent,.54);
-    place(195,330,1,()=>{
-      for(let i=0;i<16;i++)place(0,0,1,()=>g.path('M-3 15L-15 210H15L3 15Z','#fff2ab12',0),tau*i/16+time*.09)
-    });
-    if(!poster){
-      title(titles[id],195,145,27,gold,352,ink);
-      badge(ending?outcome.rango:nombre.toUpperCase(),195,177,224,paper,ink,16)
-    }
-    const floor=424;
-    oval(193,floor,169,22,'#1b132e73');
-    oval(118,floor,72,10,'#26112380');
-    const x=117-197*(1-enter),y=333+4*bob-arc*(ok?26:6);
-    const tilt=.035*bob+(1-enter)*.35+arc*(ok?-.14:.18);
-    if(id==='ayer'&&ending&&ok){
-      retrato(x-49*u,y-32*u,.62,time+.9,1,1,-.28);
-      retrato(x+57*u,y-32*u,.64,time+.5,1,1,.28)
-    }
-    retrato(x,y,.99+.035*arc,time,u>.28?dir:0,ending?u:.64,tilt);
-    if(id==='mantel'&&!ok&&u>.55){
-      place(x,y-50-56*Math.sin((u-.55)*Math.PI/.45),1,()=>{
-        for(let i=0;i<4;i++)box(-38,-13*i,76,15,i%2?paper:'#874328',4,2);
-        oval(0,-45,10,10,red,2)
-      },.13)
-    }
-    if(id==='maledizione'&&(!ending||!ok||u<.55)){
-      place(x,y,1,()=>{
-        g.path('M-60 39Q-86 -82 -4 -86Q68 -94 64 40L42 25L21 48L1 27L-22 44L-41 22Z',paper,4);
-        for(const d of [-1,1])oval(d*21,-7,11,17,ink);
-        oval(0,15,6,9,ink)
-      },tilt,ending&&ok?1-ease(u*2):.93)
-    }
-    if(id==='fantasma'&&ok&&ending&&u<1){
-      for(const d of [-1,1])box(x-68,y+d*52,136,18,ink,4)
-    }
-    const propX=268+176*(1-enter),propY=318-4*bob;
-    place(propX,propY,1,()=>atrezzo(g,id,time,u,ok,variant),.035*bob);
-    if(ending){
-      // Acciones que cruzan el espacio entre el protagonista y su objeto.
-      if(id==='jurassic'||id==='amore'||id==='encierro'){
-        const f=id==='amore'?u:1-u;
-        if(u<.92)place(146+114*f,329-95*arc,.76,()=>{
-          if(id==='jurassic')g.pizza(0,0,.8);else g.ingredient('cheese',0,0,1.3)
-        },u*tau)
+    if(outcome){
+      rodaje(g,id,final,outcome.ok,variant,quiet);
+      if(!poster){
+        title(titles[id],195,135,27,gold,350,ink);
+        badge(outcome.rango,195,173,246,paper,ink,17);
+        title(nombre,195,509,22,paper,342,ink)
       }
-      if(id==='premio'&&ok)for(let i=0;i<3;i++)star(55+59*i,234-22*arc,12,gold);
-      if((!ok&&['houston','pizzaiolo'].includes(id))||id==='maledizione'){
-        for(let i=0;i<23;i++){
-          const a=i*2.39,r=34+u*(52+i%6*16);
-          oval(137+Math.cos(a)*r,315+Math.sin(a)*r+55*u*u,3+i%5,3+i%5,id==='houston'?red:'#fffce5c7')
-        }
-      }
-      if(id==='sombra'&&ok)g.path('M151 389Q186 381 217 400',null,7,gold);
-      if(id==='golpe'&&!ok)g.ingredient('pina',185,355,1.1);
-      const tx=250+(1-reveal)*(id==='jurassic'?-119:23);
-      const ty=406-74*(1-reveal)-54*Math.sin(Math.PI*reveal);
-      if(reveal>0){
-        halo(tx,ty,98,'#ffc237',.63*reveal);
-        place(tx,ty,reveal*1.35,()=>{
-          ticket(0,0);sello(g,id)
-        },-.12+dir*(1-reveal)*1.1)
-      }
-      burst(propX,propY,(final-1.42)/.73,accent,88,17);
-      burst(250,396,(final-2.5)/.88,gold,107,19);
-      if(ok&&!quiet)for(let i=0;i<22;i++){
-        const d=final-1.37-i%5*.1;
-        if(d>0)place(15+(i*61)%360+10*Math.sin(i+d*5),181+d*(90+i%7*17),1,()=>{
-          box(-3,-6,6,12,[paper,gold,accent][i%3],2)
-        },i+6*d)
-      }
+      return
+    }
+    if(cover?.naturalWidth){
+      place(0,156,1,()=>lamina(g,id,cover,time,quiet))
+    }else{
+      halo(195,330,190,accent,.54);
+      retrato(195,335,1.52,time,0,1,.08*Math.sin(time*3))
     }
     if(!poster){
-      title(ending?nombre:frase,195,507,23,paper,339,ink);
-      if(!ending)badge(id==='houston'?'Objetivo · aterrizaje suave':id==='ayer'?'Hornea en el tercer turno':id==='maledizione'?'Enciende doce luces':'Objetivo · '+meta+' ★',195,548,213,gold,ink,16)
+      title(titles[id],195,134,29,gold,355,ink);
+      box(0,481,390,65,'#140c1dbd');
+      title(frase,195,510,21,paper,348,ink);
+      const goal=id==='houston'?'Aterrizaje suave':id==='ayer'?'Hornea en el tercer turno':id==='maledizione'?'Enciende doce luces':meta+' ★';
+      text(nombre+'   ·   '+goal,195,533,16,gold,351)
     }
   }
   function dibujar(t,intro,final,outcome,draw,impact){
@@ -133,30 +85,63 @@ export function cine(g,id,color,quiet,variant){
       }else escena(final,final,outcome)
     }else tablero(t,draw,impact)
   }
+  // Los recortes revelan el plano que ya se está dibujando, sin congelar el anterior.
   function iris(f,paint){
-    if(['fantasma','pizzaiolo','radio','juicio','sombra'].includes(id)){
-      // El telón abre desde el centro. Las dos tiras doradas marcan los bordes.
-      const w=f*200;
-      c.save();c.beginPath();c.rect(195-w,0,2*w,760);c.clip();paint();c.restore();
-      for(const d of [-1,1])box(192+w*d,0,6,760,gold);
-      return
+    if(f<=0)return;
+    const w=390*f,h=760*f;
+    c.save();c.beginPath();
+    switch(id){
+      case 'maledizione':
+        for(let i=0;i<6;i++)c.rect(i%3*130+65-w/6,i<3?0:380,w/3,380);
+        break;
+      case 'vesuvio':
+        for(let i=0;i<15;i++)c.rect(i*26,760-(760+75*Math.sin(i*3)*(1-f))*f,27,760);
+        break;
+      case 'premio':
+        c.moveTo(-2,0);c.lineTo(545*f,0);c.lineTo(545*f-155,760);c.lineTo(-2,760);break;
+      case 'jurassic':
+        for(let i=0;i<=10;i++)c.lineTo(i*39,380-h/2+(i%2?54:0)*(1-f));
+        for(let i=10;i>=0;i--)c.lineTo(i*39,380+h/2-(i%2?0:54)*(1-f));
+        break;
+      case 'golpe':
+        for(let i=0;i<10;i++)c.rect(i%2?0:390-w,i*76,w,76);break;
+      case 'amore':
+        c.moveTo(195,311+456*f);
+        c.bezierCurveTo(195-828*f,311+8*f,195-313*f,311-592*f,195,311-318*f);
+        c.bezierCurveTo(195+313*f,311-592*f,195+828*f,311+8*f,195,311+456*f);break;
+      case 'houston':c.arc(86,408,512*f,0,Math.PI*2);break;
+      case 'encierro':c.rect(0,0,w/2,760);c.rect(390-w/2,0,w/2,760);break;
+      case 'porcion':
+        c.moveTo(195,350);c.arc(195,350,490,-Math.PI/2,Math.PI*(2*f-.5));break;
+      case 'ayer':
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          c.moveTo(195,334);c.arc(195,334,480,a,a+f*Math.PI/6+.002)
+        }
+        break;
+      case 'radio':
+        for(let i=0;i<18;i++)c.rect(i*22,760-h-119*Math.sin(i*2)*f*(1-f),23,790);
+        break;
+      case 'sombra':c.moveTo(0,388-402*f);c.lineTo(390,388-755*f);c.lineTo(390,388+755*f);c.lineTo(0,388+402*f);break;
+      case 'juicio':c.rect(0,0,390,h);break;
+      case 'belen':
+        for(let i=0;i<9;i++){
+          const r=ease((f-.045*i)/.64)*149;
+          c.moveTo(i%3*130+65+r,127+Math.floor(i/3)*254);
+          c.arc(i%3*130+65,127+Math.floor(i/3)*254,r,0,2*Math.PI)
+        }
+        break;
+      case 'fantasma':c.rect(195-w/2,0,w,760);break;
+      case 'mantel':c.rect(390-w,0,w,760);break;
+      case 'pizzaiolo':c.rect(0,380-h/2,390,h);break;
     }
-    if(['premio','golpe','ayer','mantel'].includes(id)){
-      // Barrido inclinado en la dirección del movimiento.
-      const x=555*f-155;
-      c.save();c.beginPath();c.moveTo(0,0);c.lineTo(x+150,0);c.lineTo(x,760);c.lineTo(0,760);
-      c.clip();paint();c.restore();g.line(x+150,0,x,760,gold,6);
-      return
-    }
-    const radius=470*f;
-    if(radius<=0)return;
-    c.save();c.beginPath();c.arc(195,335,radius,0,tau);c.clip();paint();c.restore();
-    oval(195,335,radius,radius,null,5,gold)
+    c.clip();paint();c.restore()
   }
   function poster(t,ok){
     const ending=typeof ok==='boolean';
     const final=ending?(quiet?duracionFinal:Math.min(duracionFinal,t)):0;
     place(0,-164,1,()=>{
+      c.beginPath();c.rect(0,134,390,390);c.clip();
       escena(ending?final:t,final,ending?desenlace(id,0,ok):null,true);
       badge(ending?desenlace(id,0,ok).rango:nombre,195,465,220,paper,ink,16)
     })

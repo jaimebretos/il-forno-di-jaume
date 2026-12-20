@@ -1,0 +1,42 @@
+.ifj-cartelera,.ifj-cartelera *{box-sizing:border-box}
+.ifj-cartelera{
+  --oro:#ffd373;--crema:#fff0d6;background:#19141c;color:var(--crema);font:600 16px/1.2 Fredoka,system-ui;
+  width:100%;margin:auto;padding:16px clamp(14px,4vw,48px) 48px;max-width:1280px
+}
+.ifj-cartelera [hidden],.ifj-selector [hidden]{display:none!important}
+.ifj-cartelera :is(a,button){font:inherit;text-decoration:none;color:inherit;cursor:pointer;background:none;padding:0;border:0}
+.ifj-cartelera :is(a,button):focus-visible,.ifj-selector button:focus-visible{outline:3px solid #50d7f0;outline-offset:3px}
+.ifj-marquesina,.ifj-cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ifj-marquesina{border-block:1px solid #ffdb9a4a;min-height:56px;font-size:clamp(14px,2.7vw,17px)}
+.ifj-marquesina span{letter-spacing:.2em;text-transform:uppercase;font:800 13px Nunito,system-ui}
+.ifj-cartelera .ifj-azar,.ifj-cartelera .ifj-volver{display:flex;align-items:center;min-height:44px;color:var(--oro)}
+.ifj-cartelera h1{font:800 clamp(32px,6.8vw,82px)/1.02 Fraunces,Georgia,serif;text-align:center;letter-spacing:-.05em;margin:clamp(24px,4vw,48px) 0 24px}
+.ifj-generos{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px auto 22px}
+.ifj-generos button,.ifj-cabecera button{min-height:44px;border:1px solid #f1d0a252;border-radius:32px;padding:4px 15px;font-size:15px}
+.ifj-generos button[aria-pressed=true]{color:#241729;background:var(--oro);border-color:var(--oro)}
+.ifj-peliculas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,44%),1fr));gap:26px clamp(12px,2vw,24px)}
+.ifj-cartelera .ifj-pelicula{display:flex;flex-direction:column;text-align:left;gap:4px;max-width:334px;min-width:0;border-radius:16px;justify-content:start;align-items:start}
+.ifj-mini{display:block;width:100%;aspect-ratio:1;background:url('/juegos/carteles/sala.webp') no-repeat;background-size:700% 300%;border-radius:16px;box-shadow:inset 0 0 0 2px #fff3da35,0 6px 13px #0005}
+.ifj-pelicula small{color:var(--oro);font:800 clamp(11px,1.2vw,13px)/1.3 Nunito,system-ui;letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+.ifj-pelicula strong{font:700 clamp(17px,2vw,23px)/1.08 Fredoka,system-ui;text-wrap:balance}
+.ifj-pelicula[aria-pressed=true] .ifj-mini,.ifj-pelicula:hover .ifj-mini{outline:3px solid var(--oro);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ .ifj-pelicula .ifj-mini{transition:transform .23s ease}
+ .ifj-pelicula:hover .ifj-mini{transform:translateY(-4px) rotate(-1deg)}
+}
+dialog.ifj-cartelera{position:fixed;inset:0;max-height:92dvh;width:min(940px,96%);border:1px solid #f8dca4;border-radius:22px;overscroll-behavior:contain;overflow:auto;padding-top:0}
+dialog.ifj-cartelera::backdrop{background:#140e19bf}
+.ifj-cabecera{position:sticky;top:0;background:#19141cf7;z-index:1;padding:13px 0}
+.ifj-cabecera h2{color:var(--crema);font:800 25px Fraunces,Georgia,serif;margin:0}
+dialog.ifj-cartelera .ifj-peliculas{grid-template-columns:repeat(auto-fit,minmax(min(172px,44%),1fr))}
+html:has(dialog.ifj-cartelera[open]){overflow:hidden}
+.ifj-selector{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+.ifj-selector select{flex:1;min-width:0}
+.ifj-selector button.ifj-abrir,#special .ifj-selector button.ifj-abrir{flex:none;padding:0;display:grid;justify-items:center;align-content:center;border:0;cursor:pointer;background:#281c25;color:#ffe1a3;border-radius:10px;overflow:hidden;min-height:46px;width:62px}
+.ifj-selector .ifj-mini{width:62px;border-radius:0}
+.ifj-ver{font:600 13px/1.5 Fredoka,system-ui}
+@media(max-width:600px){
+ .ifj-marquesina span{display:none}
+ .ifj-generos button{padding:3px 11px;font-size:14px}
+ .ifj-peliculas{row-gap:20px}
+}

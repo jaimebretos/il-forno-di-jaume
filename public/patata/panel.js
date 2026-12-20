@@ -262,7 +262,7 @@ const introCatalog = () => import('/juegos/catalogo.js');
 let tokenListRequest = 0;
 async function loadTokens() {
   const requestId = ++tokenListRequest;
-  const {titles} = await introCatalog();
+  const [{titles},{selectorVisual}] = await Promise.all([introCatalog(),import('/juegos/cartelera.js')]);
   const search = encodeURIComponent(introSearch.value.trim());
   const res = await fetch('/api/tokens?buscar='+search, { headers: apiHeaders() });
   const data = await res.json();
@@ -292,6 +292,7 @@ async function loadTokens() {
       </td>
     </tr>`;
   }).join("");
+  document.querySelectorAll("select[data-intro-index]").forEach(selectorVisual);
 }
 
 document.getElementById('buscar-invitacion').addEventListener('submit',event=>{
@@ -314,7 +315,7 @@ document.getElementById('tokens-tbody').addEventListener('change',async ({target
   }catch(error){
     target.value=token.game_mode;
     introNotice.textContent=error.message||'No se pudo guardar la intro.';
-  }finally{target.disabled=false}
+  }finally{target.disabled=false;target.dispatchEvent(new Event('ifj-sync'))}
 });
 
 async function setTokenStatus(code, status) {

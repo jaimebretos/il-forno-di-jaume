@@ -1,6 +1,7 @@
+import {acentos} from './acentos.js';
 // Banda sonora sintetizada en local. El primer gesto del jugador desbloquea el audio.
 export function soundtrack(id){
-  const festive=id==='navidad';
+  const festive=id==='navidad',score=acentos[id];
   const Audio=window.AudioContext||window.webkitAudioContext;
   let ctx,bus,beat=-1,enabled=true,paused=false;
   const bells=[76,79,83,81,79,0,74,78,79,78,76,71,74,0,71,74];
@@ -43,6 +44,19 @@ export function soundtrack(id){
   }
   function tick(t){
     if(!enabled||!ctx||paused)return;
+    if(score){
+      const [,period,melody]=score;
+      const next=Math.floor(t/period);
+      if(next===beat)return;
+      beat=next;
+      const phase=next%16;
+      const pitch=melody[phase];
+      const soft=['amore','belen','fantasma','houston','sombra'].includes(id);
+      note(pitch,0,period*(soft?1.85:.81),soft ? .086:.056,soft?'sine':'triangle');
+      if(phase%4===0)note(melody[phase<8?0:8]-12,0,period*2,.082);
+      if(id==='radio'&&phase%4===2||id==='premio'&&phase%2===0)note(59,0,.12,.17,'sine',-24);
+      return
+    }
     const next=festive?Math.floor(t/.33+Math.max(0,t-14)*.45+Math.max(0,t-30)*.62):Math.floor(t/.234);
     if(next===beat)return;
     beat=next;

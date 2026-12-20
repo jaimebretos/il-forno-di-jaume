@@ -39,7 +39,11 @@ function openGame(id,edition,make,invitation){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box=document.createElement('dialog');
   box.id='festival';
-  if(sesiones[id])box.classList.add('estreno');
+  if(sesiones[id]){
+    box.classList.add('estreno');
+    box.dataset.juego=id;
+
+  }
   const audio=id==='nonna'?null:soundtrack(id);
   if(audio&&!sesiones[id])box.dataset.theme=id;
   box.style.setProperty('--acento',edition.color);
@@ -85,6 +89,7 @@ function openGame(id,edition,make,invitation){
     $('.fin h2').textContent='¡Estás invitado!';
   }
   const scene=$('.escena'), game=make(art(scene),reduced);
+  if(game.tint)box.style.setProperty('--tono',game.tint);
   const keys=$('.teclas'),pause=$('.pausa'),speech=$('.lector'),hint=$('.frase'),score=$('.puntos'),bar=$('.tiempo i');
   const controller=new AbortController();
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal:controller.signal});

@@ -67,3 +67,12 @@ dialog.forno-sala:not([open]){display:none}
 @media (orientation:landscape) and (max-height:600px){
   .forno-sala .finales{margin:7px auto 0}
 }
+main.forno-sala{background:radial-gradient(ellipse at 50% 20%,var(--tono,#50302b) 0%,#19151c 73%)}
+.forno-sala .lamina canvas{border-radius:24px;box-shadow:0 12px 30px #0803055e,0 0 0 2px #ffd88472}
+main.forno-sala .lamina canvas{width:min(100%,43dvh)}
+main.forno-sala .cartel{padding-block:6px}
+main.forno-sala h1{margin-bottom:18px}
+main.forno-sala h2{margin-top:19px}
+@media (orientation:landscape) and (max-height:600px){
+  main.forno-sala .lamina canvas{width:min(100%,80dvh)}
+}

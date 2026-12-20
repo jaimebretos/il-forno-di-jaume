@@ -447,3 +447,53 @@ test('Cada protagonista tiene dos postales y un resultado alcanzable con los con
   }
   assert.equal(names.size,17);assert.equal(ranks.size,34)
 });
+
+import {readFileSync} from 'node:fs';
+import {generos} from '../public/juegos/cartelera.js';
+import {lamina} from '../public/juegos/carteles.js';
+import {acentos} from '../public/juegos/acentos.js';
+
+test('La cartelera asigna un WebP individual a cada juego y respeta el orden del mosaico',()=>{
+  const read=id=>readFileSync(new URL('../public/juegos/carteles/'+id+'.webp',import.meta.url));
+  assert.deepEqual(Object.keys(generos),games);
+  const sheets=games.map(read);
+  for(const image of [...sheets,read('sala')]){
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+    assert.ok(image.length>1000&&image.length<512000)
+  }
+  for(const [i,image] of sheets.entries()){
+    assert.ok(!sheets.slice(0,i).some(other=>other.equals(image)),games[i])
+  }
+});
+
+test('Cada lámina tiene un movimiento propio y permite una versión estática',()=>{
+  function strokes(id,t,quiet){
+    const ops=[];
+    const paint=(name,...args)=>ops.push([name,...args.filter(v=>typeof v!=='object')]);
+    const gradient={addColorStop(){}};
+    const c=new Proxy({createRadialGradient:()=>gradient},{get(o,k){return o[k]||((...args)=>paint(k,...args))}});
+    const g=new Proxy({c,place(x,y,s,fn,r){paint('place',x,y,s,r);fn()}},{get(o,k){return o[k]||((...args)=>paint(k,...args))}});
+    lamina(g,id,{},t,quiet);
+    return JSON.stringify(ops)
+  }
+  const moving=new Set();
+  for(const id of games){
+    const frame=strokes(id,.27,false);
+    moving.add(frame);
+    assert.notEqual(frame,strokes(id,1.52,false),id);
+    assert.equal(strokes(id,.27,true),strokes(id,1.52,true),id)
+  }
+  assert.equal(moving.size,games.length)
+});
+
+test('Cada estreno tiene una frase musical propia y Radio Forno coincide con los instrumentos',()=>{
+  assert.deepEqual(Object.keys(acentos),Object.keys(sesiones));
+  const scores=new Set();
+  for(const [color,speed,notes] of Object.values(acentos)){
+    assert.match(color,/^#[a-f0-9]{6}$/i);
+    assert.ok(speed>0&&speed<.5);
+    assert.equal(notes.length,16);
+    scores.add(notes.join(','))
+  }
+  assert.equal(scores.size,17);assert.equal(acentos.radio[1],.234)
+});

@@ -1,3 +1,4 @@
+import {selectorVisual} from '/juegos/cartelera.js';
 import {titles} from '/juegos/catalogo.js';
 import {christmas,paint} from '/evento/card.js';
 const root=document.querySelector('#special');
@@ -14,7 +15,7 @@ root.innerHTML=`
 <label>Nombre del evento<input name="title" maxlength="44" required></label>
 <div class="ev-pair"><label>Fecha<input type="date" name="date" required></label><label>Hora de Pamplona<input name="time" type="time"></label></div>
 <div class="ev-pair"><label>Aforo<input type="number" placeholder="Personas" name="capacity" min="1" max="500"></label><label>Diseño<select name="theme"><option value="navidad">Navidad</option><option value="forno">Clásico</option></select></label></div>
-<label>Intro del evento<select name="game_mode"></select></label>
+<div><label for="ev-intro">Intro del evento</label><select id="ev-intro" name="game_mode"></select></div>
 <small>Al guardar, también se aplica a los QR pendientes que usen la intro del evento. En la lista puedes cambiarla por persona.</small>
 <label>Lugar (opcional)<input name="place" maxlength="70"></label>
 <label>Menú · hasta tres líneas<textarea name="menu" maxlength="160" rows="3" required></textarea></label>
@@ -22,7 +23,7 @@ root.innerHTML=`
 <button type="submit">Guardar evento</button>
 </form>
 <p id="ev-summary"></p>
-<form id="ev-issue"><label>Nombre o referencia privada<input name="guest" required maxlength="48" placeholder="Una persona por QR"></label><label>Intro de la invitación<select name="game_mode"></select></label><button type="submit">Generar invitación</button></form>
+<form id="ev-issue"><label>Nombre o referencia privada<input name="guest" required maxlength="48" placeholder="Una persona por QR"></label><div><label for="ev-invitacion">Intro de la invitación</label><select id="ev-invitacion" name="game_mode"></select></div><button type="submit">Generar invitación</button></form>
 </div>
 <div>
 <canvas aria-label="Vista previa de la invitación"></canvas>
@@ -38,6 +39,8 @@ function gameOptions(select,inherit=false){
 }
 gameOptions(edit.elements.game_mode);
 gameOptions(issue.elements.game_mode,true);
+selectorVisual(edit.elements.game_mode);
+selectorVisual(issue.elements.game_mode);
 let events=[],active={},selected,url,busy=false,dirty=false;
 const fields=()=>({...Object.fromEntries(new FormData(edit)),open:edit.elements.open.checked,capacity:Number(edit.elements.capacity.value)});
 const address=g=>location.origin+'/evento/#'+(sample?'muestra':active.id+'.'+g.ticket);
@@ -60,6 +63,7 @@ function show(event,guest){
     else if(field.name==='game_mode')field.value=event.game_mode||'directo';
     else field.value=event[field.name]||'';
   }
+  edit.elements.game_mode.dispatchEvent(new Event('ifj-sync'));
   const people=event.guests||[];
   q('summary').textContent=(event.open?'Abierto':'Cerrado')+' · '+people.filter(p=>p.confirmed).length+' confirmaciones · '+people.length+' QR emitidos'+(event.capacity?' de '+event.capacity+' plazas':'');
   issue.hidden=!event.open||people.length>=event.capacity;
@@ -82,7 +86,7 @@ function show(event,guest){
         if(dirty)return msg('Guarda los cambios del evento antes de cambiar la intro.');
         await sync({action:'game',ticket:g.ticket,game_mode:choice})
       };
-      row.append(game)
+      row.append(game);selectorVisual(game)
     }
     row.append(view,remove);return row;
   }));
@@ -98,7 +102,7 @@ async function sync(command){
     if(command){
       events=[data,...events.filter(e=>e.id!==data.id)];
       show(data,command.action==='issue'?data.guests.at(-1):undefined);
-      issue.reset();msg(command.action==='issue'?'Invitación creada. Puedes descargarla o compartirla.':'Cambios guardados.');
+      issue.reset();issue.elements.game_mode.dispatchEvent(new Event('ifj-sync'));msg(command.action==='issue'?'Invitación creada. Puedes descargarla o compartirla.':'Cambios guardados.');
     }else{
       events=data.events;
       show(events.find(e=>e.id===active.id)||events[0]||christmas);msg('');

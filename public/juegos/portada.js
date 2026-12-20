@@ -1,3 +1,4 @@
+import {cargarCartel,lamina} from './carteles.js';
 import {sesiones,cargar} from './sesiones.js';
 import {art} from './arte.js';
 import {titles} from './catalogo.js';
@@ -95,15 +96,21 @@ export function mount(root,id,start,exit){
     <a class="salida" href="/">Volver a la pizzería</a>
     <p class="aviso" role="status"></p></div>`;
   const $=s=>root.querySelector(s),btn=$('.jugar'),panel=$('.lamina'),canvas=$('canvas'),dots=$('.paginacion');
-  const g=art(canvas,390,330);
+  const g=art(canvas,390,390);
+  let cover=null;
   let frame,last=-100,paint,off=false,revision=0;
   const finales=$('.finales');
   let preview,from;
   function draw(now){
     if(now-last>40||quiet){
-      last=now;g.c.clearRect(0,0,390,330);
-      if(paint.poster)paint.poster(quiet?0:Math.max(0,now-from)*.001,preview);
-      else paint(quiet?0:now*.001,off)
+      last=now;g.c.clearRect(0,0,390,390);
+      const t=quiet?0:Math.max(0,now-from)*.001;
+      if(preview===undefined&&cover?.naturalWidth){
+        lamina(g,id,cover,t,quiet)
+      }else g.place(0,30,1,()=>{
+        if(paint.poster)paint.poster(t,preview);
+        else paint(t,off)
+      })
     }
     if(!quiet&&(preview===undefined||now-from<3750))frame=requestAnimationFrame(draw)
   }
@@ -112,10 +119,13 @@ export function mount(root,id,start,exit){
     preview=undefined;finales.hidden=true;paint=null;
     for(const button of finales.children)button.setAttribute('aria-pressed','false');
     id=next;
+    cover=cargarCartel(id);
+    cover.onload=()=>{if(quiet&&paint&&seq===revision)draw(from)};
     const [label,copy,verb]=historias[id];
     $('.cartel').dataset.portada=id;
     $('h1').textContent=fixed?titles[id]:'La sala de juegos';
     $('h2').textContent=fixed?label:titles[id];
+    if(sesiones[id])root.style.setProperty('--tono',sesiones[id][4]);
     $('.cuento').textContent=copy;
     $('.jugar span').textContent=verb;
     if(!fixed)dots.firstChild.value=id;
@@ -168,7 +178,7 @@ export function mount(root,id,start,exit){
     on($('.salida'),'click',()=>{
       off=!off;root.classList.toggle('apagada',off);
       $('.salida').textContent=off?'☀  Encender la luz':'☾  Apagar la luz';
-      if(quiet&&paint)draw(0)
+      if(quiet&&paint)draw(from)
     });
     on($('.salida'),'keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('.salida').click()}})
   }else{

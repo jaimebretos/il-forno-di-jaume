@@ -4,16 +4,24 @@
 
 [Catálogo](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs)
 
+## Cartelera
+
+[/juegos/](../public/juegos/index.html) muestra 21 ilustraciones y permite filtrar por género. En Patata, «Carteles» abre la misma colección junto a los selectores de reserva, evento, emisión e invitado pendiente. [selectorVisual](../public/juegos/cartelera.js) usa el select existente y los eventos locales de formulario. La selección por imagen mantiene los permisos, el guardado y la restauración de valor si falla la API. Tras restablecer valores por código se envía `ifj-sync` al select. Los modos sin juego fijo se muestran por separado.
+
+Las miniaturas usan una sola imagen WebP de 7 columnas por 3 filas de 224 px en [carteles/sala.webp](../public/juegos/carteles/sala.webp). Al sustituir carteles, regenerar el mosaico por filas en el orden de `generos` y comprobarlo en móvil. Cada ficha carga solo su lámina de 500 × 500 desde `carteles/<id>.webp`. [lamina](../public/juegos/carteles.js) añade movimiento al primer plano en Canvas. Las invitaciones van directamente al juego asignado. Los cuatro juegos originales conservan sus motores.
+
+[rodaje](../public/juegos/rodaje.js) dispone a los personajes y objetos de cada final. [cine](../public/juegos/cine.js) revela la escena siguiente mediante un recorte distinto por aventura. [acentos](../public/juegos/acentos.js) reúne las reacciones, tintas y secuencias de notas que interpreta [sonido](../public/juegos/sonido.js) en Web Audio. En las pruebas de navegador comprobar las dos vistas previas de cada ficha, el paso al juego, la vuelta al QR, el silencio y la reducción de movimiento.
+
 ## Probar las aventuras
 
-En la sala usa el selector o añade el identificador a `/juegos/?juego=`. Espacio activa el botón, P pausa y las flechas cambian la selección. Los números corresponden a las posiciones de izquierda a derecha. En los juegos de carga puedes pulsar dos veces el botón inferior o mantener y soltar sobre la escena.
+En la sala elige un cartel o añade el identificador a `/juegos/?juego=`. Espacio activa el botón, P pausa y las flechas cambian la selección. Los números corresponden a las posiciones de izquierda a derecha. En la carrera de Lola suelta al llegar al arco dorado del asfalto. En Jurassic Forno usa la trayectoria de puntos para apuntar a la boca de Pipo. En ambos puedes pulsar dos veces el botón inferior o mantener y soltar sobre la escena.
 
 | ID | Control de la versión jugable |
 |---|---|
 | `maledizione` | Toca los monstruos. Respeta las cajas. |
 | `vesuvio` | Desliza la pala bajo el ingrediente pedido. |
-| `premio` | Mantén antes de la franja y suelta en el oro. |
-| `jurassic` | Mantén para apuntar y suelta sobre el dinosaurio. |
+| `premio` | Mantén y suelta la moto en el tramo dorado. |
+| `jurassic` | Mantén y suelta al apuntar a la boca de Pipo. |
 | `golpe` | Cruza sin láser, abre la caja y sigue el queso. |
 | `amore` | Arrastra el extremo de la rampa para unirlos. |
 | `houston` | Mantén para subir, suelta para bajar. |

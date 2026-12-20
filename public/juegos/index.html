@@ -8,6 +8,7 @@
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/fonts/forno.css">
   <link rel="stylesheet" href="/juegos/festival.css">
+  <link rel="stylesheet" href="/juegos/cartelera.css">
   <link rel="stylesheet" href="/movimiento.css">
   <style>body{margin:0;background:#19151c;color:#fff3d6}a{color:inherit}</style>
 </head>
@@ -16,8 +17,11 @@
   <script type="module">
     import {prepare} from './festival.js';
     import {mount} from './portada.js';
+    import {sala} from './cartelera.js';
+    import {games} from './catalogo.js';
     const id=new URLSearchParams(location.search).get('juego');
-    mount(document.querySelector('main'),id,async game=>{
+    if(!games.includes(id))sala(document.querySelector('main'));
+    else mount(document.querySelector('main'),id,async game=>{
       const play=await prepare(game);
       play(null)
     })

@@ -179,3 +179,14 @@ html:has(#festival[open]){overflow:hidden}
   #festival.estreno .postal canvas{display:block;max-height:40dvh}
   #festival.estreno .fin .continuar{width:51%;padding:6px}
 }
+#festival.estreno{background:radial-gradient(ellipse at 50% 32%,var(--acento),#140f19 80%)}
+#festival.estreno .tiempo i,#festival.estreno .teclas button,#festival.estreno .puntos{background:var(--tono)}
+#festival.estreno .frase{border:1px solid var(--tono);background:#1b1421ee}
+#festival.estreno .teclas button{box-shadow:0 4px var(--acento),0 6px #160d1b}
+#festival:is([data-juego=houston],[data-juego=golpe],[data-juego=radio],[data-juego=ayer]) :is(.frase,.teclas button){border-radius:8px;letter-spacing:.02em}
+#festival[data-juego=radio] .teclas button{box-shadow:-4px 5px #f556bd,4px -3px #8c4de0}
+#festival[data-juego=premio] .teclas button{transform:skewX(-9deg);border-radius:9px;text-transform:uppercase;letter-spacing:.05em}
+#festival[data-juego=jurassic] .teclas button{border-radius:14px 40px 18px 37px}
+#festival[data-juego=golpe] .teclas button{background:#1e1a31;color:var(--tono);border:2px solid currentColor}
+#festival[data-juego=amore] .teclas button{background:linear-gradient(115deg,#fff1ce,var(--tono));font-family:Fraunces,Georgia,serif}
+#festival[data-juego=pizzaiolo] .teclas button{border-radius:2px;outline:1px solid var(--acento);outline-offset:-8px;font-family:Fraunces,Georgia,serif}
