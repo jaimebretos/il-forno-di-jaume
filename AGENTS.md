@@ -35,8 +35,9 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs` |
 | `bottega/` | [Cuaderno de recetas](docs/bottega.md#cuaderno-de-recetas), glosario y despensa | `#quaderno` → `cuaderno.js`, `cuaderno.css`, `platos.svg`, `indexer.js:findRecipes`, `biblioteca-data.js` y `bottega-data.js` | `bottega.test.mjs`, `cuaderno.test.mjs`, `web/cuaderno.mjs` |
 | `../scripts/` | Índice público de Italia y [Asia](docs/asia.md). Regenera con `npm run prepare` tras editar las fuentes | `cuaderno.mjs:generar` → `bottega/recetas-publicas.js` | `cuaderno.test.mjs`, `asia*.test.mjs`, `estanteria.test.mjs` |
+| `bottega/` | [Taller por tareas](docs/bottega.md#taller-por-tareas) | `app.js:route` → `#taller`, `taller.js`, `tareas.svg`, `taller.css`, `#ensayos/medir` | `taller.test.mjs`, `web/taller.mjs` |
 | `bottega/` | Il Laboratorio, cálculo y ensayos | `#laboratorio`, `tools.js`, `calculator.js`, `lab-data.js`, `ensayo.js` | `bottega.test.mjs` |
-| `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs` |
+| `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs`, `web/taller.mjs` (A4 y descargas) |
 | `bottega/` | L’Ingegnere, trayectoria de Jaume | `#ingegnere`, `ingegnere.js`, `taller.css` | `taller.test.mjs` (catálogo), manual |
 | `bottega/` | Estantería y libro rojo | `#estanteria`, `estanteria.js`, `estanteria-art.js` | `estanteria.test.mjs` |
 | `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs` |

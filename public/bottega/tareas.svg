@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="masa" viewBox="0 0 84 84">
+    <g stroke="#321e16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="42" cy="73" rx="33" ry="4" fill="#edbb76" stroke="none"/>
+      <g transform="rotate(-8 33 39)">
+        <rect x="11" y="9" width="47" height="60" rx="7" fill="#da7246"/>
+        <rect x="11" y="6" width="47" height="59" rx="7" fill="#ffa55c"/>
+        <path d="M18 14h33v13H18z" fill="#fff5ce"/>
+        <path d="M22 37h3m8 0h3m8 0h3M22 46h3m8 0h3m8 0h3M22 55h3m8 0h3m8 0h3" stroke-width="6"/>
+      </g>
+      <path d="M33 62c0-13 9-21 22-21 12 0 21 9 21 21 0 13-43 13-43 0Z" fill="#ffda91"/>
+      <path d="M42 54q4-6 12-6" fill="none" stroke="#fff9db" stroke-width="4"/>
+      <path d="M63 22h12m-6-6v12"/>
+    </g>
+  </symbol>
+  <symbol id="libro" viewBox="0 0 84 84">
+    <g stroke="#321e16" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 16h68v53H8z" fill="#e2663d"/>
+      <path d="M12 12q14-6 30 4 16-10 30-4v49q-16-5-30 4-14-9-30-4Z" fill="#fff5ce"/>
+      <path d="M42 16v48M19 38l15 2m-15 6 15 2m-15 6 9 1M50 24l14-3M50 32l14-3" fill="none"/>
+      <path d="M20 31v-5l6-5 7 6v5Z" fill="#ffb951"/>
+      <path d="M51 47l22 24" stroke-width="10"/><path d="M51 47l22 24" stroke="#c47b3f" stroke-width="4"/>
+      <circle cx="48" cy="46" r="15" fill="#95cfd4"/><circle cx="48" cy="46" r="10" fill="#eafff8"/>
+      <path d="M44 46l3 3 6-7" fill="none" stroke="#275f4b"/>
+    </g>
+  </symbol>
+  <symbol id="medir" viewBox="0 0 84 84">
+    <g stroke="#321e16" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 24h44l-5 9v32q0 6-7 6H21q-6 0-6-6V33Z" fill="#fffbee"/>
+      <path d="M15 43q7-6 18 0t17 0v22q0 6-7 6H21q-6 0-6-6Z" fill="#93c8e0"/>
+      <path d="M16 34h10m-10 8h6m-6 8h10m-10 8h6M34 10h10m-5-5v10" fill="none"/>
+      <g transform="rotate(18 61 43)">
+        <path d="M56 12h12v50l-6 13-6-13Z" fill="#ffd158"/>
+        <path d="M56 12q0-5 6-5t6 5v8H56Z" fill="#e88164"/>
+        <path d="M56 62h12l-6 13Z" fill="#ffe5ae"/><path d="M60 70h4M62 26v28"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="nivel" viewBox="0 0 84 84">
+    <g stroke="#321e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M29 27h47l-3 40H32Z" fill="#d1eff4"/>
+      <path d="M31 49q9-8 21-4t22 0l-1 22H32Z" fill="#ffda93"/>
+      <path d="M29 27h47v6H29Z" fill="#63a687"/>
+      <path d="M6 65h9V11h10v6h13l6 4-6 4H25v16h13l6 4-6 4H25v16h13v7H6Z" fill="#f59049"/>
+      <path d="M53 20h18M57 45h12" stroke-dasharray="3 4"/>
+      <path d="M52 56h3m10-4h1m-6 9h1" fill="none" stroke="#ba6835"/>
+    </g>
+  </symbol>
+</svg>

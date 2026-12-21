@@ -12,7 +12,7 @@ export function notebook(root,item){
   let records=[];
   try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))records=[]}catch{}
   root.innerHTML=`<h2>Mis pruebas</h2><p>Solo en este navegador. Exporta una copia para conservar tus notas y la foto reducida.</p>
-    <div class="records"></div><details><summary>Registrar una prueba</summary>
+    <div class="records"></div><details><summary>Registrar una medición · ${item.id}</summary>
     <form class="log">${fields.map(([n,label])=>`<label>${label}<textarea name="${n}" rows="2" required maxlength="2500"></textarea></label>`).join('')}
     <label>Foto opcional<input name="photo" type="file" accept="image/*"></label>
     <button class="pill">Guardar en este dispositivo</button></form></details><p role="status"></p>`;

@@ -4,6 +4,8 @@ La Bottega conserva `/bottega/` y los enlaces anteriores. Los cuatro accesos com
 
 ## 03 // El taller
 
+Desde [el Taller por tareas](bottega.md#taller-por-tareas) entra en «Fabricar un útil» o sigue la fórmula `REC-02` hasta el indicador. Puedes volver al punto de lectura con Atrás o «Volver a REC-02». El enlace compartido incluye las medidas y funciona por sí solo.
+
 La entrada `#officina` destaca la pieza que se puede adaptar a la caja de cada persona. Le siguen los equipos que ya se pueden consultar y los bocetos. Se filtra por `Horno / Cocina` y `Otros diseños`. El catálogo distingue equipamiento (`OFF-…`, grupo `equipo`) de diseños (`CAD-…`, grupo `disenos`).
 
 ### Plantilla de una ficha
@@ -37,7 +39,7 @@ El ejemplo sitúa la primera marca a 5 + 30 = 35 mm. La segunda queda a 35 + 30 
 
 - `#CAD-01` abre el ejemplo. `#CAD-01/6-32-100` recupera otra geometría con cotas de 38 y 70 mm. La configuración viaja en el fragmento del enlace.
 - La vista de uso y el plano comparten vértices con el modelo. El STL está orientado para apoyar la cara ancha en la cama. Importar en milímetros. OpenSCAD permite cambiar las tres entradas y regenerar el contorno.
-- El botón de impresión compone una ficha A4. Las cotas escritas son las que mandan. Las vistas se adaptan al papel.
+- El botón de impresión compone una ficha A4 vertical. `taller.css` fija márgenes de 10 mm y oculta los controles y el enlace de regreso. Las cotas escritas son las que mandan. Las vistas se adaptan al papel.
 - Verificación digital de las dos configuraciones de ejemplo. Cada STL consta de 76 triángulos. La malla de cada descarga y la que se obtiene al compilar su fuente OpenSCAD tienen los mismos vértices y volumen. El volumen geométrico del sólido difiere del consumo de filamento con relleno parcial.
 
 **Prueba física pendiente.** Medir la caja real, laminar una unidad, anotar material, boquilla, capa, tiempo y masa de la pieza. Comprobar planitud, estabilidad, alcance visual y altura de cada punta con una regla. Fotografiarla desde el nivel de lectura. Repetir con la caja en su lugar de uso. Revisar la base si vuelca. La pieza solo se apoya por fuera. No se propone contacto con alimentos ni uso cerca del horno.
@@ -81,4 +83,4 @@ Dentro de `science()` las fichas piloto guardan `enLaMesa` como texto práctico,
 
 ### Cómo validar un cambio
 
-Ejecutar `node --test tests/*.mjs`. Abrir la portada y seguir `#Q-00.2` → `#REC-01` → `#TOOL-02/REC-01`. Desde `#officina` cambiar los filtros y entrar en `#CAD-01`. Variar las medidas, recargar el enlace, comprobar impresión y descargar ambos formatos. Revisar `#ingegnere` y abrir `#LAB-2.3` desde el final de la historia. Activar el Modo Ingeniero, navegar a `#LAB-2.5` y confirmar que el cálculo continúa abierto.
+Con Node 24, ejecutar `node --test tests/bottega.test.mjs tests/taller.test.mjs`, [los recorridos locales](../README.md#compatibilidad-de-la-web) y `node --test tests/*.test.mjs`. Abrir la portada y seguir `#Q-00.2` → `#REC-01` → `#TOOL-02/REC-01`. Desde `#officina` cambiar los filtros y entrar en `#CAD-01`. Variar las medidas, recargar el enlace, comprobar impresión y descargar ambos formatos. Revisar `#ingegnere` y abrir `#LAB-2.3` desde el final de la historia. Activar el Modo Ingeniero, navegar a `#LAB-2.5` y confirmar que el cálculo continúa abierto.

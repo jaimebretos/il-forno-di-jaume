@@ -66,6 +66,8 @@ En la [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) reutiliza los símbol
 
 La selección de portada y las tarjetas de [cuaderno.css](../public/bottega/cuaderno.css) comparten los símbolos de [platos.svg](../public/bottega/platos.svg). Una tarjeta entera es un enlace. Identifica la cocina en texto y marca la salida a otro origen con `#salir`. Conserva el estado de confirmación, el foco de 3 px y controles de al menos 44 px. La lista se actualiza sin animación.
 
+El Taller usa los símbolos de [tareas.svg](../public/bottega/tareas.svg). Las cuatro tareas pasan a una columna hasta 700 px. El verde identifica Il Laboratorio y el azul L’Officina. Escribe el estado de cada prototipo o ensayo en texto. [taller.css](../public/bottega/taller.css) reserva la página de impresión `indicador` para el plano A4.
+
 ## Cómo dibujar una entrada
 
 1. Busca `#la-fattoria` en [public/index.html](../public/index.html). La bienvenida `#la-bottega` comparte la escena con pizzas y prioriza «Abrir el Cuaderno». `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.

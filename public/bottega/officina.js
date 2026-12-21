@@ -105,7 +105,7 @@ export function configure(root,hash){
   function commit(){
     if(!m)return;
     const dest='#CAD-01'+(key(m)===key(defaults)?'':'/'+key(m));
-    if(location.hash!==dest)history.replaceState(null,'',dest)
+    if(location.hash!==dest)history.replaceState(history.state,'',dest)
   }
   views.forEach((b,i)=>b.onclick=()=>{
     plan=i===1;views.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));paint()

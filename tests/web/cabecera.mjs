@@ -5,7 +5,7 @@ import {visita, forno} from './entorno.mjs';
 
 const destinos = [
   ['Cuaderno de recetas', '/bottega/#quaderno'],
-  ['Taller', '/bottega/#officina'],
+  ['Taller', '/bottega/#taller'],
   ['Juegos y secretos', '/juegos/'],
   ['Sobre mí', '/bottega/#ingegnere']
 ];
@@ -78,7 +78,7 @@ for (const width of [360, 768, 1440]) {
       assert.equal(await menu.getAttribute('aria-expanded'), 'false');
       await menu.tap();
       await links.nth(1).tap();
-      await page.locator('body[data-space="officina"]').waitFor();
+      await page.locator('body[data-space="taller"]').waitFor();
     }
   });
 }

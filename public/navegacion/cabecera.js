@@ -1,7 +1,7 @@
 // Cada acceso conserva su href nativo. Sustituir solo al entrar en servicio el destino nuevo.
 const accesos = [
   ['cuaderno', 'Cuaderno de recetas', '/bottega/#quaderno'],
-  ['taller', 'Taller', '/bottega/#officina'],
+  ['taller', 'Taller', '/bottega/#taller'],
   ['juegos', 'Juegos y secretos', '/juegos/'],
   ['biografia', 'Sobre mí', '/bottega/#ingegnere']
 ];

@@ -19,6 +19,19 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 
 `route()` importa Cuaderno, estantería, herramientas, ensayos, taller y biografía según el fragmento. Solo la navegación más reciente puede pintar la vista. Comprueba los accesos directos y Atrás al cambiar una dependencia. `indexer.js` carga los metadatos de recetas y construye el índice general al buscar por primera vez.
 
+## Taller por tareas
+
+`/bottega/#taller` reúne los accesos de Il Laboratorio y L’Officina. Sigue siendo válida la navegación por los cuatro volúmenes. [taller.js](../public/bottega/taller.js) organiza las tareas. Cada destino conserva la propiedad de sus datos.
+
+| Tarea | Destino | Comprobación |
+|---|---|---|
+| Calcular | `#calculadora`, `#TOOL-02/REC-02` y `#TOOL-02/ddt` | `tools.js` comparte la escala de la tanda en memoria. El ajuste libre conserva separadas las condiciones del protocolo. |
+| Consultar ensayos | `#ensayos` en `#laboratorio` | Las fichas publicadas pueden contener resultados por contrastar. `REC-03` y `REC-04` continúan en pruebas. |
+| Registrar | `#ensayos/medir` → por ejemplo `#LOG-003/medir` | `ensayo.js:notebook` usa la misma clave `ifj_bottega_LOG-003` en ambas entradas. El enlace compartido abre el formulario sin transmitir texto ni imagen. |
+| Fabricar | `#CAD-01` en `#officina` | [Indicador exterior de nivel](officina.md) en fase de prototipo. `CAD-02` es un boceto sin archivo. |
+
+`REC-02` ofrece la calculadora completa y el indicador junto a la fórmula. `app.js:route` usa `history.state.lectura` para devolver el foco al enlace y recuperar su altura en pantalla tras Atrás o «Volver a REC-02». Al ajustar la pieza, `officina.js:configure` cambia el fragmento sin borrar ese estado. `navigation` impide que una importación lenta sustituya la última página solicitada.
+
 ## Cuaderno de recetas
 
 `#quaderno` y `#biblioteca` abren el Cuaderno. `#recetas` y `#ricettario` conservan la lista italiana. Cada enlace `#REC-xx` lleva a su ficha original. `#guias` reúne técnicas, `#glosario` conceptos y `#despensa` ingredientes y preparaciones anteriores. Los ensayos siguen en `#ensayos` y la estantería en `#estanteria`. El buscador general distingue estos tipos y añade las recetas externas una sola vez.
@@ -85,6 +98,6 @@ Las entradas editoriales son texto revisado del repositorio. Antes de importar c
 
 El progreso reside en `ifj_bottega_leidas_v1`. Cada ensayo tiene su clave `ifj_bottega_<id>` en el almacenamiento local del navegador. La imagen se reduce a JPEG de 900 px como máximo en su lado largo. Exportar a JSON guarda una copia de la prueba con su foto. Cambiar de navegador, de dominio o de dispositivo no transfiere los datos. Borrar los datos del sitio también elimina las pruebas locales.
 
-Con Node 24 ejecuta `node --test tests/bottega.test.mjs tests/cuaderno.test.mjs tests/asia*.test.mjs tests/estanteria.test.mjs`, los recorridos de `npm run test:web` y `node --test tests/*.test.mjs`. Para revisar la interfaz, ejecutar `python -m http.server 8262 -d public` y abrir `http://localhost:8262/bottega/`. Comprobar el buscador y el índice móvil, el cambio de receta a DDT y vuelta, cada filtro de taller, el registro y la exportación de una prueba y la compatibilidad con `#calculadora`, `#biblioteca` y los identificadores antiguos.
+Con Node 24 ejecuta `node --test tests/bottega.test.mjs tests/taller.test.mjs tests/cuaderno.test.mjs tests/asia*.test.mjs tests/estanteria.test.mjs`, los recorridos de `npm run test:web` y `node --test tests/*.test.mjs`. Para revisar la interfaz, ejecutar `python -m http.server 8262 -d public` y abrir `http://localhost:8262/bottega/`. Comprobar el buscador y el índice móvil, el cambio de receta a DDT y vuelta, cada filtro de taller, el registro y la exportación de una prueba y la compatibilidad con `#calculadora`, `#biblioteca` y los identificadores antiguos.
 
 Antes de pasar a producción, contrastar las fórmulas con tandas reales, revisar las mediciones de los ensayos y probar la estabilidad del indicador. La tabla de decisiones y las condiciones pendientes de calibración están en [officina.md](officina.md).

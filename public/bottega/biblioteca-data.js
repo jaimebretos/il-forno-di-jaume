@@ -63,7 +63,7 @@ add('REC-01','ricettario','Masa directa · 24 h al 66 %','La base de la casa. Un
   'Abre con las yemas, coloca los ingredientes y hornea. En un horno de pizza a 400–450 °C empieza a comprobar el punto antes de los 90–120 segundos previstos.'],
   check:'La bola cede bajo los dedos y el disco mantiene el tamaño al soltarlo. Si vuelve hacia el centro, dale algo más de reposo en caja.'});
 add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más húmeda para un borde de alvéolos grandes. El agua entra en dos tandas para que puedas evaluar la estructura.',
-  'Q-00.6 GUI-01 GUI-02 GUI-04 LAB-2.2 LOG-003 TOOL-02/ddt TOOL-04/pegajosa',{
+  'Q-00.6 GUI-01 GUI-02 GUI-04 LAB-2.2 LOG-003 TOOL-02/ddt TOOL-04/pegajosa CAD-01',{
   tags:['Pizza','Masa contemporánea'],level:'Avanzado',metrics:[['Bola','260–270 g'],['Frío','40–42 h a 4 °C'],['Masa final','Hasta 24 °C']],
   timeline:['30 min · Autólisis','15 min · Amasado','2 h · Pliegues','40–42 h · Frío','4 h · En bola'],
   steps:['Mezcla la harina con agua equivalente al 62 % del peso de la harina. Cubre y deja reposar 30 minutos.',
@@ -250,7 +250,7 @@ workshop('OFF-03','Caja de fermentación','Una caja graduada o una marca exterio
  [['Antes de enfriar','Elige un recipiente para alimentos que deje sitio al crecimiento. Marca por fuera el nivel inicial y la hora.'],['Comparar','Usa siempre la misma caja y masa inicial. En una caja de paredes inclinadas duplicar la altura no equivale a duplicar el volumen.']],
  'CAD-01 GUI-02 LOG-003 LAB-4.3');
 add('CAD-01','disenos','Indicador de nivel','Dos marcas para ver cuánto ha subido la masa sin abrir la caja. Se apoya en la mesa, junto a la pared transparente.',
- 'OFF-03 LAB-2.3 REC-01 LOG-003',{
+ 'OFF-03 LAB-2.3 REC-01 REC-02 LOG-003',{
  tag:'Horno / Cocina',state:'prototype',
  design:{revision:'01',generator:'nivel',material:'PLA · propuesto',nozzle:'0,4 mm · propuesta',layer:'0,2 mm · propuesta',duration:null,photo:null,download:null,
   use:'Lectura exterior de la altura de una masa en bloque',orientation:'Tumbado sobre la cara ancha del perfil',check:'Compara ambas puntas con una regla desde la mesa. Comprueba que se mantiene en pie y que encaja junto a la caja antes de usarlo.'},

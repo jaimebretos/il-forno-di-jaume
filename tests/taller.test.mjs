@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {model,mesh,stl,scad} from '../public/bottega/indicador.js';
 import {fromHash,drawing} from '../public/bottega/officina.js';
+import {taller,elegirEnsayo} from '../public/bottega/taller.js';
 import {library,byId,spaces} from '../public/bottega/biblioteca-data.js';
 
 test('La altura fija del recipiente no se multiplica al fermentar',()=>{
@@ -9,6 +10,7 @@ test('La altura fija del recipiente no se multiplica al fermentar',()=>{
   assert.deepEqual([base.inicio,base.meta,base.width,base.depth,base.height],[35,50,40,22,60]);
   const m=fromHash('6-32-100');
   assert.deepEqual([m.inicio,m.meta,m.height],[38,70,80]);
+  assert.match(drawing(m,true),/>38 mm</);
   assert.match(drawing(m,true),/>70 mm</);
   assert.match(scad(m),/subida = 100;/);
   assert.match(stl(m),/^solid CAD_01/);
@@ -61,4 +63,24 @@ test('Las fichas técnicas y las capas del anexo comparten destinos válidos',()
     assert.ok(e.links.includes(e.modeloIngenieria.tool));
     assert.equal(byId.get(e.modeloIngenieria.tool.split('/')[0]).group,'herramientas')
   }
+});
+
+test('El Taller distingue el prototipo, los bocetos y las fórmulas sin confirmar',()=>{
+  const html=taller(()=>''),receta=byId.get('REC-02'),pieza=byId.get('CAD-01');
+  assert.ok(receta.links.includes('CAD-01')&&pieza.links.includes(receta.id));
+  assert.ok(!receta.confirmed);
+  assert.match(html,/Fórmula pendiente de confirmar/);
+  assert.equal(pieza.state,'prototype');
+  assert.equal(byId.get('CAD-02').state,'soon');
+  assert.match(html,/CAD-02 · Boceto sin archivo/);
+  for(const id of ['REC-03','REC-04']){
+    assert.equal(byId.get(id).state,'lab');
+    assert.ok(html.includes(id+' · Fórmula en pruebas'));
+  }
+});
+
+test('El selector de mediciones conserva exactamente los identificadores de los ensayos',()=>{
+  const pruebas=library.filter(e=>e.group==='ensayos');
+  const select=elegirEnsayo(pruebas);
+  assert.deepEqual([...select.matchAll(/href="#([^"]+)\/medir"/g)].map(m=>m[1]),pruebas.map(e=>e.id));
 });
