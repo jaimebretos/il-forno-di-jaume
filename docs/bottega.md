@@ -9,7 +9,7 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 | 01 // Il Quaderno | ¿Qué cocinamos hoy? | Recetas de Italia y Asia, glosario, protocolos, guías y despensa | `/bottega/#quaderno` |
 | 02 // Il Laboratorio | ¿Por qué ocurre y cuánto cambia? | Cuatro fases de ciencia, herramientas y ensayos | `/bottega/#LAB-2.1` |
 | 03 // L’Officina | ¿Con qué lo hago o cómo lo fabrico? | Equipo, útiles y piezas 3D | `/bottega/#officina` |
-| 04 // L’Ingegnere | ¿Quién hay detrás del proyecto? | Relato personal de Jaume y cuatro etapas de su trayectoria | `/bottega/#ingegnere` |
+| 04 // L’Ingegnere | ¿Quién hay detrás del proyecto? | Relato personal de Jaume, cuatro etapas y cinco hitos del Forno | `/sobre-mi/` y `/bottega/#ingegnere` |
 
 **Una duda, dos caminos.** Desde `GUI-03` sigue el aviso de retracción hasta `TOOL-04/encoge`. Allí se abre el síntoma concreto. Puedes volver a la guía o abrir `LAB-2.1` para entender por qué el reposo ayuda. El término subrayado en el texto técnico muestra la entrada del glosario sin abandonar la página.
 
@@ -64,7 +64,7 @@ Todo lo que sigue vive en `public/bottega/`. Se sirve como módulos ES sin compi
 | `app.js`, `index.html` y `bottega.css` | Rutas por fragmento, índices, fichas, progreso local y diseño adaptable. |
 | `dibujos.js` | Portadas, ilustraciones de las guías y diagramas esquemáticos en SVG. |
 | `officina.js` y `indicador.js` | Ficha del taller, dibujo acotado, geometría, salida STL y OpenSCAD. |
-| `ingegnere.js` y `taller.css` | Página personal y estilos de los cuatro volúmenes, el taller, la impresión y la lectura por capas. |
+| `ingegnere.js` y `taller.css` | `story` lee [el relato compartido](../public/sobre-mi/relato.js). El buscador conserva `#ingegnere`. Estilos de los cuatro volúmenes, el Taller, la impresión y la lectura por capas. |
 
 La entrada `add(id, group, title, summary, links, extra)` asigna la pertenencia por `group`. `links` es una lista de destinos separados por espacios. Se permiten destinos específicos como `TOOL-04/quemada`. Para el anexo, buscar primero el tema ya existente. Si lo amplía, actualizar la misma ficha. Si cambia la pregunta, crear una ficha con otro identificador y vincularlas. Mantener el código del bloque y evitar duplicar porcentajes, definiciones o comparaciones.
 
@@ -98,6 +98,6 @@ Las entradas editoriales son texto revisado del repositorio. Antes de importar c
 
 El progreso reside en `ifj_bottega_leidas_v1`. Cada ensayo tiene su clave `ifj_bottega_<id>` en el almacenamiento local del navegador. La imagen se reduce a JPEG de 900 px como máximo en su lado largo. Exportar a JSON guarda una copia de la prueba con su foto. Cambiar de navegador, de dominio o de dispositivo no transfiere los datos. Borrar los datos del sitio también elimina las pruebas locales.
 
-Con Node 24 ejecuta `node --test tests/bottega.test.mjs tests/taller.test.mjs tests/cuaderno.test.mjs tests/asia*.test.mjs tests/estanteria.test.mjs`, los recorridos de `npm run test:web` y `node --test tests/*.test.mjs`. Para revisar la interfaz, ejecutar `python -m http.server 8262 -d public` y abrir `http://localhost:8262/bottega/`. Comprobar el buscador y el índice móvil, el cambio de receta a DDT y vuelta, cada filtro de taller, el registro y la exportación de una prueba y la compatibilidad con `#calculadora`, `#biblioteca` y los identificadores antiguos.
+Con Node 24 ejecuta `node --test tests/bottega.test.mjs tests/taller.test.mjs tests/sobre-mi.test.mjs tests/cuaderno.test.mjs tests/asia*.test.mjs tests/estanteria.test.mjs`, los recorridos de `npm run test:web` y `node --test tests/*.test.mjs`. Para revisar la interfaz, ejecutar `python -m http.server 8262 -d public` y abrir `http://localhost:8262/bottega/`. Comprobar el buscador y el índice móvil, el cambio de receta a DDT y vuelta, cada filtro de taller, el registro y la exportación de una prueba y la compatibilidad con `#calculadora`, `#biblioteca` y los identificadores antiguos.
 
 Antes de pasar a producción, contrastar las fórmulas con tandas reales, revisar las mediciones de los ensayos y probar la estabilidad del indicador. La tabla de decisiones y las condiciones pendientes de calibración están en [officina.md](officina.md).

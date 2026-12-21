@@ -3,7 +3,7 @@ const accesos = [
   ['cuaderno', 'Cuaderno de recetas', '/bottega/#quaderno'],
   ['taller', 'Taller', '/bottega/#taller'],
   ['juegos', 'Juegos y secretos', '/juegos/'],
-  ['biografia', 'Sobre mí', '/bottega/#ingegnere']
+  ['biografia', 'Sobre mí', '/sobre-mi/']
 ];
 
 function icono(id) {

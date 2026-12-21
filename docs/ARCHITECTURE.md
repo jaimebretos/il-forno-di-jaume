@@ -15,6 +15,7 @@
 | Portada `/` | `public/index.html` → `continuarEnPizzas`, `navegacion/inicio.css`, `rincones/puertas.js` | Cuaderno, pistas públicas y acceso a la cuenta |
 | [Cuaderno de recetas](bottega.md#cuaderno-de-recetas) `/bottega/#quaderno` | `public/bottega/app.js:route` → `cuaderno.js:mountCookbook` y `indexer.js:findRecipes` | `scripts/cuaderno.mjs` genera metadatos de lectura pública. La Bottega sirve `#REC-xx` y Asia sirve `/#receta/<id>`. Filtros en la entrada del historial, sin API ni tablas. |
 | [Taller](bottega.md#taller-por-tareas) `/bottega/#taller` | `app.js:route` → `taller.js`. `#ensayos/medir` abre el selector. `#<id>/medir` abre `ensayo.js:notebook` | El navegador conserva registros y fotos por ensayo, el historial guarda la lectura y `#CAD-01/…` solo contiene tres medidas. Sin API ni tablas. |
+| [Sobre mí](officina.md#04--la-historia-de-jaume) `/sobre-mi/` y `/bottega/#ingegnere` | `sobre-mi/pagina.js` y `bottega/app.js` → `ingegnere.js:story` | `sobre-mi/relato.js` mantiene la carta, cuatro etapas y cinco hitos. Sin API ni almacenamiento. `/historia/` sigue siendo el proceso de la pizza. |
 | Pizzas y recogida `/pizzas/` | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |

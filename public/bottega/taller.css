@@ -87,6 +87,35 @@
   .downloads{justify-content:center;gap:.25rem}
 }
 /* L’Ingegnere */
+/* El relato se comparte con /sobre-mi/. */
+.biografia{width:min(900px,91%);margin:clamp(1.6rem,4vw,3.8rem) auto 4rem}
+.biografia .letter,.indice-personal{margin-inline:auto}
+.biografia .story .banner{margin-bottom:1.55rem}
+.biografia .banner p{font-size:clamp(1rem,2.1vw,1.32rem);max-width:31ch}
+.indice-personal,.destinos{display:flex;flex-wrap:wrap;gap:0 1.4rem}
+.indice-personal{justify-content:center;border-bottom:1px dashed #bb805b;padding-bottom:.5rem}
+.indice-personal a,.destinos a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:800}
+.indice-personal a:hover,.destinos a:hover{color:var(--tomato)}
+.hitos{list-style:none;padding:0;margin:1.4rem 0}
+.hitos li{border-top:1px dashed #bb805b;display:grid;grid-template-columns:4rem 1fr;gap:1.2rem;padding:1.05rem 0 .45rem}
+.hitos small{color:var(--accent);font-size:.84rem}
+.hitos h3{margin:.25rem 0 .55rem;font-size:1.4rem}
+.letter .hitos p{margin:0;line-height:1.55}
+.fechas{margin-bottom:2.4rem;border-bottom:1px solid var(--line);font-size:.95rem}
+.fechas time{display:block;color:var(--muted);font-weight:650}
+.fechas caption{text-align:left;color:var(--muted);margin-bottom:.5rem}
+.fechas th[scope=row]{background:none}
+@media(max-width:550px){
+  .hitos li{grid-template-columns:3rem 1fr;gap:.45rem .8rem}
+  .hitos li>div{display:contents}
+  .hitos svg{grid-row:1/3;align-self:center}
+  .hitos h3{margin:0;font-size:1.22rem}
+  .hitos p,.destinos{grid-column:1/-1}
+  .hitos small{font-size:.78rem}
+  .indice-personal{justify-content:start;gap:0 .8rem;font-size:.95rem}
+  .biografia .banner .cover{width:37%}
+  .fechas :is(th,td){font-size:.85rem;padding:.5rem .3rem}
+}
 .letter{max-width:67ch;font-size:1.09rem;line-height:1.72}
 .letter p{margin:0 0 1.15rem}
 .letter h2{margin-top:2.2rem}

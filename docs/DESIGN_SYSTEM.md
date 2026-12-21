@@ -68,6 +68,8 @@ La selección de portada y las tarjetas de [cuaderno.css](../public/bottega/cuad
 
 El Taller usa los símbolos de [tareas.svg](../public/bottega/tareas.svg). Las cuatro tareas pasan a una columna hasta 700 px. El verde identifica Il Laboratorio y el azul L’Officina. Escribe el estado de cada prototipo o ensayo en texto. [taller.css](../public/bottega/taller.css) reserva la página de impresión `indicador` para el plano A4.
 
+Sobre mí reutiliza `cover("ingegnere")` y los estilos de lectura de La Bottega en ambas entradas. Distingue las cuatro etapas personales con números romanos y los hitos de la web con fecha, ilustración y enlace. Reserva `/historia/` para los siete pasos de la pizza.
+
 ## Cómo dibujar una entrada
 
 1. Busca `#la-fattoria` en [public/index.html](../public/index.html). La bienvenida `#la-bottega` comparte la escena con pizzas y prioriza «Abrir el Cuaderno». `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.

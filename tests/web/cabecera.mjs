@@ -7,7 +7,7 @@ const destinos = [
   ['Cuaderno de recetas', '/bottega/#quaderno'],
   ['Taller', '/bottega/#taller'],
   ['Juegos y secretos', '/juegos/'],
-  ['Sobre mí', '/bottega/#ingegnere']
+  ['Sobre mí', '/sobre-mi/']
 ];
 const legales = [
   ['/legal/privacidad', 'Política de Privacidad'],

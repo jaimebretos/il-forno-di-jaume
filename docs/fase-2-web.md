@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**03 cerrada · sigue 04 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**04 cerrada · sigue 05 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -16,7 +16,8 @@ La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) está activa en `/`. «A
 | `/patata/`, `/evento/#id.ticket` | Sesión del panel en `_admin.js`. Carta, fechas e invitados a cargo del panel y las API en `DB`. `events.js` recibe el par en el cuerpo. | Conservar el acceso privado y las intros. |
 | `/#cuenta`, `/auth/callback/?code=…`, `/legal/{privacidad,aviso-legal,cookies}` | Supabase y `auth-client.js` gestionan identidad y retorno PKCE. `config.js` aporta los datos legales. Consentimiento local en `ifj_cookie_consent`. | El código de retorno solo se intercambia en el callback. |
 | [Cuaderno](bottega.md#cuaderno-de-recetas) → `/bottega/#quaderno` | `biblioteca-data.js` conserva fórmulas, `asia/site/cocina.js` los platos. `npm run prepare` deriva metadatos. Filtros en el historial, lecturas y ensayos locales. | 03 · `#biblioteca` abre el Cuaderno. `#recetas` y `#ricettario` abren Italia. Se conservan `#REC-xx` y `#estanteria`. Asia abre `/#receta/<id>` sin sesión. |
-| Taller → `/bottega/#officina` · Sobre mí → `/bottega/#ingegnere` | `tools.js`, `ensayo.js`, `officina.js` y `ingegnere.js`. `/historia/` cuenta el proceso de la pizza. | 04 · `/bottega/#taller` y `/sobre-mi/`. Mantener `#laboratorio`, `#ensayos`, `#calculadora`, `#TOOL-02/ddt` y `#CAD-01/…`. |
+| [Taller](bottega.md#taller-por-tareas) → `/bottega/#taller` | `tools.js` guarda la escala en memoria, `ensayo.js` los registros y fotos locales, `officina.js` las tres medidas en el fragmento. | 04 · Se conservan `#laboratorio`, `#ensayos`, `#calculadora`, `#officina`, `#TOOL-02/ddt` y `#CAD-01/…`. |
+| [Sobre mí](officina.md#cómo-ha-crecido-il-forno) → `/sobre-mi/` | `sobre-mi/relato.js` alimenta la página propia y `/bottega/#ingegnere`. | 04 · La búsqueda anterior abre L’Ingegnere. `/historia/` conserva los siete pasos de la pizza. |
 | Juegos y secretos → `/juegos/`, `?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · `/universo/`. Respetar la visibilidad de las puertas. |
 | `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | El futuro álbum `/coleccion/` mantendrá separados progreso, campañas y QR. |
 | `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
@@ -52,6 +53,12 @@ Sin cambios desde el cierre de 02. La portada destaca masa directa y arroz para 
 
 Mismo entorno y límites de 01. Tres cargas móviles por ruta sin errores. Portada de 268 915 a 274 396 bytes y de 33 a 34 peticiones. Cuaderno de 243 871 a 262 667 bytes y de 16 a 20 peticiones. El QR antiguo suma 899 bytes por el HTML inicial. Pizzas y Juegos mantienen bytes y peticiones. El regreso desde Asia se probó en Chromium con la segunda web local en 8263 y navegación entre orígenes.
 
+## Comprobación de 04
+
+Sin cambios paralelos desde 03. Taller y biografía en dos commits. `REC-02` recupera posición y foco desde cálculo y CAD. `#CAD-01/6-32-100` marca 38 y 70 mm. Se verificaron STL, OpenSCAD, PDF de una hoja A4 y JSON con foto ficticia. La prueba física del indicador y la validación de las fórmulas siguen pendientes. Cinco hitos con [fechas de Git y de producción contrastadas](officina.md#cómo-ha-crecido-il-forno). Para Asia se fecha el portal del Forno.
+
+Mismos límites locales de 01. Revisión visual a 360, 768 y 1440 px, teclado y movimiento reducido. Tres cargas móviles por ruta sin errores. Portada de 274 396 a 274 651 bytes y Cuaderno de 262 667 a 268 976, sin peticiones adicionales. El QR antiguo suma 199 bytes de HTML.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -59,7 +66,7 @@ Mismo entorno y límites de 01. Tres cargas móviles por ruta sin errores. Porta
 | 01 · Base | Cerrada | `e8f9ca740c722a45ef190d191a17a6dabc09573f` | `montarCabecera`, `accesos`, `visita` | Node afectadas 88→89, suite 123→124. Web 12→17, todas verdes. Cabecera 360/768/1440, teclado, tacto y movimiento reducido. | Ninguno en la suite. Límites arriba. | 02 · extraer pizzas y probar continuidad antes de activar la portada. |
 | 02 · Pizzas | Cerrada | `98aca32dc72941e98ede66043c080375916d284b` | `continuarEnPizzas`, `validateInviteCode`, `submitOrder`, `iniciarRecogida`, `trasAviso` | `npm run css`, Node afectadas 83→83, suite 124→124, web 17→26. QR, reintento, gestión, evento, cuenta, Asia, pistas, teclado y movimiento reducido. | Ninguno. Límites arriba. | 03 · Cuaderno, conservando alias, fichas y estantería. |
 | 03 · Cuaderno | Cerrada | `3a5aeaab463c7c0eea90fa707a02fb248eb46714` | `generar`, `findRecipes`, `mountCookbook`, `route` | `npm run prepare` y `css`. Node afectadas 25→28, suite 124→127, web 26→32. Sushi, 48 h, sin tiempo, alias, Atrás, foco, teclado y movimiento reducido a 360/768/1440. | Ninguno. Límites arriba. | 04 · Taller y biografía, conservando laboratorio, herramientas y enlaces CAD. |
-| 04 · Taller y biografía | Pendiente | — | — | — | — | — |
+| 04 · Taller y biografía | Cerrada | `da7c1fdde7eeffab0dd52dbdc03d9e018378a139` | `taller`, `elegirEnsayo`, `route`, `configure`, `story`, `hitos` | `npm run prepare` y `npm run css`. Node afectadas 16→20, suite 127→131, web 32→44. Atrás, mediciones, exportación, búsqueda, hitos e importaciones lentas. | Ninguno. Límites arriba. | 05 · Universo, conservar puertas, enlaces y visibilidad según progreso. |
 | 05 · Universo | Pendiente | — | — | — | — | — |
 | 06 · Álbum | Pendiente | — | — | — | — | — |
 | 07 · Economía | Pendiente | — | — | — | — | — |

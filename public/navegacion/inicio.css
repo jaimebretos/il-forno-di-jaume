@@ -100,7 +100,8 @@ body {
   .bienvenida .bt-label::before {display:none}
   .bienvenida h1 {margin:0;font-size:clamp(2.6rem,5.35vw,4.18rem)}
   .bienvenida p,#secret-jump {margin-left:0}
-  .accesos,.rincones {grid-template-columns:1fr 1fr}
+  .rincones {grid-template-columns:1fr 1fr}
+  .accesos {grid-template-columns:repeat(3,minmax(0,1fr))}
   .accesos a {justify-content:center}
   .accesos svg {width:56px;height:56px}
   .rincones :is(#la-fattoria,#el-obrador) {grid-template-columns:1fr;grid-template-rows:auto 1fr}

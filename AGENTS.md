@@ -38,7 +38,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `bottega/` | [Taller por tareas](docs/bottega.md#taller-por-tareas) | `app.js:route` → `#taller`, `taller.js`, `tareas.svg`, `taller.css`, `#ensayos/medir` | `taller.test.mjs`, `web/taller.mjs` |
 | `bottega/` | Il Laboratorio, cálculo y ensayos | `#laboratorio`, `tools.js`, `calculator.js`, `lab-data.js`, `ensayo.js` | `bottega.test.mjs` |
 | `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs`, `web/taller.mjs` (A4 y descargas) |
-| `bottega/` | L’Ingegnere, trayectoria de Jaume | `#ingegnere`, `ingegnere.js`, `taller.css` | `taller.test.mjs` (catálogo), manual |
+| `sobre-mi/` y `bottega/` | [Sobre mí y L’Ingegnere](docs/officina.md#04--la-historia-de-jaume) | `pagina.js` y `#ingegnere` → `bottega/ingegnere.js:story`. Fuente única en `sobre-mi/relato.js` | `sobre-mi.test.mjs`, `web/sobre-mi.mjs` |
 | `bottega/` | Estantería y libro rojo | `#estanteria`, `estanteria.js`, `estanteria-art.js` | `estanteria.test.mjs` |
 | `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs` |
 | `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
@@ -53,7 +53,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `juegos/` | [Catálogo de personajes y retratos](docs/minijuegos.md#personajes) | `elenco.js` → `retrato`, `compania.js`, `abuela.js`, `reparto.js`, `basilico.js`, `../vicolo/corredores.js` | `juegos.test.mjs`, `vicolo.test.mjs`, manual |
 | `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | `web/pizzas.mjs`, `custom-pizzas.test.mjs` (precios) |
 | `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
-| `historia/` | Relato con desplazamiento | `index.html`, `historia.js`, `historia.css` | Manual |
+| `historia/` | Proceso de la pizza en siete pasos | `index.html`, `historia.js`, `historia.css` | `web/sobre-mi.mjs`, manual |
 | `legal/` | Aviso, privacidad y cookies | `aviso-legal.html`, `privacidad.html`, `cookies.html`, `datos.js` | Manual |
 
 `recoger/` pertenece a `/pizzas/`. La portada y pizzas comparten `rincones/` y `secreto/`. Las carpetas por sí solas no tienen página de entrada.

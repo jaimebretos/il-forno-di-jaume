@@ -28,7 +28,7 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 
 La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido mantiene su barra de bolsa. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
 
-Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. La portada actual conserva su cabecera con carrito, código y cuenta.
+Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. En [Sobre mí](../public/sobre-mi/pagina.js), `biografia` marca la sección activa. En el menú compartido Taller abre `/bottega/#taller` y Sobre mí abre `/sobre-mi/`.
 
 ```js
 import {montarCabecera} from '/navegacion/cabecera.js';

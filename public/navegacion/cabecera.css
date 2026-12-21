@@ -38,6 +38,7 @@
 .ifj-cabecera .ifj-marca { font-size: 1.5rem; line-height: 1; letter-spacing: -.03em }
 .ifj-marca small {
   display: block;
+  font: inherit;
   font-size: .79em;
   color: var(--tomate);
   letter-spacing: 0;
