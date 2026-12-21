@@ -51,6 +51,11 @@ for(const width of [360,768,1440]){
     const form=page.getByRole('search',{name:'Recetas'});
     const input=form.getByRole('searchbox'), time=form.getByRole('combobox');
     const cards=page.locator('.plato');
+    assert.ok(await page.locator('.cocinas button').evaluateAll(botones=>botones.every(b=>{
+      const r=document.createRange();
+      r.selectNodeContents(b);
+      return r.getClientRects().length===1 && b.scrollWidth<=b.clientWidth;
+    })));
     assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),recipes.map(r=>r.url));
     assert.deepEqual(await page.locator('.cuaderno-enlaces a').evaluateAll(links=>links.map(a=>a.hash)),
       ['#ricettario','#guias','#glosario','#despensa','#ensayos','#estanteria']);
@@ -69,7 +74,7 @@ for(const width of [360,768,1440]){
     assert.ok(await page.locator('#cuaderno .note').isVisible());
     await form.getByRole('button',{name:'Limpiar filtros'}).press('Enter');
     assert.ok(await input.evaluate(el=>document.activeElement===el));
-    assert.equal(await cards.count(),25);
+    assert.equal(await cards.count(),55);
     await time.selectOption('unknown');
     assert.equal(await cards.getAttribute('href'),'/bottega/#REC-05');
     assert.match(await cards.innerText(),/Sin tiempo indicado/);
@@ -78,7 +83,7 @@ for(const width of [360,768,1440]){
     assert.equal(await page.locator('[data-key="italia:REC-05"]').count(),0);
     await form.getByRole('button',{name:'Limpiar filtros'}).click();
     assert.equal(await time.inputValue(),'');
-    assert.equal(await cards.count(),25);
+    assert.equal(await cards.count(),55);
   });
 }
 
@@ -149,4 +154,29 @@ test('El detalle de Asia abre en otro origen y Atrás recupera filtros, posició
   assert.ok(await link.evaluate(el=>document.activeElement===el));
   const restored=await page.evaluate(()=>scrollY);
   assert.ok(Math.abs(restored-y)<3,'Posición '+y+' → '+restored);
+});
+
+test('Edición 01 · filtros y Atrás, directorio y las 30 fichas con teclado',async t=>{
+  const {page}=await visita(t,{width:360});
+  await page.goto(cuaderno,{waitUntil:'networkidle'});
+  await page.locator('[data-kitchen=china]').press('Enter');
+  assert.equal(await page.locator('.plato').count(),5);
+  const link=page.locator('[data-key="china:M01-06"]');
+  await link.press('Enter');
+  await page.locator('.elaboracion').waitFor();
+  await page.goBack();
+  await page.locator('[data-key="china:M01-06"]:focus').waitFor();
+  assert.equal(await page.locator('.plato').count(),5);
+  await page.locator('.edicion-portada').press('Enter');
+  await page.locator('.mesas article').first().waitFor();
+  assert.equal(await page.locator('.mesas article a').count(),30);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const p of recipes.filter(p=>p.cromo)){
+    await page.goto(p.url);
+    await page.locator('.edicion h1',{hasText:p.title}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.id);
+    const ingrediente=page.locator('.elaboracion input').first();
+    await ingrediente.press('Space');
+    assert.ok(await ingrediente.isChecked());
+  }
 });

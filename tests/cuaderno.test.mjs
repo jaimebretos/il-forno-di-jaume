@@ -20,7 +20,7 @@ test('El índice se regenera byte a byte desde las fuentes y solo contiene metad
   assert.deepEqual(ids(local),['REC-01','REC-02','REC-05']);
   assert.ok(local.every(e=>!e.confirmed));
   assert.equal(publicas.length,22);
-  assert.deepEqual(recipes,[
+  assert.deepEqual(recipes.filter(r=>!r.cromo),[
     ...local.map(({id,title,tags})=>({
       source:'italia',id,title,tags,...(id==='REC-05'?{}:{minutes:id==='REC-01'?1440:2880}),
       url:'/bottega/#'+id

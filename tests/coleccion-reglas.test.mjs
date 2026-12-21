@@ -38,7 +38,7 @@ test('Sobres reproducibles, sin mutar el anterior. Límites 6, 10 y 16 y sin L r
   for (let semilla=1; semilla<=80; semilla++) {
     let estado = nueva(semilla, lunes);
     const legendarias = new Set();
-    for (let i=0; i<48; i++) {
+    for (let i=0; i<58; i++) {
       const fecha = lunes + i*dia;
       const previo = structuredClone(estado);
       const id = siguienteSobre(estado);
@@ -50,15 +50,15 @@ test('Sobres reproducibles, sin mutar el anterior. Límites 6, 10 y 16 y sin L r
       for (const carta of nuevo.ultimo) {
         vistas.add(carta.id);
         if (rareza(carta.id) === 'L') {
-          if (legendarias.size < 3) assert.ok(!legendarias.has(carta.id));
+          if (legendarias.size < 4) assert.ok(!legendarias.has(carta.id));
           legendarias.add(carta.id);
         }
       }
       estado = nuevo;
     }
-    assert.equal(legendarias.size, 3);
+    assert.equal(legendarias.size, 4);
   }
-  assert.equal(vistas.size, 24);
+  assert.equal(vistas.size, 34);
 });
 
 test('Cambio de día de Madrid en primavera, otoño, hora repetida y año nuevo', () => {
@@ -115,7 +115,7 @@ test('Harina y forja de todas las rarezas. Faltan fondos, cromo ya presente, úl
     assert.equal(aplicar({...falta,harina:precio[r]-1},'forja:'+id,lunes),null);
     const fin = aplicar({...falta,harina:precio[r]},'forja:'+id,lunes);
     assert.equal(fin.harina,0);
-    assert.equal(fin.ids.length,24);
+    assert.equal(fin.ids.length,34);
     assert.equal(fin.emblema,lunes);
     assert.equal(aplicar({...fin,harina:999},'forja:'+id,lunes),null);
     assert.equal(aplicar(fin,'sobre:1',lunes+dia).emblema,lunes);
@@ -155,11 +155,35 @@ test('La copia solo contiene intenciones ordenadas. Recalcular y rechazar manipu
   assert.deepEqual(validarCopia(copia,perfil,lunes+dia),estado);
   assert.throws(()=>validarCopia(copia,perfil,lunes),RangeError);
   assert.throws(()=>reproducir(copia,clave),RangeError);
-  const malas = [null, {temporada:'T2'}, {version:2}, {semilla:-1}, {semilla:1.5},
+  const malas = [null, {temporada:'T2'}, {version:3}, {semilla:-1}, {semilla:1.5},
     {harina:5000}, {ids:['S1-06']}, {inicio:NaN}, {fecha:lunes}, {operaciones:{}},
     ...['sobre:2','sobre:4','hito:cell','forja:S2-01','forja:S1-24','__proto__',8].map(id =>
       ({operaciones:[...copia.operaciones,{id,fecha:copia.fecha}]})),
     {operaciones:[{id:'sobre:1',fecha:lunes,harina:500}]},
     {operaciones:[{id:'sobre:1',fecha:lunes+dia},{id:'hito:cell',fecha:lunes}]}];
   for (const datos of malas) assert.throws(()=>reproducir(datos && {...copia,...datos},perfil),RangeError);
+});
+
+test('Una copia v1 conserva sobres y emblema. Solo los sobres siguientes sortean entre 34',()=>{
+  const inicio=1700000000000;
+  // Valores de la versión de 24 cromos, antes de ampliar el reparto.
+  const antiguo=n=>({temporada:'T1',version:1,perfil,semilla:42,inicio,fecha:inicio+n*dia,
+    operaciones:Array.from({length:n},(_,i)=>({id:'sobre:'+(i+1),fecha:inicio+(i+1)*dia}))});
+  const tres=reproducir(antiguo(3),perfil);
+  assert.deepEqual(tres.ids,['S1-14','S1-18','S1-22','S1-20','S1-01','S1-11']);
+  assert.equal(tres.harina,25);
+  const completo=reproducir(antiguo(62),perfil);
+  assert.equal(completo.emblema,1705356800000);
+  assert.equal(completo.harina,2020);
+  assert.equal(completo.ids.length,24);
+  const mixto={...antiguo(65),version:2,clasicas:62};
+  let actual=completo;
+  for(const {id,fecha} of mixto.operaciones.slice(62))actual=aplicar(actual,id,fecha);
+  assert.deepEqual(reproducir(mixto,perfil),actual);
+  assert.ok(actual.ids.some(id=>id>'S1-24'));
+  assert.equal(actual.emblema,completo.emblema);
+  for(const clasicas of [-1,66,null,0.5])assert.throws(()=>reproducir({...mixto,clasicas},perfil));
+  const copia=antiguo(62);
+  copia.operaciones.push({id:'forja:S1-25',fecha:copia.fecha});
+  assert.throws(()=>reproducir(copia,perfil));
 });

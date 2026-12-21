@@ -204,6 +204,9 @@ blockquote:not(:empty) { font:500 1.28rem/1.25 var(--redonda); margin-top:14px }
 #origen:not(:empty), #accion:not(:empty) { margin-top:14px }
 footer, footer nav { display:flex; flex-wrap:wrap; align-items:center; gap:0 14px }
 footer { justify-content:space-between; margin-block:28px; font-size:.9rem }
+@media (min-width:781px) {
+  :is(#mercado,#mantel) .fila {grid-template-columns:repeat(5,minmax(0,1fr)); max-width:860px; margin:auto}
+}
 @media (max-width:780px) {
   .fila { grid-template-columns:repeat(3, minmax(0, 1fr)); row-gap:14px }
   .portada { display:grid; grid-template-columns:1fr 30%; gap:14px 0; padding:14px }

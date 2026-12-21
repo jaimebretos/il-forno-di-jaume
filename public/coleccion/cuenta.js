@@ -1,3 +1,4 @@
+import {cromos} from './temporada.js';
 import {CuentaT1, comparar} from './nube.js';
 import {leerLocal, respaldar, recuperarRespaldo} from './archivo.js';
 import {usaNube, elegirNube, confirmarHitos} from './preferencia.js';
@@ -15,7 +16,7 @@ export function descargar(registro) {
   setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
 }
 
-// La cuenta nunca sustituye el registro v1 de la pestaña ni la partida de invitado.
+// La cuenta nunca sustituye el registro de la pestaña ni la partida de invitado.
 export class PanelCuenta {
   constructor(perfil, sesion, cambiar) {
     this.perfil = perfil;
@@ -110,7 +111,7 @@ export class PanelCuenta {
     if (this.cerrada) return;
     this.origenes = origenes;
     const e = actual.estado;
-    el('actual').textContent = e ? e.ids.length + '/24 cromos · ' + e.harina + ' de Harina Dorada · ' +
+    el('actual').textContent = e ? e.ids.length + '/' + cromos.length + ' cromos · ' + e.harina + ' de Harina Dorada · ' +
       e.disponibles + (e.disponibles === 1 ? ' sobre disponible.' : ' sobres disponibles.') : 'Todavía no tienes álbum en esta cuenta.';
     el('usar-cuenta').textContent = e ? 'Abrir álbum de cuenta' : 'Empezar un álbum nuevo en la cuenta';
     el('usar-cuenta').hidden = this.activa && !!e;
@@ -133,7 +134,7 @@ export class PanelCuenta {
       this.vista = {...vista, registro};
       const diferencia = el('diferencia');
       diferencia.textContent = vista.nuevos.length ?
-        'Cromos nuevos · ' + vista.nuevos.length + '. Tendrás ' + vista.total + '/24. ' :
+        'Cromos nuevos · ' + vista.nuevos.length + '. Tendrás ' + vista.total + '/' + cromos.length + '. ' :
         'Ya tienes todos los cromos de esta partida en tu cuenta.';
       vista.nuevos.forEach((id, i) => {
         const cromo = document.createElement('span');

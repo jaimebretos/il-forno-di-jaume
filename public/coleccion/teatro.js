@@ -61,8 +61,8 @@ export async function revelar(estado, volver, animar) {
   if (dialogo.open && escena.classList.contains('revelando')) terminar();
 }
 
-export async function celebrar(volver) {
-  const {dialogo, escena, pie} = cartel('La mesa de los 24', volver);
+export async function celebrar(volver, titulo) {
+  const {dialogo, escena, pie} = cartel(titulo, volver);
   dialogo.classList.add('fiesta');
   pie.textContent = 'La Nonna ha puesto un plato más. Jaume saca la última pizza y todos te hacen sitio. ¡A la mesa!';
   const medalla = nodo('img', 'medalla');

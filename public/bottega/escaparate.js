@@ -5,7 +5,9 @@
   const scene = panel.querySelector('.bt-scene');
   let timer;
   function reset() {
+    if (!timer) return;
     clearTimeout(timer);
+    timer = null;
     panel.classList.remove('bt-opening', 'bt-found');
   }
   panel.addEventListener('click', event => {
@@ -17,9 +19,13 @@
     if (rect.bottom < 100 || rect.top >= innerHeight) return;
     const cat = link.classList.contains('bt-cat');
     event.preventDefault();
-    reset();
     panel.classList.add(cat ? 'bt-found' : 'bt-opening');
     timer = setTimeout(() => location.assign(link.href), cat ? 320 : 445);
+  });
+  // Otro gesto (p. ej. abrir la piña) cancela la salida que seguía animándose.
+  document.addEventListener('click', reset, true);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') reset();
   });
   window.addEventListener('pagehide', reset);
 })();

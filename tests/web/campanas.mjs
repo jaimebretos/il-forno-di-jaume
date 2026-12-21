@@ -155,11 +155,21 @@ test('La Bottega solo cuenta con consentimiento, sin texto, cookies ni URL. Al r
   await page.waitForFunction(()=>location.hash==='#REC-02');
   await page.waitForTimeout(900);
   assert.deepEqual(recibidos,['sin_resultados','receta_abierta']);
+  await page.goBack();
+  await page.locator('.edicion-portada').press('Enter');
+  await page.locator('.mesas a[href$="M01-15"]').press('Enter');
+  await page.locator('.elaboracion').waitFor();
+  await page.waitForTimeout(300);
+  assert.deepEqual(recibidos,['sin_resultados','receta_abierta','receta_abierta']);
   await permiso(false);
+  await page.locator('.mesas a[href$="M01-13"]').press('Enter');
+  await page.locator('.edicion h1',{hasText:'Risotto'}).waitFor();
+  await page.goBack();
+  await page.goBack();
   await page.goBack();
   await buscar();
   await page.waitForTimeout(850);
-  assert.deepEqual((await (await local.administrar()).json()).metricas,{aperturas:1,vacias:1});
+  assert.deepEqual((await (await local.administrar()).json()).metricas,{aperturas:2,vacias:1});
 });
 
 test('Dos pestañas validan en paralelo. Solo una operación extra llega al registro duradero',async t=>{

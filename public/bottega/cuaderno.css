@@ -96,11 +96,48 @@
   .cuaderno-portada .cover {width:35%}
   .cuaderno-enlaces {justify-content:space-between;gap:0 .9rem;font-size:.95rem;margin-bottom:1rem}
   #cuaderno form {grid-template-columns:1fr;gap:.7rem}
-  .cocinas button {flex:1}
+  .cocinas {gap:.3rem}
+  .cocinas button {flex:1 0 auto;white-space:nowrap;font-size:.875rem;padding-inline:.46rem}
   .resumen-recetas {margin-top:0}
   .plato {grid-template-columns:3.85rem 1fr auto;gap:.72rem;padding:.9rem .75rem}
   .texto-plato b {font-size:1.16rem}
 }
 @media(max-width:550px) {
   .cuaderno-enlaces {display:grid;grid-template-columns:repeat(3,auto)}
+}
+
+/* Edición 01 */
+.edicion-portada,.mesas header,.mesas a,.elaboracion label {display:flex;align-items:center;gap:1rem}
+.edicion-portada {padding:.6rem 1.2rem;margin:1rem 0;border-radius:20px;background:#632233;
+  color:#fff5da;text-decoration:none;font:800 clamp(1.05rem,3vw,1.55rem)/1.15 Fraunces,Georgia,serif}
+.edicion-portada span:last-child,.mesas a b {margin-left:auto}
+.edicion-portada small,.edicion small {display:block;text-transform:uppercase;letter-spacing:.1em;
+  font:900 .74rem/1.5 Nunito,sans-serif;color:#863a27;margin-bottom:.3rem}
+.edicion-portada small {color:#ffd590}
+.edicion-portada img,.mesas img {border-radius:50%;background:#ffe5a7;flex:none}
+.edicion {font:600 1.08rem/1.6 Nunito,sans-serif;overflow-wrap:anywhere}
+.edicion .volver-recetas {margin:1rem 0}
+.edicion h1,.edicion h2 {font:800 clamp(2rem,4vw,3rem)/1.09 Fraunces,Georgia,serif;letter-spacing:-.03em;color:#592131;margin:0}
+.edicion h2 {font-size:1.45rem}
+.edicion p {margin:.75rem 0 1.5rem}
+.mesas,.elaboracion {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem;margin:1.4rem 0}
+.mesas>*,.elaboracion section:first-child {padding:1.25rem;border:1px solid #dcb987;background:#fffaf0;border-radius:20px}
+.mesas header {padding-bottom:1rem}
+.mesas img {width:clamp(60px,10vw,88px);height:auto}
+.mesas a {border-top:1px solid #e6d3ac;font-weight:900;min-height:44px;padding:.7rem 0;text-decoration:none}
+.mesas a:hover,.edicion-portada:hover span:nth-child(2) {text-decoration:underline;text-underline-offset:4px}
+.elaboracion {grid-template-columns:2fr 3fr;gap:clamp(1rem,3vw,2rem);align-items:start}
+.elaboracion h2 {margin-bottom:1rem}
+.elaboracion label {min-height:44px;border-top:1px dotted #c4a780;padding:.4rem 0;cursor:pointer;font-size:1rem;gap:.7rem}
+.elaboracion label:has(:checked) {text-decoration:line-through;color:#64533f}
+.elaboracion input {flex:none;accent-color:#753345;width:20px;height:20px}
+.elaboracion ol {margin:0;padding-left:1.5rem;list-style:decimal}
+.elaboracion li {margin-bottom:1rem;padding-left:.35rem}
+.elaboracion li::marker {font-weight:900;color:#8d3c28}
+.elaboracion aside {padding:1rem 1.2rem;background:#ffe8b1;border-left:4px solid #8d3c28;border-radius:0 12px 12px 0}
+.elaboracion aside strong {display:block;color:#70293b}
+@media(max-width:720px){
+  .elaboracion {grid-template-columns:1fr}
+  .edicion-portada {padding:.7rem;gap:.6rem}
+  .edicion-portada img {width:52px;height:52px}
 }

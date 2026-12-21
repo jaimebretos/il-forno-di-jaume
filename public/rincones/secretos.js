@@ -35,7 +35,7 @@ function card([id,title,label,url,color,drawing],s){
   const target=external?' target="_blank" rel="noopener noreferrer"':'';
   return `<${element} data-corner="${id}" ${url?'href="'+url+'"'+target:'type="button" aria-haspopup="dialog"'} style="--paper:${color}">
     <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#391f16" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${drawing}</svg>
-    <span><b>${title}</b><small>${label(s)}</small></span><i aria-hidden="true">${external?'↗':'→'}</i></${element}>`
+    <span><b>${title}</b><small>${label(s)}</small></span><i aria-hidden="true">→</i></${element}>`
 }
 const integrados=new Set(corners.filter(c=>!c[3]).map(c=>c[0]));
 const accion='ifj_abrir_rincon';

@@ -305,9 +305,9 @@
     @media(min-width:720px){.historia .invite-notice{justify-content:flex-start}}
     #daily-quota-pill[aria-busy="true"] {opacity:.72;background:repeating-linear-gradient(110deg,var(--crema-horneada) 0 12px,var(--crema) 12px 24px)}
   </style>
-<link rel="stylesheet" href="/entrada.css?v=web2"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
+<link rel="stylesheet" href="/entrada.css?v=web3"><link rel="stylesheet" href="/recoger/pedido.css"><link rel="stylesheet" href="/movimiento.css">
 <link rel="stylesheet" href="/secreto/caso.css">
-<link rel="stylesheet" href="/rincones/secretos.css">
+<link rel="stylesheet" href="/rincones/secretos.css?v=2">
 <style>
     body:not(.custom-enabled) :is(#seg-custom,#panel-custom,#custom-hud-counter,#pedido,.menu-head a),
     body:not(.custom-enabled):not(.editing-classic) #pizza-editor,
@@ -317,6 +317,7 @@
     #carta-options .invite-notice {margin-bottom:.5rem}
   </style>
   <link rel="stylesheet" href="/utilidades.css">
+  <link rel="stylesheet" href="/recoger/invitacion.css">
 </head>
 <body><a class="story-skip" href="#pedido">Saltar al pedido</a>
 
@@ -363,7 +364,7 @@
 
   <section id="portada" aria-label="Il Forno di Jaume">
     <div class="welcome"><div class="copy">
-      <small>Pizzas · Solo por invitación</small>
+      <small><img src="/recoger/sello.svg" alt="" width="44" height="44"> Pizzas · Solo por invitación</small>
       <h1>Tu próxima pizza<br> <em>empieza aquí.</em></h1>
       <p>Masa madre de 48 horas y horno de piedra a 450 °C. Recogida en Pamplona.</p>
     </div>
@@ -936,7 +937,7 @@
     <div onclick="closeInviteModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Código de Invitación QR</h3>
+        <h3 class="text-base font-bold">Tu invitación</h3>
         <button aria-label="Cerrar" onclick="closeInviteModal()" class="w-11 h-11 rounded-full bg-[var(--crema-horneada)] text-xs font-bold">✕</button>
       </div>
       <form class="space-y-3" onsubmit="validateInviteFromInput(event)">
@@ -948,9 +949,9 @@
   </div>
 
   <script defer src="/rincones/dibujos.js"></script>
-  <script defer src="/bottega/escaparate.js"></script>
-  <script defer src="/rincones/puertas.js"></script>
-  <script type="module" src="/rincones/secretos.js?v=2"></script>
+  <script defer src="/bottega/escaparate.js?v=2"></script>
+  <script defer src="/rincones/puertas.js?v=2"></script>
+  <script type="module" src="/rincones/secretos.js?v=3"></script>
   <script defer src="/secreto/caso.js?v=viaje3"></script>
 </body>
 </html>

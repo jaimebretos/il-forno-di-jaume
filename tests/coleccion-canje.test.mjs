@@ -19,7 +19,7 @@ test('Un sobre extra sustituye el primer hueco, mantiene el saldo diario y cuent
     assert.ok(nuevo.ultimo[0].harina>0);
     assert.equal(nuevo.sinEpica,0);
     assert.equal(aplicar(nuevo,'extra:'+id,inicio),null);
-    const garantia = aplicar({...inicial,sinLegendaria:9,ids:['S1-06','S1-12']},'extra:'+id,inicio);
+    const garantia = aplicar({...inicial,sinLegendaria:9,ids:['S1-06','S1-12','S1-34']},'extra:'+id,inicio);
     assert.equal(garantia.ultimo[2].id,'S1-24');
     assert.equal(garantia.sinLegendaria,0);
     assert.equal(garantia.salioLegendaria,true);

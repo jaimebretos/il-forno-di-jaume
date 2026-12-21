@@ -10,8 +10,20 @@
   <link rel="stylesheet" href="/fonts/forno.css">
   <link rel="stylesheet" href="/navegacion/cabecera.css">
   <link rel="stylesheet" href="/movimiento.css">
-  <link rel="stylesheet" href="./album.css">
+  <link rel="stylesheet" href="./album.css?v=2">
   <link rel="stylesheet" href="./mesa.css">
+  <script type="importmap">
+    {"imports":{
+      "./mesa.js":"./mesa.js?v=2",
+      "./album.js":"./album.js?v=2",
+      "./temporada.js":"./temporada.js?v=2",
+      "./catalogo.js":"./catalogo.js?v=2",
+      "./teatro.js":"./teatro.js?v=2",
+      "./archivo.js":"./archivo.js?v=2",
+      "./cuenta.js":"./cuenta.js?v=2",
+      "./reglas.js":"./reglas.js?v=2"
+    }}
+  </script>
   <script type="module" src="./entrada.js"></script>
 </head>
 <body>
@@ -29,7 +41,7 @@
       <div class="total">
         <span>Mi álbum</span>
         <strong id="cuenta"></strong>
-        <progress aria-label="Cromos reunidos" value="0" max="24"></progress>
+        <progress aria-label="Cromos reunidos" value="0" max="34"></progress>
       </div>
     </div>
     <aside id="nube" aria-label="Guardado de cuenta" hidden>
@@ -136,7 +148,7 @@
       </div>
       <div id="emblema" hidden>
         <img src="./emblema.svg" alt="" width="78" height="84">
-        <div><strong>La mesa de los 24</strong><p>Has ganado el emblema de la temporada.</p></div>
+        <div><strong>La mesa de los 34</strong><p>Has ganado el emblema de la temporada.</p></div>
         <button type="button" class="destino" id="celebrar">Ver escena</button>
       </div>
     </div>

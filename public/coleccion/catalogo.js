@@ -2,7 +2,10 @@ import {elenco, protagonistas, retrato} from '../juegos/elenco.js';
 import {games, titles} from '../juegos/catalogo.js';
 import {cromos} from './temporada.js';
 
+import {mesas} from '../ediciones/mesas.js';
+
 const extras = {
+  ...Object.fromEntries(mesas.map(m => [m.personaje, {...m, origen:'Cuaderno · ' + m.tema}])),
   pistachio: {
     nombre:'Pistacho', rol:'El corazón del dulce', frase:'¡Voy de verde hasta en el postre!',
     origen:'La Fattoria', imagen:'/fattoria/art/pistachio.svg'
@@ -33,7 +36,8 @@ export const catalogo = Object.freeze(Object.fromEntries(cromos.map(c => [c.id, 
 
 export function destino(id, llaves = new Set()) {
   if (!Object.hasOwn(catalogo, id)) return null;
-  const {juego, llave} = catalogo[id];
+  const {juego, llave, receta} = catalogo[id];
+  if (receta) return '/bottega/#quaderno/' + receta;
   if (llave) return llaves.has(llave) ? 'https://jail.fornodijaume.com/' : null;
   return juego ? '/juegos/?juego=' + juego : '/fattoria/';
 }

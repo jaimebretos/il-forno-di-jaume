@@ -2,7 +2,7 @@
 // Ni reloj implícito, ni DOM, ni almacenamiento. Las fechas son milisegundos UTC.
 import {cromos, temporada} from './temporada.js';
 
-export const version = 1;
+export const version = 2;
 export const capacidad = 2;
 export const precio = Object.freeze({C:30, R:90, E:240, L:540});
 export const repetida = Object.freeze({C:5, R:15, E:40, L:120});
@@ -17,6 +17,9 @@ const cortes = [[900,1000,1000,1000], [800,960,995,1000], [0,750,955,1000]];
 const porId = new Map(cromos.map(c => [c.id, c]));
 const grupos = Object.fromEntries(rarezas.map(r =>
   [r, cromos.filter(c => c.rareza === r).map(c => c.id).sort()]));
+// Las copias v1 solo guardaban la semilla. Conservar su reparto exacto.
+const clasicos = Object.fromEntries(rarezas.map(r => [r, grupos[r].filter(id => id <= 'S1-24')]));
+export const prefijo = registro => registro.version === 1 ? registro.operaciones.length : registro.clasicas;
 const madrid = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Madrid'});
 
 export function diaMadrid(fecha) {
@@ -63,11 +66,11 @@ export function sortear(estado, azar, destacado) {
 }
 
 // Solo se modifica la copia de trabajo de una operación aceptada.
-function entregar(copia, id) {
+function entregar(copia, id, clasica) {
   const harina = copia.ids.includes(id) ? repetida[porId.get(id).rareza] : 0;
   if (harina) copia.harina += harina;
   else copia.ids.push(id);
-  if (!copia.emblema && copia.ids.length === cromos.length) copia.emblema = copia.fecha;
+  if (!copia.emblema && copia.ids.length === (clasica ? 24 : cromos.length)) copia.emblema = copia.fecha;
   return {id, harina};
 }
 
@@ -78,7 +81,7 @@ function contarRarezas(copia, tirada) {
   copia.salioLegendaria ||= legendaria;
 }
 
-function abrir(copia, destacado) {
+function abrir(copia, destacado, clasica) {
   if (!destacado) copia.disponibles--;
   copia.abiertos++;
   const azar = generador(copia.semilla ^ Math.imul(copia.abiertos, 0x9e3779b9));
@@ -86,45 +89,45 @@ function abrir(copia, destacado) {
   contarRarezas(copia, tirada);
   copia.ultimo = tirada.map((r, i) => {
     const n = azar();
-    if (!i && destacado) return entregar(copia, destacado);
-    let lista = grupos[r];
+    if (!i && destacado) return entregar(copia, destacado, clasica);
+    let lista = (clasica ? clasicos : grupos)[r];
     if (r === 'L') {
       const faltan = lista.filter(id => !copia.ids.includes(id));
       if (faltan.length) lista = faltan;
     }
-    return entregar(copia, lista[Math.floor(n * lista.length)]);
+    return entregar(copia, lista[Math.floor(n * lista.length)], clasica);
   });
 }
 
 // Identificadores de intención estables. Una petición repetida nunca abre el siguiente sobre.
 export const siguienteSobre = estado => 'sobre:' + (estado.abiertos + 1);
 
-export function aplicar(estado, id, fecha, tope = capacidad) {
+export function aplicar(estado, id, fecha, tope = capacidad, clasica = false) {
   const actual = actualizar(estado, fecha, tope);
   const copia = {...actual, fecha:Math.max(fecha, actual.fecha), ids:[...actual.ids]};
   if (id === siguienteSobre(actual) && actual.disponibles) {
-    abrir(copia);
+    abrir(copia, null, clasica);
   } else if (id.startsWith('extra:')) {
     const destacado = id.slice(6);
     if (!destacados.includes(destacado) || actual.extras?.includes(destacado)) return null;
     copia.extras = [...(actual.extras ?? []), destacado];
-    abrir(copia, destacado);
+    abrir(copia, destacado, clasica);
   } else if (id.startsWith('forja:')) {
     const cromo = porId.get(id.slice(6));
-    if (!cromo || actual.ids.includes(cromo.id) || actual.harina < precio[cromo.rareza]) return null;
+    if (!cromo || (clasica && cromo.id > 'S1-24') || actual.ids.includes(cromo.id) || actual.harina < precio[cromo.rareza]) return null;
     copia.harina -= precio[cromo.rareza];
-    entregar(copia, cromo.id);
+    entregar(copia, cromo.id, clasica);
   } else if (id.startsWith('hito:')) {
     const tipo = id.slice(5);
     if (!Object.hasOwn(hitos, tipo) || actual.hitos.includes(tipo)) return null;
     copia.hitos = [...actual.hitos, tipo];
-    entregar(copia, hitos[tipo]);
+    entregar(copia, hitos[tipo], clasica);
   } else return null;
   return copia;
 }
 
 export function crearRegistro(perfil, semilla, inicio) {
-  return {temporada, version, perfil, semilla, inicio, fecha:inicio, operaciones:[]};
+  return {temporada, version, clasicas:0, perfil, semilla, inicio, fecha:inicio, operaciones:[]};
 }
 
 function validar(condicion) {
@@ -138,19 +141,24 @@ function campos(objeto, nombres) {
 
 // No se admiten saldos, cromos ni premios declarados, tampoco en el almacenamiento local.
 export function reproducir(registro, perfil, {paraCuenta = false} = {}) {
-  validar(campos(registro, ['temporada','version','perfil','semilla','inicio','fecha','operaciones']));
+  const claves = ['temporada','version','perfil','semilla','inicio','fecha','operaciones'];
+  if (registro?.version === version) claves.push('clasicas');
+  validar(campos(registro, claves));
   const {semilla, inicio, fecha, operaciones} = registro;
-  validar(registro.temporada === temporada && registro.version === version && registro.perfil === perfil);
+  validar(registro.temporada === temporada && [1, version].includes(registro.version) && registro.perfil === perfil);
   validar(Number.isInteger(semilla) && semilla >= 0 && semilla <= 0xffffffff);
   validar(Number.isSafeInteger(inicio) && inicio > 0 && Number.isSafeInteger(fecha) &&
     fecha >= inicio && fecha < 253402214400000 && Array.isArray(operaciones));
+  const limite = prefijo(registro);
+  validar(Number.isInteger(limite) && limite >= 0 && limite <= operaciones.length);
   let estado = nueva(semilla, inicio);
   let ordinaria;
-  for (const op of operaciones) {
+  for (const [i, op] of operaciones.entries()) {
+    const clasica = i < limite;
     validar(campos(op, ['id','fecha']) && typeof op.id === 'string' && op.id.length <= 40 &&
       Number.isSafeInteger(op.fecha) && op.fecha >= estado.fecha && op.fecha <= fecha);
     if (paraCuenta && !ordinaria && op.id.startsWith('extra:')) ordinaria = estado;
-    estado = aplicar(estado, op.id, op.fecha);
+    estado = aplicar(estado, op.id, op.fecha, capacidad, clasica);
     validar(estado);
     if (!ordinaria) continue;
     // Un registro local no acredita canjes. Quitar el sobre entero (también los dos
@@ -161,9 +169,9 @@ export function reproducir(registro, perfil, {paraCuenta = false} = {}) {
       ordinaria = {...ordinaria, fecha:op.fecha, ids:[...ordinaria.ids],
         abiertos:ordinaria.abiertos+1, disponibles:ordinaria.disponibles-1};
       contarRarezas(ordinaria, estado.ultimo.map(c => porId.get(c.id).rareza));
-      ordinaria.ultimo = estado.ultimo.map(c => entregar(ordinaria, c.id));
+      ordinaria.ultimo = estado.ultimo.map(c => entregar(ordinaria, c.id, clasica));
     } else if (!op.id.startsWith('extra:')) {
-      ordinaria = aplicar(ordinaria, op.id, op.fecha) ?? ordinaria;
+      ordinaria = aplicar(ordinaria, op.id, op.fecha, capacidad, clasica) ?? ordinaria;
     }
   }
   return actualizar(ordinaria ?? estado, fecha);

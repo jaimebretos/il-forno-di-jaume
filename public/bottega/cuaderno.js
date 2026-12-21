@@ -1,4 +1,5 @@
 import {busquedas,medir} from './metricas.js';
+import {mesas} from '../ediciones/mesas.js';
 import {byId} from './biblioteca-data.js';
 import {findRecipes,kitchens,times,duration} from './indexer.js';
 
@@ -13,6 +14,10 @@ export function cookbook(cover){
     <a href="#ricettario">Ricettario</a><a href="#guias">Técnicas</a><a href="#glosario">Glosario</a>
     <a href="#despensa">Despensa</a><a href="#ensayos">Ensayos</a><a href="#estanteria">Estantería</a>
   </nav>
+  <a class="edicion-portada" href="#quaderno/mesas-01">
+    <img src="/ediciones/reparto.svg#pomina" width="70" height="70" alt="">
+    <span><small>Edición 01 · 30 recetas</small>Diez mesas, tres cocinas</span><span aria-hidden="true">→</span>
+  </a>
   <section id="cuaderno" aria-label="Recetas por cocina y tiempo">
     <form role="search" aria-label="Recetas">
       <label class="buscar-receta">
@@ -36,7 +41,7 @@ export function cookbook(cover){
 
 function card(recipe){
   const {source,id,title,tags,minutes,url}=recipe;
-  const local=source==='italia';
+  const local=source!=='asia';
   const illustration=drawings[tags[0]]||'olla';
   const li=document.createElement('li');
   li.innerHTML=`<a class="plato">
@@ -45,6 +50,14 @@ function card(recipe){
     <span aria-hidden="true" class="flecha">${local?'→':'<svg width="18" height="18"><use href="/bottega/platos.svg#salir"/></svg>'}</span>
   </a>`;
   const link=li.firstElementChild;
+  if(recipe.cromo){
+    const retrato=new Image(72,72);
+    retrato.alt='';
+    retrato.loading='lazy';
+    retrato.className='vineta';
+    retrato.src=mesas.find(m=>m.cromo===recipe.cromo).imagen;
+    link.firstElementChild.replaceWith(retrato);
+  }
   link.href=url;
   link.dataset.key=source+':'+id;
   if(!local)link.rel='noopener noreferrer';
@@ -52,7 +65,7 @@ function card(recipe){
   link.querySelector('b').textContent=title;
   const details=[];
   if(!title.includes(duration(minutes)))details.push(duration(minutes));
-  if(local&&!byId.get(id).confirmed)details.push('Pendiente de confirmar');
+  if(byId.has(id)&&!byId.get(id).confirmed)details.push('Pendiente de confirmar');
   link.querySelector('.duracion').textContent=details.join(' · ');
   return li;
 }

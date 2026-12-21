@@ -3,14 +3,11 @@ let pelicula;
 function preparar(){
   return pelicula??=import('./persecucion.js').catch(()=>{pelicula=null;return null;});
 }
-// La misma cara en el obrador, en la Brigada y tras los barrotes.
-import { jaume } from '/secreto/reparto.js?v=obrador';
+import {scene,node,reduce,move,amasar,posar,animar,schedule} from './amasado.js?v=1';
+import {jaume} from '/secreto/reparto.js?v=obrador';
 import { portada } from '/secreto/calabozo.js';
 
-const scene = document.querySelector('#obrador-escena');
-const node = selector => scene.querySelector(selector);
 const dough = node('.masa'), oven = node('.piedra'), message = node('.obrador-aviso');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const repeat = (size, fn) => Array.from({length:size}, (_,i) => fn(i)).join('');
 
 const helmet = `  <rect x="-33" y="-116" width="66" height="66" rx="26" fill="#ffbc82"/>
@@ -25,64 +22,34 @@ const fireman = `
   <path d="M-27 4h16m23 0h17" stroke-width="15"/>
 ${helmet}`;
 
-const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" fill="none" stroke="#301c18" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
- <defs>
-  <g id="obr-pizza">
-   <ellipse rx="116" ry="38" fill="#d77d32"/>
-   <ellipse cy="-9" rx="116" ry="36" fill="#ffc05a"/>
-   <ellipse cy="-9" rx="98" ry="26" fill="#e33c20" stroke-width="4"/>
-   <path d="M-75-7l19-5m14 13 23 3m-14-29 34-1M17 3l14 1m5-18 14-4m13 13 11-2" stroke="#fff1cd" stroke-width="13"/>
-   <path d="M-6-10Q-8-28-28-22-25-10-6-10-4-24 13-21Q13-6-6-10Z" fill="#63af45" stroke-width="3.5"/>
-   <path d="M-95 6h2m21-39h2m24 52h4m49 3h7m34-54h3m13 48h4m34-17h1" stroke="#98411d" stroke-width="6"/>
-  </g>
-  <g id="obr-hand" stroke-width="5">
-   <path d="M-22-11Q-29 8-20 20q4 7 11 2 6 8 13 1 11 6 15-6l3-12q12 11 15-1 0-12-17-21-19-9-42 6Z" fill="#ffbc82"/>
-   <path d="M-9 22v-9M4 23V12" stroke-width="3.5"/>
-  </g>
+const art=node('.obrador-reposo');
+art.classList.replace('obrador-reposo','obrador-arte');
+node('defs').insertAdjacentHTML('beforeend',`
   <g id="obr-star"><path d="M0-19Q3-2 17 0Q1 2 0 19Q-2 2-17 0-2-2 0-19Z" fill="#fff48f" stroke-width="3.5"/></g>
   <g id="obr-wheel"><circle r="30" fill="#433343"/><circle r="16" fill="#bbb7af"/><path d="M-9 0H9M0-9V9" stroke-width="5"/></g>
- </defs>
- <g class="cocida">
-   <use href="#obr-pizza" transform="translate(158 310) scale(.76 .55)"/>
-   <path d="M110 279q-12-11 0-21t0-17m41 28q-12-11 0-21t0-17m44 40q-12-11 0-21" stroke="#fff0b4" class="vapor"/>
- </g>
+`);
+node('.cocida').insertAdjacentHTML('afterend',`
  <g class="served">
    <ellipse cx="241" cy="462" rx="92" ry="30" fill="#ffebbc"/>
    <use href="#obr-pizza" transform="translate(241 452) scale(.73 .70)"/>
  </g>
- <g class="cook">
-   <path d="M390 409v-36q0-95 106-95 103 0 103 95v36Z" fill="#fff8dc"/>
-   <path d="M424 409v-88l21-18 11 49h80l9-50 19 18v89Z" fill="#d43d22"/>
-   <path d="M459 372h74v36h-74Z" fill="#b92b20"/>
-   <path d="M477 289l-18 14q38 34 75 0l-18-14Z" fill="#ffad70"/>
-   <path d="M451 295q39 32 91 0l-14 27-29 5 15 16-10 5-11-18-12 18-11-8 16-15-26-5Z" fill="#5a9449" stroke-width="4"/>
- </g>
- <g class="face-rig" stroke="#28161d" stroke-width="5.4" fill="#ffbc82">
-   ${jaume}
+`);
+node('.face-rig').insertAdjacentHTML('beforeend',`
    <g class="flour" fill="#fff9dc" stroke="none">
      <path d="M47 47Q57 5 102 18q22-20 56-3 40 10 25 48l-8 15q-13 9-11-15-27 2-29-8-21-1-45-21-13 11-26 8l-9 22Z"/>
      <path d="M60 119h13m67 21h7m15-22h3M99 62h11" stroke="#fff9dc" stroke-width="8"/>
    </g>
    <g class="panic" stroke-width="4" fill="#94e9ff"><path d="M196 58q-20 28 0 29 20 0 0-29Z"/><ellipse cx="114" cy="139" rx="10" ry="7" fill="#56231c"/></g>
- </g>
- <g class="disco">
-   <ellipse rx="110" ry="35" fill="#eaa457"/>
-   <ellipse cy="-9" rx="110" ry="33" fill="#ffdc90"/>
-   <path d="M-88-13Q-67-35-9-31" stroke="#fff3c7" stroke-width="9"/>
-   <path d="M-47 4Q18 19 72-5" stroke="#edb665" stroke-width="5"/>
-   <path d="M-24-14h1m33 9h2m39-17h1M-68-5h1" stroke="#c57a35" stroke-width="5"/>
- </g>
+`);
+node('.disco').insertAdjacentHTML('afterend',`
  <g class="peel">
    <path d="M45 2 334 65" stroke-width="24"/><path d="M45 2 334 65" stroke="#b8773d" stroke-width="13"/>
    <path d="M-125 2q2-36 110-38Q54-36 118-10l26 27-29 24Q-81 73-125 2Z" fill="#f3bd71"/>
    <path d="M-68 32h55m44 4h42" stroke="#b66931" stroke-width="4"/>
    <use href="#obr-pizza" y="-7"/>
  </g>
- ${repeat(2,i=>`<g class="arm-${i}">
-   <path class="sleeve-edge" stroke-width="58"/>
-   <path class="sleeve" stroke-width="47" stroke="#fff5da"/>
-   <g class="wrist"><rect width="51" height="19" x="-25" y="-31" rx="8" fill="#f5dca9" stroke-width="4"/><use href="#obr-hand"/></g>
- </g>`)}
+`);
+art.insertAdjacentHTML('beforeend',`
  <g class="air">
    <path d="M-113 5C-113-40 92-47 113-7Q129 20 49 29C-32 41-109 29-113 5Z" fill="#ffdf91"/>
    <path d="M-89-6Q-53-27 28-23" stroke="#fff7d2" stroke-width="9"/>
@@ -136,41 +103,22 @@ const art = `<svg class="obrador-arte" viewBox="0 0 720 510" aria-hidden="true" 
    <rect x="320" y="406" width="80" height="61" rx="8" fill="#ffb138"/>
    <path d="M360 426v18" stroke-width="12"/>
  </g>
-</svg>`;
-scene.querySelector('a').insertAdjacentHTML('afterend', art);
-const rig = node('.face-rig'), gaze = node('.eyes'), glasses = node('.specs');
-const arms = [0,1].map(i=> {
-  const part = node('.arm-' + i);
-  return {sleeve:part.querySelector('.sleeve'), outline:part.querySelector('.sleeve-edge'), wrist:part.querySelector('.wrist')};
-});
+`);
 const sparks = [...scene.querySelectorAll('.dust circle')];
 const puffs = [...scene.querySelectorAll('.smoke path')];
 const clamp = t=>Math.max(0,Math.min(1,t));
 const mix = (a,b,t)=>a+(b-a)*t;
 function smooth(t){ t=clamp(t);return t*t*(3-2*t); }
-function move(el,x,y,angle=0,sx=1,sy=sx){
-  el.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${sx} ${sy})`);
-}
 function show(el,visible){ el.style.display=visible?'':'none'; }
 function tell(text){ if(message.textContent!==text) message.textContent=text; }
-function arm(i,x,y,angle){
-  const {sleeve,outline,wrist}=arms[i];
-  const sign=i===0?-1:1, sx=495+sign*65, sy=337;
-  const elbowX=(sx+x)/2+sign*40, elbowY=Math.min(388,(sy+y)/2+37);
-  const d=`M${sx} ${sy}Q${elbowX} ${elbowY} ${x} ${y-10}`;
-  outline.setAttribute('d',d);
-  sleeve.setAttribute('d',d);
-  move(wrist,x,y,angle,-sign,1);
-}
 
 const disc=node('.disco'), air=node('.air'), peel=node('.peel'), baked=node('.cocida');
-const served=node('.served'), shine=node('.shine'), dust=node('.dust'), steam=node('.vapor');
+const served=node('.served'), shine=node('.shine'), dust=node('.dust');
 const flour=node('.flour'), panic=node('.panic'), accident=node('.accident');
 const embers=node('.embers');
 const engine=node('.engine'), crew=node('.crew'), water=node('.water'), beacon=node('.beacon');
 const duration={throw:1.75,drop:3.3,clear:1.02,load:1.12,bake:2.1,serve:1.18,alarm:4.25,cell:2.6};
-let phase='idle', elapsed=2, clock=0, full=true, plated=false;
-let visible=false, frame=0, previous=0;
+let phase='idle', elapsed=2, full=true, plated=false;
 
 function controls(){
   const ready=phase==='idle', hot=phase==='bake';
@@ -237,27 +185,23 @@ function paint(){
   if(phase==='cell'||phase==='prison')return;
   show(node('.bars'),false);
   const still=reduce.matches;
-  const t=still?({throw:.9,drop:1.54,clear:.54,load:.56,bake:1,serve:.65,alarm:3.18}[phase]||2):elapsed;
-  const beat=still?0:Math.sin(clock*4.2), press=(beat+1)/2;
+  const t=still?({throw:.9,drop:1.54,clear:.54,load:.56,bake:1,serve:.65,alarm:3.18}[phase]??2):elapsed;
   const throwing=phase==='throw'||phase==='drop', miss=phase==='drop';
   const pulling=phase==='serve'||phase==='clear', loading=phase==='load', fire=phase==='alarm';
   const resting=phase==='idle'||phase==='bake';
   const easeBack=smooth(t/.36);
   const knead=resting?easeBack:0;
-  let left=[393-press*21*knead,423+press*15*knead,-14];
-  let right=[524+press*21*knead,423+press*15*knead,14];
-  let tilt=beat*1.7*knead, dy=press*5*knead, eyeY=4, eyeX=4, slip=0;
+  let {left,right,tilt,dy}=amasar(knead);
+  let eyeY=4, eyeX=4, slip=0;
   show(air,false); show(dust,false); show(flour,false); show(panic,false);
   show(accident,fire); show(peel,loading||pulling);
   show(baked,full&&!pulling);
   show(served,plated&&!pulling);
   show(shine,false);
   show(disc,!loading);
-  move(disc,458,451,0,1+press*.17*knead,1-press*.12*knead);
-  if(full)move(steam,0,beat*6);
   if(resting){
     if(phase==='bake')tell('¡Ya puedes sacarla!');
-    if(phase==='idle'&&plated&&t<1.35){
+    if(phase==='idle'&&plated&&elapsed<1.35){
       tell('¡Buon appetito!');
       show(shine,true);
       shine.style.opacity=still?1:Math.sin(Math.PI*t/1.35);
@@ -337,51 +281,23 @@ function paint(){
       right=[651-47*huida,238-26*huida,153-98*huida];
     }
   }
-  rig.setAttribute('transform',`translate(495 ${207+dy}) rotate(${tilt}) scale(1.23) translate(-114 -76)`);
-  const blink=!still&&clock%4.6<.12;
-  gaze.setAttribute('transform',`translate(${eyeX} ${96+eyeY}) scale(1 ${blink ? .14 : 1}) translate(0 -96)`);
-  glasses.setAttribute('transform',`translate(0 ${slip*9}) rotate(${slip*11} 114 96)`);
-  arm(0,...left);arm(1,...right);
+  posar({left,right,tilt,dy,eyeX,eyeY,slip});
 }
 
-function schedule(){
-  if(!visible||document.hidden||frame||phase==='prison')return;
-  if(reduce.matches&&phase==='idle'&&elapsed>1.4)return;
-  frame=requestAnimationFrame(tick);
-}
-function tick(now){
-  frame=0;
-  if(!visible||document.hidden||phase==='prison')return;
-  if(previous&&now-previous<30){schedule();return;}
-  const dt=previous?Math.min(.1,(now-previous)/1000):0;
-  previous=now;
+function tick(dt){
+  if(phase==='prison')return false;
   elapsed+=dt;
-  if(!reduce.matches)clock+=dt;
   if(phase!=='idle'&&elapsed>=duration[phase]*(reduce.matches ? .55 : 1))advance();
-  else paint();
-  schedule();
+  else if(!reduce.matches||(phase==='idle'&&elapsed>=1.35&&message.textContent))paint();
+  return phase!=='prison'&&(!reduce.matches||phase!=='idle'||(plated&&elapsed<1.35));
 }
-function resume(){
-  previous=0;
-  schedule();
-}
-new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting;
-  resume();
-}).observe(scene);
-document.addEventListener('visibilitychange',resume);
-reduce.addEventListener('change',()=>{paint();resume();});
 
-dough.onclick=()=>{
-  if(phase==='idle')begin(Math.random()<.1?'drop':'throw');
-};
-oven.onclick=()=>{
-  if(phase==='idle'||phase==='bake')begin(full?'serve':'alarm');
-};
-dough.hidden=oven.hidden=false;
+export function tocar(control){
+  if(control===dough&&phase==='idle')begin(Math.random()<.1?'drop':'throw');
+  if(control===oven&&(phase==='idle'||phase==='bake'))begin(full?'serve':'alarm');
+}
 controls();
-paint();
-
+animar(paint,tick);
 
 // El final conserva el interruptor, la fuga y la bolsa de la portada original.
 // Se personaliza exclusivamente esta copia, sin modificar el caso de la piña.
@@ -398,7 +314,7 @@ async function openCell(origin){
     tell('¡48 horas entre rejas!');
     phase='cell';
     elapsed=0;
-    resume();
+    schedule();
     return;
   }
   const modal=document.createElement('dialog');
@@ -455,6 +371,3 @@ export function abrirBrigada(button){
 // En Pages se pueden ver las tres tomas directamente sin alterar el sorteo real.
 const sceneKey=location.hash.split('/')[0];
 const requested=location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112' ? new URLSearchParams(location.search).get('ruta') : undefined;
-if(location.hostname.endsWith('.pages.dev') && sceneKey==='#caso-112'){
-  openCell();
-}

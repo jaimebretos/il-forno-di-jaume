@@ -37,15 +37,15 @@ async function comprobarAncho(page) {
       el.scrollWidth <= el.clientWidth && el.offsetWidth >= 44 && el.offsetHeight >= 44)));
 }
 
-test('0/24 · solo consulta de sesión, sin retratos ni muestras por URL. Pistas y vuelta con teclado', async t => {
+test('0/34 · solo consulta de sesión, sin retratos ni muestras por URL. Pistas y vuelta con teclado', async t => {
   const {page} = await visita(t, {width:320, height:480});
   const rutas = [];
   page.on('request', r => rutas.push(new URL(r.url()).pathname));
   await page.addInitScript(ids => localStorage.setItem('coleccion', JSON.stringify(ids)), todos);
   await page.goto('/coleccion/?demo=1&cromo=S1-23#completo', {waitUntil:'networkidle'});
-  assert.equal(await page.textContent('#cuenta'), '0/24');
-  assert.deepEqual(await page.locator('.contador').allTextContents(), Array(4).fill('0/6'));
-  assert.equal(await page.locator('button.hueco').count(), 24);
+  assert.equal(await page.textContent('#cuenta'), '0/34');
+  assert.deepEqual(await page.locator('.contador').allTextContents(), Array(4).fill('0/6').concat('0/5','0/5'));
+  assert.equal(await page.locator('button.hueco').count(), 34);
   await comprobarAncho(page);
   await page.keyboard.press('Tab');
   await comprobarFoco(page, '.saltar');
@@ -73,25 +73,25 @@ test('0/24 · solo consulta de sesión, sin retratos ni muestras por URL. Pistas
   assert.deepEqual(rutas.filter(r=>r.startsWith('/api/')), ['/api/auth/config']);
 });
 
-test('24/24 · en móvil solo se dibujan las filas visitadas. 21 retratos, tres SVG y ningún acceso sin llave', async t => {
+test('34/34 · en móvil solo se dibujan las filas visitadas. 21 retratos, trece retratos en imagen y ningún acceso sin llave', async t => {
   const {page} = await visita(t, {width:360, height:740});
   const rutas = [];
   page.on('request', r => rutas.push(new URL(r.url()).pathname));
   await muestra(page, todos.toReversed());
   await page.goto('/coleccion/', {waitUntil:'networkidle'});
-  assert.equal(await page.textContent('#cuenta'), '24/24');
-  assert.deepEqual(await page.locator('.contador').allTextContents(), Array(4).fill('6/6'));
+  assert.equal(await page.textContent('#cuenta'), '34/34');
+  assert.deepEqual(await page.locator('.contador').allTextContents(), Array(4).fill('6/6').concat('5/5','5/5'));
   assert.equal(await page.locator('.hueco').count(), 0);
   await page.locator('#horno [data-personaje="babbo"]').waitFor();
   assert.equal(await page.locator('#noche .arte > *').count(), 0);
   assert.ok(!rutas.some(r => r.startsWith('/secreto/') || r.startsWith('/fattoria/')));
-  for (const id of ['viaje', 'reloj', 'noche']) {
+  for (const id of ['viaje', 'reloj', 'noche', 'mercado', 'mantel']) {
     await page.locator('#' + id).scrollIntoViewIfNeeded();
-    await page.waitForFunction(id => document.querySelectorAll('#' + id + ' .arte > *').length === 6, id);
+    await page.waitForFunction(id => document.querySelectorAll('#' + id + ' .arte > *').length === document.querySelectorAll('#' + id + ' button').length, id);
   }
   await page.waitForFunction(() => [...document.querySelectorAll('.arte img')].every(img => img.naturalWidth));
   assert.equal(await page.locator('button svg[data-personaje]').count(), 21);
-  assert.equal(await page.locator('button .arte img[loading=lazy]').count(), 3);
+  assert.equal(await page.locator('button .arte img[loading=lazy]').count(), 13);
   assert.ok(!rutas.includes('/api/auth/config'));
   await comprobarAncho(page);
   await page.locator(cromo('S1-23')).tap();
@@ -109,7 +109,7 @@ test('24/24 · en móvil solo se dibujan las filas visitadas. 21 retratos, tres 
   await comprobarMovimiento(page, null);
 });
 
-test('Abrir los 24 cromos seguidos con teclado conserva el dibujo y el destino de cada ficha', async t => {
+test('Abrir los 34 cromos seguidos con teclado conserva el dibujo y el destino de cada ficha', async t => {
   const {page} = await visita(t);
   await muestra(page, todos);
   await page.goto('/coleccion/', {waitUntil:'networkidle'});
@@ -129,8 +129,8 @@ test('Una sola animación en ratón, teclado y detalle. Parada fuera de pantalla
   const {page} = await visita(t, {width:1280, motion:'no-preference'});
   await muestra(page, ['S1-01','S1-03','S1-05','S1-06','S1-17','S1-17','S2-01']);
   await page.goto('/coleccion/', {waitUntil:'networkidle'});
-  assert.equal(await page.textContent('#cuenta'), '5/24');
-  assert.deepEqual(await page.locator('.contador').allTextContents(), ['4/6','0/6','1/6','0/6']);
+  assert.equal(await page.textContent('#cuenta'), '5/34');
+  assert.deepEqual(await page.locator('.contador').allTextContents(), ['4/6','0/6','1/6','0/6','0/5','0/5']);
   await comprobarAncho(page);
   await page.hover(cromo('S1-01'));
   await comprobarMovimiento(page, cromo('S1-01'));
@@ -233,7 +233,7 @@ test('PoliGato · la llave del invitado habilita el destino y se retira al cambi
   await page.evaluate(() => window.perfil('SIGNED_IN', {user:{id:'local'},access_token:'ficticio'}));
   await enlace.waitFor({state:'detached'});
   assert.doesNotMatch(await page.textContent('#origen'), /calabozo/);
-  assert.equal(await page.textContent('#cuenta'), '1/24');
+  assert.equal(await page.textContent('#cuenta'), '1/34');
   await page.evaluate(() => window.perfil('SIGNED_OUT', null));
   await enlace.waitFor();
 });

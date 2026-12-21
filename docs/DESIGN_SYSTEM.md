@@ -84,9 +84,10 @@ Sobre mí reutiliza `cover("ingegnere")` y los estilos de lectura de La Bottega 
 
 | Efecto | Implementación | Duración observada |
 |---|---|---|
-| Cambio de documento | [movimiento.css](../public/movimiento.css) con `@view-transition` y `prefers-reduced-motion: no-preference` | `salidaForno` 140 ms, `entradaForno` 280 ms |
+| Cambio de documento | [movimiento.css](../public/movimiento.css) con `prefers-reduced-motion: no-preference` | `mostrarPagina` 160 ms |
 | Apertura de diálogo, cambio de panel y paso de recogida | `abrirForno`, `entradaForno` y `pasoForno` con `--paso-x` | 310, 240 y 250 ms respectivamente |
-| Puerta y gato del escaparate | [escaparate.js](../public/bottega/escaparate.js) respeta teclas modificadoras y movimiento reducido. Limpia al salir con `pagehide`. | Puerta 445 ms, gato 320 ms |
+| Puerta y gato del escaparate | [escaparate.js](../public/bottega/escaparate.js) respeta teclas modificadoras y movimiento reducido. Cancela la navegación pendiente con otro clic, Escape o `pagehide`. | Puerta 445 ms, gato 320 ms |
+| Amasado | [amasado.js](../public/rincones/amasado.js) mantiene las manos, la cara y el disco en el encuadre del horno. Con movimiento reducido usa poses fijas. | En pausa fuera de pantalla y al ocultar la pestaña |
 | Flecha de entrada | `entrada.css` toma `--spring` de la portada, `cubic-bezier(0.34, 1.56, 0.64, 1)`. | 240 ms para desplazarla 4 px |
 
 Conserva el `href` y el resultado de la acción aunque se omita la animación. Para efectos nuevos, comprueba la preferencia en CSS y en el JS que arranca temporizadores o dibuja fotogramas. Detén el trabajo al salir. En portada, [dialogos.js](../public/dialogos.js) observa la clase `hidden` de los diálogos ya presentes, apila paneles, aplica `inert` y devuelve el foco. Un diálogo creado después necesita gestionar su propio ciclo.
@@ -97,3 +98,9 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 - La portada abre con «¿Qué cocinamos hoy?». Pizzas ofrece «Tengo invitación» antes de la carta. Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
 - El gato enlaza con `/bottega/#estanteria`. El libro rojo lleva a `/bottega/accademia/#libro`. La piña activa el caso de [secreto/caso.js](../public/secreto/caso.js). La sorpresa debe permitir volver al pedido.
 - En «Mis rincones secretos», [rincones/secretos.js](../public/rincones/secretos.js) dibuja solo llaves obtenidas. Los títulos, iconos y destinos salen de `corners`. Los progresos alimentan `doors` en [viaje.js](../public/viaje.js). Mantén destinos fijos y diferencia enlaces de botones que abren juegos.
+
+## Pizzas por invitación y mesas del Cuaderno
+
+[Invitación](../public/recoger/invitacion.css) se carga al final de `/pizzas/`. Combina vino `#601e30`, marfil `#fff9ed` y latón `#e7bf7e`. Fraunces local identifica la carta, Nunito conserva la lectura de importes, formularios y acciones. [El sello](../public/recoger/sello.svg) enmarca el horno de la casa. El marco del plato no captura pulsaciones. Mantén visibles el foco, las pistas, la disponibilidad y los avisos sobre alérgenos. Evita redefinir la visibilidad de los paneles o del editor.
+
+En el Cuaderno el mismo color vino identifica la edición, con el papel habitual para leer y marcar ingredientes. [Los diez retratos](../public/ediciones/reparto.svg) usan contornos de 4 sobre 120, siluetas de ingredientes o utensilios y un fragmento SVG estable por personaje. Se distinguen incluso sin color. El nombre acompaña al retrato en cada mesa y en su ficha del álbum. Revisa los filtros con textos completos a 320 y 360 px y la navegación por teclado sin depender de animaciones.

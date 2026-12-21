@@ -1,10 +1,10 @@
 import {grimoire} from './estanteria-art.js?v=2';
-import {icon,professor,medallion,wheat,geometry,landscape,sparkle} from './accademia-art.js?v=viaje3';
+import {icon,professor,medallion,wheat,geometry,landscape,sparkle} from './accademia-art.js?v=viaje4';
 import {connect} from '../pasaporte.js';
 import {notes,envelope} from './accademia-postales.js';
 import {ink} from './accademia-atlas.js';
 import {catalog,prologue,xpPerLesson,streak,attempt,tick,finish,rank,sealCount,questionId,drawFilm} from './accademia-rules.js';
-import {maestro,clues,charm,hints} from './accademia-taller.js?v=viaje3';
+import {maestro,clues,charm,hints} from './accademia-taller.js?v=viaje4';
 import {halls,hallStories} from './accademia-campus.js?v=viaje3';
 import {films,filmArt,passage} from './accademia-cine.js?v=viaje3';
 import {orchestra} from './accademia-buhardilla.js?v=viaje3';
@@ -209,7 +209,8 @@ function goMap(i){
   }
   map();
 }
-function map(top=true){
+function map(top=true,enfocarSecreto=false){
+  const mantenerFoco=enfocarSecreto||(!top&&root.querySelector('.secret:focus'));
   const world=worlds[area],nodes=lessons.filter(l=>l.world===area&&l.chapter===section);
   const first=selected-lessons[selected].node, layout=geometry(small.matches,nodes.length,area,section);
   const [sx,sy]=clues[area][small.matches?4:3],found=state.found.includes(area);
@@ -250,6 +251,7 @@ function map(top=true){
        ${soundBtn()}
     </div>`,top);
   brief();
+  if(mantenerFoco)root.querySelector('.secret').focus({preventScroll:true});
 }
 function brief(){
   const l=lessons[selected],world=worlds[area],chapter=world.chapters?.[section];
@@ -333,7 +335,8 @@ function secret(){
   const fresh=!state.found.includes(area);
   if(fresh){
     state.found.push(area);
-    save();map(false);
+    // El diálogo debe recordar el botón nuevo, también al girar el móvil.
+    save();map(false,true);
     chime([392,494,659,784,988]);
   }
   keepsake(area,fresh)

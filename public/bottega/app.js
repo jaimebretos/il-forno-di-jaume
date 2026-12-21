@@ -5,7 +5,7 @@ import {find,annotate,kitchens} from './indexer.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 
 let closeBook, shelf, mountShelf, mountTool, notebook, story, icon, featured, configure;
-let navigation=0,cuaderno,returnTo,workbench,lectura;
+let navigation=0,edicion,cuaderno,returnTo,workbench,lectura;
 window.addEventListener('pagehide',()=>closeBook?.());
 const $=s=>document.querySelector(s);
 const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
@@ -82,7 +82,7 @@ function attachSearch(){
       const a=document.createElement('a'),caption=document.createElement('small');
       if(entry.source){
         a.href=entry.url;
-        a.onclick=()=>medir('receta_abierta');
+        if(entry.source==='asia')a.onclick=()=>medir('receta_abierta');
         a.rel='noopener noreferrer';
         caption.textContent='Receta · Abrir en '+kitchens[entry.source];
       }else{
@@ -122,7 +122,7 @@ function tile(e){
 function grid(list){return `<div class="grid">${list.map(tile).join('')}</div>`}
 function overview(){
   if(space==='taller')return crumbs()+workbench.taller(cover);
-  if(space==='quaderno')return crumbs()+cuaderno.cookbook(cover);
+  if(space==='quaderno')return crumbs()+(edicion?.vista(sub)||cuaderno.cookbook(cover));
   if(space==='ingegnere')return crumbs()+story();
   const s=spaces[space];
   const quick={laboratorio:['TOOL-02','TOOL-04'],officina:['OFF-01','OFF-02']};
@@ -276,6 +276,7 @@ async function route(){
   try{
     if((id==='taller'||(id==='ensayos'&&part==='medir'))&&!workbench)workbench=await import('./taller.js');
     if(id==='quaderno'&&!cuaderno)cuaderno=await import('./cuaderno.js');
+    if(id==='quaderno'&&part&&!edicion)edicion=await import('./edicion.js');
     if(!nextSpace&&!shelf)[{shelf,mountShelf}]=await cargarSala();
     if(nextSpace==='ingegnere'&&!story)({story}=await import('./ingegnere.js'));
     if(nextSpace==='officina'&&!icon)({icon,featured,configure}=await import('./officina.js'));
@@ -303,7 +304,7 @@ async function route(){
   if(drawer.open)drawer.close();
   if(definition.open)definition.close();
   document.body.dataset.space=space||'home';
-  document.title=[id==='taller'?'Taller':id==='quaderno'?'Cuaderno de recetas':current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
+  document.title=[id==='taller'?'Taller':id==='quaderno'?(edicion?.titulo(part)||'Cuaderno de recetas'):current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
   $('#volumes').innerHTML=Object.entries(spaces).map(([id,s])=>`<a class="${id}" aria-current="${id===space}" href="#${id}">${s.title}</a>`).join('');
   rail.innerHTML=space?index():'';
   // La animación de entrada desplaza las fichas unos píxeles. Al recuperar
@@ -312,7 +313,13 @@ async function route(){
   render();attachSearch();
   if(item && group==='ricettario')medir('receta_abierta');
   page.focus({preventScroll:true});
-  if(active==='quaderno'){
+  if(active==='quaderno'&&edicion?.titulo(sub)){
+    if(sub!=='mesas-01')medir('receta_abierta');
+    if(returnTo)history.replaceState({cuaderno:returnTo},'');
+    returnTo=history.state?.cuaderno;
+    window.scrollTo(0,0);
+  }
+  else if(active==='quaderno'){
     if(returnTo&&!history.state?.cuaderno)history.replaceState({cuaderno:returnTo},'');
     returnTo=null;
     cuaderno.mountCookbook($('#cuaderno'));

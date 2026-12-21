@@ -17,13 +17,19 @@
   <link rel="stylesheet" href="../accademia-magia.css?v=luna1">
   <link rel="stylesheet" href="../accademia-viaje.css">
   <link rel="preload" href="../accademia-content/manifest.json" as="fetch" crossorigin>
-  <link rel="modulepreload" href="../accademia-art.js?v=viaje3">
-  <link rel="modulepreload" href="../accademia-taller.js?v=viaje3">
+  <script type="importmap">{
+    "imports": {
+      "../accademia-art.js?v=viaje3": "../accademia-art.js?v=viaje4",
+      "../accademia-taller.js?v=viaje3": "../accademia-taller.js?v=viaje4"
+    }
+  }</script>
+  <link rel="modulepreload" href="../accademia-art.js?v=viaje4">
+  <link rel="modulepreload" href="../accademia-taller.js?v=viaje4">
   <link rel="modulepreload" href="../accademia-campus.js?v=viaje3">
   <link rel="modulepreload" href="../accademia-rules.js">
   <link rel="modulepreload" href="/pasaporte.js">
   <script defer src="/auth-client.js?v=2"></script>
-  <script type="module" src="../accademia.js?v=viaje3"></script>
+  <script type="module" src="../accademia.js?v=viaje4"></script>
 </head>
 <body class="accademia">
   <header><div class="wrap bar">
