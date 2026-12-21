@@ -81,6 +81,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
+node --test tests/{universo,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -94,6 +95,8 @@ En [el Cuaderno local](http://127.0.0.1:8788/bottega/#quaderno) busca «48 h» y
 En [el Taller](http://127.0.0.1:8788/bottega/#taller) registra una medición ficticia y exporta el JSON. Desde `REC-02` abre la calculadora y el indicador. Comprueba Atrás y el enlace de vuelta. [La variante 6-32-100](http://127.0.0.1:8788/bottega/#CAD-01/6-32-100) debe dar 38 y 70 mm. [La prueba de navegador](tests/web/taller.mjs) compara los archivos STL y OpenSCAD y comprueba una hoja A4 en Chromium.
 
 En [Sobre mí](http://127.0.0.1:8788/sobre-mi/) revisa las cuatro etapas y los cinco hitos. Busca «Jaume» en La Bottega y comprueba que `#ingegnere` abre el mismo relato. [La prueba de enlaces](tests/web/sobre-mi.mjs) redirige el portal de Asia al puerto local y recorre los siete pasos de `/historia/` con movimiento reducido.
+
+En [Juegos y secretos](http://127.0.0.1:8788/universo/) filtra por Ritmo, abre una demo y pulsa P, P y Escape. Vuelve con Atrás y comprueba el filtro y el foco. En Mis rincones, compara el estado vacío con una partida de prueba. [Los recorridos](tests/web/universo.mjs) simulan cambios de perfil, respuestas HTML en la granja y las cuatro señales locales. El Festival y el álbum se prueban en el origen local de Asia.
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 
@@ -125,6 +128,7 @@ Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la port
 | Entender una decisión o registrar otra | [Memoria de decisiones](docs/DECISIONS.md) |
 | Editar recetas, herramientas y ensayos | [La Bottega](docs/bottega.md) |
 | Trabajar en piezas 3D y la historia de Jaume | [L’Officina y L’Ingegnere](docs/officina.md) |
+| Mantener Juegos y secretos y las señales locales | [Minijuegos](docs/minijuegos.md#juegos-y-secretos) |
 | Editar la aventura, sus preguntas y secretos | [La Accademia](docs/accademia.md) |
 | Confirmar información del negocio y textos legales | [PENDIENTES.md](PENDIENTES.md) |
 

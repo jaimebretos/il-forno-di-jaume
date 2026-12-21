@@ -48,6 +48,8 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
 | `rincones/` | Puertas, juegos del escaparate y persecución | `puertas.js`, `dibujos.js`, `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
+| `universo/` | [Juegos y secretos](docs/minijuegos.md#juegos-y-secretos), cuatro vistas y retorno | `menu.js` → `abrir`, `menu.css`, `ilustraciones.svg`, `../juegos/cartelera.js:galeria`, `../rincones/secretos.js:montarRincones` | `web/universo.mjs`, `web/movil.mjs`, `juegos.test.mjs`, `accademia-sync.test.mjs` |
+| `universo/` | [Señales locales](docs/minijuegos.md#señales-locales) sin saldo ni premios | `senales.js` desde `fattoria/app.js:run`, `vicolo/carrera.js:result`, `bottega/accademia.js:end` y `rincones/secretos.js` | `universo.test.mjs`, `web/universo.mjs` |
 | `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
 | `juegos/` | [Menús vectoriales y selección de intro en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `portada.js`, `escenas.js`, `vector.js`, `arte.js`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |
 | `juegos/` | [Catálogo de personajes y retratos](docs/minijuegos.md#personajes) | `elenco.js` → `retrato`, `compania.js`, `abuela.js`, `reparto.js`, `basilico.js`, `../vicolo/corredores.js` | `juegos.test.mjs`, `vicolo.test.mjs`, manual |
@@ -56,7 +58,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `historia/` | Proceso de la pizza en siete pasos | `index.html`, `historia.js`, `historia.css` | `web/sobre-mi.mjs`, manual |
 | `legal/` | Aviso, privacidad y cookies | `aviso-legal.html`, `privacidad.html`, `cookies.html`, `datos.js` | Manual |
 
-`recoger/` pertenece a `/pizzas/`. La portada y pizzas comparten `rincones/` y `secreto/`. Las carpetas por sí solas no tienen página de entrada.
+`recoger/` pertenece a `/pizzas/`. La portada y pizzas comparten `rincones/` y `secreto/`. Desde `/universo/` los juegos integrados vuelven a los botones de `/#segreti`. Las carpetas por sí solas no tienen página de entrada.
 
 ## Atajos para archivos grandes
 

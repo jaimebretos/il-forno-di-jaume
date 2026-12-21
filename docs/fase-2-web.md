@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**04 cerrada · sigue 05 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**05 cerrada · sigue 06 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -18,7 +18,7 @@ La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) está activa en `/`. «A
 | [Cuaderno](bottega.md#cuaderno-de-recetas) → `/bottega/#quaderno` | `biblioteca-data.js` conserva fórmulas, `asia/site/cocina.js` los platos. `npm run prepare` deriva metadatos. Filtros en el historial, lecturas y ensayos locales. | 03 · `#biblioteca` abre el Cuaderno. `#recetas` y `#ricettario` abren Italia. Se conservan `#REC-xx` y `#estanteria`. Asia abre `/#receta/<id>` sin sesión. |
 | [Taller](bottega.md#taller-por-tareas) → `/bottega/#taller` | `tools.js` guarda la escala en memoria, `ensayo.js` los registros y fotos locales, `officina.js` las tres medidas en el fragmento. | 04 · Se conservan `#laboratorio`, `#ensayos`, `#calculadora`, `#officina`, `#TOOL-02/ddt` y `#CAD-01/…`. |
 | [Sobre mí](officina.md#cómo-ha-crecido-il-forno) → `/sobre-mi/` | `sobre-mi/relato.js` alimenta la página propia y `/bottega/#ingegnere`. | 04 · La búsqueda anterior abre L’Ingegnere. `/historia/` conserva los siete pasos de la pizza. |
-| Juegos y secretos → `/juegos/`, `?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · `/universo/`. Respetar la visibilidad de las puertas. |
+| [Juegos y secretos](minijuegos.md#juegos-y-secretos) → `/universo/`, `/juegos/?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · Cartelera compartida, diez puertas según perfil, postales y álbum de Asia separados. |
 | `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | El futuro álbum `/coleccion/` mantendrá separados progreso, campañas y QR. |
 | `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
 
@@ -59,6 +59,27 @@ Sin cambios paralelos desde 03. Taller y biografía en dos commits. `REC-02` rec
 
 Mismos límites locales de 01. Revisión visual a 360, 768 y 1440 px, teclado y movimiento reducido. Tres cargas móviles por ruta sin errores. Portada de 274 396 a 274 651 bytes y Cuaderno de 262 667 a 268 976, sin peticiones adicionales. El QR antiguo suma 199 bytes de HTML.
 
+## Comprobación de 05
+
+La copia local faltaba. Se recuperó la punta de `fase-2-web` y se verificó el árbol de Git del cierre 04. Sin diferencias desde ese relevo. Pages sigue `main` y admite vistas previas de todas las ramas. Se mantiene la omisión de despliegue.
+
+En [Universo](minijuegos.md#juegos-y-secretos) se probaron las 21 demos, filtros, regreso con foco, pausa, preferencia de sonido, selector de Patata, estantería, portal, las diez llaves y las acciones integradas de portada. Los dos casos conservan sus entradas y la fuga. Se reprodujo en la base un fallo de contexto de `fetch` al recuperar la cuenta en Chromium. `Passport` ya conserva ese contexto. Probado el cambio de perfil sin mezclar hallazgos.
+
+[Las cuatro señales](minijuegos.md#señales-locales) son opcionales y locales. El ensayo del horno incluye HTML al abrir, al recoger y al intentar recuperar la partida. Se conservó la copia confirmada y se reintentó la lectura sin repetir el POST. Ninguna señal modifica el juego ni da derecho a un premio.
+
+Comparación sobre 04 con Node 24.24.0, Wrangler 3.114.17 y Chromium 149.0.7827.0. Mismos límites locales de 01. D1 solo local, servicios simulados y datos ficticios. Asia en el puerto 8263. Revisión a 320, 360, 768 y 1440 px, teclado, ratón, tacto y movimiento reducido. Tres cargas móviles por ruta sin errores. Cuerpos descomprimidos y peticiones por carga.
+
+| Ruta | Bytes en 04 | Bytes en 05 | Peticiones en 05 |
+|---|---:|---:|---:|
+| `/` | 274651 | 277436 | 34 |
+| `/pizzas/` | 400717 | 403175 | 44 |
+| QR ficticio | 416035 | 418688 | 46 |
+| `/bottega/#quaderno` | 268976 | 268976 | 20 |
+| `/juegos/` | 230993 | 232980 | 28 |
+| `/universo/` | — | 175918 | 28 |
+
+Las rutas anteriores conservan su número de peticiones. Se probó el Festival y el álbum con otro origen local. Quedan fuera la autenticación real, los dispositivos físicos y la CDN. En 06 construir La Collezione y verificar su recorrido antes de enlazarla. Mantener independientes las colecciones y el canje. Dejar los consumidores de señales para 07.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -67,7 +88,7 @@ Mismos límites locales de 01. Revisión visual a 360, 768 y 1440 px, teclado y 
 | 02 · Pizzas | Cerrada | `98aca32dc72941e98ede66043c080375916d284b` | `continuarEnPizzas`, `validateInviteCode`, `submitOrder`, `iniciarRecogida`, `trasAviso` | `npm run css`, Node afectadas 83→83, suite 124→124, web 17→26. QR, reintento, gestión, evento, cuenta, Asia, pistas, teclado y movimiento reducido. | Ninguno. Límites arriba. | 03 · Cuaderno, conservando alias, fichas y estantería. |
 | 03 · Cuaderno | Cerrada | `3a5aeaab463c7c0eea90fa707a02fb248eb46714` | `generar`, `findRecipes`, `mountCookbook`, `route` | `npm run prepare` y `css`. Node afectadas 25→28, suite 124→127, web 26→32. Sushi, 48 h, sin tiempo, alias, Atrás, foco, teclado y movimiento reducido a 360/768/1440. | Ninguno. Límites arriba. | 04 · Taller y biografía, conservando laboratorio, herramientas y enlaces CAD. |
 | 04 · Taller y biografía | Cerrada | `da7c1fdde7eeffab0dd52dbdc03d9e018378a139` | `taller`, `elegirEnsayo`, `route`, `configure`, `story`, `hitos` | `npm run prepare` y `npm run css`. Node afectadas 16→20, suite 127→131, web 32→44. Atrás, mediciones, exportación, búsqueda, hitos e importaciones lentas. | Ninguno. Límites arriba. | 05 · Universo, conservar puertas, enlaces y visibilidad según progreso. |
-| 05 · Universo | Pendiente | — | — | — | — | — |
+| 05 · Universo | Cerrada | `e4faffaa950ac4a7f6579d52b98cf19e7675fd2b` | `abrir`, `galeria`, `montarRincones`, `Passport`, `leerRespuesta`, `forno:senal` | `npm run prepare` y `npm run css`. Node afectadas 108→111, suite 131→134, web 44→61. Recorridos y límites arriba. | Ninguno en la suite. Corregida la llamada a `fetch` de la base. | 06 · Álbum, sin activar La Collezione hasta que funcione. |
 | 06 · Álbum | Pendiente | — | — | — | — | — |
 | 07 · Economía | Pendiente | — | — | — | — | — |
 | 08 · Cuenta | Pendiente | — | — | — | — | — |

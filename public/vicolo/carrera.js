@@ -95,7 +95,8 @@ export function play(invitation=null){
     $('.info').textContent=invitation?.eventInfo || (invitation?
       [invitation.max?'Hasta '+invitation.max+(Number(invitation.max)===1?' pizza.':' pizzas.'):'',invitation.address,'Elige fecha y hora al reservar.'].filter(Boolean).join(' '):
       'En una invitación real, aquí pasarías a la carta.');
-    $('.result').hidden=false;$('.go').focus()
+    $('.result').hidden=false;$('.go').focus();
+    if(!invitation)import('../universo/senales.js').then(s=>s.carrera(invitation===null)).catch(()=>{})
   }
 
   function collect(id){

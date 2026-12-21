@@ -4,11 +4,37 @@
 
 [Catálogo](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs)
 
+## Juegos y secretos
+
+[Universo](../public/universo/index.html) se abre desde la cabecera y los accesos de portada. [El menú](../public/universo/menu.js) conserva los fragmentos de sus cuatro secciones, el foco y el historial. No transporta la partida ni parámetros del pedido entre páginas.
+
+| Entrada | Recorrido |
+|---|---|
+| `#rapida` · Partida rápida | [La cartelera](../public/juegos/cartelera.js) usa el catálogo de 21 demos, los mismos cinco géneros y los enlaces `/juegos/?juego=<id>`. La sala completa permanece en `/juegos/` y la carrera libre en `/vicolo/`. |
+| `#aventuras` · Aventuras | Entradas originales a La Fattoria, La Accademia y el Festival de Asia. Accesos a `/bottega/#estanteria` y `/#portal-asia`. |
+| `#mis-rincones` · Mis rincones | [Las diez puertas](accademia.md#el-llavero-de-la-portada) dependen de `doors(profile.current)`. [El mismo llavero](../public/rincones/secretos.js) pinta únicamente las obtenidas. La importación de invitado sigue siendo voluntaria en la portada. |
+| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. La Collezione queda reservada. |
+
+Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
+
+## Señales locales
+
+[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. No acreditan derechos, no se almacenan ni se envían a ningún servicio.
+
+| `detail` | Origen | Condición |
+|---|---|---|
+| `oven_collect` | `fattoria/app.js:run` → `horno` | Respuesta válida del POST de recogida con la revisión siguiente. Se excluyen proyección, fallo y lectura de recuperación. |
+| `vicolo_result` | `vicolo/carrera.js:result` → `carrera` | Resultado de la carrera libre. Se excluyen invitaciones, pausa y abandono. |
+| `first_mission` | `bottega/accademia.js:end` → `mision` | `finish` avanzó de verdad en `W01-C01-M01`, tras el prólogo. Una visita o un repaso no cuentan. |
+| `cell` | `rincones/secretos.js` → `celda` | Un aviso por `forno:cell`. No se reenvían su raíz DOM ni los datos del caso. |
+
+La etapa 07 podrá escuchar estas señales. La 05 no instala consumidores, altera saldos ni concede premios. [Pruebas de los adaptadores](../tests/universo.test.mjs) y [recorridos de navegador](../tests/web/universo.mjs).
+
 ## Cartelera
 
 [/juegos/](../public/juegos/index.html) muestra 21 escenas SVG que se pueden filtrar por género. En Patata, «Galería» abre el mismo menú junto a los selectores de reserva, evento, emisión e invitado pendiente. [selectorVisual](../public/juegos/cartelera.js) usa el select existente y los eventos locales de formulario. La selección mantiene los permisos, el guardado y la restauración de valor si falla la API. Tras restablecer valores por código se envía `ifj-sync` al select. Los modos sin juego fijo se muestran por separado. Las filas con el mismo juego comparten la definición SVG mediante `use`.
 
-[escena](../public/juegos/escenas.js) compone cada escenario en 360 × 252 unidades lógicas. [arte](../public/juegos/arte.js) y [vector](../public/juegos/vector.js) permiten dibujar la misma escena en el Canvas de la partida y en el SVG de [portada](../public/juegos/portada.js). Cada pista de movimiento indica posición relativa, grados, escala y opacidad. Las miniaturas se animan al recibir el foco o el puntero. En pantallas táctiles se anima una de las tarjetas visibles. Con movimiento reducido se usa el primer fotograma y las fichas cambian sin giro. La portada detiene la animación al abrir la partida. Los cuatro juegos originales conservan sus motores.
+[escena](../public/juegos/escenas.js) compone cada escenario en 360 × 252 unidades lógicas. [arte](../public/juegos/arte.js) y [vector](../public/juegos/vector.js) permiten dibujar la misma escena en el Canvas de la partida y en el SVG de [portada](../public/juegos/portada.js). Cada pista de movimiento indica posición relativa, grados, escala y opacidad. Solo se anima la miniatura activa por foco o puntero. La galería se detiene al quedar oculta, al cambiar de sección o al cerrar el selector. En pantallas táctiles se anima una de las tarjetas visibles. Con movimiento reducido se usa el primer fotograma y las fichas cambian sin giro. La portada detiene la animación al abrir la partida. Los cuatro juegos originales conservan sus motores.
 
 ## Personajes
 

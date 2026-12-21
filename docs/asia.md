@@ -20,6 +20,8 @@ El enlace directo usa `https://asia.fornodijaume.com/#receta/<id>` con `rel="noo
 
 ## Festival y secretos
 
+[Juegos y secretos](minijuegos.md#juegos-y-secretos) abre `#festival` y `#album` en Asia. Desde el Forno se indica el tamaño del álbum. Solo Asia lee las pegatinas y los faroles obtenidos. Los dos contadores se mantienen separados de las llaves y las postales del Forno. El portal sigue volviendo a `/#portal-asia`.
+
 Diseño de diez mundos · [La prisión del farol](asia-prision-del-farol.md).
 
 [festival.js](../asia/site/festival.js) monta los juegos y se encarga de los controles y del sonido opcional. [fiesta-arte.js](../asia/site/fiesta-arte.js) y [festival.css](../asia/site/festival.css) componen las escenas. [festival-reglas.js](../asia/site/festival-reglas.js) contiene las reglas puras. Desde `#festival` se puede ganar un farol por puesto en cualquier orden.

@@ -40,53 +40,102 @@ function mini(img,id){
   svg.append(use);img.append(svg)
 }
 
-function galeria(root,choose,selected){
+export function galeria(root,{choose,selected,count}={}){
   const nav=node('div','ifj-generos'),grid=node('div','ifj-peliculas');
   nav.setAttribute('role','group');nav.setAttribute('aria-label','Filtrar juegos');
   const quiet=matchMedia('(prefers-reduced-motion: reduce)');
-  let active;
+  const touch=matchMedia('(hover: none)');
+  const events=new AbortController();
+  let active,enabled=true;
   function play(card){
+    const svg=enabled&&card&&!card.hidden&&!quiet.matches&&!document.hidden
+      ?card.querySelector('svg'):null;
+    if(active===svg)return;
     if(active)animar(active,false);
-    active=card?.querySelector('svg');
-    if(active&&!quiet.matches)animar(active,true)
+    active=svg;
+    if(active)animar(active,true)
   }
-  const observer=typeof IntersectionObserver==='function'&&matchMedia('(hover: none)').matches
+  function refresh(){
+    const visible='[data-visible]:not([hidden])';
+    const target=grid.querySelector(visible+':focus-visible')||
+      grid.querySelector(visible+':hover')||(touch.matches?grid.querySelector(visible):null);
+    play(target)
+  }
+  const observer=typeof IntersectionObserver==='function'
     ?new IntersectionObserver(entries=>{
-      for(const entry of entries)entry.target.toggleAttribute('data-visible',entry.intersectionRatio>=.85);
-      play(grid.querySelector('[data-visible]:not([hidden])'))
-    },{threshold:.85}):null;
+      for(const entry of entries)entry.target.toggleAttribute('data-visible',entry.intersectionRatio>=.65);
+      refresh()
+    },{threshold:.65}):null;
   const reset=()=>play(null);
-  quiet.addEventListener('change',reset);
-  const destroy=()=>{reset();observer?.disconnect();quiet.removeEventListener('change',reset)};
-  if(choose)root.addEventListener('close',destroy,{once:true});
-  for(const genre of ['Todos',...new Set(Object.values(generos))]){
+  const options={signal:events.signal};
+  quiet.addEventListener('change',refresh,options);
+  document.addEventListener('visibilitychange',refresh,options);
+  window.addEventListener('pagehide',reset,options);
+  window.addEventListener('pageshow',refresh,options);
+  if(choose)root.addEventListener('close',()=>{
+    reset();observer?.disconnect();events.abort()
+  },{once:true});
+  // Recordar solo la elección de esta entrada de historial. Patata conserva su select.
+  const genres=['Todos',...new Set(Object.values(generos))];
+  let filter=!choose&&genres.includes(history.state?.genero)?history.state.genero:'Todos';
+  function total(){
+    if(!count)return;
+    const n=grid.querySelectorAll('[data-id]:not([hidden])').length;
+    count.textContent=n+(n===1?' demo':' demos')
+  }
+  function remember(id){
+    history.replaceState({...history.state,genero:filter,pelicula:id},'')
+  }
+  for(const genre of genres){
     const b=node('button','',genre);
-    b.setAttribute('aria-pressed',String(genre==='Todos'));
+    b.setAttribute('aria-pressed',String(genre===filter));
     b.onclick=()=>{
       reset();
+      filter=genre;
+      if(!choose)remember(null);
       for(const option of nav.children)option.setAttribute('aria-pressed',String(option===b));
-      for(const card of grid.children)card.hidden=genre!=='Todos'&&generos[card.dataset.id]!==genre
+      for(const card of grid.children)card.hidden=genre!=='Todos'&&generos[card.dataset.id]!==genre;
+      total();refresh()
     };
     nav.append(b)
   }
   for(const id of games){
     const card=node(choose?'button':'a','ifj-pelicula'),img=node('span','ifj-mini');
     card.dataset.id=id;
+    card.hidden=filter!=='Todos'&&generos[id]!==filter;
     img.append(portadaSVG(id));
     card.onpointerenter=()=>play(card);
     card.onpointerleave=()=>{if(!card.matches(':focus-visible'))reset()};
     card.onfocus=()=>play(card);card.onblur=reset;
-    observer?.observe(card);
+    if(observer)observer.observe(card);
+    else card.dataset.visible='';
     if(choose){
       card.onclick=()=>choose(id);
       card.setAttribute('aria-pressed',String(selected===id))
-    }else card.href='/juegos/?juego='+id;
+    }else{
+      card.href='/juegos/?juego='+id;
+      card.onclick=e=>{
+        if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)remember(id)
+      }
+    }
     const duration=sesiones[id]?.[0]||({navidad:53,nonna:55,doomsday:53})[id];
     card.append(img,node('small','',generos[id]+(duration?'  ·  '+duration+' s':'')),node('strong','',titles[id]));
     card.append(node('span','ifj-personaje',protagonistas[id].nombre));
     grid.append(card)
   }
-  root.append(nav,grid)
+  root.append(nav,grid);
+  total();
+  if(!choose){
+    const back=[...grid.children].find(card=>card.dataset.id===history.state?.pelicula&&!card.hidden);
+    if(back){
+      const restore=()=>{
+        if(back.offsetHeight)back.focus({preventScroll:true})
+      };
+      if(document.readyState==='complete')restore();
+      else window.addEventListener('pageshow',restore,{once:true})
+    }
+  }
+  return visible=>{enabled=visible;refresh()}
 }
 
 export function sala(root){
@@ -95,7 +144,8 @@ export function sala(root){
   const random=node('a','ifj-azar','Sorpréndeme  →');
   random.href='/juegos/?juego='+games[Math.floor(Math.random()*games.length)];
   const head=node('header','ifj-marquesina');
-  head.append(back,node('span','','Il Forno di Jaume'),random);
+  const menu=node('a','ifj-volver','Juegos y secretos');menu.href='/universo/';
+  head.append(back,menu,random);
   root.replaceChildren(head,node('h1','','La sala de juegos'));
   galeria(root)
 }
@@ -121,7 +171,7 @@ function abrir(select){
     b.onclick=()=>choose(option.value);modes.append(b)
   }
   dialog.append(modes);
-  galeria(dialog,choose,select.value);
+  galeria(dialog,{choose,selected:select.value});
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   document.body.append(dialog);dialog.showModal()
 }

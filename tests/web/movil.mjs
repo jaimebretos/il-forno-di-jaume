@@ -8,6 +8,7 @@ for (const [nombre, ruta, listo] of [
   ['Pizzas', '/pizzas/', '#menu-cards article'],
   ['QR', '/?codigo=ifj-demo', '#vicolo-jugar:not([hidden])'],
   ['Cuaderno', '/bottega/#quaderno', 'body[data-space="quaderno"] #page h1'],
+  ['Universo', '/universo/', '.ifj-pelicula'],
   ['Juegos', '/juegos/', '.ifj-pelicula']
 ]) {
   test(nombre + ' · tres cargas móviles', async t => {

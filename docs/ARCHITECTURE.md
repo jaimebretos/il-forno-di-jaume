@@ -19,6 +19,7 @@
 | Pizzas y recogida `/pizzas/` | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
+| [Juegos y secretos](minijuegos.md#juegos-y-secretos) `/universo/` | `public/universo/menu.js:abrir`, `juegos/cartelera.js:galeria` y `rincones/secretos.js:montarRincones` | Reutiliza el catálogo y el pasaporte. Asia guarda su colección en su origen. |
 | Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
 | Aventura y puertas de la portada | `public/bottega/accademia.js`, `public/rincones/secretos.js`, `public/pasaporte.js`, `public/viaje.js` | Almacenamiento local y `/api/aventura` con cuenta |
 | Asia `/#festival` y `/farol` | `asia/site/festival.js`, `farol.html`, `farol.js` | Worker estático `forno-asia`; progreso local independiente |
@@ -150,6 +151,12 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 - [pasaporte.js](../public/pasaporte.js) separa las copias locales por identidad con el prefijo `ifj_viaje_1/`. Distingue invitado y cuenta y permite importar el progreso local. Conserva compatibilidad con `ifj_accademia_v1` y `ifj_accademia_v2`.
 - [viaje.js](../public/viaje.js) normaliza el formato y combina base, progreso local y remoto. [aventura.js](../functions/api/aventura.js) comprueba `state.version === 2`, `done` y revisión. Una escritura concurrente devuelve 409 con la copia actual para combinar los cambios.
 - Los sellos, postales y accesos son simbólicos. Mantén separados este guardado y la economía de la granja. Véanse [La Accademia](accademia.md) y [las pruebas de sincronización](../tests/accademia-sync.test.mjs).
+
+### Juegos y secretos
+
+[El menú](../public/universo/menu.js) reutiliza las rutas de cada juego. Guarda el filtro y el origen del foco en la entrada del historial. Los tres botones integrados vuelven a `/#segreti` con una intención de sesión que caduca y se consume al llegar. La portada comprueba de nuevo las llaves del perfil. El acceso sigue funcionando manualmente si falla ese almacenamiento. Sin rutas de API, tablas ni campos de progreso adicionales.
+
+En [La Fattoria](../public/fattoria/app.js), `leerRespuesta` comprueba la respuesta antes de reemplazar `confirmed`. Si se pierde la confirmación de una acción, `run` descarta la proyección y vuelve a leer la granja. Un fallo de lectura conserva la última partida y ofrece recarga. Las [señales opcionales](minijuegos.md#señales-locales) no participan en la conciliación.
 
 ## Workers
 

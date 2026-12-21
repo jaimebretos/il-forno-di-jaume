@@ -28,7 +28,7 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 
 La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido mantiene su barra de bolsa. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
 
-Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. En [Sobre mí](../public/sobre-mi/pagina.js), `biografia` marca la sección activa. En el menú compartido Taller abre `/bottega/#taller` y Sobre mí abre `/sobre-mi/`.
+Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. En [Sobre mí](../public/sobre-mi/pagina.js), `biografia` marca la sección activa. En el menú compartido Juegos y secretos abre `/universo/`, Taller abre `/bottega/#taller` y Sobre mí abre `/sobre-mi/`.
 
 ```js
 import {montarCabecera} from '/navegacion/cabecera.js';
@@ -44,6 +44,10 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 - Sigue `TOOL-02` desde [biblioteca-data.js](../public/bottega/biblioteca-data.js). El grupo pertenece a un espacio mediante `spaces` y `owner`. Para otra ficha conserva el formato de `add(id,group,title,summary,links,extra)`, asigna ID único y usa enlaces a fichas reales.
 - Comprueba `route()` en [app.js](../public/bottega/app.js). Resuelve alias y separa ficha y subruta. `#calculadora` sigue apuntando a `TOOL-02` y `#ddt` a `TOOL-02/ddt`. Conserva enlaces antiguos al renombrar.
 - Localiza `mountTool`, conecta los controles y presenta resultados con `role="status"`. Verifica buscador y relaciones en [indexer.js](../public/bottega/indexer.js), índice móvil, unidades, límites y redondeo. Sigue [bottega.md](bottega.md) y, para CAD, [officina.md](officina.md).
+
+### Juegos y secretos
+
+Conserva la entrada de la demo en `/juegos/?juego=<id>` y añade el género en [cartelera.js](../public/juegos/cartelera.js). La misma `galeria` sirve a la sala, a [Universo](minijuegos.md#juegos-y-secretos) y al selector de Patata. Comprueba el filtro, la animación única y la vuelta a la tarjeta con el teclado. Mantén en el espacio de origen el guardado, las reglas, el sonido y los botones integrados. Para una colección derivada de una llave, usa el mismo destino de `corners` solo cuando lo permita `doors`.
 
 ### Ejemplo de juego con una llave en portada
 

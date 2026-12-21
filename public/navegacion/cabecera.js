@@ -2,7 +2,7 @@
 const accesos = [
   ['cuaderno', 'Cuaderno de recetas', '/bottega/#quaderno'],
   ['taller', 'Taller', '/bottega/#taller'],
-  ['juegos', 'Juegos y secretos', '/juegos/'],
+  ['juegos', 'Juegos y secretos', '/universo/'],
   ['biografia', 'Sobre mí', '/sobre-mi/']
 ];
 

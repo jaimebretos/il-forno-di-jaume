@@ -6,7 +6,7 @@ import {visita, forno} from './entorno.mjs';
 const destinos = [
   ['Cuaderno de recetas', '/bottega/#quaderno'],
   ['Taller', '/bottega/#taller'],
-  ['Juegos y secretos', '/juegos/'],
+  ['Juegos y secretos', '/universo/'],
   ['Sobre mí', '/sobre-mi/']
 ];
 const legales = [

@@ -92,6 +92,8 @@ Se puede visitar cualquier mundo desde `/bottega/accademia/#atlas` y cambiar de 
 
 La celda y la fuga se abren en otra pestaña desde la colección para conservar el pedido. Los accesos carecen de efectos sobre invitaciones, premios y reservas.
 
+En [Juegos y secretos](minijuegos.md#juegos-y-secretos), `montarRincones` usa el mismo pasaporte, catálogo de diez puertas y conteo de postales. La entrada pública de La Accademia respeta la cubierta. La llave y el acceso al álbum solo aparecen cuando les corresponde. La unión de partidas sigue en la portada. En el navegador, `Passport` conserva el contexto de `fetch` al consultar la cuenta. [La prueba de cambio de perfil](../tests/web/universo.mjs) comprueba también que las postales anteriores desaparecen.
+
 ### Continuidad de la partida
 
 [El cliente](../public/pasaporte.js) usa la sesión habitual de la pizzería. Recupera `ifj_accademia_v1` y `ifj_accademia_v2` como invitado y mantiene las claves originales. La copia de invitado y las de cada usuario viven en claves distintas con prefijo `ifj_viaje_1/`. Para llevar una partida antigua a otro dispositivo, inicia sesión en el navegador original, pulsa **Unir a mi cuenta** y espera a **Partida sincronizada**. Se conserva una copia local de la importación vinculada al perfil que la aceptó. **Mantener separada** oculta el aviso durante esa visita. Se puede volver a la opción desde el estado del guardado.
