@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**08 cerrada · sigue 09 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**09 cerrada · sigue 10 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -20,6 +20,7 @@ La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) está activa en `/`. «A
 | [Sobre mí](officina.md#cómo-ha-crecido-il-forno) → `/sobre-mi/` | `sobre-mi/relato.js` alimenta la página propia y `/bottega/#ingegnere`. | 04 · La búsqueda anterior abre L’Ingegnere. `/historia/` conserva los siete pasos de la pizza. |
 | [Juegos y secretos](minijuegos.md#juegos-y-secretos) → `/universo/`, `/juegos/?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · Cartelera compartida, diez puertas según perfil, postales y álbum de Asia separados. |
 | [La Collezione T1](minijuegos.md#la-collezione-t1) → `/coleccion/` | `temporada.js` identifica los 24 cromos, `catalogo.js` resuelve las fichas y `album.js` presenta los ID obtenidos. | 08 · Desde Universo, `reglas.js` y `archivo.js` mantienen el modo local. [Cuenta opcional](minijuegos.md#guardado-opcional-de-cuenta) mediante `/api/coleccion` en `FATTORIA_DB`. |
+| [Campañas T1](minijuegos.md#campañas-web-de-t1) → `/coleccion/?c=…` y `/patata/` | `/api/coleccion/canje` y `/api/coleccion/campanas` en `FATTORIA_DB`. `/api/metricas` acumula dos contadores opcionales de La Bottega. | 09 · Seis campañas en pausa. Mantener separadas las invitaciones, la validación anónima, la concesión de cuenta y la analítica. |
 | `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | Mantener separados el álbum, las campañas y los QR. |
 | `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
 
@@ -122,6 +123,19 @@ Se recuperó la base de 07 en un árbol separado. `HEAD`, `origin/fase-2-web` y 
 
 En 09 revisar el contrato de códigos y el panel antes de introducir canjes. Comprobar de nuevo el número libre de migración (006 si sigue disponible). Mantener aisladas las reservas, la granja y la aventura. Nunca conceder canjes por un registro local.
 
+## Comprobación de 09
+
+Base recuperada del cierre de 08 en `2a53446f151c601564c616bd22601ca4e800b940`. `HEAD`, rama remota y relevo coincidían. Sin cambios locales ni diferencias desde el relevo. 006 era la siguiente migración libre. Pages seguía `main` con vistas previas para todas las ramas y omisión verificada del envío anterior.
+
+- [Seis campañas web de T1](minijuegos.md#campañas-web-de-t1) en pausa por defecto. `proponer` solo lee `c` en el álbum. El extra se abre al confirmar y conserva los sobres diarios. `canjear` usa el motor de 07 y registra en un lote la partida y el resultado único de cuenta. `turno` limita cada destacado a una operación persistente por perfil local. Al importar, `reproducir` excluye los extras completos para que ninguna copia acredite un canje. No hay garantía anónima entre dispositivos. Sin cambios en QR ni en las invitaciones.
+- [Panel y contadores](ARCHITECTURE.md#campañas-y-contadores) con vigencia, pausa, revisión, canjes confirmados y solicitudes anónimas válidas, incluidos reintentos. Métricas opcionales separadas con consentimiento y sin campos libres. Cuotas por minuto de 60 por cuenta compartidas con 08, 120 globales para canje local y 600 globales para medición. Los agregados indican actividad, no personas únicas.
+- Node 24.24.0, `npm run prepare` y `npm run css`. Primero `events`, `juegos`, `coleccion*`, `panel-campanas`, `cuaderno`, `bottega`, `accademia-sync`, `fattoria-v2` y `universo`. Base 101/101, etapa 09 con 109/109. Después `node --test tests/*.test.mjs`, de 158/158 a 166/166. Incluye duplicados, dos campañas simultáneas, reversión al fallar la segunda escritura, pausa, inicio futuro, caducidad, sesión, origen, 409, 413, 429 y reintento tras perder la respuesta.
+- [006](../migrations/006_campanas.sql) aplicada dos veces solo en `FATTORIA_DB` local con Wrangler 3.114.17 y compatibilidad efectiva de 2025-07-18. Supabase simulado en localhost. Dos POST simultáneos de cuenta devolvieron la misma tirada en revisión 1. Se comprobó directamente en D1 un canje, una solicitud anónima válida, una apertura y dos búsquedas sin resultados. Seis campañas en pausa al terminar y cero tablas nuevas en `DB`. [Cómo repetirlo](../README.md#campañas-de-prueba).
+- Chromium 158.0.8127.0 local con Playwright, tacto, teclado y movimiento reducido. Revisados 320 × 480, 360, 768 y 1280 px. Dos pestañas del invitado obtuvieron dos validaciones y una sola entrega. Comprobados el panel con sesión local, la retirada del consentimiento y el regreso a Códigos QR. La base pasó 79/79. El primer recorrido de 09 dio 83/84 porque la prueba de teclado omitía el nuevo control. Se añadió el paso por «Código de campaña» y se comprobó el foco por separado. La repetición completa pasó 84/84, incluidos los cinco recorridos de campañas.
+- Solo datos ficticios. Sin dispositivos físicos, cuenta externa real, D1 remota, fusión ni publicación. El entorno de ejecución requirió limitar la detección de interfaces de Wrangler a localhost. No se modifica el arranque del proyecto.
+
+En 10 comparar con la punta de 09, repetir los recorridos y revisar las condiciones de salida. Conservar las campañas desactivadas y separar cualquier activación, migración remota o publicación de esta comprobación local.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -134,5 +148,5 @@ En 09 revisar el contrato de códigos y el panel antes de introducir canjes. Com
 | 06 · Álbum | Cerrada | `695c1a8567b112808f934810ce4d1d9bce86561f` | `familias`, `progreso`, `catalogo`, `destino`, `montarAlbum`, `expositor` | Node afectadas 39→44, suite 134→139, web 61→68. Límites arriba. | Intermitencias de Sobre mí y de la miniatura de Universo observadas en la base. Detalle arriba. | 07 · Economía y obtención por ID antes de activar el enlace público. |
 | 07 · Economía | Cerrada | `db85a529a8de463e3b0628b2eca30a530095c8c8` | `activa`, `aplicar`, `reproducir`, `turno`, `guardarHito`, `revelar`, `celebrar` | Node afectadas 92→100, suite 139→147, web 68→74. Simulación y límites arriba. | Ninguno en las ejecuciones finales. | 08 · Guardado opcional de cuenta y recuperación con confirmación. |
 | 08 · Cuenta | Cerrada | `74c0120824febd8e21f1b6850f60739a7297deb4` | `PanelCuenta`, `CuentaT1`, `respaldar`, `confirmarHitos`, `coleccion.js:onRequest`, `005_coleccion.sql` | Node afectadas 56→67, suite 147→158. Web 72/74 → 78/79. | Rincones y dos fallos intermitentes en la base. Detalle arriba. | 09 · Códigos. |
-| 09 · Códigos | Pendiente | — | — | — | — | — |
+| 09 · Códigos | Cerrada | `2a53446f151c601564c616bd22601ca4e800b940` | `proponer`, `canjear`, `reproducir`, `ficha`, `medir`, `006_campanas.sql` | Node afectadas 101→109, suite 158→166. Web 79→84, todas verdes al cierre. | Ninguno en la base. Límites arriba. | 10 · Salida. |
 | 10 · Salida | Pendiente | — | — | — | — | — |

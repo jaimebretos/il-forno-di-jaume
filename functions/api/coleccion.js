@@ -1,4 +1,5 @@
-import {account, privateReply, sameOrigin, SessionError} from './fattoria/_session.js';
+import {leer, leerJSON, limitar, permitir, respuesta, semilla, validarPeticion} from './coleccion/_comun.js';
+import {account, privateReply, SessionError} from './fattoria/_session.js';
 import {activa, nubeActiva} from '../../public/coleccion/activacion.js';
 import {perfilLocal} from '../../public/coleccion/perfil.js';
 import {cromos, temporada} from '../../public/coleccion/temporada.js';
@@ -11,35 +12,8 @@ const indisponible = () => fallo('Guardado de cuenta no disponible.', 503);
 const tipos = new Set(['iniciar', 'adoptar', 'unir',
   ...cromos.map(c => 'forja:' + c.id), ...Object.keys(hitos).map(t => 'hito:' + t)]);
 
-async function permitir(db, owner, ahora) {
-  const minuto = Math.floor(ahora / 60000);
-  const cambio = await db.prepare(`INSERT INTO coleccion_limites (owner, ventana, usadas) VALUES (?, ?, 1)
-    ON CONFLICT(owner) DO UPDATE SET ventana=excluded.ventana,
-      usadas=CASE WHEN ventana=excluded.ventana THEN usadas+1 ELSE 1 END
-    WHERE ventana<>excluded.ventana OR usadas<60`).bind(owner, minuto).run();
-  return cambio.meta.changes === 1;
-}
-
-// También acotar el cuerpo real si el encabezado se omite o declara menos bytes.
 async function leerOrden(request) {
-  const tipo = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
-  if (tipo !== 'application/json') throw new SessionError('Se requiere JSON.', 415);
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const decodificador = new TextDecoder();
-  let bytes = 0, texto = '';
-  for (;;) {
-    const {value, done} = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > limite) {
-      void reader.cancel().catch(() => {});
-      throw new SessionError('Solicitud demasiado grande.', 413);
-    }
-    texto += decodificador.decode(value, {stream:true});
-  }
-  let orden;
-  try { orden = JSON.parse(texto + decodificador.decode()); } catch { return null; }
+  const orden = await leerJSON(request, limite);
   if (orden?.temporada !== temporada || !Number.isSafeInteger(orden.revision) || orden.revision < 0 ||
       typeof orden.id !== 'string' || (!tipos.has(orden.id) && !/^sobre:[1-9]\d{0,8}$/.test(orden.id))) return null;
   const importa = orden.id === 'unir' || orden.id === 'adoptar';
@@ -49,34 +23,12 @@ async function leerOrden(request) {
   return orden;
 }
 
-async function leer(db, owner, ahora) {
-  const fila = await db.prepare('SELECT revision, partida FROM coleccion_partidas WHERE owner=? AND temporada=?')
-    .bind(owner, temporada).first();
-  if (!fila) return {revision:0, estado:null, locales:[]};
-  const guardada = JSON.parse(fila.partida);
-  if (guardada.version !== version) throw Error();
-  return {...guardada, revision:fila.revision, estado:actualizar(guardada.estado, ahora)};
-}
-
-function respuesta(actual, aceptado = false, status = 200) {
-  const {revision, locales} = actual;
-  let estado = null;
-  if (actual.estado) {
-    // Solo el servidor necesita la semilla y los contadores de garantía.
-    const {fecha, dia, disponibles, abiertos, ids, harina, hitos, emblema, ultimo} = actual.estado;
-    estado = {fecha, dia, disponibles, abiertos, ids, harina, hitos, emblema, ultimo};
-  }
-  return privateReply({temporada, version, revision, estado, locales, aceptado}, status);
-}
-
 async function partidaLocal(registro, owner, ahora) {
   if (registro.fecha > ahora) return null;
   const perfil = registro.perfil === 'invitado' ? 'invitado' :
     await perfilLocal({user:{id:owner.slice('user:'.length)}});
-  try { return reproducir(registro, perfil); } catch { return null; }
+  try { return reproducir(registro, perfil, {paraCuenta:true}); } catch { return null; }
 }
-
-const semilla = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 // Cada ID es una intención monotónica. Un reintento nunca se convierte en el siguiente sobre.
 function yaAplicada({estado, descartados}, id) {
@@ -112,19 +64,15 @@ function resolver(actual, id, local, ahora) {
 
 export async function onRequest({request, env}) {
   const post = request.method === 'POST';
-  if (!post && request.method !== 'GET') return fallo('Método no permitido.', 405);
-  const sitio = request.headers.get('Sec-Fetch-Site');
-  if (((post || request.headers.has('Origin')) && !sameOrigin(request)) || (sitio && sitio !== 'same-origin')) {
-    return fallo('Origen no permitido.', 403);
-  }
+  const error = validarPeticion(request, ['GET','POST']);
+  if (error) return error;
   if (!activa || !nubeActiva || env.COLECCION_NUBE === '0' || !env.FATTORIA_DB) return indisponible();
-  if (new URL(request.url).search) return invalida();
   try {
     const {owner} = await account(request, env);
     const db = env.FATTORIA_DB;
     const ahora = Date.now();
     if (!await permitir(db, owner, ahora)) {
-      return privateReply({error:'Demasiadas consultas.'}, 429, {'Retry-After':String(60 - Math.floor(ahora/1000)%60)});
+      return limitar(ahora);
     }
     const orden = post ? await leerOrden(request) : null;
     if (post && !orden) return invalida();
@@ -132,7 +80,7 @@ export async function onRequest({request, env}) {
     if (!post) return respuesta(actual);
     const {id, registro, revision} = orden;
     const local = registro && await partidaLocal(registro, owner, ahora);
-    if (registro && !local) return invalida();
+    if (registro && (!local || (id === 'adoptar' && !local.ids.length))) return invalida();
     if (revision !== actual.revision) return respuesta(actual, false, 409);
     if (yaAplicada(actual, id)) return respuesta(actual);
     if (id === 'adoptar' && actual.estado) return respuesta(actual, false, 409);

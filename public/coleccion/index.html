@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>La Collezione · Il Forno di Jaume</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/fonts/forno.css">
@@ -97,6 +98,20 @@
             <p>El sexto sobre sin épica trae una épica o superior. La primera legendaria llega como tarde en el décimo sobre. Después, como máximo cada 16 sobres. Mientras te falte alguna, las legendarias salen sin repetir.</p>
             <p id="logros"></p>
           </div>
+        </details>
+        <details id="campana">
+          <summary>Código de campaña</summary>
+          <form class="papel" autocomplete="off">
+            <h2>Un sobre extra</h2>
+            <p>El primer cromo es el destacado de la campaña. Conservas tus sobres diarios y puedes completar el álbum sin códigos.</p>
+            <p id="ambito-canje"></p>
+            <div class="botonera">
+              <label for="clave-campana">Código</label>
+              <input id="clave-campana" maxlength="6" spellcheck="false" autocapitalize="characters" aria-describedby="ambito-canje">
+              <button type="submit" class="destino" id="canjear">Confirmar y abrir</button>
+            </div>
+            <p id="resultado-canje" role="status"></p>
+          </form>
         </details>
         <details id="copias">
           <summary>Mi partida</summary>

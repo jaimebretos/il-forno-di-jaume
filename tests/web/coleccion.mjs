@@ -52,7 +52,7 @@ test('0/24 · solo consulta de sesión, sin retratos ni muestras por URL. Pistas
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await comprobarFoco(page, '.volver');
-  for (const control of ['#abrir','#reglas summary','#copias summary']) {
+  for (const control of ['#abrir','#reglas summary','#campana summary','#copias summary']) {
     await page.keyboard.press('Tab');
     await comprobarFoco(page, control);
   }

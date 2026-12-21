@@ -6,7 +6,7 @@ document.body.insertAdjacentHTML('beforeend', `
     <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-black/10 space-y-3 text-xs">
       <div class="font-bold text-sm text-[var(--carbon)]">Uso de cookies</div>
       <p class="text-[var(--corteza)] leading-relaxed">
-        Usamos cookies técnicas para la sesión y la reserva. Con tu permiso medimos el uso del configurador de pizzas. Consulta nuestra <a href="/legal/cookies" class="underline font-semibold text-[var(--carbon)]">Política de cookies</a>.
+        Usamos cookies técnicas para la sesión y la reserva. Con tu permiso medimos el uso del configurador de pizzas, las recetas abiertas y las búsquedas sin resultados en La Bottega. Consulta nuestra <a href="/legal/cookies" class="underline font-semibold text-[var(--carbon)]">Política de cookies</a>.
       </p>
       <div class="flex flex-wrap gap-2">
         <button onclick="setCookieConsent(true)" class="tap-btn flex-1 px-3 py-2 rounded-full bg-[var(--carbon)] text-white font-bold">Aceptar todas</button>
@@ -33,8 +33,8 @@ document.body.insertAdjacentHTML('beforeend', `
       </div>
       <label class="p-3 rounded-2xl bg-[var(--crema-horneada)] flex items-center justify-between gap-3 cursor-pointer">
         <div>
-          <div class="font-bold text-[var(--carbon)]">Cookies analíticas de embudo</div>
-          <div class="text-[11px] text-[var(--corteza)]">Nos ayudan a mejorar el proceso de pedido.</div>
+          <div class="font-bold text-[var(--carbon)]">Cookies analíticas</div>
+          <div class="text-[11px] text-[var(--corteza)]">Medimos el pedido y el uso de La Bottega sin guardar lo que buscas.</div>
         </div>
         <input id="cookie-analytics-toggle" type="checkbox" class="w-5 h-5" />
       </label>

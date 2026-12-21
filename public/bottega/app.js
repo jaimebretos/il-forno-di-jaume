@@ -1,3 +1,4 @@
+import {busquedas,medir} from './metricas.js';
 import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
 import {cover,diagram,sequence} from './dibujos.js';
 import {find,annotate,kitchens} from './indexer.js';
@@ -62,14 +63,16 @@ function index(){
 }
 function attachSearch(){
   const input=$('#search'),form=input.form,matches=$('#matches'),clear=form.querySelector('button');
+  const medidas=busquedas(input);
   const paint=()=>{
     query=input.value.trim();
     matches.hidden=clear.hidden=!query;
-    if(!query){matches.replaceChildren();return}
+    if(!query){medidas.actualizar(false);matches.replaceChildren();return}
     const result=find(query);
     if(/^(jaume|sobre m[ií]|qui[eé]n soy|ingegnere|l.ingegnere|ingeniero|mi historia)$/i.test(query))
       result.unshift({id:'ingegnere',title:'L’Ingegnere · Sobre mí'});
     if(/^taller$/i.test(query))result.unshift({id:'taller',title:'Taller · Calcular, medir y fabricar'});
+    medidas.actualizar(!result.length);
     const route=e=>e.id==='TOOL-02'&&/ddt|temperatura del agua/i.test(query)?'TOOL-02/ddt':e.id;
     const info=document.createElement('div');
     info.setAttribute('role','status');
@@ -79,6 +82,7 @@ function attachSearch(){
       const a=document.createElement('a'),caption=document.createElement('small');
       if(entry.source){
         a.href=entry.url;
+        a.onclick=()=>medir('receta_abierta');
         a.rel='noopener noreferrer';
         caption.textContent='Receta · Abrir en '+kitchens[entry.source];
       }else{
@@ -92,7 +96,7 @@ function attachSearch(){
   };
   input.oninput=paint;
   form.onreset=()=>{input.value='';paint();input.focus()};
-  form.onsubmit=e=>{e.preventDefault();matches.querySelector('a')?.click()};
+  form.onsubmit=e=>{e.preventDefault();medidas.confirmar();matches.querySelector('a')?.click()};
   input.onkeydown=e=>{if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();form.reset()}};
 }
 function related(ids){
@@ -293,6 +297,7 @@ async function route(){
   // una lectura o enfocar el registro necesitamos su posición definitiva.
   page.classList.toggle('sin-entrada',Boolean((id==='REC-02'&&lectura)||(group==='ensayos'&&sub==='medir')));
   render();attachSearch();
+  if(item && group==='ricettario')medir('receta_abierta');
   page.focus({preventScroll:true});
   if(active==='quaderno'){
     if(returnTo&&!history.state?.cuaderno)history.replaceState({cuaderno:returnTo},'');

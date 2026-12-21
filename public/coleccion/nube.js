@@ -1,5 +1,5 @@
 import {cromos, temporada} from './temporada.js';
-import {hitos, reproducir, version} from './reglas.js';
+import {destacados, hitos, reproducir, version} from './reglas.js';
 
 const ids = new Set(cromos.map(c => c.id));
 const natural = n => Number.isSafeInteger(n) && n >= 0;
@@ -19,7 +19,7 @@ function validar(datos) {
 
 export function comparar(registro, perfil, actual) {
   if (registro.operaciones?.length > 1024 || registro.fecha > Date.now()) throw new RangeError();
-  const local = reproducir(registro, perfil);
+  const local = reproducir(registro, perfil, {paraCuenta:true});
   const anteriores = actual.estado?.ids ?? [];
   const nuevos = local.ids.filter(id => !anteriores.includes(id));
   return {nuevos, total:anteriores.length + nuevos.length, local, revision:actual.revision};
@@ -47,7 +47,9 @@ export class CuentaT1 {
     if (!this.sesion?.access_token) throw fallo(401);
     const headers = {Authorization:'Bearer ' + this.sesion.access_token};
     if (orden) headers['Content-Type'] = 'application/json';
-    const respuesta = await this.enviar('/api/coleccion', {
+    const canje = orden?.modo === 'cuenta';
+    const respuesta = await this.enviar(canje ? '/api/coleccion/canje' : '/api/coleccion', {
+      referrerPolicy:'no-referrer',
       method:orden ? 'POST' : 'GET', cache:'no-store', headers,
       body:orden ? JSON.stringify(orden) : undefined,
       signal:AbortSignal.any([this.cierre.signal, AbortSignal.timeout(10000)])
@@ -57,9 +59,18 @@ export class CuentaT1 {
     const datos = await respuesta.json();
     this.cierre.signal.throwIfAborted();
     if (!validar(datos) || datos.revision < (this.actual?.revision ?? 0)) throw fallo(502);
+    if (canje) {
+      const sobre = datos.sobre;
+      if (!datos.estado || !natural(sobre?.abiertos) || !sobre.abiertos || sobre.abiertos > datos.estado.abiertos ||
+          !Array.isArray(sobre.ultimo) || sobre.ultimo.length !== 3 ||
+          !destacados.includes(sobre.ultimo[0]?.id) ||
+          !sobre.ultimo.every(c => c && datos.estado.ids.includes(c.id) && natural(c.harina))) throw fallo(502);
+    }
     this.actual = datos;
     return datos;
   }
+
+  canjear(codigo) { return this.peticion({temporada, modo:'cuenta', codigo}); }
 
   consultar() { return this.peticion(); }
 

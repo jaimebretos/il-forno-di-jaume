@@ -38,7 +38,7 @@ function enterDashboard() {
 }
 
 function switchTab(tab) {
-  ["orders", "prep", "tokens", "dates", "menu", "fattoria"].forEach(t => {
+  ["orders", "prep", "tokens", "dates", "menu", "fattoria", "campanas"].forEach(t => {
     document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
     document.getElementById(`tab-btn-${t}`).setAttribute('aria-pressed',String(t===tab));
     document.getElementById(`tab-btn-${t}`).className = t === tab
@@ -46,6 +46,7 @@ function switchTab(tab) {
       : "px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap";
   });
   if (tab === "prep") renderPrepSummary();
+  if (tab === "campanas") document.dispatchEvent(new Event('abrir-campanas'));
   if (tab === "fattoria") document.dispatchEvent(new Event('abrir-granja'));
 }
 

@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/fonts/forno.css">
 <link rel="stylesheet" href="/patata/events.css">
 <link rel="stylesheet" href="/juegos/cartelera.css">
-<link rel="stylesheet" href="/patata/obrador.css?v=5"></head>
+<link rel="stylesheet" href="/patata/obrador.css?v=6"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
   <!-- LOGIN GATE -->
@@ -75,7 +75,39 @@
         <button id="tab-btn-fattoria" data-panel="tab" data-key="fattoria" class="px-4 py-2 rounded-full"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7Q1 14 3 5q9 0 9 9 0-11 10-11 0 11-10 11M5 21h14"/></svg>La Fattoria</button><button id="tab-btn-menu" data-panel="tab" data-key="menu" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#6E6E73] whitespace-nowrap"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4Q13 1 21 9L5 22ZM4 8q9-2 14 4M9 12h.2M12 14h.2M8 17h.2"/></svg>
           Carta
         </button>
+        <button id="tab-btn-campanas" data-panel="tab" data-key="campanas" aria-pressed="false" class="rounded-full">
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-9m13 9-7-9"/></svg>Campañas
+        </button>
       </div>
+
+      <section id="tab-campanas" class="hidden" aria-labelledby="titulo-campanas">
+        <div class="card balance">
+          <h2 id="titulo-campanas">La Collezione · T1</h2>
+          <p>Cada código abre un sobre extra. Introduce las fechas en tu hora local. El servidor comprueba la vigencia.</p>
+          <p>Las solicitudes anónimas incluyen reintentos. Cada perfil local recibe un solo sobre por campaña.</p>
+          <h3>La Bottega · Analítica opcional</h3>
+          <p id="metricas-bottega"></p>
+          <button type="button" id="refrescar-campanas">Actualizar totales</button>
+          <p role="status" id="aviso-campanas"></p>
+        </div>
+        <div id="lista-campanas"></div>
+        <template id="ficha-campana">
+          <form class="card">
+            <h3></h3>
+            <strong></strong>
+            <dl>
+              <dt>Canjes de cuenta confirmados</dt><dd></dd>
+              <dt>Solicitudes anónimas válidas</dt><dd></dd>
+            </dl>
+            <label>Desde <input type="datetime-local" name="inicio"></label>
+            <label>Hasta <input type="datetime-local" name="fin"></label>
+            <label><input type="checkbox" name="activa"> Habilitar durante el plazo</label>
+            <button type="submit">Guardar campaña</button>
+            <button type="button">Pausar</button>
+            <p role="status"></p>
+          </form>
+        </template>
+      </section>
 
       <!-- TAB 1: ORDERS GROUPED BY DATE & SLOT -->
       <section id="tab-orders" class="space-y-4">
@@ -248,7 +280,8 @@
     </main>
   </div>
 
-  <script defer src="/patata/panel.js?v=6"></script>
+  <script defer src="/patata/panel.js?v=7"></script>
+<script type="module" src="/patata/campanas.js"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script defer src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js?v=2"></script></body>
 </html>
 

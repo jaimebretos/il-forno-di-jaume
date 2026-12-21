@@ -1,4 +1,5 @@
 import * as opciones from './activacion.js';
+import {proponer, canjearLocal, indicarError} from './canje.js';
 import {PanelCuenta, descargar} from './cuenta.js';
 import {montarAlbum} from './album.js';
 import {rarezas} from './temporada.js';
@@ -40,6 +41,10 @@ function mostrar(resultado) {
   el('familias').inert = false;
   el('temporal').hidden = !temporal;
   el('copias').hidden = !!panel?.activa;
+  el('ambito-canje').textContent = panel?.activa ? 'Un canje por campaña en tu cuenta.' :
+    temporal ? 'Activa el almacenamiento y recarga para canjear.' :
+    'Un canje por campaña en este perfil local. El límite no se comparte entre dispositivos anónimos.';
+  el('canjear').disabled = !!temporal || !!enCurso?.canje;
   el('acceso-cuenta').hidden = !!panel || !opciones.nubeActiva;
   if (inicioTemporal) el('copias').open = true;
   el('perfil').textContent = (perfil === 'invitado' ? 'Invitado' : 'Perfil actual') +
@@ -64,14 +69,20 @@ function cancelar() {
 
 async function jugar(accion = {}) {
   if (!perfil || panel?.ocupada || panel?.origenes) return;
-  const lectura = !accion.id && !accion.copia;
+  const canje = !!accion.codigo;
+  const lectura = !accion.id && !accion.copia && !canje;
   // No perder una señal que llegue durante una escritura ni un clic al recuperar el foco.
   if (enCurso) {
     if (lectura) enCurso.refrescar = true;
     else if (enCurso.lectura) enCurso.despues ??= {...accion, semilla:partida?.estado.semilla};
     return;
   }
-  const operacion = enCurso = {lectura};
+  const operacion = enCurso = {lectura, canje};
+  if (canje) {
+    operacion.cierre = new AbortController();
+    el('canjear').disabled = el('clave-campana').readOnly = true;
+    el('resultado-canje').textContent = 'Comprobando la campaña…';
+  }
   const anterior = partida?.estado;
   const cuenta = panel?.activa ? panel : null;
   if (cuenta) {
@@ -79,11 +90,21 @@ async function jugar(accion = {}) {
     if (accion.id) el('estado-nube').textContent = 'Esperando la confirmación de tu cuenta…';
   }
   try {
-    const resultado = cuenta ? await cuenta.turno(accion) : await turno(perfil, {semilla:anterior?.semilla, ...accion});
+    let resultado;
+    if (canje) {
+      resultado = cuenta ? await cuenta.api.canjear(accion.codigo) :
+        await canjearLocal(perfil, anterior.semilla, accion.codigo, operacion.cierre.signal);
+    } else resultado = cuenta ? await cuenta.turno(accion) : await turno(perfil, {semilla:anterior?.semilla, ...accion});
     if (enCurso !== operacion) return;
     const {estado, aceptado} = resultado;
     mostrar(resultado);
-    if (accion.copia) {
+    if (canje) {
+      el('resultado-canje').textContent = aceptado ? 'Sobre extra abierto.' :
+        'Ya has usado esta campaña. No se ha añadido otro sobre.';
+      if (cuenta) cuenta.confirmada();
+      if (aceptado || resultado.sobre) revelar(resultado.sobre ?? estado, el('canjear'), aceptado);
+      else el('clave-campana').focus();
+    } else if (accion.copia) {
       cancelar();
       el('mensaje').textContent = 'Partida recuperada.';
     } else if (accion.id && !aceptado) {
@@ -99,6 +120,11 @@ async function jugar(accion = {}) {
     if (anterior && !anterior.emblema && estado.emblema) aviso('¡24 de 24! Ya puedes ver la escena de tu emblema.');
   } catch (error) {
     if (enCurso !== operacion) return;
+    if (canje) {
+      indicarError(error);
+      el('clave-campana').focus();
+      return;
+    }
     if (cuenta) {
       cuenta.error(error);
       if (el('detalle').open) history.back();
@@ -112,12 +138,23 @@ async function jugar(accion = {}) {
     if (cuenta) cuenta.enviando = false;
     if (enCurso === operacion) {
       enCurso = null;
+      if (canje) {
+        el('canjear').disabled = !!partida?.temporal;
+        el('clave-campana').readOnly = false;
+      }
       if (operacion.despues || operacion.refrescar) jugar(operacion.despues);
     }
   }
 }
 
+function limpiarCanje() {
+  enCurso?.cierre?.abort();
+  el('clave-campana').readOnly = false;
+  el('resultado-canje').textContent = '';
+}
+
 function cambiarModo(resultado) {
+  limpiarCanje();
   enCurso = partida = null;
   cancelar();
   aviso('');
@@ -157,6 +194,7 @@ async function seleccionar(sesion) {
     if (panel) panel.api.sesion = sesion;
     return;
   }
+  if (identidad !== undefined) limpiarCanje();
   panel?.cerrar();
   panel = null;
   identidad = id;
@@ -175,6 +213,7 @@ async function seleccionar(sesion) {
 }
 
 export async function iniciar() {
+  proponer(jugar);
   for (const [r, nombre] of Object.entries(rarezas)) {
     const fila = el('tarifas').insertRow();
     for (const valor of [nombre, '+' + repetida[r], precio[r]]) fila.insertCell().textContent = valor;

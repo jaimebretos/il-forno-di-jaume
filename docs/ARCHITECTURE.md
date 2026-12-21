@@ -66,6 +66,9 @@
 | [`/api/aventura`](../functions/api/aventura.js) | PUT | Cuenta y origen estricto | Normaliza estado v2 y combina progreso. Devuelve estado vigente y 409 si hay conflicto. |
 | [`/api/coleccion`](../functions/api/coleccion.js) | GET | Cuenta | Devuelve la revisión de T1 y el estado visible. Sin partida devuelve revisión 0 y estado nulo. |
 | [`/api/coleccion`](../functions/api/coleccion.js) | POST | Cuenta y origen estricto | Intención con revisión. Importación validada o jugada confirmada por servidor. 409 si ha cambiado la revisión. |
+| [`/api/coleccion/canje`](../functions/api/coleccion/canje.js) | POST | Origen estricto, cuenta o local explícito | Valida la campaña de T1. En cuenta confirma el sobre y guarda su resultado. En local cuenta la solicitud válida. |
+| [`/api/coleccion/campanas`](../functions/api/coleccion/campanas.js) | GET, PATCH | Panel | Vigencia, pausa y totales. Escritura condicionada por revisión. |
+| [`/api/metricas`](../functions/api/metricas.js) | POST | Origen estricto y consentimiento declarado | Acumula aperturas de receta y búsquedas sin resultados en dos filas de `FATTORIA_DB`. |
 | [`/api/fattoria/game`](../functions/api/fattoria/game.js) | GET | Granja | Abre o crea la granja, emite cookie de invitado si procede y devuelve estado, configuración, revisión y tiempos. |
 | [`/api/fattoria/game`](../functions/api/fattoria/game.js) | POST | Granja y origen estricto | Aplica una acción por `kind`, `id` UUID y `revision`. Invitado con cookie existente. |
 | [`/api/fattoria/action`](../functions/api/fattoria/action.js) | POST | Igual que POST de `game` | El cliente envía aquí sus acciones. Delega en `game.js`. |
@@ -107,6 +110,16 @@
 
 **Preparación y recuperación** — Aplicar [005](../migrations/005_coleccion.sql) en `FATTORIA_DB` tras 004 siguiendo el [arranque local](../README.md#arranque-local). Comprobar las dos tablas, la conservación de `aventura_partidas` y el aislamiento de `DB` antes de activar la nube. No hay creación automática. Si falta el esquema o se fija `COLECCION_NUBE=0`, la API responde 503. Para revertir, [pausar solo la nube](minijuegos.md#guardado-opcional-de-cuenta), conservar las filas y usar las partidas locales. Ante una pérdida de datos remotos recuperar la base desde su respaldo, verificar titular, versión y revisión antes de reactivar. Las copias del dispositivo restauran el perfil local y solo admiten importación por el flujo validado.
 
+### Campañas y contadores
+
+[006](../migrations/006_campanas.sql) sigue a 005 en `FATTORIA_DB`. Repetirla conserva fechas, estado y totales. Las rutas comparten [origen, lectura acotada y límites](../functions/api/coleccion/_comun.js). Sin parámetros de consulta. GET de administración valida el origen cuando se incluye. Las escrituras exigen el origen exacto y JSON. Se rechazan campos adicionales.
+
+- **Canje**. Hasta 1024 bytes con `{"temporada":"T1","modo":"cuenta","codigo":"CASO01"}`. El código canónico debe pertenecer a las seis campañas. La cuenta se deriva del Bearer con `account` y comparte las 60 operaciones por minuto de T1. Primero se busca el resultado previo del titular. Si existe, se devuelve el `sobre` original con su ordinal y sus tres cartas junto al estado actual, incluso después de la pausa. En un canje nuevo se abre un sobre extra usando el motor de 07. Un solo `batch` condiciona la partida a la revisión, ausencia de canje y vigencia, y registra el resultado si `changes()=1`. La clave primaria protege de repeticiones y un fallo revierte ambas escrituras. Tras un conflicto se vuelve a leer hasta tres intentos en total. Si persiste se responde 409. Confirmar otra vez el mismo código recupera el resultado.
+- **Modo local**. `"modo":"local"` exige omitir Authorization. El reloj del servidor decide `inicio ≤ ahora < fin`. Un único UPDATE devuelve el destacado y suma una solicitud válida. La ventana global es de 120 intentos por minuto. Se cuentan también las validaciones repetidas. La unicidad es local por perfil y depende de IndexedDB. [El registro local](minijuegos.md#campañas-web-de-t1) no acredita un canje de cuenta.
+- **Panel**. Se exige `X-Forno-Panel: 1` e `isAdminAuthorized` en los dos métodos. GET devuelve hora del servidor, campañas y conteos agregados sin titulares. PATCH admite hasta 1024 bytes con `temporada`, `codigo`, `revision`, `activa` booleana, `inicio` y `fin` en milisegundos UTC, ambos nulos solo si está en pausa. La revisión de edición no cambia al contar solicitudes. Si hay conflicto, 409 y nueva lectura. Para suspender todas las concesiones, pausar las seis filas desde el panel. No eliminar datos ni migraciones.
+- **Analítica opcional**. Hasta 128 bytes con `consentimiento:true` y `evento` limitado a `receta_abierta` o `sin_resultados`. El [cliente](bottega.md#medición-opcional) comprueba el permiso local. Se omiten cookies, referente, sesión, URL y texto. Límite global independiente de 600 por minuto. Solo se confirma si el incremento afecta una fila. Los totales son indicativos, el servidor no puede verificar el consentimiento del navegador por sí solo. No se usa el embudo de pedidos.
+- **Errores**. 400 por formato incorrecto, 401 por falta de autorización, 403 por origen, 410 por campaña fuera de plazo o pausada, 413 por tamaño y 429 con `Retry-After` al agotar una ventana. Si falta el esquema o falla D1 se devuelve 503. [Pruebas reproducibles](../README.md#campañas-de-prueba).
+
 ### Sesión del obrador
 
 - El panel presenta `ADMIN_SECRET` como Bearer al entrar. La validación por Bearer sigue admitida para clientes administrativos anteriores. Se limita a ocho intentos por origen y minuto mediante HMAC de la IP y contador en D1. Un acierto borra el contador.
@@ -120,7 +133,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | Enlace | Producción | `env.preview` | Fuente del esquema |
 |---|---|---|---|
 | `DB` | `il-forno-db` | `il-forno-fattoria-preview` | [schema.sql](../schema.sql) y creación de `app_settings` en [menu-settings.js](../functions/api/menu-settings.js) |
-| `FATTORIA_DB` | `il-forno-fattoria-production` | `il-forno-fattoria-preview` | [002_la_fattoria.sql](../migrations/002_la_fattoria.sql), [003_la_fattoria_phase2.sql](../migrations/003_la_fattoria_phase2.sql), [004_aventura.sql](../migrations/004_aventura.sql), [005_coleccion.sql](../migrations/005_coleccion.sql) |
+| `FATTORIA_DB` | `il-forno-fattoria-production` | `il-forno-fattoria-preview` | [002_la_fattoria.sql](../migrations/002_la_fattoria.sql), [003_la_fattoria_phase2.sql](../migrations/003_la_fattoria_phase2.sql), [004_aventura.sql](../migrations/004_aventura.sql), [005_coleccion.sql](../migrations/005_coleccion.sql), [006_campanas.sql](../migrations/006_campanas.sql) |
 
 | Enlace y fuente | Tabla | Clave y columnas relevantes | Invariante |
 |---|---|---|---|
@@ -134,7 +147,10 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | `FATTORIA_DB` · 003 | `fattoria_audit_log` | `id` PK, `owner`, `event_type`, `detail_json`, `ip_hash`, `created_at` | Índice temporal e índice único parcial `idx_fattoria_guest_claim_once` por propietario para `guest_claimed`. |
 | `FATTORIA_DB` · 004 | `aventura_partidas` | `owner` PK, `revision`, `partida`, `updated_at` | Una partida por cuenta. `aventura.js` también puede crear la tabla si falta tras verificar la sesión. |
 | `FATTORIA_DB` · 005 | `coleccion_partidas` | PK compuesta `(owner, temporada)`, `revision` positiva, `partida` JSON, `updated_at` en ms | Una fila por titular y temporada con versión, estado completo, ID de origen local e hitos importados descartados. |
-| `FATTORIA_DB` · 005 | `coleccion_limites` | `owner` PK, `ventana` en minutos desde época Unix, `usadas` | Una fila reutilizable por cuenta para ambas operaciones. Sin correo, IP o token. |
+| `FATTORIA_DB` · 005 | `coleccion_limites` | `owner` PK, `ventana` en minutos desde época Unix, `usadas` | Una fila reutilizable por cuenta y dos claves globales independientes, `web:canje` y `web:metricas`. Sin correo, IP o token. |
+| `FATTORIA_DB` · 006 | `coleccion_campanas` | PK `(temporada,codigo)`, destacado único por temporada, activa, inicio, fin, revisión y solicitudes | Seis filas T1 en pausa de origen. Se conserva el contador al editar fechas. |
+| `FATTORIA_DB` · 006 | `coleccion_canjes` | PK `(owner,temporada,codigo)`, FK a campaña, resultado y fecha | Solo concesiones de cuenta confirmadas. Índice por temporada y campaña para totales. |
+| `FATTORIA_DB` · 006 | `bottega_metricas` | `evento` PK y `total` positivo | Dos eventos permitidos, sin historial individual. |
 
 **Claves de `app_settings`**. Los prefijos con `…` representan valores variables.
 

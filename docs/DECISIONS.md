@@ -85,6 +85,13 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Motivo** — El cliente puede producir una historia coherente de juego local sin acreditar cómo obtuvo los cromos. Se declara la procedencia y se limita el efecto al álbum. La revisión condicional y las intenciones estables evitan gastar dos veces entre dispositivos.
 - **Seguimiento** — Conservar el servidor como autoridad sobre las aperturas de cuenta. Mantener fuera del registro importable los canjes y cualquier premio con valor externo.
 
+## ADR-014 · Separar la concesión del sobre de las mediciones
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 09.
+- **Decisión** — La cuenta conserva el resultado del [canje](ARCHITECTURE.md#campañas-y-contadores) en la misma transacción que el álbum. Una validación anónima se cuenta sin identificar al navegador. El perfil local guarda la operación por destacado. Los extras se excluyen al importar. La analítica opcional de La Bottega tiene dos contadores propios sin sesión.
+- **Motivo** — Un registro local puede reproducirse y modificarse. Tampoco una petición de validación confirma que se haya guardado el sobre en el dispositivo. Mezclar estas cifras con el embudo de pedidos impediría distinguir entregas de intentos.
+- **Consecuencias** — [006](../migrations/006_campanas.sql) es aditiva. Las campañas se pueden pausar sin anular los resultados anteriores. Se admite el coste de no garantizar unicidad anónima entre navegadores. [Las pruebas](../tests/coleccion-canje.test.mjs) verifican reintentos, concurrencia, reversión e importación.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.

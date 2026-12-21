@@ -143,6 +143,10 @@ export class PanelCuenta {
       el('detalle-union').textContent = vista.revision ?
         'Solo se añaden cromos nuevos. Tu saldo, tus sobres y tus contadores se mantienen. Guardaremos una copia en este dispositivo.' :
         'La cuenta adoptará esta partida una sola vez, con ' + vista.local.harina + ' de Harina Dorada. Guardaremos una copia en este dispositivo.';
+      if (registro.operaciones.some(op => op.id.startsWith('extra:'))) {
+        el('detalle-union').textContent += ' Los sobres de campaña se quedan en el dispositivo. Para canjear en tu cuenta, confirma el código allí.';
+        if (!vista.nuevos.length) diferencia.textContent = 'No hay cromos nuevos para unir.';
+      }
       el('unir').disabled = !vista.nuevos.length;
     } catch {
       el('diferencia').textContent = 'Esta partida no se puede importar. Conserva la copia local y comprueba su fecha y tamaño.';

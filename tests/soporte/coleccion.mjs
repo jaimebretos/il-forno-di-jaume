@@ -1,6 +1,10 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {onRequest} from '../../functions/api/coleccion.js';
+import {onRequest as canje} from '../../functions/api/coleccion/canje.js';
+import {onRequest as campanas} from '../../functions/api/coleccion/campanas.js';
+import {onRequest as metricas} from '../../functions/api/metricas.js';
+import {openSession} from '../../functions/api/_admin.js';
 import {onRequest as proteger} from '../../functions/api/_middleware.js';
 import {aplicar, crearRegistro, nueva, siguienteSobre} from '../../public/coleccion/reglas.js';
 
@@ -11,10 +15,22 @@ const origen = 'https://forno.invalid';
 const sql = nombre => readFileSync(new URL('../../' + nombre,import.meta.url),'utf8');
 
 function d1(base) {
-  return {prepare(sentencia) {
-    const s = base.prepare(sentencia);
-    return {bind:(...args) => ({first:()=>s.get(...args), run:()=>({meta:s.run(...args)})})};
-  }};
+  return {
+    prepare(sentencia) {
+      const s = base.prepare(sentencia);
+      const bind = (...args) => ({first:()=>s.get(...args), run:()=>({meta:s.run(...args)}),
+        all:()=>({results:s.all(...args)})});
+      return {bind,...bind()};
+    },
+    batch(pasos) {
+      base.exec('BEGIN');
+      try {
+        const resultados = pasos.map(p=>p.run());
+        base.exec('COMMIT');
+        return resultados;
+      } catch(e) { base.exec('ROLLBACK'); throw e; }
+    }
+  };
 }
 
 // Dos bases físicas en memoria y la función real. El único fetch de sesión se sustituye aquí.
@@ -38,7 +54,10 @@ export function servidor(t) {
   const enviar = (ruta, opciones = {}) => {
     const request = new Request(new URL(ruta,origen), {...opciones,headers:{Origin:origen,...opciones.headers}});
     const ctx = {request,env};
-    return proteger({...ctx,next:()=>onRequest(ctx)});
+    const recurso = new URL(request.url).pathname;
+    const manejar = {'/api/coleccion/canje':canje, '/api/coleccion/campanas':campanas,
+      '/api/metricas':metricas}[recurso] ?? onRequest;
+    return proteger({...ctx,next:()=>manejar(ctx)});
   };
   const pedir = (cuerpo, id = a, headers = {}) => enviar('/api/coleccion', {
     method:cuerpo ? 'POST' : 'GET',
@@ -62,4 +81,25 @@ export function muestra(semilla=77, sobres=9, extras=[], perfil='invitado') {
   for (let i=0;i<sobres;i++) paso(siguienteSobre(estado),inicio+i*86400000);
   for (const tipo of extras) paso('hito:'+tipo,registro.fecha);
   return registro;
+}
+
+export async function conCampanas(t) {
+  const local = servidor(t);
+  const {granja, reservas, env, enviar} = local;
+  const migrar = () => granja.exec(sql('migrations/006_campanas.sql'));
+  migrar();
+  reservas.exec('CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY,value_json TEXT)');
+  env.ADMIN_SECRET = 'solo-local';
+  const cookie = await openSession(new Request(origen),env);
+  const panel = {'X-Forno-Panel':'1', Cookie:cookie.split(';')[0]};
+  const api = (ruta, datos, headers={}, method=datos?'POST':'GET') => enviar(ruta, {
+    headers:{'Content-Type':'application/json',...headers}, method,
+    body:datos ? JSON.stringify(datos) : undefined
+  });
+  const administrar = (datos, headers=panel) => api('/api/coleccion/campanas', datos, headers, datos?'PATCH':'GET');
+  const activar = (codigo='CASO01', extra={}) => administrar({temporada:'T1', codigo, activa:true,
+    inicio:Date.now()-60000, fin:Date.now()+3600000, revision:0, ...extra});
+  const canjear = (codigo='CASO01', id=a, extra={}) => api('/api/coleccion/canje',
+    {temporada:'T1',codigo,modo:id?'cuenta':'local',...extra},id?{Authorization:'Bearer '+sesion(id).access_token}:{});
+  return {...local, migrar, panel, api, administrar, activar, canjear};
 }

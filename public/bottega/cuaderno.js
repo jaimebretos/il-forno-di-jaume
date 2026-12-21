@@ -1,3 +1,4 @@
+import {busquedas,medir} from './metricas.js';
 import {byId} from './biblioteca-data.js';
 import {findRecipes,kitchens,times,duration} from './indexer.js';
 
@@ -59,6 +60,7 @@ function card(recipe){
 export function mountCookbook(root){
   const input=root.querySelector('input'), select=root.querySelector('select');
   const buttons=root.querySelectorAll('[data-kitchen]'), list=root.querySelector('ul');
+  const medidas=busquedas(input);
   const saved=history.state?.cuaderno;
   let kitchen=saved?.kitchen||'';
   input.value=saved?.query||'';
@@ -81,6 +83,7 @@ export function mountCookbook(root){
   }
   function update(){
     paint();
+    medidas.actualizar(!list.childElementCount);
     save();
   }
   input.oninput=select.onchange=update;
@@ -88,7 +91,7 @@ export function mountCookbook(root){
     kitchen=button.dataset.kitchen;
     update();
   };
-  input.form.onsubmit=e=>{e.preventDefault();list.querySelector('a')?.focus()};
+  input.form.onsubmit=e=>{e.preventDefault();medidas.confirmar();list.querySelector('a')?.focus()};
   input.form.onreset=e=>{
     e.preventDefault();
     kitchen=input.value=select.value='';
@@ -97,7 +100,10 @@ export function mountCookbook(root){
   };
   list.onclick=e=>{
     const link=e.target.closest('a');
-    if(link)save(link.dataset.key);
+    if(link){
+      save(link.dataset.key);
+      if(link.origin!==location.origin)medir('receta_abierta');
+    }
   };
   paint();
   if(saved){

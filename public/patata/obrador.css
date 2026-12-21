@@ -5,7 +5,7 @@
  #obrador :is(h1,h2){font-size:1.28rem;line-height:1.15}
  #obrador header{background:#fff9edeb;border-bottom:2px solid #2b1b14}
  #obrador .card{border:2px solid #2b1b14;box-shadow:0 4px #2b1b14;background:#fffdf6;min-width:0}
- #obrador .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+ #obrador .tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
  #obrador .tabs button{border:1.5px solid #2b1b14;font-size:15px;color:#2b1b14;background:#f6dfb5;white-space:normal;padding:5px}
  #obrador .tabs button[aria-pressed=true]{background:#2b1b14;color:#fff4e0;box-shadow:0 3px #f29b26}
  #obrador button,#obrador header a{min-height:44px}
@@ -161,3 +161,28 @@
 }
 
 #obrador .forno-custom-setting{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fff4e0}#obrador .forno-custom-setting p{font-size:.86rem;color:#754120;max-width:45ch}#obrador .forno-setting-note{flex-basis:100%}#obrador .forno-switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;position:relative}#obrador .forno-switch input{position:absolute;width:52px;height:44px;opacity:0;cursor:pointer}#obrador .forno-switch span{width:52px;height:30px;border:2px solid #2b1b14;border-radius:20px;background:#dec9a7;position:relative;pointer-events:none}#obrador .forno-switch span:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fffdf6;border:1px solid #2b1b14;border-radius:50%;transition:transform .18s}#obrador .forno-switch input:checked+span{background:#52764c}#obrador .forno-switch input:checked+span:after{transform:translateX(21px)}#obrador .forno-switch input:focus-visible+span{outline:3px solid #246636;outline-offset:3px}#obrador .forno-switch input:disabled+span{opacity:.5}
+
+@media screen {
+  #lista-campanas {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:18px; margin-top:18px}
+  #tab-campanas .card {padding:clamp(14px,2vw,24px); line-height:1.45}
+  #tab-campanas .balance {background:#fff1ce}
+  #tab-campanas h3 {font-size:1.2rem}
+  #tab-campanas h3:not(:first-child), #tab-campanas p {margin-top:8px}
+  #tab-campanas strong {color:#85321e}
+  #tab-campanas dl {display:grid; grid-template-columns:1fr auto; gap:4px; padding:12px 0; border-bottom:2px dashed #d1b894}
+  #tab-campanas dd {font-weight:900}
+  #tab-campanas label {display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-height:44px; margin-top:10px}
+  #tab-campanas input[type=datetime-local] {max-width:100%; width:100%; min-height:44px; border:1px solid; border-radius:12px; padding:6px; background:white}
+  #tab-campanas input[type=checkbox] {width:22px; height:22px; accent-color:#287150}
+  #obrador #tab-campanas button {margin:8px 4px 0 0; padding:8px 14px; border-radius:24px; color:#fff9ed; background:#2b1b14; font-weight:800}
+  #obrador #tab-campanas button[type=submit] {background:#a9331e}
+  #tab-campanas :disabled {opacity:.55}
+  #tab-campanas :focus-visible {outline:3px solid #096495; outline-offset:3px}
+  #tab-campanas [role=status] {font-weight:800}
+}
+@media screen and (min-width:880px) {
+  #tab-campanas .balance {background:#fff1ce url(/coleccion/sobre.svg) right 4% center/132px auto no-repeat; padding-right:190px}
+}
+@media screen and (max-width:740px) {
+  #obrador #tab-btn-campanas {grid-column:1/-1; flex-direction:row}
+}

@@ -103,6 +103,8 @@ export async function turno(perfil, accion = {}) {
       temporales.add(clave);
     } finally { db?.close(); }
   }
+  // Un canje exige una escritura duradera. El resto del juego admite el modo temporal.
+  if (accion.id?.startsWith('extra:')) throw Object.assign(Error(), {status:'almacenamiento'});
   const resultado = resolver(ultimo ?? memoria.get(clave) ?? sesionTemporal(clave));
   memoria.set(clave, resultado.registro);
   try { sessionStorage.setItem('temporal/' + clave, JSON.stringify(resultado.registro)); } catch {}

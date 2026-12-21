@@ -65,6 +65,12 @@ El QR antiguo ya contiene el código en la consulta del primer GET. Evita repeti
 - [coleccion.js](../functions/api/coleccion.js) verifica la cuenta y limita GET y POST a 60 peticiones por titular y minuto. Cuenta los bytes reales incluso con longitud declarada y reproduce hasta 1024 operaciones locales. Acepta solo intenciones de T1, con revisión y titular derivados de fuentes separadas. Un registro reproducible puede haberse fabricado. Los cromos locales y los hitos solo tienen efectos cosméticos en el álbum. No conceden canjes, llaves ni derechos fuera de T1.
 - [aventura.js](../functions/api/aventura.js) acepta progreso normalizado de la cuenta. Nunca uses XP, llaves o capítulos del pasaporte para autorizar descuentos, permisos administrativos o premios reales.
 
+### Campañas y medición
+
+- [Canje T1](ARCHITECTURE.md#campañas-y-contadores) usa `?c=` únicamente para proponer. No reutilices `?codigo=`, tokens, QR, sesiones de pedido ni el acceso de la granja. No envíes enlaces a terceros. La página y la petición omiten el referente.
+- Comprueba en servidor campaña, vigencia y tipo de perfil. Con cuenta, confirma progreso y canje en la misma transacción de `FATTORIA_DB`. En local limita la entrega dentro de la transacción de IndexedDB. Una validación anónima puede repetirse y no demuestra una entrega.
+- Mide solo con consentimiento. Los dos contadores de La Bottega no admiten metadatos, identificadores, direcciones IP, correos, códigos ni consultas. Mantén separados el registro operativo de cuenta, las solicitudes anónimas y las métricas opcionales. Comprueba los totales escritos y el error sin esquema.
+
 ## D1, errores y reintentos
 
 - Escoge la base del [mapa D1](ARCHITECTURE.md#d1). Usa consultas preparadas con `?` y `.bind(...)` para valores. Los identificadores y órdenes SQL variables deben proceder de una lista fija. Lee con `.first()` o `.all()` y verifica `.meta.changes` tras `.run()` cuando importe la fila afectada.

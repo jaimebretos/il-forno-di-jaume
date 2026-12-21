@@ -17,11 +17,12 @@ npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/002_la_fattoria.
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/003_la_fattoria_phase2.sql
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/004_aventura.sql
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/005_coleccion.sql
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/006_campanas.sql
 ```
 
 La instalación ejecuta `npm run prepare`. Con Node 24, [el generador del Cuaderno](scripts/cuaderno.mjs) lee los catálogos del repositorio y escribe `public/bottega/recetas-publicas.js`. Si has desactivado los scripts de npm o editas las recetas, ejecútalo expresamente. Guarda el índice junto con los cambios de origen. En un clon limpio, `git diff --exit-code -- public/bottega/recetas-publicas.js` debe quedar vacío tras regenerar.
 
-El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las cuatro migraciones preparan granja, aventura y el guardado opcional de La Collezione. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
+El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las cinco migraciones preparan granja, aventura, colección y campañas. Las seis campañas se crean en pausa. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
 
 ### 2. Inicia Pages y las funciones
 
@@ -82,7 +83,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
-node --test tests/{universo,coleccion,coleccion-reglas,coleccion-api,coleccion-sync,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
+node --test tests/{universo,coleccion,coleccion-reglas,coleccion-api,coleccion-sync,coleccion-canje,panel-campanas,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -104,6 +105,22 @@ Abre [Colecciones](http://127.0.0.1:8788/universo/#colecciones) y entra en La Co
 Para probar el [guardado opcional](docs/minijuegos.md#guardado-opcional-de-cuenta), ejecuta `node --test tests/{accademia-sync,coleccion-api,coleccion-sync}.test.mjs`. El [soporte de prueba](tests/soporte/coleccion.mjs) usa dos bases SQLite independientes en memoria y simula Supabase. Con ambos servidores, `node --test tests/web/coleccion-cuenta.mjs` prueba el panel, la copia previa y dos dispositivos sin credenciales ni correo.
 
 Con ambos servidores ejecuta `node --test --test-concurrency=1 tests/web/coleccion*.mjs tests/web/universo.mjs` para comprobar teclado, perfiles, dos pestañas, las cuatro señales y la escena de 24/24. Las partidas de muestra solo se preparan en Playwright. Para repetir [los seis escenarios de progresión](docs/minijuegos.md#simulación-de-la-t1) basta con `node scripts/simular-coleccion.mjs`.
+
+### Campañas de prueba
+
+Para probar [las campañas de T1](docs/minijuegos.md#campañas-web-de-t1) sin servicios externos, ejecuta `node --test tests/{events,juegos,coleccion*,panel-campanas}.test.mjs` y, con los servidores locales, `node --test tests/web/campanas.mjs`. Se simulan las sesiones del jugador y del panel. Se comprueba la escritura en dos bases SQLite separadas.
+
+Para probar con Wrangler prepara las bases locales como arriba. Usa un `ADMIN_SECRET` ficticio en `.dev.vars`, reinicia Pages y entra al [panel local](http://127.0.0.1:8788/patata/). En Campañas elige un intervalo que incluya el momento actual, habilita CASO01 y guarda. Abre [el enlace de prueba](http://127.0.0.1:8788/coleccion/?c=CASO01) como invitado. Solo «Confirmar y abrir» valida la campaña. Comprueba el primer cromo S1-02 y el mismo saldo de sobres diarios. Actualiza los totales y pulsa «Pausar».
+
+Con la analítica aceptada en la portada, abre una receta italiana y confirma una búsqueda inventada sin resultados en el Cuaderno. Comprueba los cambios de los dos contadores y repite tras retirar el consentimiento. En una instalación nueva los totales deberían permanecer en uno cada uno. Para comprobar los valores persistidos usa únicamente la base local.
+
+```sh
+npx wrangler d1 execute FATTORIA_DB --local --command="SELECT evento,total FROM bottega_metricas"
+npx wrangler d1 execute FATTORIA_DB --local --command="SELECT codigo,activa,solicitudes FROM coleccion_campanas"
+npx wrangler d1 execute FATTORIA_DB --local --command="SELECT codigo,COUNT(*) FROM coleccion_canjes GROUP BY codigo"
+```
+
+### Comparación con la base
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 

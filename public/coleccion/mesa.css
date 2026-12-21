@@ -214,3 +214,21 @@ summary:focus-visible {outline:4px solid #086193; outline-offset:3px}
   #nube .texto {text-align:left}
   #nube .botonera {gap:0 10px}
 }
+
+#campana h2 {font:600 1.4rem var(--redonda)}
+#campana .papel {background:#fff5d5; border-style:dashed}
+#campana .botonera {gap:10px; font-weight:800}
+#clave-campana {
+  min-height:46px;
+  width:9em;
+  border:var(--borde);
+  background:white;
+  padding:8px 12px;
+  border-radius:12px;
+  font:700 1rem var(--redonda);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+#clave-campana:focus-visible {outline:4px solid #086193; outline-offset:3px}
+#resultado-canje {color:#85321e; font-weight:900}
+#resultado-canje:empty {display:none}

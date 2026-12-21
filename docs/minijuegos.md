@@ -113,6 +113,28 @@ El invitado sigue en IndexedDB. Al iniciar sesión se abre el perfil local de es
 
 [Pruebas de API](../tests/coleccion-api.test.mjs), [conflictos y reintentos](../tests/coleccion-sync.test.mjs) y [recorrido de cuenta](../tests/web/coleccion-cuenta.mjs).
 
+### Campañas web de T1
+
+Las seis campañas de [006](../migrations/006_campanas.sql) son opcionales. Empiezan en pausa y sin fechas. Se puede completar el álbum sin usarlas. No requieren redes sociales, publicaciones, pruebas externas ni una reserva.
+
+| Código | Primer hueco |
+|---|---|
+| CASO01 | S1-02 |
+| CASO02 | S1-03 |
+| CASO03 | S1-05 |
+| CASO04 | S1-07 |
+| CASO05 | S1-19 |
+| CASO06 | S1-21 |
+
+En `/coleccion/` abre «Código de campaña» o entra con `?c=…`. [La propuesta](../public/coleccion/canje.js) retira solo `c` de la URL. No usa `?codigo=` ni la sesión de invitación. Confirma para abrir directamente un sobre adicional, incluso con cero o dos sobres diarios. Sustituye el primer hueco antes de comprobar garantías. Los otros dos mantienen sus probabilidades. Se cuentan las rarezas entregadas, las repetidas dan harina y la apertura avanza el ordinal habitual. El estreno y la repetición usan el mismo teatro del álbum.
+
+- **Cuenta**. Con el álbum de cuenta activo, el [servidor](ARCHITECTURE.md#campañas-y-contadores) decide la concesión. Si se corta la red, confirma de nuevo el mismo código. Se muestran las tres cartas originales aunque ya hayas abierto otro sobre. Una sesión inválida no pasa a invitado.
+- **Dispositivo**. El servidor valida el plazo y devuelve el destacado. `turno` registra `extra:S1-NN` en IndexedDB una vez por perfil y temporada. Cada destacado identifica una campaña distinta. Se exige almacenamiento persistente. El límite anónimo no se comparte entre dispositivos, navegadores ni perfiles. Borrar el almacenamiento elimina esa protección.
+- **Unión**. El registro local conserva sus extras. Al adoptar o unir, la vista previa y el servidor reconstruyen solo el progreso ordinario. Se excluyen todos los extras, incluso los ya canjeados en cuenta, sus duplicados y las forjas que dependían de su harina. Se conservan los cromos de aperturas diarias posteriores. Si quieres usar una campaña vigente en tu cuenta, confirma el código con ese álbum activo.
+- **Panel**. En `/patata/` → Campañas configura inicio y fin en hora local. Marca «Habilitar durante el plazo» y guarda. El servidor acepta desde el inicio incluido hasta el fin excluido. «Pausar» conserva las fechas, los canjes y los contadores. Actualiza los totales antes de editar si otra sesión cambió la configuración.
+
+[Prueba local paso a paso](../README.md#campañas-de-prueba) · [API](../tests/coleccion-canje.test.mjs) · [panel](../tests/panel-campanas.test.mjs) · [navegador](../tests/web/campanas.mjs).
+
 ### Simulación de la T1
 
 Ejecuta `node scripts/simular-coleccion.mjs` en Node 24. [La simulación](../scripts/simular-coleccion.mjs) usa el motor de la web. Reinicia Mulberry32 con 20261221 para generar las mismas 10.000 semillas de partida por escenario. Día 1 en lunes, apertura de todos los sobres disponibles en cada visita y forja solo al poder cubrir todos los huecos. Sin códigos, hitos ni abandonos. Mediana y P90 en los puestos 5.000 y 9.000 de la serie ordenada.
