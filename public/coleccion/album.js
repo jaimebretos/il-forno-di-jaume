@@ -168,7 +168,7 @@ export function montarAlbum(ids, ofrecerForja) {
     }
     if (accion.firstElementChild?.getAttribute('href') === href) return;
     const enlace = elemento('a', 'destino', ficha.llave ? 'Visitar el rincón ↗' :
-      ficha.juego ? 'Jugar a la demo →' : 'Ir a La Fattoria →');
+      ficha.receta ? 'Ver su mesa en el Cuaderno →' : ficha.juego ? 'Jugar a la demo →' : 'Ir a La Fattoria →');
     enlace.href = href;
     if (ficha.llave) {
       enlace.target = '_blank';

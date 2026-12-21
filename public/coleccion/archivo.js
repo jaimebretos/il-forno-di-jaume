@@ -1,5 +1,5 @@
 import {temporada} from './temporada.js';
-import {actualizar, aplicar, crearRegistro, hitos, reproducir} from './reglas.js';
+import {actualizar, aplicar, crearRegistro, hitos, prefijo, reproducir, version} from './reglas.js';
 import {marcarHito} from './preferencia.js';
 import {perfilLocal} from './perfil.js';
 export {perfilLocal};
@@ -57,7 +57,8 @@ function restaurar(anterior, copia, perfil, ahora) {
   validarCopia(copia, perfil, ahora);
   // Solo un álbum vacío o una continuación exacta. Nunca sumar dos saldos.
   if (anterior.operaciones.length && (anterior.semilla !== copia.semilla ||
-      anterior.inicio !== copia.inicio || anterior.operaciones.some(({id, fecha}, i) =>
+      anterior.inicio !== copia.inicio || prefijo(anterior) !== Math.min(prefijo(copia), anterior.operaciones.length) ||
+      anterior.operaciones.some(({id, fecha}, i) =>
         copia.operaciones[i]?.id !== id || copia.operaciones[i]?.fecha !== fecha))) {
     throw new RangeError('La copia sustituiría progreso de este álbum.');
   }
@@ -72,7 +73,7 @@ function resolverTurno(perfil, guardado, {id, semilla, copia}, ahora) {
     aplicar(estado, id, ahora);
   if (nuevo) {
     estado = nuevo;
-    registro = {...registro, operaciones:[...registro.operaciones, {id, fecha:estado.fecha}]};
+    registro = {...registro, version, clasicas:prefijo(registro), operaciones:[...registro.operaciones, {id, fecha:estado.fecha}]};
   }
   if (registro.fecha !== estado.fecha) registro = {...registro, fecha:estado.fecha};
   return {registro, estado, cambio:registro !== guardado, aceptado:!!nuevo};

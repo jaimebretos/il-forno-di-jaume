@@ -2,7 +2,7 @@ import * as opciones from './activacion.js';
 import {proponer, canjearLocal, indicarError} from './canje.js';
 import {PanelCuenta, descargar} from './cuenta.js';
 import {montarAlbum} from './album.js';
-import {rarezas} from './temporada.js';
+import {rarezas, cromos} from './temporada.js';
 import {diaMadrid, hitos, precio, repetida, siguienteSobre} from './reglas.js';
 import {alCambiar, perfilLocal, turno, validarCopia} from './archivo.js';
 import {revelar, celebrar} from './teatro.js';
@@ -59,6 +59,8 @@ function mostrar(resultado) {
   el('logros').textContent = 'Hitos de juego · ' + ganados.length + '/4' +
     (ganados.length ? ' · ' + ganados.join(', ') : '. También puedes ganar cromos jugando en el Forno.');
   el('emblema').hidden = !estado.emblema;
+  el('emblema').querySelector('strong').textContent = estado.ids.length === cromos.length
+    ? 'La mesa de los ' + cromos.length : 'La mesa de los 24 · Edición original';
 }
 
 function cancelar() {
@@ -117,7 +119,7 @@ async function jugar(accion = {}) {
     } else if (anterior && estado.hitos.length > anterior.hitos.length) {
       aviso('¡Has ganado un cromo jugando!');
     }
-    if (anterior && !anterior.emblema && estado.emblema) aviso('¡24 de 24! Ya puedes ver la escena de tu emblema.');
+    if (anterior && anterior.ids.length < cromos.length && estado.ids.length === cromos.length) aviso('¡' + cromos.length + ' de ' + cromos.length + '! Ya puedes ver la escena de tu emblema.');
   } catch (error) {
     if (enCurso !== operacion) return;
     if (canje) {
@@ -179,7 +181,7 @@ async function leerCopia() {
     if (actual !== perfil) return;
     const estado = validarCopia(copia, perfil, Date.now());
     pendiente = copia;
-    el('resumen').textContent = 'Copia T1 · ' + estado.ids.length + '/24 cromos · ' + estado.harina +
+    el('resumen').textContent = 'Copia T1 · ' + estado.ids.length + '/' + cromos.length + ' cromos · ' + estado.harina +
       ' de Harina Dorada. Solo se recuperará si tu álbum está vacío o la copia continúa esta partida.';
     el('vista').hidden = false;
     el('importar').focus();
@@ -222,7 +224,7 @@ export async function iniciar() {
     if (partida && !document.querySelector('dialog[open]')) jugar({id:siguienteSobre(partida.estado)});
   };
   el('repetir').onclick = () => revelar(partida.estado, el('repetir'), false);
-  el('celebrar').onclick = () => celebrar(el('celebrar'));
+  el('celebrar').onclick = () => celebrar(el('celebrar'), el('emblema').querySelector('strong').textContent);
   el('guardar').onclick = () => descargar(partida.registro);
   el('leer').onclick = () => el('archivo').click();
   el('archivo').onchange = leerCopia;

@@ -124,25 +124,25 @@ test('Los cuatro hitos se conservan una vez por perfil. Al salir se recupera el 
     }
   });
   await emitir();
-  await esperar(page,'#cuenta','4/24');
+  await esperar(page,'#cuenta','4/34');
   assert.deepEqual(await page.locator('button.cromo:not(.hueco)').evaluateAll(botones =>
     botones.map(b=>b.dataset.cromo)),['S1-10','S1-16','S1-17','S1-23']);
   const invitado = await leer(page);
   assert.equal(invitado.operaciones.length,4);
   assert.equal(await page.textContent('#harina'),'0');
   await page.evaluate(()=>window.cambiar('perfil-A'));
-  await esperar(page,'#cuenta','0/24');
+  await esperar(page,'#cuenta','0/34');
   await page.locator('#mesa').waitFor();
   await emitir();
-  await esperar(page,'#cuenta','4/24');
+  await esperar(page,'#cuenta','4/34');
   await page.locator('#copias summary').click();
   await cargar(page,invitado);
   await esperar(page,'#mensaje','no válida');
   await page.evaluate(()=>window.cambiar('perfil-B'));
   await page.locator('#mesa').waitFor();
-  assert.equal(await page.textContent('#cuenta'),'0/24');
+  assert.equal(await page.textContent('#cuenta'),'0/34');
   await page.evaluate(()=>window.cambiar(null));
-  await esperar(page,'#cuenta','4/24');
+  await esperar(page,'#cuenta','4/34');
   assert.deepEqual(await leer(page),invitado);
 });
 
@@ -169,13 +169,13 @@ test('Sin almacenamiento se avisa, se descarga una copia y solo se recupera tras
   const copia = JSON.parse(await readFile(await (await descarga).path(),'utf8'));
   assert.equal(copia.operaciones.length,1);
   await page.reload({waitUntil:'networkidle'});
-  assert.equal(await page.textContent('#cuenta'),'0/24');
+  assert.equal(await page.textContent('#cuenta'),'0/34');
   await cargar(page,{...copia,harina:100000});
   await esperar(page,'#mensaje','no válida');
   assert.ok(await page.locator('#importar').isHidden());
   await cargar(page,copia);
   await page.locator('#importar').waitFor();
-  assert.equal(await page.textContent('#cuenta'),'0/24');
+  assert.equal(await page.textContent('#cuenta'),'0/34');
   await page.locator('#importar').tap();
   await esperar(page,'#mensaje','recuperada');
   assert.equal(await page.textContent('#cuenta'),cantidad);
@@ -201,7 +201,7 @@ function casiCompleto() {
     for (const c of faltan) jugar('forja:'+c.id,fecha);
     return {registro, ultima, saldo:estado.harina-precio[ultima.rareza]};
   }
-  throw Error('Se esperaba una partida próxima a 24/24');
+  throw Error('Se esperaba una partida próxima a 34/34');
 }
 
 test('Saldo insuficiente, última forja con doble gesto, emblema y escena repetible tras recargar', async t => {
@@ -216,14 +216,14 @@ test('Saldo insuficiente, última forja con doble gesto, emblema y escena repeti
   await cargar(page,registro);
   await page.locator('#importar:focus').waitFor();
   await page.keyboard.press('Enter');
-  await esperar(page,'#cuenta','23/24');
+  await esperar(page,'#cuenta','33/34');
   const hueco = page.locator('button.hueco');
   assert.equal(await hueco.getAttribute('data-cromo'),ultima.id);
   await hueco.press('Enter');
   await page.locator('#accion button').evaluate(b=>{b.click(); b.click()});
   await page.locator('#lamina .arte').waitFor();
   await page.keyboard.press('Escape');
-  await esperar(page,'#cuenta','24/24');
+  await esperar(page,'#cuenta','34/34');
   assert.equal(await page.textContent('#harina'),String(saldo));
   const fin = await leer(page);
   assert.equal(fin.operaciones.length,registro.operaciones.length+1);
@@ -262,4 +262,32 @@ test('Pausar T1 retira el acceso, las operaciones y las señales sin borrar el �
   await page.unroute(ruta);
   await abrir(page);
   assert.deepEqual(await leer(page),previo);
+});
+
+test('Una copia de 24 conserva su emblema, migra al abrir y rechaza cambiar su reparto histórico',async t=>{
+  const {page}=await visita(t,{width:360});
+  const inicio=1700000000000;
+  const copia={temporada:'T1',perfil:'invitado',version:1,semilla:42,inicio,fecha:inicio+62*86400000,
+    operaciones:Array.from({length:62},(_,i)=>({id:'sobre:'+(i+1),fecha:inicio+(i+1)*86400000}))};
+  await abrir(page);
+  await page.locator('#copias summary').click();
+  await cargar(page,copia);
+  await page.locator('#importar:focus').press('Enter');
+  await esperar(page,'#emblema','Edición original');
+  await esperar(page,'#cuenta','24/34');
+  await page.locator('#abrir').click();
+  await page.locator('.premio').first().waitFor();
+  const actual=await leer(page);
+  assert.equal(actual.version,2);
+  assert.equal(actual.clasicas,62);
+  assert.deepEqual(actual.operaciones.slice(0,62),copia.operaciones);
+  await page.reload({waitUntil:'networkidle'});
+  await esperar(page,'#emblema','Edición original');
+  assert.equal(await page.locator('button[data-cromo="S1-24"].hueco').count(),0);
+  assert.equal(await page.evaluate(async copia=>{
+    const {turno}=await import('/coleccion/archivo.js');
+    try{await turno('invitado',{copia});return false}
+    catch(e){return e.message.includes('sustituiría')}
+  },{...actual,clasicas:0}),true);
+  assert.equal((await leer(page)).clasicas,62);
 });

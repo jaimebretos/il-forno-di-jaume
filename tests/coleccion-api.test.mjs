@@ -68,7 +68,7 @@ test('La cuenta adopta una sola partida reproducida y rechaza registros inválid
   const copia=muestra(17,12,['cell']);
   const ajeno=await perfilLocal(sesion(b));
   const fin=Date.now()+86400000;
-  for (const extra of [{perfil:ajeno},{fecha:fin},{version:2},{temporada:'T2'},{semilla:-2},
+  for (const extra of [{perfil:ajeno},{fecha:fin},{version:3},{temporada:'T2'},{semilla:-2},
     {harina:800},{ids:['S1-01']},{operaciones:[]},{operaciones:Array(1025).fill(null)},
     {operaciones:[{id:'forja:S1-01',fecha:copia.fecha}]},
     {operaciones:[...copia.operaciones,copia.operaciones.at(-1)]}]) {
@@ -139,4 +139,25 @@ test('Escritura condicional, ordinal de sobre, días de servidor y doble forja',
   const repetida=await (await pedir(orden(id,2),b)).json();
   assert.equal(repetida.aceptado,false);
   assert.deepEqual(repetida.estado,resultado.estado);
+});
+
+test('Una cuenta T1 v1 ya completa mantiene sus 24 cromos, harina y emblema al ampliar',async t=>{
+  const {pedir,granja}=servidor(t);
+  await pedir(orden('iniciar'));
+  const leer=()=>JSON.parse(granja.prepare('SELECT partida FROM coleccion_partidas').get().partida);
+  const vieja=leer();
+  vieja.version=1;
+  const ids=cromos.slice(0,24).map(c=>c.id);
+  Object.assign(vieja.estado,{ids,harina:100,emblema:1705356800000});
+  granja.prepare('UPDATE coleccion_partidas SET partida=?').run(JSON.stringify(vieja));
+  const antes=await (await pedir()).json();
+  assert.equal(antes.version,2);
+  assert.deepEqual(antes.estado.ids,ids);
+  assert.equal(leer().version,1);
+  const resultado=await (await pedir(orden('forja:S1-25',1))).json();
+  assert.equal(resultado.aceptado,true);
+  assert.equal(leer().version,2);
+  assert.deepEqual(resultado.estado.ids,[...ids,'S1-25']);
+  assert.equal(resultado.estado.harina,70);
+  assert.equal(resultado.estado.emblema,vieja.estado.emblema);
 });

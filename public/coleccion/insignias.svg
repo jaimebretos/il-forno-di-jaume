@@ -22,4 +22,12 @@
     <path d="m35 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" stroke-width="2.5"/>
     <path d="M13 25q3 4 6 0" fill="none"/>
   </g>
+  <g id="mercado">
+    <path d="M12 24Q22-10 36 24M4 20h40l-7 21H11Z" fill="#ffc440"/>
+    <path d="M17 27l1 7m6-7v7m7-7-1 7"/>
+  </g>
+  <g id="mantel">
+    <path d="M5 33a19 19 0 0 1 38 0ZM3 38h42" fill="#94dbcd"/>
+    <circle cx="24" cy="10" r="4" fill="#ffc440"/>
+  </g>
 </svg>

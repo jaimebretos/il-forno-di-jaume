@@ -13,20 +13,22 @@ const filas = [
   ['En el horno', 'CCRREL', 'babbo nico bianca mora basilico jaume'],
   ['De viaje', 'CCCREL', 'pipo olio bruno pistachio lava lola'],
   ['A contrarreloj', 'CCCREE', 'pep txiki tic ciro nonna enzo'],
-  ['Al caer la noche', 'CCRREL', 'stella lino fiamma ada gato gold_pineapple']
+  ['Al caer la noche', 'CCRREL', 'stella lino fiamma ada gato gold_pineapple'],
+  ['Día de mercado', 'CCRRE', 'pomina rullo nina violeta chicco'],
+  ['Mantel de fiesta', 'CCREL', 'forna lou crosta colette nube']
 ];
-const ids = Array.from({length:24}, (_, i) => 'S1-' + String(i+1).padStart(2,'0'));
+const ids = Array.from({length:34}, (_, i) => 'S1-' + String(i+1).padStart(2,'0'));
 
-test('La Collezione T1 conserva los 24 pares de identificadores, familias y rarezas', () => {
+test('La Collezione T1 conserva los 34 pares de identificadores, familias y rarezas', () => {
   assert.equal(temporada, 'T1');
   assert.deepEqual(Object.keys(catalogo), ids);
   assert.deepEqual(cromos.map(c => c.id), ids);
-  assert.equal(new Set(cromos.map(c => c.personaje)).size, 24);
-  assert.equal(new Set(familias.map(f => f.id)).size, 4);
+  assert.equal(new Set(cromos.map(c => c.personaje)).size, 34);
+  assert.equal(new Set(familias.map(f => f.id)).size, 6);
   assert.deepEqual(familias.map(f => [f.nombre, f.cromos.map(c => c.rareza).join(''),
     f.cromos.map(c => c.personaje).join(' ')]), filas);
   assert.deepEqual(rarezas, {C:'Común', R:'Rara', E:'Épica', L:'Legendaria'});
-  assert.deepEqual(Object.keys(rarezas).map(r => cromos.filter(c => c.rareza === r).length), [10,6,5,3]);
+  assert.deepEqual(Object.keys(rarezas).map(r => cromos.filter(c => c.rareza === r).length), [14,9,7,4]);
   for (const f of familias) for (const c of f.cromos) {
     const ficha = catalogo[c.id];
     assert.equal(ficha.id, c.id);
@@ -74,10 +76,10 @@ test('Tres SVG locales y acceso al calabozo únicamente con su llave', async () 
 
 test('El progreso ignora duplicados, textos, índices, otras temporadas y colecciones', () => {
   assert.equal(progreso([]).album.size, 0);
-  assert.deepEqual([...progreso(ids.toReversed()).porFamilia.values()], [6,6,6,6]);
+  assert.deepEqual([...progreso(ids.toReversed()).porFamilia.values()], [6,6,6,6,5,5]);
   const {album, porFamilia} = progreso(['S1-23','S1-10','S1-23',0,'Pistacho','S2-01','gato','album','S1-24']);
   assert.deepEqual([...album], ['S1-10','S1-23','S1-24']);
-  assert.deepEqual(Object.fromEntries(porFamilia), {horno:0,viaje:1,reloj:0,noche:2});
+  assert.deepEqual(Object.fromEntries(porFamilia), {horno:0,viaje:1,reloj:0,noche:2,mercado:0,mantel:0});
 });
 
 test('El álbum se abre solo desde Universo y mantiene el control de activación', async () => {

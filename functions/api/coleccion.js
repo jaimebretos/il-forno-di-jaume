@@ -51,7 +51,7 @@ function resolver(actual, id, local, ahora) {
     const nuevos = local.ids.filter(c => !estado.ids.includes(c));
     const ids = [...estado.ids, ...nuevos];
     // No ejecutar de nuevo hitos de la copia ni transferir sus contadores, días o harina.
-    const emblema = estado.emblema ?? (ids.length === cromos.length ? ahora : null);
+    const emblema = estado.emblema ?? local.emblema ?? (ids.length === cromos.length ? ahora : null);
     return {estado:{...estado, ids, emblema}, locales:[...locales, ...nuevos],
       descartados:[...new Set([...descartados, ...local.hitos])]};
   }

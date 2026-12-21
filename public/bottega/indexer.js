@@ -23,7 +23,7 @@ export function find(query){
   const local=records.filter(({index})=>bits.every(bit=>index.includes(bit)))
     .sort((a,b)=>score(b)-score(a)).map(r=>r.item);
   // El Ricettario ya está en library. Incorporar solo las otras cocinas.
-  return local.concat(findRecipes({query}).filter(r=>r.source!=='italia'));
+  return local.concat(findRecipes({query}).filter(r=>r.source!=='italia'||r.cromo));
 }
 
 const dictionary=new Map(terms.flatMap(t=>t.words.map(w=>[w.toLowerCase(),t.id])));
@@ -42,7 +42,7 @@ export function annotate(text){
 
 // El Cuaderno solo indexa metadatos de recetas. Las lecturas, guías y pruebas
 // siguen en la biblioteca, cada una con su grupo y su enlace de siempre.
-export const kitchens={italia:'Italia',asia:'Asia'};
+export const kitchens={italia:'Italia',francia:'Francia',china:'China',asia:'Asia'};
 export const times={
   '30':['Hasta 30 min',m=>m<=30],
   '60':['Hasta 1 hora',m=>m<=60],
@@ -60,10 +60,12 @@ const recipeIndex=recipes.map(recipe=>{
   return {recipe,text:clean(text.join(' '))};
 });
 export function findRecipes({query='',kitchen='',time=''}={}){
-  const words=clean(query).split(' ');
+  const term=clean(query), words=term.split(' ');
+  const codigo=/^(m\d+|s\d+) \d{2}$/.test(term);
   return recipeIndex.filter(({recipe,text})=>
     (!kitchen||kitchen===recipe.source) &&
     (!time||Object.hasOwn(times,time)&&times[time][1](recipe.minutes)) &&
+    (!codigo||[recipe.id,recipe.cromo].some(id=>id&&clean(id)===term)) &&
     words.every(word=>text.includes(word))
   ).map(row=>row.recipe);
 }

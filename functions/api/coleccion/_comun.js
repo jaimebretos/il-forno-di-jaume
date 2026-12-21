@@ -43,7 +43,7 @@ export async function leer(db, owner, ahora) {
     .bind(owner, temporada).first();
   if (!fila) return {revision:0, estado:null, locales:[]};
   const guardada = JSON.parse(fila.partida);
-  if (guardada.version !== version) throw Error();
+  if (![1, version].includes(guardada.version)) throw Error();
   return {...guardada, revision:fila.revision, estado:actualizar(guardada.estado, ahora)};
 }
 

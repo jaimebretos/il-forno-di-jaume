@@ -148,6 +148,8 @@ git diff --check
 git status --short
 ```
 
+Para una edición de recetas o personajes sigue [Paquetes del Cuaderno](paquetes.md). `npm run prepare` regenera el índice. Comprueba ID, perfil antiguo, destinos, consentimiento y posición al volver. Las fichas nuevas se prueban con `node --test tests/edicion.test.mjs` y el recorrido de `tests/web/cuaderno.mjs`.
+
 ## Lista de cierre
 
 - [ ] La entrada, el enlace directo y el retorno funcionan. La pantalla tiene estados de carga, vacío y error si corresponden.

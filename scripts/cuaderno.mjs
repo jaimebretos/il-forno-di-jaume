@@ -5,6 +5,16 @@ import {recetas} from '../asia/site/cocina.js';
 import {regalos} from '../asia/site/puestos.js';
 import {normalizar,visible} from '../asia/site/festival-reglas.js';
 
+import {platos} from '../public/ediciones/recetas-01.js';
+import {mesas} from '../public/ediciones/mesas.js';
+
+function edicion({source,id,title,tags,minutes,cromo}){
+  const mesa=mesas.find(m=>m.cromo===cromo);
+  if(!mesa||!/^M01-\d{2}$/.test(id))throw Error('Mesa o receta desconocida '+id);
+  return {...ficha(source,id,title,[...tags,mesa.nombre,mesa.tema,cromo],minutes,
+    '/bottega/#quaderno/'+id),cromo};
+}
+
 const salida=new URL('../public/bottega/recetas-publicas.js',import.meta.url);
 const visitaNueva=normalizar();
 const reservadas=new Set(regalos.map(r=>r.id));
@@ -34,7 +44,7 @@ function asia(){
 }
 
 export function generar(){
-  const listado=[...italia(),...asia()];
+  const listado=[...italia(),...asia(),...platos.map(edicion)];
   const claves=new Set(listado.map(r=>r.source+':'+r.id));
   if(claves.size!==listado.length || new Set(listado.map(r=>r.url)).size!==listado.length)
     throw Error('Ficha o destino repetido en el Cuaderno');

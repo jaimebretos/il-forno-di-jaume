@@ -40,6 +40,20 @@ export const familias = Object.freeze([
     ['S1-22', 'ada', 'R', 'En su sala se debate cada ingrediente.'],
     ['S1-23', 'gato', 'E', 'Dos bigotes asoman en la ronda de medianoche.'],
     ['S1-24', 'gold_pineapple', 'L', 'Bajo su corona se guarda el último rayo de sol.']
+  ]),
+  familia('mercado', 'Día de mercado', [
+    ['S1-25', 'pomina', 'C', 'Firma cada tostada con tinta de tomate.'],
+    ['S1-26', 'rullo', 'C', 'Se pasa la mañana dando vueltas sobre la mesa.'],
+    ['S1-27', 'nina', 'R', 'Hace un lazo con cada hebra de pasta.'],
+    ['S1-28', 'violeta', 'R', 'En su abrigo morado cabe una huerta.'],
+    ['S1-29', 'chicco', 'E', 'Un solo grano que se cree una montaña.']
+  ]),
+  familia('mantel', 'Mantel de fiesta', [
+    ['S1-30', 'forna', 'C', 'Tiene un pulgar y cinco bandejas por sacar.'],
+    ['S1-31', 'lou', 'C', 'Cuando canta, la tapa baila.'],
+    ['S1-32', 'crosta', 'R', 'Cruje al andar y colecciona migas.'],
+    ['S1-33', 'colette', 'E', 'Dirige la orquesta con unas varillas.'],
+    ['S1-34', 'nube', 'L', 'Tiembla al entrar en el comedor y se lleva todos los aplausos.']
   ])
 ]);
 

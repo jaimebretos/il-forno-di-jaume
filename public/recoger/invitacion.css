@@ -1,0 +1,109 @@
+/* Solo /pizzas/. Los estados de visibilidad y de reserva siguen en pedido.css y el editor. */
+:root {
+  --vino:#601e30;
+  --rubor:#81283a;
+  --laton:#e7bf7e;
+  --borde:#d6bb93;
+  --marfil:#fff9ed;
+  --titulo:Fraunces,Georgia,serif;
+}
+.forno-header,#order-dock {background:#fffaf0f5;border-color:var(--borde);border-width:0 0 1px}
+.forno-header .font-display,.forno-header #invite-pill-header {color:var(--vino)}
+.forno-header .font-display {font:800 clamp(.86rem,2vw,1.14rem)/1.15 var(--titulo)}
+.forno-header .btn-secondary-forno {
+  background:var(--marfil);color:var(--vino);border:1px solid #b89874;box-shadow:none
+}
+#order-dock {border-width:1px 0 0;color:var(--vino);box-shadow:0 -4px 30px #4f201511}
+#portada {
+  color:var(--marfil);border-bottom:4px double var(--laton);
+  background:radial-gradient(ellipse at 74% 40%,#99423760,transparent 58%),
+    linear-gradient(125deg,#32111f,#601e30 64%,#421525);
+  box-shadow:inset 0 0 0 6px #471527,inset 0 0 0 7px #d6ac6c60
+}
+.welcome {padding:24px 6px}
+.welcome small {
+  display:flex;align-items:center;gap:.7rem;justify-content:center;
+  text-transform:uppercase;letter-spacing:.13em;color:#ffdc9b;font-size:clamp(.65rem,2.7vw,.76rem)
+}
+.welcome h1 {font-family:var(--titulo);font-weight:800;letter-spacing:-.043em;font-size:clamp(2rem,10vw,4.55rem);text-wrap:balance;color:var(--marfil)}
+.welcome h1 em {color:#ffd89a}
+.welcome .copy p {font-weight:600;line-height:1.55;color:#ffe9cf;text-wrap:balance}
+.welcome .dish {isolation:isolate;width:min(70vw,30svh,410px);margin:14px auto}
+.welcome .dish::before,.welcome .dish::after {
+  content:"";position:absolute;inset:-2%;border:1px solid #fbd89699;border-radius:50%;pointer-events:none;z-index:-1
+}
+.welcome .dish::after {inset:-4%;border:1px dashed #fbd89666}
+.welcome .dish>img {filter:drop-shadow(0 14px 14px #20061280)}
+.welcome .choose {color:#ffe8c7}
+.welcome .choose .menu-link {
+  color:#381221;background:linear-gradient(115deg,#e8ba72,#ffe1a8,#e8b673);border:1px solid #ffe7b0;
+  padding:13px 30px;border-radius:12px;box-shadow:inset 0 0 0 3px #661f3026,0 6px 20px #26031040;
+  font:900 1.07rem Nunito,system-ui;text-decoration:none
+}
+.welcome .choose .menu-link:hover {background:#ffe5b6}
+.welcome .choose p {margin-top:11px}
+.welcome .choose a,.welcome .choose button:not(.menu-link) {color:inherit;text-decoration-color:#c89a6f}
+#portada :focus-visible {outline:3px solid #fff7cf;outline-offset:3px}
+#carta,#recogida {--red:var(--vino);--paper:var(--marfil);--ink:#371b22}
+#carta {padding-block:clamp(28px,4vw,48px) 12px;color:var(--ink)}
+#carta h2,#carta h3,#pedido h2,#recogida h2,#invite-modal h3 {
+  color:var(--vino);font-family:var(--titulo);letter-spacing:-.028em;font-weight:800;line-height:1.15
+}
+#carta .menu-head {border-bottom:1px solid var(--borde);padding-bottom:12px;position:relative}
+#carta .menu-head::after {content:"";position:absolute;background:#ac7841;bottom:-4px;left:8px;width:7px;height:7px;transform:rotate(45deg)}
+#next-bake {margin-top:12px}
+#menu-cards article,#carta .extra,#recogida .box,#pedido .apple-card,#recogida .line {
+  background:#fffaf1;border:1px solid var(--borde);border-radius:16px;box-shadow:0 5px 16px #6222170b
+}
+#menu-cards article {padding:14px}
+#menu-cards article:nth-child(n) .art {
+  background:radial-gradient(circle,#fff6db,#f1ddba);border-radius:50% 50% 14px 14px;
+  box-shadow:inset 0 0 0 4px #f7e8ce,inset 0 0 0 5px #c89b5b70
+}
+#menu-cards article:nth-child(3n+2) .art {background:radial-gradient(circle,#fff4e2,#edcabb)}
+#menu-cards article:nth-child(3n) .art {background:radial-gradient(circle,#fff6df,#d9debd)}
+#menu-cards article .art small {color:var(--vino);border-color:#b99061}
+#menu-cards p {font-size:.94rem;line-height:1.45}
+#menu-cards .buy,#carta .extra,#recogida .topline:not(:first-child) {font-family:var(--titulo);font-weight:800;color:var(--vino)}
+#carta .controls button,#recogida button {border-width:1px;border-color:#ac805a}
+#carta .controls button:only-child,#recogida .primary:not(:disabled),#invite-validate,#order-dock button {
+  background:var(--vino);color:var(--marfil);border-radius:12px;
+  border:1px solid var(--vino);box-shadow:0 3px 8px #53172b22
+}
+#carta .controls button:only-child:hover,#recogida .primary:not(:disabled):hover,#invite-validate:hover,#order-dock button:hover {background:var(--rubor)}
+#carta .controls button:disabled,#invite-validate:disabled {background:#e8dcc8;color:#645243}
+#invite-modal>div.absolute,#cart-modal>div.absolute {background:#240e1bc7;backdrop-filter:blur(6px)}
+#invite-modal>div.relative,#recogida {
+  background:var(--marfil);border-color:var(--borde);box-shadow:0 12px 50px #24091540
+}
+#invite-modal>div.relative {
+  padding:28px;border:1px solid var(--laton);outline:1px solid var(--borde);outline-offset:-8px;
+  border-radius:20px;max-height:92dvh;overflow-y:auto
+}
+#invite-modal>div.relative::before {content:"";display:block;width:64px;height:64px;background:url(./sello.svg) center/contain;margin:auto}
+#invite-modal h3 {font-size:1.4rem}
+#invite-modal>div.relative>div.flex {margin-top:12px}
+#carta .controls button {font-family:Nunito,system-ui}
+#invite-code-input {background:#fffdf9;border:1px solid #aa8555;border-radius:10px;font-size:1rem}
+#recogida .steps li {border-width:2px 0 0}
+#recogida .steps [aria-current] {border-color:var(--vino);font-weight:900}
+#recogida .days [aria-pressed=true] {background:var(--vino)}
+#recogida .account-row button {border-radius:0}
+:is(#carta,#invite-modal,#recogida,#order-dock,.forno-header) :is(input,button,a,summary,textarea):focus-visible {
+  outline:3px solid #1e6c63;outline-offset:2px
+}
+@media(min-width:730px){
+  .welcome {padding:clamp(38px,5vw,76px) 1rem}
+  .welcome small {justify-content:start}
+  .welcome h1 {font-size:clamp(2.4rem,5.25vw,4.55rem);margin-block:18px}
+  .welcome .dish {width:92%}
+  #menu-cards article {padding:clamp(14px,1.6vw,22px)}
+  #menu-cards h3 {font-size:clamp(1.28rem,2vw,1.6rem)}
+  #menu-cards .buy {border-top:1px solid #e8d6ba}
+  #menu-cards p {margin-bottom:1rem}
+}
+@media(max-width:370px){
+  #menu-cards article {padding:10px}
+  #menu-cards p {font-size:.86rem}
+  .welcome {padding:18px 4px}
+}

@@ -98,3 +98,9 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 - La portada abre con «¿Qué cocinamos hoy?». Pizzas ofrece «Tengo invitación» antes de la carta. Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
 - El gato enlaza con `/bottega/#estanteria`. El libro rojo lleva a `/bottega/accademia/#libro`. La piña activa el caso de [secreto/caso.js](../public/secreto/caso.js). La sorpresa debe permitir volver al pedido.
 - En «Mis rincones secretos», [rincones/secretos.js](../public/rincones/secretos.js) dibuja solo llaves obtenidas. Los títulos, iconos y destinos salen de `corners`. Los progresos alimentan `doors` en [viaje.js](../public/viaje.js). Mantén destinos fijos y diferencia enlaces de botones que abren juegos.
+
+## Pizzas por invitación y mesas del Cuaderno
+
+[Invitación](../public/recoger/invitacion.css) se carga al final de `/pizzas/`. Combina vino `#601e30`, marfil `#fff9ed` y latón `#e7bf7e`. Fraunces local identifica la carta, Nunito conserva la lectura de importes, formularios y acciones. [El sello](../public/recoger/sello.svg) enmarca el horno de la casa. El marco del plato no captura pulsaciones. Mantén visibles el foco, las pistas, la disponibilidad y los avisos sobre alérgenos. Evita redefinir la visibilidad de los paneles o del editor.
+
+En el Cuaderno el mismo color vino identifica la edición, con el papel habitual para leer y marcar ingredientes. [Los diez retratos](../public/ediciones/reparto.svg) usan contornos de 4 sobre 120, siluetas de ingredientes o utensilios y un fragmento SVG estable por personaje. Se distinguen incluso sin color. El nombre acompaña al retrato en cada mesa y en su ficha del álbum. Revisa los filtros con textos completos a 320 y 360 px y la navegación por teclado sin depender de animaciones.

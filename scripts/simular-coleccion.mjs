@@ -14,7 +14,7 @@ function partida(semilla, dias, tope) {
     const faltan = cromos.filter(c => !estado.ids.includes(c.id));
     if (estado.harina < faltan.reduce((suma, c) => suma + precio[c.rareza], 0)) continue;
     for (const c of faltan) estado = aplicar(estado, 'forja:' + c.id, fecha, tope);
-    if (estado.emblema && estado.ids.length === 24) return dia;
+    if (estado.emblema && estado.ids.length === cromos.length) return dia;
     throw Error('La forja no completó la colección');
   }
   throw Error('Horizonte insuficiente');

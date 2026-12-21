@@ -92,6 +92,14 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Motivo** — Un registro local puede reproducirse y modificarse. Tampoco una petición de validación confirma que se haya guardado el sobre en el dispositivo. Mezclar estas cifras con el embudo de pedidos impediría distinguir entregas de intentos.
 - **Consecuencias** — [006](../migrations/006_campanas.sql) es aditiva. Las campañas se pueden pausar sin anular los resultados anteriores. Se admite el coste de no garantizar unicidad anónima entre navegadores. [Las pruebas](../tests/coleccion-canje.test.mjs) verifican reintentos, concurrencia, reversión e importación.
 
+## ADR-015 · Ampliar T1 sin repetir sorteos
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la rama.
+- **Contexto** — Al crecer de 24 a 34, una semilla y un ordinal dan la misma rareza pero pueden seleccionar otro ID. Eso altera incluso la viabilidad de forjas ya efectuadas.
+- **Decisión** — Al continuar, conservar el prefijo v1 de operaciones locales y usar los grupos ampliados solo para las nuevas. Rechazar prefijos alterados al restaurar sobre una partida. En cuenta basta leer el estado v1 y avanzar de versión al escribir.
+- **Consecuencias** — Se evita guardar saldos declarados o borrar emblemas. Un lector anterior no entiende v2. En caso de reversión hay que conservar el lector compatible y la API o pausar T1. Otra ampliación requiere comprobar de nuevo las dos versiones anteriores.
+- **Evidencia** — [Reglas y referencia fija](../tests/coleccion-reglas.test.mjs), [cuenta](../tests/coleccion-api.test.mjs), [IndexedDB](../tests/web/coleccion-juego.mjs). Complementa ADR-012 y ADR-013.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.

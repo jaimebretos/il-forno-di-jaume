@@ -55,7 +55,7 @@ test('320 px · copia previa, teclado, decisión explícita, perfiles, pausa y v
   const cantidad=await page.textContent('#cuenta');
   await cambiar(a);
   assert.deepEqual(eventos,[]);
-  assert.equal(await page.textContent('#cuenta'),'0/24');
+  assert.equal(await page.textContent('#cuenta'),'0/34');
   await page.locator('#consultar').press('Enter');
   await page.locator('#titulo-cuenta:focus').waitFor();
   await medir(page);
@@ -88,11 +88,11 @@ test('320 px · copia previa, teclado, decisión explícita, perfiles, pausa y v
   assert.ok(await page.locator('#unir').isDisabled());
   await page.locator('#separar').tap();
   await cambiar(b);
-  assert.equal(await page.textContent('#cuenta'),'0/24');
+  assert.equal(await page.textContent('#cuenta'),'0/34');
   assert.equal(await page.locator('#respaldos button').count(),0);
   await cambiar(a);
   await page.locator('#desconectar').tap();
-  await page.locator('#cuenta',{hasText:'0/24'}).waitFor();
+  await page.locator('#cuenta',{hasText:'0/34'}).waitFor();
   await cambiar(null);
   assert.equal(await page.textContent('#cuenta'),cantidad);
   assert.ok(await page.locator('#nube').isHidden());
