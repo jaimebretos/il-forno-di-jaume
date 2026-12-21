@@ -27,7 +27,7 @@ export function montarCabecera(header, actual) {
           ${accesos.map(([id, texto, href]) =>
             `<a data-seccion="${id}" href="${href}">${icono(id)}<span>${texto}</span></a>`).join('')}
         </nav>
-        <a class="ifj-invitacion" data-seccion="pizzas" href="/#pedido" aria-label="Pizzas · Solo por invitación">
+        <a class="ifj-invitacion" data-seccion="pizzas" href="/pizzas/" aria-label="Pizzas · Solo por invitación">
           ${icono('pizzas')}<span>Pizzas<small>Solo por invitación</small></span>
         </a>
       </div>

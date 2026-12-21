@@ -163,7 +163,10 @@ export function showPass(prize, spin=false) {
     link.textContent='Volver a probar';
     link.href='#';
     link.onclick=e=>{e.preventDefault();dialog.close()};
-  } else link.href=url;
+  } else {
+    // El QR impreso conserva el destino canónico. El botón continúa en este origen.
+    link.href='/pizzas/?codigo='+encodeURIComponent(code)+'#pedido';
+  }
   loadQR().then(()=>window.paintInvite(canvas,url,code,{label,preview:prize.preview})).then(()=>{
     canvas.hidden=false;
     note.hidden=true;

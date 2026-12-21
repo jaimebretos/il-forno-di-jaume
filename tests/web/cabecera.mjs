@@ -55,7 +55,7 @@ for (const width of [360, 768, 1440]) {
 
     assert.deepEqual(await links.evaluateAll(as => as.map(a => [a.textContent.trim(), a.getAttribute('href')])), destinos);
     assert.equal(await links.first().getAttribute('aria-current'), 'page');
-    assert.equal(await pizza.getAttribute('href'), '/#pedido');
+    assert.equal(await pizza.getAttribute('href'), '/pizzas/');
     assert.equal(await cuenta.getAttribute('href'), '/#cuenta');
     const pie = page.locator('footer a');
     assert.deepEqual(await pie.evaluateAll(as => as.map(a => a.getAttribute('href'))), legales.map(([ruta]) => ruta));

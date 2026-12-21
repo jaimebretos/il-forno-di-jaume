@@ -26,6 +26,8 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 
 ### Cabecera compartida
 
+La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido mantiene su barra de bolsa. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
+
 Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. La portada actual conserva su cabecera con carrito, código y cuenta.
 
 ```js
@@ -43,7 +45,7 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 
 ### Ejemplo de juego con una llave en portada
 
-1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
+1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. `rincones/puertas.js` importa `jugar` al pulsar y emite `forno:partida` al abrir. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
 2. Define cómo se consigue la llave. [viaje.js](../public/viaje.js) mantiene `places` para descubrimientos guardados y `doors(s)` para los derivados de la partida. Por ejemplo, una postal abre `album`. Elige una de las dos formas según el estado que ya exista.
 3. En [rincones/secretos.js](../public/rincones/secretos.js), registra en `corners` el mismo identificador, nombre, acción, destino fijo, color e ilustración. Revisa `unlock` y el manejo de clics para llaves sin URL. Los eventos `forno:cell`, `forno:ticket` y `forno:brigade` muestran el patrón de comunicación.
 4. Prueba que `#segreti` no revele nada antes del hallazgo, que la llave se abra tras recargar y que no aparezca en otra cuenta. Si afecta a sincronización, amplía [accademia-sync.test.mjs](../tests/accademia-sync.test.mjs). Mantén fuera de esta vía la economía y las invitaciones.
@@ -53,7 +55,7 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 | Dato | Fuente y uso |
 |---|---|
 | Negocio, datos legales y visualización | [public/config.js](../public/config.js) expone `window.IFJ_CONFIG`. Una cadena vacía mantiene oculto un dato pendiente. Revisa [PENDIENTES.md](../PENDIENTES.md). |
-| Carta, bases y precios | [menu-config.js](../public/menu-config.js) expone `IFJ_MENU`. `loadMenuSettings` en la portada aplica `/api/menu-settings`. Si cambian las reglas, revisa [la tarificación del servidor](../functions/api/_pricing.js) y el editor del panel. |
+| Carta, bases y precios | [menu-config.js](../public/menu-config.js) expone `IFJ_MENU`. `loadMenuSettings` en `/pizzas/` aplica `/api/menu-settings`. Si cambian las reglas, revisa [la tarificación del servidor](../functions/api/_pricing.js) y el editor del panel. |
 | Extras y recogida | [complementos.js](../public/complementos.js), [recoger/pizza.js](../public/recoger/pizza.js) y [recoger/pedido.js](../public/recoger/pedido.js). Conserva sus dependencias y `iniciarRecogida(state, pizzaCount)`. |
 | Identidad y progreso | Carga [auth-client.js](../public/auth-client.js) antes del módulo que espera `window.ifjAuthReady`. Para las llaves usa [pasaporte.js](../public/pasaporte.js). Comprueba también el caso sin sesión. |
 | Banco de preguntas | `cuaderno.txt`, `encargos.txt`, `mediciones.txt` y `desenlaces.txt` en [content/accademia/](../content/accademia/). Conserva IDs publicados como `AC-W01-C01-M01-Q01`. Regenera solo si has cambiado el banco. |

@@ -14,7 +14,7 @@ Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `j
 
 ## Arquitectura en un minuto
 
-- Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
+- Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada, pizzas, cuenta o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
 - `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado.
 - `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 004 de `migrations/` para granja y aventura. Supabase Auth identifica al jugador. El panel tiene sesión propia.
 - `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
@@ -25,8 +25,9 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 
 | Carpeta | Responsabilidad | Entrada o símbolo | Prueba asociada |
 |---|---|---|---|
-| `navegacion/` | [Cabecera compartida](docs/INTEGRATION_GUIDE.md#cabecera-compartida) | `cabecera.js` → `montarCabecera`, `cabecera.css`, `iconos.svg` | `web/cabecera.mjs`, `web/rutas.mjs`, `web/movil.mjs` con `npm run test:web` |
-| `./` | Escaparate, carta, carrito y reserva | `index.html`, `entrada.css`, `portada.js` → `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), manual |
+| `navegacion/` | [Cabecera compartida](docs/INTEGRATION_GUIDE.md#cabecera-compartida) | `cabecera.js` → `montarCabecera`, `cabecera.css`, `iconos.svg`, `visita.js` (cuenta, avisos y consentimiento) | `web/cabecera.mjs`, `web/rutas.mjs`, `web/movil.mjs` con `npm run test:web` |
+| `./` | Portada y entradas antiguas | `index.html` → `continuarEnPizzas`, `navegacion/inicio.css` | `web/rutas.mjs`, `web/movil.mjs` |
+| `pizzas/` | Carta, bolsa, reserva y gestión | `index.html`, `../navegacion/entrada.js`, `../portada.js` → `validateInviteCode`, `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), `web/pizzas.mjs` |
 | `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), `web/rutas.mjs` (retorno simulado) |
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
@@ -44,16 +45,16 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
-| `rincones/` | Puertas, juegos del escaparate y persecución | `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
+| `rincones/` | Puertas, juegos del escaparate y persecución | `puertas.js`, `dibujos.js`, `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
 | `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
 | `juegos/` | [Menús vectoriales y selección de intro en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `portada.js`, `escenas.js`, `vector.js`, `arte.js`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |
 | `juegos/` | [Catálogo de personajes y retratos](docs/minijuegos.md#personajes) | `elenco.js` → `retrato`, `compania.js`, `abuela.js`, `reparto.js`, `basilico.js`, `../vicolo/corredores.js` | `juegos.test.mjs`, `vicolo.test.mjs`, manual |
-| `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | Manual, `custom-pizzas.test.mjs` solo precios |
+| `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | `web/pizzas.mjs`, `custom-pizzas.test.mjs` (precios) |
 | `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
 | `historia/` | Relato con desplazamiento | `index.html`, `historia.js`, `historia.css` | Manual |
 | `legal/` | Aviso, privacidad y cookies | `aviso-legal.html`, `privacidad.html`, `cookies.html`, `datos.js` | Manual |
 
-`recoger/`, `rincones/` y `secreto/` son componentes integrados en la portada. Las carpetas por sí solas no tienen página de entrada.
+`recoger/` pertenece a `/pizzas/`. La portada y pizzas comparten `rincones/` y `secreto/`. Las carpetas por sí solas no tienen página de entrada.
 
 ## Atajos para archivos grandes
 
@@ -90,6 +91,6 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 
 ## Alertas para ahorrar lecturas y evitar errores
 
-- Edita `public/index.html`. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
+- Edita `public/index.html` para la portada y `public/pizzas/index.html` para el pedido. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
 - Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/portada.js`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
 - El script `dev` cambia el enlace local de D1. Sigue el README. `schema.sql` por sí solo deja tablas fuera. La vista previa comparte una base para los dos enlaces. Consulta [alertas y deuda técnica](docs/ARCHITECTURE.md#alertas-y-deuda-técnica).

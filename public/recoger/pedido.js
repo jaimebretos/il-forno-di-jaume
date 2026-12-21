@@ -119,6 +119,10 @@ function iniciarRecogida(state, pizzaCount) {
       l.append(s.label,hint,r);return l;
     }));
   }
+  function invitacion(){
+    $('checkout-btn').disabled=!state.invite.valid;
+    if(!current)$('siguiente').textContent=state.invite.valid?'Elegir recogida':'Tengo invitación';
+  }
   function paso(n){
     panel.style.setProperty('--paso-x',n<current?'-16px':'16px');
     current=n;
@@ -133,6 +137,7 @@ function iniciarRecogida(state, pizzaCount) {
     $('siguiente').hidden=n===3;
     $('checkout-btn').hidden=n!==3;
     $('siguiente').textContent=['Elegir recogida','Continuar','Revisar pedido',''][n];
+    invitacion();
     if(n===1)fechas();
     $('recap').hidden=n<2;
     if(n>=2)$('recap').textContent=formatDay(date.value,true)+' · '+slot.value;
@@ -164,5 +169,5 @@ function iniciarRecogida(state, pizzaCount) {
     }
     paso(current+1);
   };
-  return {carta,cantidades,bolsa,fechas,paso};
+  return {carta,cantidades,bolsa,fechas,paso,invitacion};
 }

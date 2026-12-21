@@ -1,6 +1,4 @@
-const CFG = window.IFJ_CONFIG || {};
 const MENU = window.IFJ_MENU;
-let supabaseClient;
 
 if (CFG.SHOW_PRICES === false) document.querySelectorAll(".price-ui").forEach(el => el.classList.add("hidden"));
 
@@ -569,8 +567,8 @@ function loadJaumePreset(id) {
 
 function shareMyPizza() {
   const text = `He creado mi pizza en Il Forno di Jaume (${formatEuro(calculateCurrentPrice())}) con Polémica Imperial 100%.`;
-  if (navigator.share) navigator.share({ title: 'Il Forno di Jaume', text, url: window.location.origin }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${window.location.origin}`).then(() => showToast('Enlace copiado'));
+  if (navigator.share) navigator.share({ title: 'Il Forno di Jaume', text, url: window.location.origin + '/pizzas/' }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${window.location.origin}/pizzas/`).then(() => showToast('Enlace copiado'));
 }
 
 function dismissTutorial() {
@@ -579,31 +577,54 @@ function dismissTutorial() {
 }
 
 // ---- INVITE & AUTH ----
+let inviteRequest = 0;
 async function validateInviteCode(code) {
-  const clean = (code || "").trim().toUpperCase();
-  if (!clean) return false;
+  const clean = (code || '').trim().toUpperCase();
+  const attempt = ++inviteRequest;
+  const msg = document.getElementById('invite-modal-msg');
+  const button = document.getElementById('invite-validate');
+  const input = document.getElementById('invite-code-input');
+  // Un QR nuevo invalida la selección anterior, pero conserva toda la bolsa.
+  state.invite = { code: null, valid: false, maxPizzas: 4 };
+  sessionStorage.removeItem('ifj_invite_code');
+  updateInviteUI();
+  input.value = clean;
+  msg.textContent = 'Comprobando invitación…';
+  button.disabled = true;
   try {
-    const res = await fetch(`/api/tokens?code=${encodeURIComponent(clean)}`);
+    const res = await fetch('/api/tokens?code=' + encodeURIComponent(clean), {cache:'no-store'});
     const data = await res.json();
-    if (res.ok && data.valid) {
-      state.invite = { code: data.code, valid: true, game: data.game || "vicolo", maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
-      sessionStorage.setItem("ifj_invite_code", data.code);
-      updateInviteUI(); showToast(`🎟️ Invitación ${data.code} activa`);
+    if (attempt !== inviteRequest) return false;
+    if (res.ok && data.valid === true && data.code === clean && clean) {
+      state.invite = { code: data.code, valid: true, game: data.game || 'vicolo', maxPizzas: data.max_pizzas_allowed, reward: data.reward, discountPercent: data.discount_percent || 0 };
+      sessionStorage.setItem('ifj_invite_code', data.code);
+      msg.textContent = '';
+      updateInviteUI();
+      closeInviteModal();
+      showToast('Invitación activa');
       return true;
     }
-  } catch {}
-  state.invite = { code: null, valid: false, maxPizzas: 4 };
-  updateInviteUI(); return false;
+    if (res.status >= 500) throw Error();
+    msg.textContent = data.reason || 'Código no válido. Comprueba tu invitación.';
+  } catch {
+    if (attempt !== inviteRequest) return false;
+    msg.textContent = 'No se pudo comprobar el código. Vuelve a intentarlo.';
+  } finally {
+    if (attempt === inviteRequest) button.disabled = false;
+  }
+  trasAviso(() => { if (attempt === inviteRequest) openInviteModal(); });
+  return false;
 }
 
 function updateInviteUI() {
   document.getElementById('vicolo-jugar').hidden = !state.invite.valid ||
-    state.invite.game === 'directo' || params.has('manage');
-  const have=document.querySelector('.choose button');
-  have.textContent=state.invite.valid?'Código activo ✓':'Ya tengo código';
+    state.invite.game === 'directo' || Boolean(entradaPizzas.manage);
+  const have=document.getElementById('invite-start');
+  have.textContent=state.invite.valid?'Código activo ✓':'Tengo invitación';
   document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
   const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
   chk.closest("button").disabled = state.invite.valid;
+  pedido.invitacion();
   updateCartUI();
   if (state.invite.valid) {
     pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
@@ -614,23 +635,13 @@ function updateInviteUI() {
   }
 }
 
-function openInviteModal() { document.getElementById("invite-code-input").value = state.invite.code || ""; document.getElementById("invite-modal").classList.remove("hidden"); }
-function closeInviteModal() { document.getElementById("invite-modal").classList.add("hidden"); }
-async function validateInviteFromInput() {
-  const ok = await validateInviteCode(document.getElementById("invite-code-input").value);
-  const msg = document.getElementById("invite-modal-msg");
-  if (ok) closeInviteModal();
-  else { msg.textContent = "Código no válido o ya utilizado."; msg.className = "text-xs text-red-600"; }
+function openInviteModal() { document.getElementById('invite-modal').classList.remove('hidden'); }
+function closeInviteModal() { document.getElementById('invite-modal').classList.add('hidden'); }
+function validateInviteFromInput(event) {
+  event.preventDefault();
+  const code = document.getElementById('invite-code-input').value.trim();
+  if (code) validateInviteCode(code);
 }
-
-function openAuthModal() {
-  const logged = Boolean(state.user);
-  document.getElementById("auth-logged-in-view").classList.toggle("hidden", !logged);
-  document.getElementById("auth-logged-out-view").classList.toggle("hidden", logged);
-  if (logged) document.getElementById("auth-user-email-display").textContent = state.user.email;
-  document.getElementById("auth-modal").classList.remove("hidden");
-}
-function closeAuthModal() { document.getElementById("auth-modal").classList.add("hidden"); }
 
 function getSavedLastOrder(email) {
   try {
@@ -673,37 +684,6 @@ function repeatLastOrder() {
   updateCartUI(); openCart(); showToast(state.cart.length < saved.items.length ? 'Pedido cargado sin pizzas que ya no están disponibles' : 'Último pedido cargado');
 }
 
-const authMessage = text => document.getElementById("auth-modal-msg").textContent = text;
-const authReturn = location.origin + "/auth/callback/";
-async function startLogin(method) {
-  const client = await window.ifjAuthReady;
-  if (!client) return authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
-  try {
-    const {error} = await method(client.auth);
-    if (error) throw error;
-  } catch {
-    authMessage("No se pudo iniciar el acceso. Inténtalo de nuevo.");
-  }
-}
-function signInOAuth(provider) {
-  return startLogin(auth => auth.signInWithOAuth({provider, options:{redirectTo:authReturn}}));
-}
-function signInWithEmail(e) {
-  e.preventDefault();
-  const email = document.getElementById("auth-email-input").value.trim();
-  if (email.toLowerCase() === 'juego') { location.assign('/fattoria/?modo=juego'); return; }
-  if (!document.getElementById('auth-email-input').reportValidity()) return;
-  return startLogin(async auth => {
-    const result = await auth.signInWithOtp({email, options:{emailRedirectTo:authReturn}});
-    if (!result.error) authMessage("Revisa tu correo y abre el enlace en este navegador.");
-    return result;
-  });
-}
-async function signOutUser() {
-  const {error} = await supabaseClient.auth.signOut();
-  if (error) return showToast("No se ha podido cerrar la sesión.");
-  closeAuthModal();
-}
 let farmView=0;
 async function refreshFarmLink(session){
   const version=++farmView;
@@ -723,31 +703,6 @@ async function refreshFarmLink(session){
     start.textContent=quick.textContent=reward?'Tu invitación está lista':'Continuar · Nivel '+farm.level;
   }catch{}
 }
-async function initAuth() {
-  localStorage.removeItem("ifj_user");
-  supabaseClient = await window.ifjAuthReady;
-  if (!supabaseClient) {
-    authMessage("El acceso con cuenta está pendiente de activación. Puedes pedir como invitado.");
-    return updateUserUI();
-  }
-  const providers=window.IFJ_AUTH_PROVIDERS || {};
-  const unavailable=[];
-  for(const [provider,name] of [['google','Google'],['apple','Apple']]) {
-    const button=document.getElementById('auth-'+provider);
-    button.disabled=providers[provider]===false;
-    button.classList.toggle('opacity-50',button.disabled);
-    if(button.disabled)unavailable.push(name);
-  }
-  if(unavailable.length)authMessage('Accede con tu correo. '+unavailable.join(' y ')+' no están disponibles en este momento.');
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    const user = session?.user;
-    refreshFarmLink(session);
-    state.user = user?.email ? {id:user.id, email:user.email, name:user.user_metadata?.full_name || user.email.split("@")[0]} : null;
-    updateUserUI();
-    if (!document.getElementById("auth-modal").classList.contains("hidden")) openAuthModal();
-  });
-}
-
 // ---- CART, DATES & SLOT CAPACITY ----
 let editingItem=null;
 function cancelCartEdit() {
@@ -937,7 +892,7 @@ function validatePhone() {
 async function submitOrder() {
   if (!state.customPizzasEnabled && state.cart.some(it=>!it.extra && !it.meta?.classicId)) return alert('Retira las pizzas personalizadas para continuar.');
   if (!pizzaCount()) return alert("Añade al menos una pizza.");
-  if (!state.invite.valid) return openInviteModal();
+  if (!state.invite.valid || !state.invite.code) return openInviteModal();
   if (pizzaCount() > state.invite.maxPizzas) return alert(`Tu código permite máx. ${state.invite.maxPizzas} pizzas.`);
   if (!checkSelectedSlotCapacity()) return alert("No caben todas tus pizzas en esa franja. Elige la franja sugerida.");
 
@@ -957,6 +912,7 @@ async function submitOrder() {
   if (!rgpd) return alert("Acepta la casilla de privacidad.");
 
   const btn = document.getElementById("checkout-btn");
+  if (btn.disabled) return;
   btn.disabled = true; btn.textContent = "Confirmando reserva...";
   const itemsSnapshot = [...state.cart];
 
@@ -977,7 +933,16 @@ async function submitOrder() {
       })
     });
     const data = await res.json();
-    if (!res.ok || !data.ok) return alert(data.error || "No se pudo registrar el pedido.");
+    if (!res.ok || !data.ok) {
+      alert(data.error || "No se pudo registrar el pedido.");
+      if (res.status === 404 || res.status === 409) {
+        // La invitación o el cupo pueden cambiar mientras se revisa el pedido.
+        pedido.paso(0);
+        loadAvailableDates();
+        await validateInviteCode(state.invite.code);
+      }
+      return;
+    }
 
     try { if (state.user?.email) localStorage.setItem(`ifj_last_order_${state.user.email}`, JSON.stringify(itemsSnapshot)); } catch {}
     state.lastCreatedOrder = { id: data.order_id, token: data.token_code, service_date, pickup_slot, items: itemsSnapshot, total: data.total_price };
@@ -990,6 +955,7 @@ async function submitOrder() {
     state.cart = [];
     state.invite = { code: null, valid: false, maxPizzas: 4 };
     sessionStorage.removeItem("ifj_invite_code");
+    document.getElementById('invite-code-input').value = '';
     updateInviteUI(); closeCart(); bakePizza(); loadAvailableDates();
 
     document.getElementById("success-order-id").textContent = data.order_id;
@@ -1004,7 +970,7 @@ async function submitOrder() {
   } catch {
     alert('No se pudo comprobar el resultado. Consulta con Jaume antes de repetir el pedido.');
   } finally {
-    btn.disabled = false; btn.textContent = "Confirmar reserva";
+    btn.disabled = !state.invite.valid; btn.textContent = "Confirmar reserva";
   }
 }
 
@@ -1070,25 +1036,9 @@ async function submitOrderCancel() {
   loadAvailableDates();
 }
 
-function showToast(msg) {
-  const t = document.getElementById('order-toast');
-  document.getElementById('order-toast-text').textContent = msg;
-  t.classList.remove('hidden');
-  clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
-}
-
-
 // ---- COOKIES (AEPD) Y ANALÍTICA DE EMBUDO ----
 const FUNNEL_SESSION_ID = sessionStorage.getItem('ifj_sid') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
 sessionStorage.setItem('ifj_sid', FUNNEL_SESSION_ID);
-
-function hasAnalyticsConsent() {
-  try {
-    const c = JSON.parse(localStorage.getItem('ifj_cookie_consent') || 'null');
-    return Boolean(c && c.analytics === true);
-  } catch { return false; }
-}
 
 function trackFunnelStep(step, meta = {}) {
   if (!hasAnalyticsConsent()) return; // Bloqueado hasta consentimiento expreso
@@ -1101,55 +1051,6 @@ function trackFunnelStep(step, meta = {}) {
     }).catch(() => {});
   } catch {}
 }
-
-function initCookieBanner() {
-  document.querySelectorAll('[data-available]').forEach(node=>node.hidden=!CFG[node.dataset.available]);
-  document.querySelectorAll('[data-field]').forEach(node => {
-    node.textContent = CFG[node.dataset.field] || '';
-    node.hidden = !node.textContent;
-  });
-  document.getElementById('faq-celiacos').hidden = !CFG.respuestaCeliacos;
-  document.querySelectorAll('[data-confirmacion]').forEach(node => {
-    node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
-  });
-  const saved = localStorage.getItem('ifj_cookie_consent');
-  if (!saved) {
-    document.getElementById('cookie-banner').classList.remove('hidden');
-  } else if (hasAnalyticsConsent()) {
-    trackFunnelStep('view_pizzas');
-  }
-  document.querySelectorAll('[data-invite-whatsapp]').forEach(link => {
-    if (/^[1-9]\d{7,14}$/.test(CFG.whatsapp)) {
-      link.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hola Jaume, me gustaría pedir una invitación para reservar pizza.');
-      link.hidden = false;
-    }
-  });
-  // Actualizar enlace WhatsApp del pie con config.js
-  if (CFG.WHATSAPP_PHONE) {
-    const clean = String(CFG.WHATSAPP_PHONE).replace(/[^0-9]/g, '');
-    const waLink = document.getElementById('footer-whatsapp-link');
-    if (waLink && /^[1-9]\d{7,14}$/.test(clean)) { waLink.hidden=false; waLink.style.removeProperty("display"); waLink.href = `https://wa.me/${clean}?text=${encodeURIComponent('Hola Jaume, tengo una consulta sobre Il Forno di Jaume.')}`; }
-  }
-}
-
-function setCookieConsent(allowAnalytics) {
-  localStorage.setItem('ifj_cookie_consent', JSON.stringify({ necessary: true, analytics: Boolean(allowAnalytics), date: new Date().toISOString() }));
-  document.getElementById('cookie-banner').classList.add('hidden');
-  if (allowAnalytics) trackFunnelStep('view_pizzas');
-}
-
-function openCookieSettings() {
-  document.getElementById('cookie-analytics-toggle').checked = hasAnalyticsConsent();
-  document.getElementById('cookie-settings-modal').classList.remove('hidden');
-}
-function closeCookieSettings() { document.getElementById('cookie-settings-modal').classList.add('hidden'); }
-function saveCookieSettings() {
-  const allow = document.getElementById('cookie-analytics-toggle').checked;
-  setCookieConsent(allow);
-  closeCookieSettings();
-  showToast('Preferencias de cookies guardadas');
-}
-
 
 // ---- SCROLLYTELLING (GSAP + ScrollTrigger + Lenis) & CTA DINÁMICO ----
 // Ajusta aquí la duración de cada paso (en porcentaje de altura de pantalla, 100 = 100vh por paso)
@@ -1214,6 +1115,7 @@ function syncOrderLayout() {
 }
 function followOrderLink() {
   if (location.hash === '#pedido') scrollToOrder();
+  if (location.hash === '#carta') document.getElementById('carta').scrollIntoView();
 }
 window.addEventListener('hashchange', followOrderLink);
 let menuRequest = 0;
@@ -1275,20 +1177,28 @@ const quota=document.getElementById('daily-quota-pill');
 const syncQuota=()=>document.getElementById('next-bake').textContent=quota.textContent.trim();
 new MutationObserver(syncQuota).observe(quota,{childList:true,subtree:true,characterData:true});
 syncQuota();
-initAuth();
+initAuth((user, session) => {
+  state.user = user;
+  updateUserUI();
+  refreshFarmLink(session);
+});
 loadAvailableDates();
 syncOrderLayout();
 loadMenuSettings().finally(followOrderLink);
 window.addEventListener('pageshow', event => { if (event.persisted) loadMenuSettings(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMenuSettings(); });
 window.addEventListener('storage', event => { if (event.key === 'ifj_menu_updated') loadMenuSettings(); });
+document.getElementById('faq-celiacos').hidden = !CFG.respuestaCeliacos;
+document.querySelectorAll('[data-confirmacion]').forEach(node => {
+  node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
+});
+window.addEventListener('forno:analytics', () => trackFunnelStep('view_pizzas'));
 initCookieBanner();
 observeConfigurator();
 if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
 
-const params = new URLSearchParams(window.location.search);
-const qrCode = params.get("codigo") || params.get("code");
-const urlCode = qrCode || sessionStorage.getItem("ifj_invite_code");
+const qrCode = entradaPizzas.codigo;
+const urlCode = qrCode || (!entradaPizzas.manage && sessionStorage.getItem('ifj_invite_code'));
 const chase = document.getElementById('vicolo-jugar');
 async function startChase() {
   if (chase.hidden || chase.disabled || document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) return;
@@ -1308,17 +1218,10 @@ async function startChase() {
 chase.onclick = startChase;
 if (urlCode) validateInviteCode(urlCode).then(valid => {
   if (!valid || chase.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cookies = new MutationObserver(launch);
-  function launch() {
-    if (document.querySelector('#cookie-banner:not(.hidden),#cookie-settings-modal:not(.hidden)')) return;
-    cookies.disconnect();
+  trasAviso(() => {
     if (qrCode && state.invite.code===qrCode.trim().toUpperCase() && scrollY < 100 && !location.hash) startChase();
-  }
-  for (const id of ['cookie-banner','cookie-settings-modal']) {
-    cookies.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});
-  }
-  launch();
+  });
 });
-if (params.get("manage") && params.get("token")) {
-  openManageModalByParams(params.get("manage"), params.get("token"));
+if (entradaPizzas.manage) {
+  trasAviso(() => openManageModalByParams(entradaPizzas.manage, entradaPizzas.token));
 }

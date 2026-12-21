@@ -6,7 +6,7 @@ Empieza por el HTML del espacio. Comprueba qué hojas carga y en qué orden. La 
 
 ## Paleta y alcance
 
-La portada declara estas variables en el `:root` de [public/index.html](../public/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
+La portada declara estas variables en [inicio.css](../public/navegacion/inicio.css) y el pedido en [pizzas/index.html](../public/pizzas/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
 
 | Variable | Color | Uso de referencia |
 |---|---|---|
@@ -66,7 +66,7 @@ En la [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) reutiliza los símbol
 
 ## Cómo dibujar una entrada
 
-1. Busca `#la-bottega` en [public/index.html](../public/index.html). `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.
+1. Busca `#la-fattoria` en [public/index.html](../public/index.html). La bienvenida `#la-bottega` comparte la escena con pizzas y prioriza «Abrir el Cuaderno». `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.
 2. Mantén el formato 720 × 510 de [escaparate.svg](../public/assets/cartoon/escaparate.svg), [valle.svg](../public/rincones/valle.svg) y [horno.svg](../public/rincones/horno.svg). Declara tamaño en el HTML y usa `loading="lazy"` y `decoding="async"` para las escenas bajo la primera pantalla.
 3. Dibuja siluetas legibles con rellenos cálidos, bordes oscuros y uniones redondas. El horno usa trazo 5 en `#321c15`. [ing-basil.svg](../public/assets/cartoon/ing-basil.svg) usa 3,2 sobre 48 × 48 y [coin.svg](../public/fattoria/art/coin.svg) usa 2,5 sobre 64 × 64. Ajusta el trazo al tamaño visible.
 4. Si el enlace ya tiene nombre accesible, marca el adorno con `alt=""` o `aria-hidden="true"`. Si el dibujo transmite información, da una alternativa. Conserva el foco visible. Una flecha puede heredar `currentColor`.
@@ -86,6 +86,6 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 ## Voz y secretos
 
 - Conserva los nombres propios italianos de la casa, como **La Bottega**, **Il Quaderno**, **La Fattoria**, **La Accademia** e **Il Professore**. Explica las acciones en español y de tú. Usa los nombres exactos en la navegación.
-- La portada invita con «Hoy amasas tú» y «Del campo al horno». Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
+- La portada abre con «¿Qué cocinamos hoy?». Pizzas ofrece «Tengo invitación» antes de la carta. Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
 - El gato enlaza con `/bottega/#estanteria`. El libro rojo lleva a `/bottega/accademia/#libro`. La piña activa el caso de [secreto/caso.js](../public/secreto/caso.js). La sorpresa debe permitir volver al pedido.
 - En «Mis rincones secretos», [rincones/secretos.js](../public/rincones/secretos.js) dibuja solo llaves obtenidas. Los títulos, iconos y destinos salen de `corners`. Los progresos alimentan `doors` en [viaje.js](../public/viaje.js). Mantén destinos fijos y diferencia enlaces de botones que abren juegos.

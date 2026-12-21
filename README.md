@@ -38,7 +38,7 @@ curl -i http://127.0.0.1:8788/api/dates
 curl -i http://127.0.0.1:8788/api/fattoria/settings
 ```
 
-Abre [la portada local](http://127.0.0.1:8788/), [La Bottega](http://127.0.0.1:8788/bottega/) o [La Accademia](http://127.0.0.1:8788/bottega/accademia/). Para revisar solo los estáticos puedes usar `python3 -m http.server 8080 --directory public`. Ese servidor carece de API.
+Abre [la portada local](http://127.0.0.1:8788/), [Pizzas](http://127.0.0.1:8788/pizzas/), [La Bottega](http://127.0.0.1:8788/bottega/) o [La Accademia](http://127.0.0.1:8788/bottega/accademia/). Para revisar solo los estáticos puedes usar `python3 -m http.server 8080 --directory public`. Ese servidor carece de API.
 
 ### Configuración opcional
 
@@ -77,12 +77,14 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 
 ```bash
 npx playwright install chromium --only-shell
-node --test tests/{bottega,events,accademia-sync,asia,estanteria,fattoria-v2,juegos,taller,custom-pizzas}.test.mjs
+node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
 
-[El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes.
+[El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes. En los QR se cuentan los dos documentos y se mide el tiempo de la navegación final. [Pizzas](tests/web/pizzas.mjs) intercepta la reserva y comprueba los 410 esperados de códigos usados o revocados. No introduzcas códigos ni contactos reales.
+
+En `/` comprueba que puedes abrir el Cuaderno y la cuenta con teclado. Recorrer la página hasta el portal de Asia no debe descargar carta, bolsa ni motores. En `/pizzas/` comprueba que «Tengo invitación» permite reintentar sin perder la bolsa y que solo una validación correcta permite elegir recogida.
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 
@@ -91,15 +93,15 @@ cierre=$(git log -1 --diff-filter=A --format=%H -- docs/fase-2-web.md)
 git worktree add --detach ../forno-base "${cierre}^"
 ```
 
-En ese directorio repite instalación, D1, arranque y consultas con el puerto 8789 y su propio estado local. Arranca también Asia desde esa copia en 8263 tras detener la anterior. Ejecuta allí `node --test tests/*.test.mjs`. Desde la rama de trabajo, prueba la copia antigua con el mismo navegador y los mismos casos compatibles.
+En ese directorio repite instalación, D1, arranque y consultas con el puerto 8789 y su propio estado local. Arranca también Asia desde esa copia en 8263 tras detener la anterior. Ejecuta allí `node --test tests/*.test.mjs`. Para comparar 02 con 01, crea el directorio con `git worktree add --detach ../forno-base 98aca32dc72941e98ede66043c080375916d284b` en lugar de la orden anterior. Ejecuta las pruebas desde cada copia con sus propios selectores y el mismo Chromium. La referencia de 01 todavía tiene la carta en `/`. Para su servidor en 8789 ejecuta desde esa copia
 
 ```sh
-FORNO_PORT=8789 node --test --test-concurrency=1 tests/web/rutas.mjs tests/web/movil.mjs
+FORNO_PORT=8789 npm run test:web
 ```
 
 ### Estilos de portada y páginas legales
 
-Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la portada, en la recogida o en las páginas legales, ejecuta `npm run css` después de instalar las dependencias y guarda `public/utilidades.css`. Mantén las clases completas en las plantillas. El script de `package.json` enumera las fuentes que examina.
+Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la portada, `pizzas/index.html`, `navegacion/visita.js`, la recogida o las páginas legales, ejecuta `npm run css` después de instalar las dependencias y guarda `public/utilidades.css`. Mantén las clases completas en las plantillas. El script de `package.json` enumera las fuentes que examina.
 
 ## Documentación
 

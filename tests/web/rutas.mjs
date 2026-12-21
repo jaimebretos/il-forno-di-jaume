@@ -9,6 +9,7 @@ for (const campo of ['codigo', 'code']) {
     await page.goto('/?' + campo + '=ifj-demo' + (campo === 'codigo' ? '#pedido' : ''));
     await page.getByRole('button', {name:'Rechazar'}).click();
     await page.locator('#vicolo-jugar').waitFor();
+    assert.equal(page.url(), forno + '/pizzas/' + (campo === 'codigo' ? '#pedido' : ''));
     assert.equal(await page.evaluate(() => sessionStorage.getItem('ifj_invite_code')), 'IFJ-DEMO');
     assert.equal(await page.locator('dialog[open]').count(), 0);
     await page.goto('/#pedido', {waitUntil:'networkidle'});
@@ -29,9 +30,13 @@ test('Gestión · el par completo abre la reserva y tiene prioridad sobre el jue
   });
   await page.goto('/?manage=PED-DEMO', {waitUntil:'networkidle'});
   assert.equal(consultas, 0);
+  assert.equal(page.url(), forno + '/');
+  await page.getByRole('button',{name:'Rechazar'}).click();
   assert.ok(await page.locator('#manage-modal').isHidden());
   await page.goto('/?manage=PED-DEMO&token=DEMO%2B1&codigo=IFJ-DEMO', {waitUntil:'networkidle'});
   assert.equal(consultas, 1);
+  assert.equal(page.url(), forno + '/pizzas/');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('ifj_invite_code')), null);
   assert.ok(await page.locator('#manage-modal').isVisible());
   assert.match(await page.locator('#manage-order-details').textContent(), /Pizza de prueba/);
   assert.ok(await page.locator('#vicolo-jugar').isHidden());
@@ -136,19 +141,84 @@ test('Llaves · invitado, destinos fijos, acciones y persistencia', async t => {
 test('Asia · enlaces de ida y vuelta, bolsa protegida y portal local', async t => {
   const {page} = await visita(t);
   await page.goto('/#portal-asia', {waitUntil:'networkidle'});
-  const enlaces = await page.locator('#portal-asia a').evaluateAll(nodes => nodes.map((a, i) => {
-    // Comprobar el manejador real sin abrir pestañas ni contactar con otro origen.
-    document.querySelector('#cart-badge').textContent = String(i);
+  const portal = page.locator('#portal-asia a');
+  const destino = 'https://asia.fornodijaume.com/#portal';
+  assert.deepEqual(await portal.evaluateAll(nodes => nodes.map(a => a.href)), [destino,destino]);
+  await page.getByRole('button',{name:'Rechazar'}).click();
+  await page.goto('/pizzas/', {waitUntil:'networkidle'});
+  // Comprobar el manejador real sin abrir pestañas ni contactar con otro origen.
+  const cruzar = () => portal.evaluateAll(nodes => nodes.map(a => {
     a.addEventListener('click', e => e.preventDefault(), {once:true});
     a.click();
     return [a.href, a.target, a.rel];
   }));
-  assert.deepEqual(enlaces, ['_self','_blank'].map(target =>
-    ['https://asia.fornodijaume.com/#portal', target, 'noopener noreferrer']));
+  for (const target of ['_self','_blank']) {
+    if (target === '_blank') await page.locator('#menu-cards [data-pizza] button').first().click();
+    assert.deepEqual(await cruzar(), Array(2).fill([destino, target, 'noopener noreferrer']));
+  }
+  assert.equal(await page.locator('#cart-badge').textContent(), '1');
   await page.goto(asia + '/#portal', {waitUntil:'networkidle'});
   assert.equal(page.url(), asia + '/#inicio');
   assert.equal(await page.locator('#indice a[href^="https:"]').getAttribute('href'),
     'https://fornodijaume.com/#portal-asia');
   await page.goto(asia + '/#accademia');
   await page.locator('nav a[href="#accademia"][aria-current="page"]').waitFor({state:'attached'});
+});
+
+test('Portada · Cuaderno, pistas, cuenta y juegos bajo demanda con teclado', async t => {
+  const {page} = await visita(t);
+  const rutas = [];
+  page.on('request', r => rutas.push(new URL(r.url()).pathname));
+  await page.goto('/', {waitUntil:'networkidle'});
+  await page.getByRole('button',{name:'Rechazar'}).click();
+  assert.equal(await page.locator('h1').textContent(), '¿Qué cocinamos hoy?');
+  const cuaderno = page.getByRole('link',{name:'Abrir el Cuaderno'});
+  assert.equal(await cuaderno.getAttribute('href'), '/bottega/#quaderno');
+  await page.locator('.ifj-cuenta').press('Enter');
+  await page.locator('#auth-modal').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.ifj-cuenta:focus').waitFor();
+  await page.locator('.hen').press('Enter');
+  assert.equal(await page.locator('.hen').getAttribute('aria-pressed'),'true');
+  await page.locator('#el-obrador').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(rutas.filter(r => /^\/(?:api\/(?:menu-settings|dates|tokens)|portada\.js|recoger\/|menu-config|complementos|juegos\/|vicolo\/|rincones\/(?:juegos|obrador|persecucion)|secreto\/traslado)/.test(r)), []);
+  assert.equal(await page.locator('#cart-modal,#pedido,#carta').count(),0);
+  await page.locator('[data-game=memory]').press('Enter');
+  await page.locator('#game-board.pairs').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-game=memory]:focus').waitFor();
+  await page.locator('.obrador-toque.masa').press('Enter');
+  await page.locator('.obrador-arte').waitFor();
+  assert.ok(rutas.includes('/rincones/juegos.js') && rutas.includes('/rincones/obrador.js'));
+  await cuaderno.press('Enter');
+  await page.locator('body[data-space="quaderno"] #page h1').first().waitFor();
+});
+
+test('Enlaces antiguos · solo el documento inicial y la validación reciben el código', async t => {
+  const {page} = await visita(t);
+  const peticiones = [];
+  await invitacion(page);
+  page.on('request', req => {
+    const url = new URL(req.url());
+    if (/demo|secreto/i.test(url.search) || /demo|secreto/i.test(req.headers().referer || '')) peticiones.push(url.pathname);
+  });
+  await page.goto('/?codigo=IFJ-DEMO&destino=SECRETO#carta',{waitUntil:'networkidle'});
+  assert.equal(page.url(), forno + '/pizzas/#carta');
+  assert.deepEqual(peticiones, ['/','/api/tokens']);
+  await page.getByRole('button',{name:'Rechazar'}).click();
+  await page.goto('/',{waitUntil:'networkidle'});
+  await page.evaluate(() => { location.hash = 'pedido' });
+  await page.waitForURL(forno + '/pizzas/#pedido',{waitUntil:'networkidle'});
+  await page.goBack({waitUntil:'networkidle'});
+  assert.equal(page.url(), forno + '/');
+});
+
+test('Caso 404 · el fragmento abre la misma pista pública y devuelve el foco', async t => {
+  const {page} = await visita(t);
+  await page.addInitScript(() => localStorage.setItem('ifj_cookie_consent','{"analytics":false}'));
+  await page.goto('/#caso-404');
+  await page.locator('dialog.caso[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.pista-forno:focus').waitFor();
 });

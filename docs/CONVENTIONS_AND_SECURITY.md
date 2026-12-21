@@ -8,7 +8,7 @@ Estas reglas se aplican al código nuevo y a los cambios. Los enlaces muestran l
 
 | Área | Patrón observado | Al modificar |
 |---|---|---|
-| Portada | [public/index.html](../public/index.html) combina scripts clásicos, scripts diferidos y módulos. `config.js` define `CONFIG` y `window.IFJ_CONFIG`. `recoger/pedido.js` declara `iniciarRecogida(state, pizzaCount)`. | Conserva orden y visibilidad si una función se invoca desde el HTML. Encapsula cambios locales. Evita nuevos globales. |
+| Portada | [public/index.html](../public/index.html) combina scripts clásicos, scripts diferidos y módulos. `config.js` define `CONFIG` y `window.IFJ_CONFIG`. En `/pizzas/`, `recoger/pedido.js` declara `iniciarRecogida(state, pizzaCount)`. | Conserva orden y visibilidad si una función se invoca desde el HTML. Encapsula cambios locales. Evita nuevos globales. |
 | Módulos ES | [bottega/app.js](../public/bottega/app.js) y [fattoria/app.js](../public/fattoria/app.js) importan archivos relativos con extensión `.js`. | Para un espacio autónomo sigue `<script type="module">`. Separa vista, datos y reglas comprobables sin DOM. Respeta las referencias versionadas existentes. |
 | Compartido con Functions | [menu-config.js](../public/menu-config.js) y [complementos.js](../public/complementos.js) exponen `globalThis.IFJ_MENU` y `globalThis.IFJ_EXTRAS`. [viaje.js](../public/viaje.js) exporta funciones ES. | Evita acceder a `window`, `document` o almacenamiento al importar un archivo usado también en servidor. Todo lo que viva en `public/` es público. |
 | Almacenamiento local | [pasaporte.js](../public/pasaporte.js) selecciona la identidad y tolera lecturas o escrituras fallidas. [viaje.js](../public/viaje.js) normaliza y combina versiones. | Conserva claves e identificadores o prepara una migración probada. Aísla cuentas, invitado y pestañas. Pide la elección del jugador antes de importar progreso. |
@@ -20,7 +20,7 @@ Estas reglas se aplican al código nuevo y a los cambios. Los enlaces muestran l
 - Limita `innerHTML` a estructuras controladas. [recoger/pizza.js](../public/recoger/pizza.js) ofrece `window.FornoArt.esc` para escapar caracteres HTML. Validar protocolos, destinos, atributos y SVG requiere controles propios. Evita interpolar datos externos en JS, CSS o controladores de eventos.
 - Para un destino usa rutas de una lista conocida. [rincones/secretos.js](../public/rincones/secretos.js) asocia identificadores a enlaces fijos. [menu-settings.js](../functions/api/menu-settings.js) limita ilustraciones a SVG locales de `/assets/cartoon/` y valida IDs. Construye parámetros con `URLSearchParams` o `encodeURIComponent`. Para pestañas externas sigue `rel="noopener noreferrer"`.
 - **Secretos** en Cloudflare o `.dev.vars` local excluido de Git. Mantén fuera de `public/`, TOML versionado, respuestas y logs las claves administrativas, tokens privados y credenciales de mensajería. Usa solo la clave publicable en la configuración pública de Supabase.
-- No registres Bearers, cookies, tickets, enlaces de gestión, teléfonos, alergias ni cuerpos de petición. En la portada, `trackFunnelStep` comprueba `hasAnalyticsConsent`. El servidor limita los pasos aceptados. No incluyas datos personales en `meta`.
+- No registres Bearers, cookies, tickets, enlaces de gestión, teléfonos, alergias ni cuerpos de petición. En `/pizzas/`, `trackFunnelStep` comprueba `hasAnalyticsConsent`. El servidor limita los pasos aceptados. No incluyas datos personales en `meta`.
 - `order.js` requiere `allergy_consent === true` cuando recibe alergias. Revisa [PENDIENTES.md](../PENDIENTES.md) antes de publicar afirmaciones sobre alérgenos o datos legales. La IP de premios en `detail_json` es una [deuda documentada](ARCHITECTURE.md#alertas-y-deuda-técnica).
 
 ## Peticiones y cabeceras
@@ -50,6 +50,8 @@ Estas reglas se aplican al código nuevo y a los cambios. Los enlaces muestran l
 ## Validación de negocio
 
 ### Reserva y carta
+
+El QR antiguo ya contiene el código en la consulta del primer GET. Evita repetirlo en el segundo GET, en enlaces externos, mensajes o analítica. La portada pasa un fragmento temporal a `/pizzas/`, que lo retira antes de iniciar la cuenta. Solo los endpoints de validación y gestión reciben sus respectivos datos. La reserva usa el código en el cuerpo. Un 404 o 409 al confirmar vuelve a comprobar código y fechas sin reenviar la reserva.
 
 1. [order.js](../functions/api/order.js) comprueba contacto, fecha, franja, consentimiento, invitación y límites de cesta. Exige al menos una pizza, hasta 200 elementos y hasta 99 complementos.
 2. [_pricing.js](../functions/api/_pricing.js) reconstruye las líneas con `priceItems`. Usa `classicId` y productos activos, masa `gluten` o `nogluten` y la configuración D1 vigente. Conserva la compatibilidad con los pedidos clásicos antiguos que reconoce la función.

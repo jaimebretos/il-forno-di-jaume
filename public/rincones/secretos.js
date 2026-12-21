@@ -42,9 +42,7 @@ window.addEventListener('forno:cell',({detail:{root,brigade}})=>{
   },true)
 });
 window.addEventListener('forno:ticket',()=>unlock('ticket'));
-document.querySelectorAll('.place-play').forEach(button=>button.addEventListener('click',()=>{
-  if(get('place-game').open)unlock(button.dataset.game)
-}));
+window.addEventListener('forno:partida', ({detail})=>unlock(detail));
 function card([id,title,label,url,color,drawing],s){
   const element=url?'a':'button';
   const external=url?.startsWith(jail);
@@ -81,7 +79,6 @@ shelf.addEventListener('click',e=>{
   if(id==='brigade')window.dispatchEvent(new CustomEvent('forno:brigade',{detail:button}));
   else{
     document.querySelector(`.place-play[data-game="${id}"]`)?.click();
-    get('place-game').addEventListener('close',()=>button.focus({preventScroll:true}),{once:true})
   }
 });
 get('secret-retry').onclick=()=>model.sync(true);
@@ -93,7 +90,7 @@ join.querySelector('.separate').onclick=()=>{skip=true;render(model)};
 function login(){
   if(location.hash!=='#cuenta')return;
   history.replaceState(null,'',location.pathname+location.search);
-  get('user-btn').click()
+  trasAviso(openAuthModal)
 }
 window.addEventListener('hashchange',login);
 login();

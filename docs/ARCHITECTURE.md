@@ -12,7 +12,8 @@
 | Punto de entrada del navegador | Código que une las piezas | Destino |
 |---|---|---|
 | [Cabecera compartida](INTEGRATION_GUIDE.md#cabecera-compartida) | `public/navegacion/cabecera.js` → `montarCabecera` | [Rutas actuales y transición](fase-2-web.md). Solo enlaces, sin lecturas de cuenta, API ni almacenamiento. |
-| Portada y recogida | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
+| Portada `/` | `public/index.html` → `continuarEnPizzas`, `navegacion/inicio.css`, `rincones/puertas.js` | Cuaderno, pistas públicas y acceso a la cuenta |
+| Pizzas y recogida `/pizzas/` | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
 | Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
@@ -81,7 +82,7 @@
 ### Entrada de una cuenta
 
 1. [auth/config.js](../functions/api/auth/config.js) exige `SUPABASE_URL` HTTPS y `SUPABASE_ANON_KEY` publicable o de rol `anon`. Consulta `/auth/v1/settings` para Google, Apple y correo. Si falla esta consulta aún se puede restaurar una sesión.
-2. En la portada, `initAuth` usa el cliente con PKCE y `detectSessionInUrl: false`. Se inicia OAuth con `signInWithOAuth` o correo con `signInWithOtp`.
+2. En ambas páginas, `initAuth` de [visita.js](../public/navegacion/visita.js) usa el cliente con PKCE y `detectSessionInUrl: false`. Se inicia OAuth con `signInWithOAuth` o correo con `signInWithOtp`.
 3. [public/auth/callback/index.html](../public/auth/callback/index.html) recoge `code`, limpia la URL con `history.replaceState`, usa `exchangeCodeForSession` y vuelve a `/` si hay éxito. Autoriza en Supabase el retorno `/auth/callback/` del entorno correspondiente.
 4. El cliente pasa el token de acceso a la API. `account` devuelve un error de sesión si la identidad no es válida (401) o no puede verificarse por configuración o red (503). `SUPABASE_JWT_SECRET` figura en un comentario de Wrangler. La comprobación activa es remota.
 
@@ -129,7 +130,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 ### Reserva, cancelación y avisos
 
-1. La portada lee `?code=`, carta y fechas. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
+1. [Pizzas](../public/pizzas/index.html) consulta carta y fechas. `validateInviteCode` valida el código recibido o guardado en la sesión antes de permitir la recogida. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
 2. `isDateBookable` en [_utils.js](../functions/api/_utils.js) toma las 20:00 UTC del día y resta `cutoff_hours` (48 por defecto). Este reloj difiere de `Europe/Madrid` en eventos y misiones.
 3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409.
 4. El panel valida `pending` → `validated` y entrega `validated` o `confirmed` → `delivered`. `cancelOrder` permite cancelar `pending`, `validated` o `confirmed` una sola vez. Libera el cupo y puede reactivar un código ordinario. La gestión por cliente pide reactivación al cancelar.
@@ -172,6 +173,10 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 ## Carga de vistas
 
-La portada ejecuta los scripts clásicos con `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
+La portada resuelve primero los enlaces antiguos. Conserva únicamente el par completo `manage` y `token` o la invitación `codigo`/`code` y el ancla `#carta` o `#pedido`. `location.replace` salta al mismo origen. [entrada.js](../public/navegacion/entrada.js) limpia el fragmento transitorio o la consulta directa con `history.replaceState`. La gestión tiene prioridad y no se persiste. El retorno PKCE y el evento usan sus propios documentos.
+
+Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rincones/dibujos.js) comparte las pistas SVG. [puertas.js](../public/rincones/puertas.js) importa las partidas y el obrador al pulsar una pista o una llave. La cuenta y el consentimiento se montan antes de `dialogos.js` en ambas páginas.
+
+En `/pizzas/` los scripts clásicos usan `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
 
 En La Fattoria, [clock.js](../public/fattoria/clock.js) elige el próximo vencimiento con la hora corregida del servidor. Las cuentas visibles avanzan cada 500 ms (120 ms en laboratorio) o antes si termina la espera. El reloj se cancela al ocultar la página y se calcula de nuevo al volver. Las acciones y el cambio de día se siguen confirmando en el servidor.
