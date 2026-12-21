@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>La Collezione · Il Forno di Jaume</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/fonts/forno.css">
+  <link rel="stylesheet" href="/navegacion/cabecera.css">
+  <link rel="stylesheet" href="./album.css">
+  <script type="module" src="./entrada.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al álbum</a>
+  <header id="cabecera"></header>
+  <main id="contenido" tabindex="-1">
+    <a class="volver" href="/universo/#colecciones">← Juegos y secretos</a>
+    <div class="portada">
+      <img src="./baraja.svg" alt="" width="216" height="160">
+      <div>
+        <span class="serie">Temporada 1</span>
+        <h1>La <em>Collezione</em></h1>
+        <p id="ayuda">Elige un hueco para leer su pista.</p>
+      </div>
+      <div class="total">
+        <span>Mi álbum</span>
+        <strong id="cuenta"></strong>
+        <progress aria-label="Cromos reunidos" value="0" max="24"></progress>
+      </div>
+    </div>
+    <div id="familias"></div>
+    <noscript>Activa JavaScript para consultar las fichas del álbum.</noscript>
+  </main>
+  <dialog aria-labelledby="nombre" id="detalle">
+    <button class="cerrar" type="button" autofocus>← Volver al álbum</button>
+    <div class="contenido">
+      <div id="lamina"></div>
+      <div>
+        <p id="grupo"></p>
+        <h2 id="nombre"></h2>
+        <p id="rol"></p>
+        <blockquote id="frase"></blockquote>
+        <p id="pista"></p>
+        <p id="origen"></p>
+        <div id="accion"></div>
+      </div>
+    </div>
+  </dialog>
+  <footer>
+    <a href="/">← Volver a Il Forno</a>
+    <nav aria-label="Información legal">
+      <a href="/legal/privacidad">Privacidad</a>
+      <a href="/legal/aviso-legal">Aviso legal</a>
+      <a href="/legal/cookies">Cookies</a>
+    </nav>
+  </footer>
+</body>
+</html>

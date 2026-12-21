@@ -13,7 +13,7 @@
 | `#rapida` · Partida rápida | [La cartelera](../public/juegos/cartelera.js) usa el catálogo de 21 demos, los mismos cinco géneros y los enlaces `/juegos/?juego=<id>`. La sala completa permanece en `/juegos/` y la carrera libre en `/vicolo/`. |
 | `#aventuras` · Aventuras | Entradas originales a La Fattoria, La Accademia y el Festival de Asia. Accesos a `/bottega/#estanteria` y `/#portal-asia`. |
 | `#mis-rincones` · Mis rincones | [Las diez puertas](accademia.md#el-llavero-de-la-portada) dependen de `doors(profile.current)`. [El mismo llavero](../public/rincones/secretos.js) pinta únicamente las obtenidas. La importación de invitado sigue siendo voluntaria en la portada. |
-| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. La Collezione queda reservada. |
+| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. La entrada a [La Collezione](#la-collezione-t1) queda reservada hasta 07. |
 
 Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
 
@@ -38,7 +38,7 @@ La etapa 07 podrá escuchar estas señales. La 05 no instala consumidores, alter
 
 ## Personajes
 
-[elenco](../public/juegos/elenco.js) asocia a cada protagonista con un identificador estable, nombre, rol, color, frase y juego. `protagonistas.premio` busca por juego y `elenco.lola` por personaje. Usa el identificador de personaje para el futuro álbum. La posición en la galería y el nombre visible pueden cambiar.
+[elenco](../public/juegos/elenco.js) asocia a cada protagonista con un identificador estable, nombre, rol, color, frase y juego. `protagonistas.premio` busca por juego y `elenco.lola` por personaje. El álbum usa el identificador del personaje para buscar su retrato. La posición en la galería y el nombre visible pueden cambiar.
 
 ```js
 import {retrato} from '/juegos/elenco.js';
@@ -51,9 +51,28 @@ animar(lola, !matchMedia('(prefers-reduced-motion: reduce)').matches);
 animar(lola, false);
 ```
 
-El retrato es un SVG independiente de fondo transparente con un encuadre de 224 × 224. Para componer en Canvas, llama a `interpretar(g, id, opciones)` dentro de `g.place`. Los accesorios y gestos dependen del personaje. «Ver ficha» en cada portada muestra el retrato y la frase. La colección y el progreso del álbum quedan para la siguiente fase.
+El retrato es un SVG independiente de fondo transparente con un encuadre de 224 × 224. Para componer en Canvas, llama a `interpretar(g, id, opciones)` dentro de `g.place`. Los accesorios y gestos dependen del personaje. «Ver ficha» en cada portada muestra el retrato y la frase. La ficha de la sala no otorga cromos.
 
 [rodaje](../public/juegos/rodaje.js) dispone a los personajes y objetos de cada final. [cine](../public/juegos/cine.js) revela la escena siguiente mediante un recorte distinto por aventura. [acentos](../public/juegos/acentos.js) reúne las reacciones, tintas y secuencias de notas que interpreta [sonido](../public/juegos/sonido.js) en Web Audio. En las pruebas de navegador comprobar las dos vistas previas de cada ficha, el paso al juego, la vuelta al QR, el silencio y la reducción de movimiento.
+
+## La Collezione T1
+
+La ruta directa `/coleccion/` presenta el álbum vacío. [La entrada](../public/coleccion/entrada.js) llama a `montarAlbum([])`. Se mantiene fuera de la navegación y del mapa del sitio hasta 07. El total sobre 24 es independiente de las postales de Jaume, las llaves y las pegatinas del Festival.
+
+[La temporada](../public/coleccion/temporada.js) fija el ID de cada cromo. El orden solo sirve para presentarlos. `progreso(ids)` cuenta una vez cada ID conocido y agrupa por familia. C significa común, R rara, E épica y L legendaria.
+
+| Familia | ID | Rarezas en orden |
+|---|---|---|
+| En el horno | S1-01 a S1-06 | CCRREL |
+| De viaje | S1-07 a S1-12 | CCCREL |
+| A contrarreloj | S1-13 a S1-18 | CCCREE |
+| Al caer la noche | S1-19 a S1-24 | CCRREL |
+
+Los huecos ofrecen una pista. [El álbum](../public/coleccion/album.js) importa [el catálogo](../public/coleccion/catalogo.js) al entrar en pantalla un cromo obtenido o al abrir su detalle. Para 21 personajes cruza `elenco` y `protagonistas`, conserva las frases de los guiones y dibuja con `retrato(personaje)`. La demo recibe únicamente el ID de juego de la sala. El pistacho y la piña dorada usan los SVG de La Fattoria y enlazan a la granja.
+
+S1-23 usa `secreto/gato.svg`. Para visitar el calabozo también hace falta `cell` en `doors(perfil.current)`. Al cambiar de perfil el pasaporte actualiza el origen y quita el enlace si se pierde la llave. La página no abre partidas, escucha señales ni modifica premios por ver un cromo.
+
+[El control del catálogo](../tests/coleccion.test.mjs) comprueba las identidades, el reparto 10/6/5/3 y los destinos. [Los recorridos locales](../tests/web/coleccion.mjs) sustituyen solo la entrada de ese navegador. No hay un modo de muestra por URL o almacenamiento. Intro y Espacio abren el detalle. Escape, Atrás y el botón de vuelta devuelven el foco. El brillo se detiene al ocultar el dibujo o la página y se desactiva con movimiento reducido.
 
 ## Probar las aventuras
 

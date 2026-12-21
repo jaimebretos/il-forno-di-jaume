@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**05 cerrada · sigue 06 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**06 cerrada · sigue 07 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -19,7 +19,8 @@ La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) está activa en `/`. «A
 | [Taller](bottega.md#taller-por-tareas) → `/bottega/#taller` | `tools.js` guarda la escala en memoria, `ensayo.js` los registros y fotos locales, `officina.js` las tres medidas en el fragmento. | 04 · Se conservan `#laboratorio`, `#ensayos`, `#calculadora`, `#officina`, `#TOOL-02/ddt` y `#CAD-01/…`. |
 | [Sobre mí](officina.md#cómo-ha-crecido-il-forno) → `/sobre-mi/` | `sobre-mi/relato.js` alimenta la página propia y `/bottega/#ingegnere`. | 04 · La búsqueda anterior abre L’Ingegnere. `/historia/` conserva los siete pasos de la pizza. |
 | [Juegos y secretos](minijuegos.md#juegos-y-secretos) → `/universo/`, `/juegos/?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · Cartelera compartida, diez puertas según perfil, postales y álbum de Asia separados. |
-| `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | El futuro álbum `/coleccion/` mantendrá separados progreso, campañas y QR. |
+| [La Collezione T1](minijuegos.md#la-collezione-t1) → `/coleccion/` | `temporada.js` identifica los 24 cromos, `catalogo.js` resuelve las fichas y `album.js` presenta los ID obtenidos. | 06 · Entrada directa a 0/24. Enlace público pendiente de 07. |
+| `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | Mantener separados el álbum, las campañas y los QR. |
 | `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
 
 ## Referencia móvil de 01
@@ -80,6 +81,20 @@ Comparación sobre 04 con Node 24.24.0, Wrangler 3.114.17 y Chromium 149.0.7827.
 
 Las rutas anteriores conservan su número de peticiones. Se probó el Festival y el álbum con otro origen local. Quedan fuera la autenticación real, los dispositivos físicos y la CDN. En 06 construir La Collezione y verificar su recorrido antes de enlazarla. Mantener independientes las colecciones y el canje. Dejar los consumidores de señales para 07.
 
+## Comprobación de 06
+
+Punta local y remota coincidentes con el cierre 05, sin cambios pendientes ni diferencias desde el relevo. Se usó un árbol separado para la referencia. Pages seguía `main` y admitía vistas previas de todas las ramas. Mantener `[CF-Pages-Skip]`.
+
+[La Collezione T1](minijuegos.md#la-collezione-t1) tiene 24 ID estables, cuatro familias de seis y 10 comunes, 6 raras, 5 épicas y 3 legendarias. Se comprobaron los 21 protagonistas de la sala, los tres SVG existentes, los destinos y el recuento con duplicados e ID ajenos. El acceso a PoliGato comprueba `cell` con el pasaporte y se retira al cambiar de perfil sin esa llave.
+
+Node 24.24.0, Wrangler 3.114.17 y Chromium 149.0.7827.0. D1 solo local, Asia en 8263, datos ficticios y autenticación simulada. [Pruebas de catálogo](../tests/coleccion.test.mjs) con juegos, universo y sincronización antes de `node --test tests/*.test.mjs`. [Recorridos de navegador](../tests/web/coleccion.mjs) con 0/24, progreso parcial y 24/24 mediante sustitución local de la entrada. Se repasaron las 24 fichas con teclado y la vuelta desde una demo, el desplazamiento táctil, la carga diferida y la parada del brillo fuera de pantalla y con movimiento reducido. Revisados anchos de 320 a 1440 px, incluida una pantalla de 320 × 480. Sin dispositivos físicos, CDN ni sesiones reales.
+
+La base pasó 60 de 61 pruebas de navegador en la primera ejecución. La prueba de enlaces de Sobre mí canceló una fuente al navegar y pasó al repetirla aislada. En una ejecución de 06 pasaron 67 de 68. En `tests/web/universo.mjs:74` se animó `ayer` al enfocar `radio` tras filtrar. Se reprodujo el mismo fallo intermitente en un árbol limpio de 05. No se modificaron la cartelera ni su prueba.
+
+En el álbum se corrigieron el foco tras el salto al contenido, la animación al quedar visible solo el borde y el cierre tardío al recorrer fichas seguidas. Cinco repeticiones de las tres pruebas de foco pasaron con la versión final. Resultado final de 06 con Node 24, 44/44 afectadas, 139/139 en la suite y 68/68 en `npm run test:web`, incluidas las siete del álbum.
+
+La entrada de `public/coleccion/entrada.js` sigue vacía. Sin persistencia, consumos de señales, sobres ni premios en 06. En 07 conectar la obtención de cromos por ID, verificar el recorrido completo y solo entonces enlazar desde `/universo/#colecciones`. Conservar la separación de cuentas, postales, Festival, pedidos y premios.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -89,7 +104,7 @@ Las rutas anteriores conservan su número de peticiones. Se probó el Festival y
 | 03 · Cuaderno | Cerrada | `3a5aeaab463c7c0eea90fa707a02fb248eb46714` | `generar`, `findRecipes`, `mountCookbook`, `route` | `npm run prepare` y `css`. Node afectadas 25→28, suite 124→127, web 26→32. Sushi, 48 h, sin tiempo, alias, Atrás, foco, teclado y movimiento reducido a 360/768/1440. | Ninguno. Límites arriba. | 04 · Taller y biografía, conservando laboratorio, herramientas y enlaces CAD. |
 | 04 · Taller y biografía | Cerrada | `da7c1fdde7eeffab0dd52dbdc03d9e018378a139` | `taller`, `elegirEnsayo`, `route`, `configure`, `story`, `hitos` | `npm run prepare` y `npm run css`. Node afectadas 16→20, suite 127→131, web 32→44. Atrás, mediciones, exportación, búsqueda, hitos e importaciones lentas. | Ninguno. Límites arriba. | 05 · Universo, conservar puertas, enlaces y visibilidad según progreso. |
 | 05 · Universo | Cerrada | `e4faffaa950ac4a7f6579d52b98cf19e7675fd2b` | `abrir`, `galeria`, `montarRincones`, `Passport`, `leerRespuesta`, `forno:senal` | `npm run prepare` y `npm run css`. Node afectadas 108→111, suite 131→134, web 44→61. Recorridos y límites arriba. | Ninguno en la suite. Corregida la llamada a `fetch` de la base. | 06 · Álbum, sin activar La Collezione hasta que funcione. |
-| 06 · Álbum | Pendiente | — | — | — | — | — |
+| 06 · Álbum | Cerrada | `695c1a8567b112808f934810ce4d1d9bce86561f` | `familias`, `progreso`, `catalogo`, `destino`, `montarAlbum`, `expositor` | Node afectadas 39→44, suite 134→139, web 61→68. Límites arriba. | Intermitencias de Sobre mí y de la miniatura de Universo observadas en la base. Detalle arriba. | 07 · Economía y obtención por ID antes de activar el enlace público. |
 | 07 · Economía | Pendiente | — | — | — | — | — |
 | 08 · Cuenta | Pendiente | — | — | — | — | — |
 | 09 · Códigos | Pendiente | — | — | — | — | — |

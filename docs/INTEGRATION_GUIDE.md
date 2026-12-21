@@ -49,6 +49,8 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 
 Conserva la entrada de la demo en `/juegos/?juego=<id>` y añade el género en [cartelera.js](../public/juegos/cartelera.js). La misma `galeria` sirve a la sala, a [Universo](minijuegos.md#juegos-y-secretos) y al selector de Patata. Comprueba el filtro, la animación única y la vuelta a la tarjeta con el teclado. Mantén en el espacio de origen el guardado, las reglas, el sonido y los botones integrados. Para una colección derivada de una llave, usa el mismo destino de `corners` solo cuando lo permita `doors`.
 
+Para [La Collezione](minijuegos.md#la-collezione-t1) conserva los ID de temporada al modificar títulos o al reordenar una familia. Usa `montarAlbum(ids)` con identificadores de cromo y resuelve las fichas desde el catálogo local. En 06 deja la entrada vacía, sin enlace desde Universo. Para comprobar un álbum completo sustituye la entrada solo en [Playwright](../tests/web/coleccion.mjs). Verifica con y sin llave y después de un cambio de cuenta.
+
 ### Ejemplo de juego con una llave en portada
 
 1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. `rincones/puertas.js` importa `jugar` al pulsar y emite `forno:partida` al abrir. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.

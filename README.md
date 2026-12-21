@@ -81,7 +81,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
-node --test tests/{universo,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
+node --test tests/{universo,coleccion,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -97,6 +97,8 @@ En [el Taller](http://127.0.0.1:8788/bottega/#taller) registra una medición fic
 En [Sobre mí](http://127.0.0.1:8788/sobre-mi/) revisa las cuatro etapas y los cinco hitos. Busca «Jaume» en La Bottega y comprueba que `#ingegnere` abre el mismo relato. [La prueba de enlaces](tests/web/sobre-mi.mjs) redirige el portal de Asia al puerto local y recorre los siete pasos de `/historia/` con movimiento reducido.
 
 En [Juegos y secretos](http://127.0.0.1:8788/universo/) filtra por Ritmo, abre una demo y pulsa P, P y Escape. Vuelve con Atrás y comprueba el filtro y el foco. En Mis rincones, compara el estado vacío con una partida de prueba. [Los recorridos](tests/web/universo.mjs) simulan cambios de perfil, respuestas HTML en la granja y las cuatro señales locales. El Festival y el álbum se prueban en el origen local de Asia.
+
+Abre [La Collezione local](http://127.0.0.1:8788/coleccion/) directamente. Verás 0/24 y cuatro familias. Abre un hueco con Espacio y vuelve con Escape. Con los servidores anteriores, `node --test tests/web/coleccion.mjs` añade las muestras parcial y completa solo en Playwright. Comprueba carga diferida, llaves, teclado, desplazamiento y movimiento reducido. La entrada pública queda pendiente de la etapa 07.
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 
@@ -128,7 +130,7 @@ Pages sirve el CSS incluido en Git. Al cambiar las clases de Tailwind en la port
 | Entender una decisión o registrar otra | [Memoria de decisiones](docs/DECISIONS.md) |
 | Editar recetas, herramientas y ensayos | [La Bottega](docs/bottega.md) |
 | Trabajar en piezas 3D y la historia de Jaume | [L’Officina y L’Ingegnere](docs/officina.md) |
-| Mantener Juegos y secretos y las señales locales | [Minijuegos](docs/minijuegos.md#juegos-y-secretos) |
+| Mantener Juegos y secretos, las señales y el álbum | [Minijuegos](docs/minijuegos.md#juegos-y-secretos) y [La Collezione](docs/minijuegos.md#la-collezione-t1) |
 | Editar la aventura, sus preguntas y secretos | [La Accademia](docs/accademia.md) |
 | Confirmar información del negocio y textos legales | [PENDIENTES.md](PENDIENTES.md) |
 

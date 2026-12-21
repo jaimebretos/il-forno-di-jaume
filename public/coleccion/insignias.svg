@@ -1,0 +1,25 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" fill="#fff2cd" stroke="#2b1b14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <style>g { display:none } g:target { display:inline }</style>
+  <g id="horno">
+    <path d="M24 44C2 44 3 23 14 14l2 9Q25 14 22 3q13 6 12 18l4-6q12 25-14 29Z" fill="#f35a31"/>
+    <path d="M24 44q-13-1 0-19 15 14 0 19Z" fill="#ffdc53"/>
+  </g>
+  <g id="viaje">
+    <path d="m17 11-1-5 13-2 1 5" fill="none"/>
+    <rect x="4" y="11" width="40" height="30" rx="6" fill="#f9b359" transform="rotate(-8 24 26)"/>
+    <path d="m11 13 4 28m17-31 4 28"/>
+    <circle cx="23" cy="23" r="6" fill="#a3dccb"/>
+    <path d="m23 32 6-1"/>
+  </g>
+  <g id="reloj">
+    <path d="M24 4v9m-6-9h12m6 11 5-5"/>
+    <circle cx="24" cy="27" r="17" fill="#fff7d7"/>
+    <path d="M24 14a13 13 0 0 1 13 13H24Z" fill="#ff805f" stroke="none"/>
+    <path d="M24 18v9l8 5"/>
+  </g>
+  <g id="noche">
+    <path d="M22 4a20 20 0 1 0 22 24A17 17 0 0 1 22 4Z" fill="#ffcf4f"/>
+    <path d="m35 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" stroke-width="2.5"/>
+    <path d="M13 25q3 4 6 0" fill="none"/>
+  </g>
+</svg>

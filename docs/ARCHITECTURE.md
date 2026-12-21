@@ -20,6 +20,7 @@
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
 | [Juegos y secretos](minijuegos.md#juegos-y-secretos) `/universo/` | `public/universo/menu.js:abrir`, `juegos/cartelera.js:galeria` y `rincones/secretos.js:montarRincones` | Reutiliza el catálogo y el pasaporte. Asia guarda su colección en su origen. |
+| [La Collezione T1](minijuegos.md#la-collezione-t1) `/coleccion/` | `public/coleccion/entrada.js` → `album.js:montarAlbum`, `temporada.js` y `catalogo.js` | Ruta directa sin enlace público. Sin tablas, API ni almacenamiento de cromos en 06. El único acceso condicionado usa el pasaporte existente. |
 | Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
 | Aventura y puertas de la portada | `public/bottega/accademia.js`, `public/rincones/secretos.js`, `public/pasaporte.js`, `public/viaje.js` | Almacenamiento local y `/api/aventura` con cuenta |
 | Asia `/#festival` y `/farol` | `asia/site/festival.js`, `farol.html`, `farol.js` | Worker estático `forno-asia`; progreso local independiente |
