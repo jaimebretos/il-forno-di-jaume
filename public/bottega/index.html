@@ -19,13 +19,25 @@
   <link rel="preload" href="/fonts/fraunces-72-latin-v40.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/forno.css">
   <link rel="stylesheet" href="./bottega.css">
-  <link rel="stylesheet" href="./taller.css">
+  <link rel="stylesheet" href="./taller.css?v=7">
   <link rel="stylesheet" href="./cuaderno.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://fornodijaume.com/bottega/","url":"https://fornodijaume.com/bottega/","name":"La Bottega · Recetas, ciencia y taller","inLanguage":"es-ES","description":"Calculadora de masas y biblioteca de harinas, fermentaciones y preparaciones de obrador.","isPartOf":{"@type":"WebSite","name":"Il Forno di Jaume","url":"https://fornodijaume.com/"}}</script>
-  <link rel="modulepreload" href="./biblioteca-data.js">
+  <script type="importmap">{
+    "imports": {
+      "./indexer.js": "./indexer.js?v=7",
+      "./biblioteca-data.js": "./biblioteca-data.js?v=7",
+      "./cuaderno.js": "./cuaderno.js?v=7",
+      "./ensayo.js": "./ensayo.js?v=7",
+      "./officina.js": "./officina.js?v=7",
+      "./ingegnere.js": "./ingegnere.js?v=7",
+      "./taller.js": "./taller.js?v=7",
+      "./recetas-publicas.js": "./recetas-publicas.js?v=7"
+    }
+  }</script>
+  <link rel="modulepreload" href="./biblioteca-data.js?v=7">
   <link rel="modulepreload" href="./bottega-data.js">
-  <link rel="modulepreload" href="./indexer.js">
-  <script type="module" src="./app.js?v=6"></script>
+  <link rel="modulepreload" href="./indexer.js?v=7">
+  <script type="module" src="./app.js?v=7"></script>
 <link rel="stylesheet" href="/movimiento.css">
 </head>
 <body>

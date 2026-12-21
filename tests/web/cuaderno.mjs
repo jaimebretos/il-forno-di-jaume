@@ -6,6 +6,21 @@ import {recipes} from '../../public/bottega/recetas-publicas.js';
 const cuaderno='/bottega/#quaderno';
 const sushi=recipes.find(r=>r.id==='sushi');
 
+test('El Cuaderno evita el índice antiguo en caché y comparte la precarga del buscador',async t=>{
+  const {page}=await visita(t,{width:360});
+  const requests=[];
+  await page.route(url=>url.pathname==='/bottega/indexer.js',route=>{
+    const url=new URL(route.request().url());
+    requests.push(url.search);
+    if(url.searchParams.get('v'))return route.fallback();
+    return route.fulfill({contentType:'text/javascript',body:'export function find(){};export function annotate(){}'});
+  });
+  await page.goto(cuaderno,{waitUntil:'networkidle'});
+  await page.getByRole('searchbox',{name:'Buscar recetas'}).waitFor();
+  assert.equal(requests.length,1);
+  assert.match(requests[0],/[?&]v=.+/);
+});
+
 test('Portada y buscador general enlazan la misma ficha pública sin cargar Asia',async t=>{
   const {page}=await visita(t,{width:1440});
   await page.goto('/',{waitUntil:'networkidle'});

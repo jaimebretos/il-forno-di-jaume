@@ -159,6 +159,12 @@ El panel distingue solicitudes anónimas válidas y canjes confirmados de cuenta
 
 [Simulación reproducida](minijuegos.md#simulación-de-la-t1) con `node scripts/simular-coleccion.mjs`, semilla 20261221, 10 000 partidas por escenario y sin extras ni abandono. Con el tope vigente de dos, los porcentajes simulados de 24/24 en D7, D30 y D56 fueron 0 / 1,11 / 74,46 para lunes y jueves, 0 / 26,76 / 100 para lunes, miércoles y sábado y 0 / 67,08 / 100 para visitas diarias. No representan uso observado.
 
+## Publicación y comprobación del 21 de diciembre
+
+Con autorización de Jaime, el commit de fusión `2780203ce35f1c45dba962a6b9ac636f31402188` publicó el árbol de `1077988` en Pages. El apartado inicial describe la preparación previa. Se aplicaron por orden 004, 005 y 006 en FATTORIA_DB. Las seis campañas de T1 quedaron apagadas y sin fechas. La portada anterior de `e8f9ca7` se conserva en el Worker independiente `forno-portada-anterior` en https://old.fornodijaume.com/. Sirve recursos de archivo sin acceso a las bases. Los botones de reserva y cuenta conducen al dominio principal.
+
+En producción, el Cuaderno recibió un índice anterior sin `kitchens` incluso tras purgar las URL afectadas. La entrada de Bottega versiona ahora las dependencias y las precargas juntas. En Chromium 149 se reprodujo además una espera de cuatro segundos entre Universo y el álbum cuando no llegaba el evento `pagereveal`. La entrada en `public/movimiento.css` usa una animación local de 160 ms solo si se admite movimiento. Comprobar `tests/web/cuaderno.mjs` y `tests/web/coleccion-juego.mjs` en cada salida. La revisión de datos del obrador, las sesiones reales, los dispositivos físicos y la prueba con personas siguen pendientes.
+
 ## Guía de salida
 
 ### Revisión previa

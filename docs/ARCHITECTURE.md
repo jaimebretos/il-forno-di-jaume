@@ -27,7 +27,7 @@
 
 ## API
 
-17 rutas, 33 combinaciones explícitas de ruta y método. Cada ruta enlaza a su manejador en `functions/api/`. Los archivos auxiliares con prefijo `_` se importan internamente. El inventario recoge los métodos de aplicación, sin inferir otros verbos del servidor HTTP.
+20 rutas, 37 combinaciones explícitas de ruta y método. Cada ruta enlaza a su manejador en `functions/api/`. Los archivos auxiliares con prefijo `_` se importan internamente. El inventario recoge los métodos de aplicación, sin inferir otros verbos del servidor HTTP.
 
 - **Panel** requiere `isAdminAuthorized`. **Cuenta** requiere Bearer de Supabase verificado por `account`. **Granja** permite cuenta o el modo invitado descrito en [identidad](#identidad).
 - **Origen estricto** exige que `Origin` exista y coincida con `new URL(request.url).origin`. Las demás escrituras siguen sujetas al [control común](CONVENTIONS_AND_SECURITY.md#peticiones-y-cabeceras).
@@ -194,6 +194,8 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 En [La Fattoria](../public/fattoria/app.js), `leerRespuesta` comprueba la respuesta antes de reemplazar `confirmed`. Si se pierde la confirmación de una acción, `run` descarta la proyección y vuelve a leer la granja. Un fallo de lectura conserva la última partida y ofrece recarga. Las [señales opcionales](minijuegos.md#señales-locales) no participan en la conciliación.
 
 ## Workers
+
+El archivo de [old.fornodijaume.com](https://old.fornodijaume.com/) se sirve con el Worker independiente `forno-portada-anterior` en Cloudflare, versión inicial `4ea9c3d4-e3bf-4c67-97a8-d3c34eb572ed`. Empaqueta la portada y los recursos de `e8f9ca7` con un aviso de archivo. Solo admite GET y HEAD, sin D1 ni acceso a cuentas. Envía los accesos de pedido y cuenta a la web principal. El código de este Worker está en Cloudflare, fuera del despliegue de Pages. Para recuperarlo se puede volver a la versión indicada sin tocar `main`.
 
 | Archivo | Activación | Contrato |
 |---|---|---|

@@ -17,6 +17,8 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 
 ## Carga por ruta
 
+La entrada `public/bottega/index.html` declara el mapa de importación antes de las precargas. Al cambiar las exportaciones o los datos de las fichas, actualiza en el mismo cambio la versión de las dependencias afectadas en el mapa, sus precargas y la entrada de la aplicación. Así el buscador y el Cuaderno comparten un único índice aunque la caché conserve el de la carta anterior. La prueba de `tests/web/cuaderno.mjs` sirve un índice antiguo si se solicita sin versión.
+
 `route()` importa Cuaderno, estantería, herramientas, ensayos, taller y biografía según el fragmento. Solo la navegación más reciente puede pintar la vista. Comprueba los accesos directos y Atrás al cambiar una dependencia. `indexer.js` carga los metadatos de recetas y construye el índice general al buscar por primera vez.
 
 ## Taller por tareas

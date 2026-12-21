@@ -15,7 +15,7 @@ Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `j
 ## Arquitectura en un minuto
 
 - Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada, pizzas, cuenta o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
-- `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado.
+- `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado. La [portada anterior](docs/ARCHITECTURE.md#workers) vive en un Worker independiente de Pages.
 - `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 006 de `migrations/` para granja, aventura, colección y los contadores de La Bottega. Supabase Auth identifica al jugador. El panel tiene sesión propia.
 - `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
 
@@ -33,7 +33,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
 | `../asia/site/` | [Prisión del farol](docs/asia.md#la-prisión-del-farol) | `farol.html`, `farol.js`, `farol-reglas.js`, `farol-sonido.js`, `festival.js` | `asia-farol.test.mjs`, manual |
-| `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs` |
+| `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` (mapa de importación y precargas) → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs`, `web/cuaderno.mjs` (caché anterior) |
 | `bottega/` | [Cuaderno de recetas](docs/bottega.md#cuaderno-de-recetas), glosario y despensa | `#quaderno` → `cuaderno.js`, `cuaderno.css`, `platos.svg`, `indexer.js:findRecipes`, `biblioteca-data.js` y `bottega-data.js` | `bottega.test.mjs`, `cuaderno.test.mjs`, `web/cuaderno.mjs` |
 | `../scripts/` | Índice público de Italia y [Asia](docs/asia.md). Regenera con `npm run prepare` tras editar las fuentes | `cuaderno.mjs:generar` → `bottega/recetas-publicas.js` | `cuaderno.test.mjs`, `asia*.test.mjs`, `estanteria.test.mjs` |
 | `bottega/` | [Taller por tareas](docs/bottega.md#taller-por-tareas) | `app.js:route` → `#taller`, `taller.js`, `tareas.svg`, `taller.css`, `#ensayos/medir` | `taller.test.mjs`, `web/taller.mjs` |
