@@ -61,7 +61,7 @@ test('Tres SVG locales y acceso al calabozo únicamente con su llave', async () 
     assert.equal(catalogo[id].imagen, ruta);
     if (id !== 'S1-23') assert.equal(destino(id), '/fattoria/');
   }
-  for (const ruta of [...Object.values(arte), '/coleccion/baraja.svg', '/coleccion/insignias.svg']) {
+  for (const ruta of [...Object.values(arte), '/coleccion/baraja.svg', '/coleccion/insignias.svg', '/coleccion/sobre.svg', '/coleccion/emblema.svg']) {
     const svg = await leer(ruta);
     assert.match(svg, /<svg [^>]*viewBox=/);
     assert.doesNotMatch(svg, /<script|<animate|href=["']https?:/i);
@@ -80,9 +80,13 @@ test('El progreso ignora duplicados, textos, índices, otras temporadas y colecc
   assert.deepEqual(Object.fromEntries(porFamilia), {horno:0,viaje:1,reloj:0,noche:2});
 });
 
-test('El álbum permanece fuera de la navegación, la portada, el mapa y las colecciones públicas', async () => {
-  for (const ruta of ['/index.html','/navegacion/cabecera.js','/universo/index.html','/universo/menu.js','/sitemap.xml']) {
+test('El álbum se abre solo desde Universo y mantiene el control de activación', async () => {
+  for (const ruta of ['/index.html','/navegacion/cabecera.js','/sitemap.xml']) {
     assert.doesNotMatch(await leer(ruta), /\/coleccion\b/);
   }
+  for (const ruta of ['/universo/menu.js','/universo/senales.js','/coleccion/entrada.js']) {
+    assert.match(await leer(ruta), /activacion\.js/);
+  }
+  assert.match(await leer('/universo/menu.js'), /'\/coleccion\/'/);
   assert.match(await leer('/coleccion/index.html'), /name="robots" content="noindex, nofollow"/);
 });

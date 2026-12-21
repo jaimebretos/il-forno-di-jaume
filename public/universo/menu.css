@@ -76,7 +76,11 @@ main>section {min-width:0}
 }
 h2 {font-size:clamp(1.7rem,3.8vw,2.6rem)}
 #cartelera small {display:inline-block;color:var(--oro);font:800 .9rem Nunito,system-ui;letter-spacing:0;white-space:nowrap}
-#colecciones .destinos:has(#postales[hidden]) {max-width:500px;margin:auto}
+#colecciones .destinos:has(#postales[hidden]) {max-width:780px;margin:auto}
+#colecciones .destinos:has(#postales[hidden]):has(#coleccion[hidden]) {max-width:500px}
+#coleccion {background:#fff5da}
+#coleccion img {object-fit:contain; padding:6px; background:repeating-conic-gradient(#fff2 0 12deg, transparent 12deg 24deg),#ffcd70}
+#coleccion small {color:var(--tomate)}
 #rapida .marco {border-bottom:1px dashed #e6b27788;padding-bottom:10px}
 #rapida .marco a,.atajos a,footer a {display:flex;align-items:center;min-height:44px}
 #rapida .marco a {color:var(--oro);font-size:clamp(.94rem,1.65vw,1.15rem)}

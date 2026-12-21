@@ -81,7 +81,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
-node --test tests/{universo,coleccion,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
+node --test tests/{universo,coleccion,coleccion-reglas,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -98,7 +98,9 @@ En [Sobre mí](http://127.0.0.1:8788/sobre-mi/) revisa las cuatro etapas y los c
 
 En [Juegos y secretos](http://127.0.0.1:8788/universo/) filtra por Ritmo, abre una demo y pulsa P, P y Escape. Vuelve con Atrás y comprueba el filtro y el foco. En Mis rincones, compara el estado vacío con una partida de prueba. [Los recorridos](tests/web/universo.mjs) simulan cambios de perfil, respuestas HTML en la granja y las cuatro señales locales. El Festival y el álbum se prueban en el origen local de Asia.
 
-Abre [La Collezione local](http://127.0.0.1:8788/coleccion/) directamente. Verás 0/24 y cuatro familias. Abre un hueco con Espacio y vuelve con Escape. Con los servidores anteriores, `node --test tests/web/coleccion.mjs` añade las muestras parcial y completa solo en Playwright. Comprueba carga diferida, llaves, teclado, desplazamiento y movimiento reducido. La entrada pública queda pendiente de la etapa 07.
+Abre [Colecciones](http://127.0.0.1:8788/universo/#colecciones) y entra en La Collezione. Con un perfil nuevo hay un sobre y 0/24 cromos. Ábrelo, salta la animación y recarga. Ver el último sobre debe enseñar las mismas tres cartas. Abre un hueco con Espacio y vuelve con Escape. «Mi partida» permite descargar y comprobar una copia local.
+
+Con ambos servidores ejecuta `node --test --test-concurrency=1 tests/web/coleccion*.mjs tests/web/universo.mjs` para comprobar teclado, perfiles, dos pestañas, las cuatro señales y la escena de 24/24. Las partidas de muestra solo se preparan en Playwright. Para repetir [los seis escenarios de progresión](docs/minijuegos.md#simulación-de-la-t1) basta con `node scripts/simular-coleccion.mjs`.
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 

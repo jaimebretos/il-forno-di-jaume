@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/fonts/forno.css">
   <link rel="stylesheet" href="/navegacion/cabecera.css">
   <link rel="stylesheet" href="./album.css">
+  <link rel="stylesheet" href="./mesa.css">
   <script type="module" src="./entrada.js"></script>
 </head>
 <body>
@@ -29,6 +30,67 @@
         <progress aria-label="Cromos reunidos" value="0" max="24"></progress>
       </div>
     </div>
+    <div id="mesa" hidden>
+      <div class="mostrador">
+        <div class="reserva">
+          <img src="./sobre.svg" width="92" height="96" alt="">
+          <div>
+            <strong id="sobres"></strong>
+            <p id="proximo">Un sobre al día. Guarda hasta dos.</p>
+          </div>
+          <button type="button" class="destino" id="abrir">Abrir sobre</button>
+        </div>
+        <div class="molino">
+          <span class="grano" aria-hidden="true">✦</span>
+          <div>
+            <strong><span id="harina">0</span> de Harina Dorada</strong>
+            <p>Elige un hueco para forjar su cromo.</p>
+          </div>
+        </div>
+      </div>
+      <div class="utiles">
+        <button type="button" class="texto" id="repetir" hidden>Ver último sobre</button>
+        <details id="reglas">
+          <summary>Sobres y forja</summary>
+          <div class="papel">
+            <p>Cada sobre trae tres cromos. A medianoche en Madrid recibes otro sobre si queda sitio. El álbum sigue abierto sin fecha límite.</p>
+            <p>Las repetidas se convierten en Harina Dorada. Abre un hueco para gastar harina y conseguir justo ese cromo.</p>
+            <table>
+              <caption>Harina Dorada por rareza</caption>
+              <thead><tr><th>Rareza</th><th>Repetida</th><th>Forja</th></tr></thead>
+              <tbody id="tarifas"></tbody>
+            </table>
+            <p>El sexto sobre sin épica trae una épica o superior. La primera legendaria llega como tarde en el décimo sobre. Después, como máximo cada 16 sobres. Mientras te falte alguna, las legendarias salen sin repetir.</p>
+            <p id="logros"></p>
+          </div>
+        </details>
+        <details id="copias">
+          <summary>Mi partida</summary>
+          <div class="papel">
+            <p id="perfil"></p>
+            <p>Descarga una copia para recuperarla aquí o en otro dispositivo con el mismo perfil.</p>
+            <div class="botonera">
+              <button type="button" class="destino" id="guardar">Descargar copia</button>
+              <button type="button" class="destino" id="leer">Leer copia</button>
+              <input type="file" id="archivo" accept=".json,application/json" hidden>
+            </div>
+            <div id="vista" hidden>
+              <p id="resumen"></p>
+              <button type="button" class="destino" id="importar">Recuperar esta partida</button>
+              <button type="button" class="texto" id="cancelar">Cancelar</button>
+            </div>
+            <p id="mensaje" role="status"></p>
+          </div>
+        </details>
+      </div>
+      <div id="emblema" hidden>
+        <img src="./emblema.svg" alt="" width="78" height="84">
+        <div><strong>La mesa de los 24</strong><p>Has ganado el emblema de la temporada.</p></div>
+        <button type="button" class="destino" id="celebrar">Ver escena</button>
+      </div>
+    </div>
+    <p id="temporal" role="alert" hidden>Tu progreso es temporal. Descarga una copia en «Mi partida» antes de salir.</p>
+    <p id="noticia" role="status"></p>
     <div id="familias"></div>
     <noscript>Activa JavaScript para consultar las fichas del álbum.</noscript>
   </main>
@@ -47,6 +109,16 @@
       </div>
     </div>
   </dialog>
+  <template id="teatro">
+    <dialog class="teatro" aria-labelledby="titular">
+      <div class="funcion">
+        <div class="rotulo"><span class="serie">Temporada 1</span><h2 id="titular"></h2></div>
+        <div class="escenario"></div>
+        <p class="pie" role="status"></p>
+      </div>
+      <button type="button" class="destino" autofocus>Volver al álbum</button>
+    </dialog>
+  </template>
   <footer>
     <a href="/">← Volver a Il Forno</a>
     <nav aria-label="Información legal">

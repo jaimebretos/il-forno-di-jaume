@@ -13,13 +13,13 @@
 | `#rapida` · Partida rápida | [La cartelera](../public/juegos/cartelera.js) usa el catálogo de 21 demos, los mismos cinco géneros y los enlaces `/juegos/?juego=<id>`. La sala completa permanece en `/juegos/` y la carrera libre en `/vicolo/`. |
 | `#aventuras` · Aventuras | Entradas originales a La Fattoria, La Accademia y el Festival de Asia. Accesos a `/bottega/#estanteria` y `/#portal-asia`. |
 | `#mis-rincones` · Mis rincones | [Las diez puertas](accademia.md#el-llavero-de-la-portada) dependen de `doors(profile.current)`. [El mismo llavero](../public/rincones/secretos.js) pinta únicamente las obtenidas. La importación de invitado sigue siendo voluntaria en la portada. |
-| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. La entrada a [La Collezione](#la-collezione-t1) queda reservada hasta 07. |
+| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. [La Collezione](#la-collezione-t1) abre el álbum de 24 cromos en `/coleccion/` si T1 está activa. |
 
 Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
 
 ## Señales locales
 
-[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. No acreditan derechos, no se almacenan ni se envían a ningún servicio.
+[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. Solo dejan constancia local del hito de juego. Nunca se envían a otro servicio ni acreditan derechos.
 
 | `detail` | Origen | Condición |
 |---|---|---|
@@ -28,7 +28,7 @@ Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate.
 | `first_mission` | `bottega/accademia.js:end` → `mision` | `finish` avanzó de verdad en `W01-C01-M01`, tras el prólogo. Una visita o un repaso no cuentan. |
 | `cell` | `rincones/secretos.js` → `celda` | Un aviso por `forno:cell`. No se reenvían su raíz DOM ni los datos del caso. |
 
-La etapa 07 podrá escuchar estas señales. La 05 no instala consumidores, altera saldos ni concede premios. [Pruebas de los adaptadores](../tests/universo.test.mjs) y [recorridos de navegador](../tests/web/universo.mjs).
+El consumidor opcional llama a `guardarHito` en la página de origen. Cada señal cuenta una vez por perfil y temporada. Horno da S1-10, carrera S1-16, misión S1-17 y celda S1-23. Si ya tienes la carta, la primera consecución da la harina de una repetida. Las cuatro cartas siguen disponibles en sobres y forja. [Pruebas de los adaptadores](../tests/universo.test.mjs) y [recorridos de navegador](../tests/web/universo.mjs).
 
 ## Cartelera
 
@@ -57,7 +57,7 @@ El retrato es un SVG independiente de fondo transparente con un encuadre de 224 
 
 ## La Collezione T1
 
-La ruta directa `/coleccion/` presenta el álbum vacío. [La entrada](../public/coleccion/entrada.js) llama a `montarAlbum([])`. Se mantiene fuera de la navegación y del mapa del sitio hasta 07. El total sobre 24 es independiente de las postales de Jaume, las llaves y las pegatinas del Festival.
+Abre «Colecciones» en `/universo/`. [La entrada](../public/coleccion/entrada.js) activa la mesa desde `/coleccion/`. Se conserva el acceso directo y se mantiene fuera de la portada y del mapa del sitio. El total sobre 24 es independiente de las postales de Jaume, las llaves y las pegatinas del Festival.
 
 [La temporada](../public/coleccion/temporada.js) fija el ID de cada cromo. El orden solo sirve para presentarlos. `progreso(ids)` cuenta una vez cada ID conocido y agrupa por familia. C significa común, R rara, E épica y L legendaria.
 
@@ -70,9 +70,48 @@ La ruta directa `/coleccion/` presenta el álbum vacío. [La entrada](../public/
 
 Los huecos ofrecen una pista. [El álbum](../public/coleccion/album.js) importa [el catálogo](../public/coleccion/catalogo.js) al entrar en pantalla un cromo obtenido o al abrir su detalle. Para 21 personajes cruza `elenco` y `protagonistas`, conserva las frases de los guiones y dibuja con `retrato(personaje)`. La demo recibe únicamente el ID de juego de la sala. El pistacho y la piña dorada usan los SVG de La Fattoria y enlazan a la granja.
 
-S1-23 usa `secreto/gato.svg`. Para visitar el calabozo también hace falta `cell` en `doors(perfil.current)`. Al cambiar de perfil el pasaporte actualiza el origen y quita el enlace si se pierde la llave. La página no abre partidas, escucha señales ni modifica premios por ver un cromo.
+S1-23 usa `secreto/gato.svg`. Para visitar el calabozo también hace falta `cell` en `doors(perfil.current)`. Al cambiar de perfil el pasaporte actualiza el origen y quita el enlace si se pierde la llave. Abrir una ficha no gasta harina ni inicia la partida de su juego.
 
 [El control del catálogo](../tests/coleccion.test.mjs) comprueba las identidades, el reparto 10/6/5/3 y los destinos. [Los recorridos locales](../tests/web/coleccion.mjs) sustituyen solo la entrada de ese navegador. No hay un modo de muestra por URL o almacenamiento. Intro y Espacio abren el detalle. Escape, Atrás y el botón de vuelta devuelven el foco. El brillo se detiene al ocultar el dibujo o la página y se desactiva con movimiento reducido.
+
+### Sobres, forja y guardado
+
+[Las reglas puras](../public/coleccion/reglas.js) reciben semilla, fecha en milisegundos UTC e intención. No leen el reloj ni el almacenamiento. El primer acceso o hito inicia la partida con un sobre. Cada nueva fecha de Europe/Madrid aporta uno, con dos como máximo. Se cuentan fechas civiles incluso en jornadas de 23 o 25 horas. El máximo de fecha guardado impide recobrar días al atrasar el reloj. Un almacén lleno descarta los días sobrantes. La T1 sigue abierta.
+
+| Rareza | Hueco 1 | Hueco 2 | Hueco 3 | Harina por repetida | Coste de forja |
+|---|---:|---:|---:|---:|---:|
+| Común | 90 % | 80 % | 0 % | 5 | 30 |
+| Rara | 10 % | 16 % | 75 % | 15 | 90 |
+| Épica | 0 % | 3,5 % | 20,5 % | 40 | 240 |
+| Legendaria | 0 % | 0,5 % | 4,5 % | 120 | 540 |
+
+Se sortean las tres rarezas antes de elegir las cartas. Si el sobre no cumple por sí solo, se sustituye el tercer hueco. La primera legendaria llega como tarde en el sobre 10 y las siguientes con un intervalo máximo de 16. Esta garantía tiene prioridad sobre la épica o superior del sexto sobre. Dentro de cada rareza se elige uniformemente entre ID ordenados. Se excluyen legendarias propias mientras falte alguna, incluso dentro de la misma apertura. La forja y los hitos dejan intactos los contadores de sobres.
+
+[La mesa](../public/coleccion/mesa.js) muestra el saldo y el coste en cada hueco. La selección de un hueco permite leer la pista antes de gastar. [La apertura](../public/coleccion/teatro.js) permite saltar la animación o volver a ver el último sobre. A 24/24 se obtiene una única vez el emblema de «La mesa de los 24» y se puede repetir la escena. El álbum solo concede recompensas digitales. Ni la forja ni el emblema alteran códigos, permisos, llaves, pedidos o saldos de otros juegos.
+
+[El archivo](../public/coleccion/archivo.js) usa IndexedDB `ifj-coleccion`, almacén `partidas`. Las claves distinguen temporada e invitado o perfil local. La sesión existente selecciona el perfil. El inicio de sesión no importa el invitado. Si falta IndexedDB se avisa del modo temporal y se conserva la partida en la pestaña cuando hay almacenamiento de sesión o en memoria si tampoco lo hay. Si se bloquea todo el almacenamiento, salir de la página pierde los cambios sin exportar.
+
+- Formato v1 con `temporada`, `version`, `perfil`, `semilla`, `inicio`, `fecha` y `operaciones`. Cada operación guarda `id` y `fecha`. El perfil de cuenta es una etiqueta seudónima, sin correo ni token. Una partida usa su semilla de 32 bits y el ordinal del sobre para reproducir los sorteos. Conservar el motor v1 para las copias existentes si cambian las reglas.
+- `turno` lee, reproduce y escribe en una transacción de lectura y escritura. La clave lógica de operación es `sobre:N`, `forja:S1-NN` o `hito:tipo`. Se confirma la transacción antes de revelar. Las pestañas se avisan por `BroadcastChannel` y cada una lee su propio perfil. Al volver al primer plano también se actualiza.
+- «Mi partida» permite exportar JSON y previsualizar una copia de hasta 2 MiB. `validarCopia` comprueba esquema, perfil, versión, cronología y operaciones reproduciéndolas. La restauración requiere confirmación y un álbum vacío o una continuación exacta. La copia no aporta totales, multiplicadores ni permisos. El control local detecta inconsistencias, pero no acredita juego legítimo ni una fecha fiable para un servidor.
+- Para pausar T1 cambia `activa` a `false` en [activacion.js](../public/coleccion/activacion.js). Al cargar de nuevo se ocultan el enlace y los controles, la ruta directa avisa de la pausa y las señales dejan de escribir. Restablece `true` y recarga para recuperar el mismo registro. Las páginas que ya estaban abiertas conservan la configuración con la que se cargaron.
+
+### Simulación de la T1
+
+Ejecuta `node scripts/simular-coleccion.mjs` en Node 24. [La simulación](../scripts/simular-coleccion.mjs) usa el motor de la web. Reinicia Mulberry32 con 20261221 para generar las mismas 10.000 semillas de partida por escenario. Día 1 en lunes, apertura de todos los sobres disponibles en cada visita y forja solo al poder cubrir todos los huecos. Sin códigos, hitos ni abandonos. Mediana y P90 en los puestos 5.000 y 9.000 de la serie ordenada.
+
+| Visitas | Tope | Mediana en días | P90 en días | 24/24 al día 56 |
+|---|---:|---:|---:|---:|
+| Lunes y jueves | 1 | 95 | 116 | 0,49 % |
+| Lunes y jueves | 2 | 50 | 60 | 74,46 % |
+| Lunes, miércoles y sábado | 1 | 64 | 78 | 20,39 % |
+| Lunes, miércoles y sábado | 2 | 34 | 41 | 100,00 % |
+| A diario | 1 | 28 | 34 | 100,00 % |
+| A diario | 2 | 28 | 34 | 100,00 % |
+
+El anexo del plan emplea `random.Random` de Python 3.12 en un flujo continuo. Coinciden las seis medianas y los seis P90. Las tasas de esa referencia para dos visitas fueron 0,31 % y 74,79 %, y para tres visitas con tope uno, 19,26 %. La secuencia de sorteos es distinta. Se trata de resultados simulados, sin participantes reales.
+
+[Pruebas del motor](../tests/coleccion-reglas.test.mjs) y [recorrido completo](../tests/web/coleccion-juego.mjs). Mantener las dos pruebas de origen de cada señal, la del adaptador y la del juego que la provoca.
 
 ## Probar las aventuras
 

@@ -61,7 +61,7 @@ function expositor() {
     observar(tarjeta) {
       visor.observe(tarjeta.querySelector('.arte, .sello'));
       if (tarjeta.matches('button')) {
-        const activar = () => { if (!porId('detalle').open) elegir(tarjeta); };
+        const activar = () => { if (!document.querySelector('dialog[open]')) elegir(tarjeta); };
         const soltar = () => { if (elegido === tarjeta) elegir(null); };
         tarjeta.addEventListener('pointerenter', activar);
         tarjeta.addEventListener('focus', activar);
@@ -95,9 +95,8 @@ function tarjeta(cromo, propio, grande = false) {
   return nodo;
 }
 
-export function montarAlbum(ids) {
+export function montarAlbum(ids, ofrecerForja) {
   montarCabecera(porId('cabecera'), 'juegos');
-  const {album, porFamilia} = progreso(ids);
   const visor = expositor();
   const entradas = new Map();
   const detalle = porId('detalle');
@@ -105,12 +104,6 @@ export function montarAlbum(ids) {
   const barra = document.querySelector('.total progress');
   let seleccion, pasaporte, llaves;
   barra.max = cromos.length;
-  barra.value = album.size;
-  porId('cuenta').textContent = album.size + '/' + barra.max;
-  if (album.size) porId('ayuda').textContent = album.size === barra.max
-    ? '¡Álbum completo! Elige un cromo para conocer su historia.'
-    : 'Abre un cromo o busca una pista en los huecos.';
-
   for (const familia of familias) {
     const seccion = elemento('section');
     seccion.id = familia.id;
@@ -121,21 +114,48 @@ export function montarAlbum(ids) {
     icono.alt = '';
     icono.src = './insignias.svg#' + familia.id;
     titulo.prepend(icono);
-    titulo.append(elemento('span', 'contador', porFamilia.get(familia.id) + '/' + familia.cromos.length));
+    titulo.append(elemento('span', 'contador'));
     const fila = elemento('div', 'fila');
-    for (const cromo of familia.cromos) {
-      const propio = album.has(cromo.id);
-      const boton = tarjeta(cromo, propio);
-      entradas.set(cromo.id, {boton, cromo, propio, familia});
-      boton.addEventListener('click', () => {
-        history.pushState({cromo:cromo.id}, '');
-        abrir(cromo.id);
-      });
-      fila.append(boton);
-      visor.observar(boton);
-    }
+    for (const cromo of familia.cromos) entradas.set(cromo.id, {cromo, familia, fila});
     seccion.append(titulo, fila);
     porId('familias').append(seccion);
+  }
+
+  // Al guardar o cambiar de perfil, conservar los botones intactos y un único visor.
+  function actualizar(ids) {
+    const {album, porFamilia} = progreso(ids);
+    barra.value = album.size;
+    porId('cuenta').textContent = album.size + '/' + barra.max;
+    porId('ayuda').textContent = !album.size ? 'Elige un hueco para leer su pista.' :
+      album.size === barra.max ? '¡Álbum completo! Elige un cromo para conocer su historia.' :
+      'Abre un cromo o busca una pista en los huecos.';
+    for (const familia of familias) {
+      porId('titulo-' + familia.id).querySelector('.contador').textContent =
+        porFamilia.get(familia.id) + '/' + familia.cromos.length;
+    }
+    for (const [id, entrada] of entradas) {
+      const propio = album.has(id);
+      if (propio === entrada.propio) continue;
+      const boton = tarjeta(entrada.cromo, propio);
+      boton.addEventListener('click', () => {
+        history.pushState({cromo:id}, '');
+        abrir(id);
+      });
+      const previo = entrada.boton;
+      if (previo) {
+        const foco = previo === document.activeElement;
+        visor.retirar(previo);
+        previo.replaceWith(boton);
+        if (foco) boton.focus({preventScroll:true});
+      } else entrada.fila.append(boton);
+      Object.assign(entrada, {boton, propio, ficha:null});
+      visor.observar(boton);
+      if (seleccion === entrada) {
+        visor.retirar(lamina.firstChild);
+        abrir(id, true);
+      }
+    }
+    if (seleccion && !seleccion.propio) ofrecerForja?.(seleccion.cromo);
   }
 
   function enlazar(ficha, destino) {
@@ -169,9 +189,9 @@ export function montarAlbum(ids) {
     await connect(actualizar, actualizar);
   }
 
-  async function abrir(id) {
+  async function abrir(id, renovar = false) {
     const entrada = entradas.get(id);
-    if (!entrada || detalle.open) return;
+    if (!entrada || (detalle.open && !renovar)) return;
     const {cromo, propio, familia} = entrada;
     seleccion = entrada;
     const dibujo = tarjeta(cromo, propio, true);
@@ -180,10 +200,11 @@ export function montarAlbum(ids) {
     porId('nombre').textContent = propio ? id : 'Hueco libre';
     porId('pista').textContent = cromo.pista;
     for (const campo of ['rol', 'frase', 'origen', 'accion']) porId(campo).replaceChildren();
-    detalle.showModal();
+    if (renovar) detalle.querySelector('.cerrar').focus();
+    else detalle.showModal();
     detalle.querySelector('.contenido').scrollTop = 0;
     visor.observar(dibujo);
-    if (!propio) return;
+    if (!propio) return ofrecerForja?.(cromo);
 
     try {
       const {catalogo, destino} = await import('./catalogo.js');
@@ -227,5 +248,7 @@ export function montarAlbum(ids) {
     });
   }
   window.addEventListener('popstate', restaurar);
+  actualizar(ids);
   restaurar();
+  return actualizar;
 }

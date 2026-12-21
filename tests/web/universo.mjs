@@ -15,10 +15,21 @@ async function iniciar(page,partida) {
     localStorage.setItem('ifj_cookie_consent','{"analytics":false}');
     if(partida&&!localStorage.getItem(guest))localStorage.setItem(guest,JSON.stringify(partida));
     window.senales=[];
+    window.cromos=0;
+    window.addEventListener('forno:cromo',()=>window.cromos++);
     window.addEventListener('forno:senal',e=>window.senales.push(e.detail));
   },{guest,partida,forno});
 }
 const senales=page=>page.evaluate(()=>window.senales);
+async function comprobarHito(page,id) {
+  await page.waitForFunction(()=>window.cromos===1);
+  const guardado=await page.evaluate(async()=>{
+    const {turno}=await import('/coleccion/archivo.js');
+    const {estado,temporal}=await turno('invitado');
+    return {ids:estado.ids,sobres:estado.disponibles,temporal};
+  });
+  assert.deepEqual(guardado,{ids:[id],sobres:1,temporal:false});
+}
 const elegir=(page,id)=>page.locator('.opciones a[href="#'+id+'"]').press('Enter');
 const animadas=page=>page.locator('.ifj-pelicula').evaluateAll(cards=>
   cards.filter(c=>c.querySelector('svg').getAnimations({subtree:true}).length).map(c=>c.dataset.id));
@@ -54,7 +65,7 @@ for(const width of [360,768,1440]){
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
         [...document.querySelectorAll('main a,main button')].every(el=>!el.offsetHeight||el.offsetHeight>=44)));
     }
-    assert.equal(await page.locator('a[href^="/secreto/"],a[href^="/rincones/"],a[href^="/coleccion/"]').count(),0);
+    assert.equal(await page.locator('a[href^="/secreto/"],a[href^="/rincones/"]').count(),0);
     assert.deepEqual(await senales(page),[]);
   });
 }
@@ -200,7 +211,7 @@ test('Aventuras y colecciones · pasaporte, estantería, portal y contadores de 
   await page.locator('#postales').waitFor();
   assert.match(await page.locator('#postales').textContent(),/1 de 50/);
   assert.deepEqual(await enlaces(page.locator('#colecciones a')),
-    ['/bottega/accademia/#album','https://asia.fornodijaume.com/#album']);
+    ['/coleccion/','/bottega/accademia/#album','https://asia.fornodijaume.com/#album']);
   await page.locator('#colecciones .asia').click();
   await page.locator('.album-title').waitFor();
   assert.equal(page.url(),asia+'/#album');
@@ -221,6 +232,7 @@ test('Caso 404 · una señal por celda, la fuga conserva su enlace y no envía e
   await page.locator('dialog.caso[open]').waitFor();
   await page.waitForFunction(()=>window.senales.length);
   assert.deepEqual(await senales(page),['cell']);
+  await comprobarHito(page,'S1-23');
   const fuga=page.locator('dialog.caso a[href$="/fuga/#entrada"]');
   await fuga.evaluate(a=>{
     a.addEventListener('click',e=>e.preventDefault(),{once:true});
@@ -264,6 +276,7 @@ test('Vicolo · la salida y la invitación no cuentan. La carrera libre avisa al
   await correr(true);
   await page.waitForFunction(()=>window.senales.length);
   assert.deepEqual(await senales(page),['vicolo_result']);
+  await comprobarHito(page,'S1-16');
   await page.locator('a[href="/universo/"]').press('Enter');
   await page.waitForURL(forno+'/universo/');
 });
@@ -280,6 +293,7 @@ test('Accademia · reanudar la primera misión no basta. La señal espera al ava
   await page.locator('.result').waitFor();
   await page.waitForFunction(()=>window.senales.length);
   assert.deepEqual(await senales(page),['first_mission']);
+  await comprobarHito(page,'S1-17');
   const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),guest);
   assert.deepEqual(saved.done,[...prologo,id]);
   assert.equal(saved.sound,false);
@@ -334,6 +348,7 @@ test('Granja · HTML al abrir y cobrar, recuperación sin repetir el POST y reco
   confirmar();
   await page.waitForFunction(()=>window.senales.length);
   assert.deepEqual(await senales(page),['oven_collect']);
+  await comprobarHito(page,'S1-10');
   assert.equal(await page.locator('#resource-pizza').textContent(),'1');
   assert.equal(acciones,2);
 });

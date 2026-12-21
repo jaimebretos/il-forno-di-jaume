@@ -49,7 +49,7 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 
 Conserva la entrada de la demo en `/juegos/?juego=<id>` y añade el género en [cartelera.js](../public/juegos/cartelera.js). La misma `galeria` sirve a la sala, a [Universo](minijuegos.md#juegos-y-secretos) y al selector de Patata. Comprueba el filtro, la animación única y la vuelta a la tarjeta con el teclado. Mantén en el espacio de origen el guardado, las reglas, el sonido y los botones integrados. Para una colección derivada de una llave, usa el mismo destino de `corners` solo cuando lo permita `doors`.
 
-Para [La Collezione](minijuegos.md#la-collezione-t1) conserva los ID de temporada al modificar títulos o al reordenar una familia. Usa `montarAlbum(ids)` con identificadores de cromo y resuelve las fichas desde el catálogo local. En 06 deja la entrada vacía, sin enlace desde Universo. Para comprobar un álbum completo sustituye la entrada solo en [Playwright](../tests/web/coleccion.mjs). Verifica con y sin llave y después de un cambio de cuenta.
+Para [La Collezione](minijuegos.md#la-collezione-t1) conserva los ID de temporada al modificar títulos o al reordenar una familia. Usa `montarAlbum(ids)` con identificadores de cromo y resuelve las fichas desde el catálogo local. El enlace en Universo, la ruta y el consumo de señales comparten `activacion.js`. Para obtener cartas usa [el motor de T1](minijuegos.md#sobres-forja-y-guardado) desde `archivo.js:turno` y presenta el resultado tras la confirmación. Verifica con y sin llave y después de un cambio de perfil. Prueba [fichas](../tests/web/coleccion.mjs), [sobres y copias](../tests/web/coleccion-juego.mjs) y los juegos de origen.
 
 ### Ejemplo de juego con una llave en portada
 

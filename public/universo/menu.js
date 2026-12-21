@@ -1,4 +1,11 @@
 import {montarCabecera} from '../navegacion/cabecera.js';
+import {activa} from '../coleccion/activacion.js';
+
+if (activa) {
+  const entrada = document.getElementById('coleccion');
+  entrada.href = '/coleccion/';
+  entrada.hidden = false;
+}
 
 montarCabecera(document.getElementById('cabecera'), 'juegos');
 const opciones = [...document.querySelectorAll('.opciones a')];

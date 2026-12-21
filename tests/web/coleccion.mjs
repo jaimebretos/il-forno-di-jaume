@@ -37,7 +37,7 @@ async function comprobarAncho(page) {
       el.scrollWidth <= el.clientWidth && el.offsetWidth >= 44 && el.offsetHeight >= 44)));
 }
 
-test('0/24 · ningún retrato, SDK ni muestra por URL o almacenamiento. Pistas y vuelta con teclado', async t => {
+test('0/24 · solo consulta de sesión, sin retratos ni muestras por URL. Pistas y vuelta con teclado', async t => {
   const {page} = await visita(t, {width:320, height:480});
   const rutas = [];
   page.on('request', r => rutas.push(new URL(r.url()).pathname));
@@ -52,6 +52,10 @@ test('0/24 · ningún retrato, SDK ni muestra por URL o almacenamiento. Pistas y
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await comprobarFoco(page, '.volver');
+  for (const control of ['#abrir','#reglas summary','#copias summary']) {
+    await page.keyboard.press('Tab');
+    await comprobarFoco(page, control);
+  }
   await page.keyboard.press('Tab');
   await comprobarFoco(page, cromo('S1-01'));
   await page.keyboard.press('Space');
@@ -65,7 +69,8 @@ test('0/24 · ningún retrato, SDK ni muestra por URL o almacenamiento. Pistas y
   await page.locator(cromo('S1-23')).tap();
   await page.goBack();
   await comprobarFoco(page, cromo('S1-23'));
-  assert.ok(!rutas.some(r => /^\/(?:juegos|secreto|fattoria|api)\/|\/(?:catalogo|pasaporte|auth-client)\.js$/.test(r)));
+  assert.ok(!rutas.some(r => /^\/(?:juegos|secreto|fattoria)\/|\/(?:catalogo|pasaporte)\.js$/.test(r)));
+  assert.deepEqual(rutas.filter(r=>r.startsWith('/api/')), ['/api/auth/config']);
 });
 
 test('24/24 · en móvil solo se dibujan las filas visitadas. 21 retratos, tres SVG y ningún acceso sin llave', async t => {
@@ -171,7 +176,7 @@ test('La demo recibe solo su ID. Atrás recupera la ficha y Escape devuelve el f
   await page.locator('.volver').click();
   await page.waitForURL(forno + '/universo/#colecciones', {waitUntil:'networkidle'});
   assert.ok(await page.locator('#colecciones').isVisible());
-  assert.equal(await page.locator('a[href*="/coleccion/"]').count(), 0);
+  assert.equal(await page.locator('#colecciones a[href="/coleccion/"]').count(), 1);
 });
 
 test('Pantalla baja · desplazamiento táctil vertical libre y detalle con vuelta al cromo', async t => {

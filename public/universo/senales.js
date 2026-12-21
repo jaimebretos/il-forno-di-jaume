@@ -1,4 +1,13 @@
-// Avisos efímeros para la etapa 07. No transportan partidas ni acreditan premios.
+import {activa} from '../coleccion/activacion.js';
+
+// El juego no espera al álbum. Capturar el cliente del origen, también en granja de invitado.
+if (activa && typeof window !== 'undefined') {
+  window.addEventListener('forno:senal', ({detail}) => {
+    const cliente = window.ifjAuthReady;
+    import('../coleccion/archivo.js').then(a => a.guardarHito(detail, cliente)).catch(() => {});
+  });
+}
+
 function emitir(tipo) {
   window.dispatchEvent(new CustomEvent('forno:senal', {detail:tipo}));
 }

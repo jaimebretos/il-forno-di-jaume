@@ -71,6 +71,13 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Motivo** — Un cambio simultáneo de portada y reservas dificultaría aislar fallos en los QR ya entregados. La cabecera solo necesita rutas fijas. El servidor conserva identidad, cupo y precios.
 - **Seguimiento** — El [relevo](fase-2-web.md) identifica la etapa y la fuente de cada dato. Si falla un destino nuevo, recuperar el enlace anterior y repetir [las pruebas de compatibilidad](../README.md#compatibilidad-de-la-web).
 
+## ADR-012 · Reproducir la colección desde operaciones locales
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 07.
+- **Decisión** — Separar el [motor de T1](minijuegos.md#sobres-forja-y-guardado) de la vista. Guardar semilla e intenciones únicas por temporada y perfil en IndexedDB. Resolverlas dentro de una transacción y mostrar las cartas tras la confirmación.
+- **Motivo** — Una recarga o el mismo gesto en dos pestañas debe conservar la tirada. El invitado puede jugar sin cuenta y recuperar una copia comprobada.
+- **Seguimiento** — Los datos del dispositivo solo tienen valor lúdico. En 08 cualquier guardado de cuenta deberá verificar identidad, versión e intenciones en servidor y pedir confirmación antes de unir progresos.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.
