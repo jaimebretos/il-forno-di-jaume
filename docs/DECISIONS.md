@@ -78,6 +78,13 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Motivo** — Una recarga o el mismo gesto en dos pestañas debe conservar la tirada. El invitado puede jugar sin cuenta y recuperar una copia comprobada.
 - **Seguimiento** — Los datos del dispositivo solo tienen valor lúdico. En 08 cualquier guardado de cuenta deberá verificar identidad, versión e intenciones en servidor y pedir confirmación antes de unir progresos.
 
+## ADR-013 · Confirmar las jugadas de cuenta en el servidor
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 08.
+- **Decisión** — Mantener [el registro local de 07](#adr-012--reproducir-la-colección-desde-operaciones-locales) y ofrecer [una cuenta independiente por temporada](ARCHITECTURE.md#cuenta-de-la-collezione). Crear una copia antes de importar. Una cuenta vacía puede adoptar una reproducción validada. A partir de ahí solo se unen ID inéditos con confirmación.
+- **Motivo** — El cliente puede producir una historia coherente de juego local sin acreditar cómo obtuvo los cromos. Se declara la procedencia y se limita el efecto al álbum. La revisión condicional y las intenciones estables evitan gastar dos veces entre dispositivos.
+- **Seguimiento** — Conservar el servidor como autoridad sobre las aperturas de cuenta. Mantener fuera del registro importable los canjes y cualquier premio con valor externo.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.

@@ -1,3 +1,5 @@
+import * as opciones from './activacion.js';
+import {PanelCuenta, descargar} from './cuenta.js';
 import {montarAlbum} from './album.js';
 import {rarezas} from './temporada.js';
 import {diaMadrid, hitos, precio, repetida, siguienteSobre} from './reglas.js';
@@ -7,7 +9,7 @@ import '../universo/senales.js';
 
 const el = id => document.getElementById(id);
 const aviso = texto => { el('noticia').textContent = texto; };
-let partida, perfil, actualizarAlbum, pendiente, enCurso, identidad;
+let partida, perfil, actualizarAlbum, pendiente, enCurso, identidad, panel;
 
 function ofrecerForja(cromo) {
   const accion = el('accion');
@@ -35,7 +37,10 @@ function mostrar(resultado) {
   if (!actualizarAlbum) actualizarAlbum = montarAlbum(estado.ids, ofrecerForja);
   else actualizarAlbum(estado.ids);
   el('mesa').hidden = false;
+  el('familias').inert = false;
   el('temporal').hidden = !temporal;
+  el('copias').hidden = !!panel?.activa;
+  el('acceso-cuenta').hidden = !!panel || !opciones.nubeActiva;
   if (inicioTemporal) el('copias').open = true;
   el('perfil').textContent = (perfil === 'invitado' ? 'Invitado' : 'Perfil actual') +
     (temporal ? ' · Partida temporal.' : ' · Guardado solo en este dispositivo.');
@@ -58,7 +63,7 @@ function cancelar() {
 }
 
 async function jugar(accion = {}) {
-  if (!perfil) return;
+  if (!perfil || panel?.ocupada || panel?.origenes) return;
   const lectura = !accion.id && !accion.copia;
   // No perder una señal que llegue durante una escritura ni un clic al recuperar el foco.
   if (enCurso) {
@@ -68,8 +73,13 @@ async function jugar(accion = {}) {
   }
   const operacion = enCurso = {lectura};
   const anterior = partida?.estado;
+  const cuenta = panel?.activa ? panel : null;
+  if (cuenta) {
+    cuenta.enviando = true;
+    if (accion.id) el('estado-nube').textContent = 'Esperando la confirmación de tu cuenta…';
+  }
   try {
-    const resultado = await turno(perfil, {semilla:anterior?.semilla, ...accion});
+    const resultado = cuenta ? await cuenta.turno(accion) : await turno(perfil, {semilla:anterior?.semilla, ...accion});
     if (enCurso !== operacion) return;
     const {estado, aceptado} = resultado;
     mostrar(resultado);
@@ -87,11 +97,19 @@ async function jugar(accion = {}) {
       aviso('¡Has ganado un cromo jugando!');
     }
     if (anterior && !anterior.emblema && estado.emblema) aviso('¡24 de 24! Ya puedes ver la escena de tu emblema.');
-  } catch {
+  } catch (error) {
     if (enCurso !== operacion) return;
+    if (cuenta) {
+      cuenta.error(error);
+      if (el('detalle').open) history.back();
+      el('abrir').disabled = true;
+      el('familias').inert = true;
+      return;
+    }
     if (accion.copia) el('mensaje').textContent = 'Esta copia no continúa tu partida. Conservas el progreso actual.';
     else aviso('No se pudo verificar la partida. Conserva tu copia y vuelve a cargar la página.');
   } finally {
+    if (cuenta) cuenta.enviando = false;
     if (enCurso === operacion) {
       enCurso = null;
       if (operacion.despues || operacion.refrescar) jugar(operacion.despues);
@@ -99,14 +117,17 @@ async function jugar(accion = {}) {
   }
 }
 
-function descargar() {
-  const {registro} = partida;
-  const enlace = document.createElement('a');
-  const archivo = new Blob([JSON.stringify(registro)], {type:'application/json'});
-  enlace.href = URL.createObjectURL(archivo);
-  enlace.download = 'La-Collezione-T1.json';
-  enlace.click();
-  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
+function cambiarModo(resultado) {
+  enCurso = partida = null;
+  cancelar();
+  aviso('');
+  el('familias').inert = false;
+  if (resultado) mostrar(resultado);
+  else {
+    el('mesa').hidden = true;
+    actualizarAlbum?.([]);
+    jugar();
+  }
 }
 
 async function leerCopia() {
@@ -132,7 +153,12 @@ async function leerCopia() {
 
 async function seleccionar(sesion) {
   const id = sesion?.user?.id ?? null;
-  if (identidad === id) return;
+  if (identidad === id) {
+    if (panel) panel.api.sesion = sesion;
+    return;
+  }
+  panel?.cerrar();
+  panel = null;
   identidad = id;
   enCurso = perfil = partida = null;
   document.querySelector('.teatro[open]')?.close();
@@ -144,6 +170,7 @@ async function seleccionar(sesion) {
   const clave = await perfilLocal(sesion);
   if (identidad !== id) return;
   perfil = clave;
+  if (id && opciones.nubeActiva) panel = new PanelCuenta(perfil, sesion, cambiarModo);
   await jugar();
 }
 
@@ -157,7 +184,7 @@ export async function iniciar() {
   };
   el('repetir').onclick = () => revelar(partida.estado, el('repetir'), false);
   el('celebrar').onclick = () => celebrar(el('celebrar'));
-  el('guardar').onclick = descargar;
+  el('guardar').onclick = () => descargar(partida.registro);
   el('leer').onclick = () => el('archivo').click();
   el('archivo').onchange = leerCopia;
   el('cancelar').onclick = cancelar;
@@ -166,13 +193,14 @@ export async function iniciar() {
   const refrescar = () => { if (!document.hidden) jugar(); };
   window.addEventListener('pageshow', e => { if (e.persisted) refrescar(); });
   window.addEventListener('focus', refrescar);
+  window.addEventListener('online', refrescar);
   document.addEventListener('visibilitychange', refrescar);
   // También cuando se deja la página abierta durante el cambio de día.
   setInterval(() => {
     if (partida && diaMadrid(Date.now()) > partida.estado.dia) refrescar();
   }, 30000);
 
-  // Solo selección de perfil local. No se sincronizan álbumes ni se importa el invitado.
+  // El acceso solo selecciona el perfil. La unión del invitado es voluntaria.
   const espera = setTimeout(() => {
     if (identidad === undefined) seleccionar(null);
   }, 4500);

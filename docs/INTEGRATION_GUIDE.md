@@ -51,6 +51,8 @@ Conserva la entrada de la demo en `/juegos/?juego=<id>` y añade el género en [
 
 Para [La Collezione](minijuegos.md#la-collezione-t1) conserva los ID de temporada al modificar títulos o al reordenar una familia. Usa `montarAlbum(ids)` con identificadores de cromo y resuelve las fichas desde el catálogo local. El enlace en Universo, la ruta y el consumo de señales comparten `activacion.js`. Para obtener cartas usa [el motor de T1](minijuegos.md#sobres-forja-y-guardado) desde `archivo.js:turno` y presenta el resultado tras la confirmación. Verifica con y sin llave y después de un cambio de perfil. Prueba [fichas](../tests/web/coleccion.mjs), [sobres y copias](../tests/web/coleccion-juego.mjs) y los juegos de origen.
 
+Para [guardar T1 en cuenta](minijuegos.md#guardado-opcional-de-cuenta) conserva la elección explícita y el modo invitado. Mantén en el servidor las intenciones permitidas y la escritura por titular, temporada y revisión. Si cambia el formato, prueba el registro v1 anterior, la vista previa y la [reproducción en servidor](ARCHITECTURE.md#cuenta-de-la-collezione) con dos dispositivos. Ejecuta `coleccion-api`, `coleccion-sync`, `accademia-sync` y [el recorrido de cuenta](../tests/web/coleccion-cuenta.mjs).
+
 ### Ejemplo de juego con una llave en portada
 
 1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. `rincones/puertas.js` importa `jugar` al pulsar y emite `forno:partida` al abrir. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
@@ -101,7 +103,7 @@ export async function onRequestGet({ request, env }) {
 
 ## 5. Añade una migración si cambia D1
 
-1. Identifica el enlace por [tabla y dominio](ARCHITECTURE.md#d1). Las migraciones 002 a 004 corresponden a `FATTORIA_DB`. `schema.sql` inicializa `DB`. En producción son bases distintas. No apliques en bloque la carpeta a ambas.
+1. Identifica el enlace por [tabla y dominio](ARCHITECTURE.md#d1). Las migraciones 002 a 005 corresponden a `FATTORIA_DB`. `schema.sql` inicializa `DB`. En producción son bases distintas. No apliques en bloque la carpeta a ambas.
 2. Revisa `ls migrations` y crea el siguiente archivo libre siguiendo el formato de tres cifras, guion bajo y descripción en minúsculas de [004_aventura.sql](../migrations/004_aventura.sql). Señala qué enlace necesita. Mantén las migraciones ya aplicadas.
 3. Define clave, nulabilidad, restricciones e índices según las consultas. Para crear tablas e índices sigue `IF NOT EXISTS` cuando corresponda. En cambios sobre datos existentes documenta cómo migrar, comprobar y recuperar los valores anteriores.
 4. Aplica en local tras preparar el esquema base. El ejemplo usa el archivo y enlace reales de la aventura. Para tu cambio sustituye ambos por los que acabas de revisar.

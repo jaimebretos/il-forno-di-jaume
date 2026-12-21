@@ -213,7 +213,8 @@ test('Saldo insuficiente, última forja con doble gesto, emblema y escena repeti
   const {registro, ultima, saldo} = casiCompleto();
   await page.locator('#copias summary').click();
   await cargar(page,registro);
-  await page.locator('#importar').press('Enter');
+  await page.locator('#importar:focus').waitFor();
+  await page.keyboard.press('Enter');
   await esperar(page,'#cuenta','23/24');
   const hueco = page.locator('button.hueco');
   assert.equal(await hueco.getAttribute('data-cromo'),ultima.id);

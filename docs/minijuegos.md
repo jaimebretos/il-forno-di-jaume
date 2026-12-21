@@ -19,7 +19,7 @@ Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate.
 
 ## Señales locales
 
-[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. Solo dejan constancia local del hito de juego. Nunca se envían a otro servicio ni acreditan derechos.
+[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. El juego conserva la señal en el dispositivo. Si se eligió el [guardado de cuenta](#guardado-opcional-de-cuenta), el álbum confirma después el tipo de hito con su API. Las señales carecen de valor fuera de la colección.
 
 | `detail` | Origen | Condición |
 |---|---|---|
@@ -95,6 +95,23 @@ Se sortean las tres rarezas antes de elegir las cartas. Si el sobre no cumple po
 - `turno` lee, reproduce y escribe en una transacción de lectura y escritura. La clave lógica de operación es `sobre:N`, `forja:S1-NN` o `hito:tipo`. Se confirma la transacción antes de revelar. Las pestañas se avisan por `BroadcastChannel` y cada una lee su propio perfil. Al volver al primer plano también se actualiza.
 - «Mi partida» permite exportar JSON y previsualizar una copia de hasta 2 MiB. `validarCopia` comprueba esquema, perfil, versión, cronología y operaciones reproduciéndolas. La restauración requiere confirmación y un álbum vacío o una continuación exacta. La copia no aporta totales, multiplicadores ni permisos. El control local detecta inconsistencias, pero no acredita juego legítimo ni una fecha fiable para un servidor.
 - Para pausar T1 cambia `activa` a `false` en [activacion.js](../public/coleccion/activacion.js). Al cargar de nuevo se ocultan el enlace y los controles, la ruta directa avisa de la pausa y las señales dejan de escribir. Restablece `true` y recarga para recuperar el mismo registro. Las páginas que ya estaban abiertas conservan la configuración con la que se cargaron.
+
+### Guardado opcional de cuenta
+
+El invitado sigue en IndexedDB. Al iniciar sesión se abre el perfil local de esa persona, salvo que haya elegido la cuenta antes en este navegador. El [panel de cuenta](../public/coleccion/cuenta.js) conserva el acceso y el retorno por `/auth/callback/` existentes.
+
+1. «Consultar mi cuenta» lee la partida remota. Si hay registros locales con jugadas, elige «Invitado» o «Perfil local». La comparación muestra qué cromos faltan, el total resultante y el efecto sobre la harina. «Mantener separada» cierra la vista sin importar. También se puede abrir el álbum remoto o empezar uno vacío.
+2. «Unir a mi cuenta» guarda primero el registro elegido en IndexedDB, en `respaldo/T1/<perfil>/<origen>` del mismo almacén. Mantiene el original y la última copia previa por origen y perfil. Si falla la escritura se cancela el envío. El [servidor](ARCHITECTURE.md#cuenta-de-la-collezione) reproduce el registro, con un máximo de 1024 operaciones y 64 KiB por petición.
+3. Una cuenta vacía puede adoptar el progreso reconstruido una vez. Una existente recibe únicamente los ID inéditos. Conserva sus días, sobres, harina, garantías y contadores. Los cromos de origen local solo tienen valor cosmético. Mientras uses la cuenta, cada apertura espera confirmación del servidor. Puedes volver a ver el último sobre.
+4. [La preferencia](../public/coleccion/preferencia.js) se guarda por temporada y [perfil](../public/coleccion/perfil.js) en `localStorage`. Las cuatro señales de juegos pueden dejar una marca pendiente por tipo. Al leer el álbum de cuenta se confirma cada hito y se retira la marca tras la respuesta. Si el almacenamiento está bloqueado la elección puede durar solo hasta recargar y los hitos se procesan en local.
+
+**Recuperación y pausa**
+
+- Tras una desconexión, respuesta ilegible o error, pulsa «Volver a consultar» y comprueba el último sobre. Con sesión caducada vuelve a entrar. Si la revisión cambia durante la unión, revisa de nuevo la diferencia antes de confirmar. [El cliente](../public/coleccion/nube.js) cancela las peticiones del perfil anterior al cambiar la cuenta.
+- «Usar solo este dispositivo» vuelve a la partida local sin borrar la remota. «Copia previa» descarga el JSON local. Para recuperarlo abre «Mi partida» en el perfil original, sin sesión para el invitado. Siguen vigentes los controles de continuidad de v1. Para recuperar la cuenta en otro dispositivo inicia sesión, consulta y abre el álbum existente.
+- Para pausar solo el guardado de cuenta, deja `activa = true` y establece `nubeActiva = false` en [activacion.js](../public/coleccion/activacion.js). Tras recargar, el invitado y los perfiles locales siguen disponibles. Restablece `true` para recuperar el acceso a la cuenta. El corte de emergencia `COLECCION_NUBE=0` devuelve 503 solo en la API y permite elegir el modo local en la web. No borres preferencias, registros ni tablas.
+
+[Pruebas de API](../tests/coleccion-api.test.mjs), [conflictos y reintentos](../tests/coleccion-sync.test.mjs) y [recorrido de cuenta](../tests/web/coleccion-cuenta.mjs).
 
 ### Simulación de la T1
 

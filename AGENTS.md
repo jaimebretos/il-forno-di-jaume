@@ -16,7 +16,7 @@ Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `j
 
 - Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada, pizzas, cuenta o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
 - `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado.
-- `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 004 de `migrations/` para granja y aventura. Supabase Auth identifica al jugador. El panel tiene sesión propia.
+- `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 005 de `migrations/` para granja, aventura y colección. Supabase Auth identifica al jugador. El panel tiene sesión propia.
 - `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
 
 ## Mapa de trabajo
@@ -52,6 +52,8 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `universo/` | [Señales locales](docs/minijuegos.md#señales-locales) → hitos cosméticos T1 | `senales.js` desde `fattoria/app.js:run`, `vicolo/carrera.js:result`, `bottega/accademia.js:end` y `rincones/secretos.js` | `universo.test.mjs`, `web/universo.mjs` |
 | `coleccion/` | [La Collezione T1](docs/minijuegos.md#la-collezione-t1), álbum y fichas por ID | `temporada.js:progreso`, `catalogo.js:destino`, `album.js:montarAlbum`, `entrada.js` | `coleccion.test.mjs`, `juegos.test.mjs`, `web/coleccion.mjs` |
 | `coleccion/` | [Sobres, hitos y forja](docs/minijuegos.md#sobres-forja-y-guardado) | `activacion.js`, `reglas.js:aplicar`, `archivo.js:turno`, `mesa.js`, `teatro.js`, `mesa.css` | `coleccion-reglas.test.mjs`, `web/coleccion-juego.mjs`, `web/universo.mjs` |
+| `coleccion/` | [Guardado opcional y copia previa](docs/minijuegos.md#guardado-opcional-de-cuenta) | `cuenta.js:PanelCuenta`, `nube.js:CuentaT1`, `perfil.js`, `preferencia.js`, `archivo.js:respaldar` | `coleccion-sync.test.mjs`, `web/coleccion-cuenta.mjs` |
+| `../functions/api/` | [GET y POST de T1](docs/ARCHITECTURE.md#cuenta-de-la-collezione) | `coleccion.js:onRequest`, `fattoria/_session.js:account`, `005_coleccion.sql` en `FATTORIA_DB` | `coleccion-api.test.mjs`, `soporte/coleccion.mjs`, `accademia-sync.test.mjs` |
 | `../scripts/` | [Simulación T1](docs/minijuegos.md#simulación-de-la-t1) | `simular-coleccion.mjs` con las reglas de la web | `node scripts/simular-coleccion.mjs` |
 | `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
 | `juegos/` | [Menús vectoriales y selección de intro en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `portada.js`, `escenas.js`, `vector.js`, `arte.js`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |

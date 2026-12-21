@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**07 cerrada · sigue 08 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**08 cerrada · sigue 09 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -19,7 +19,7 @@ La [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) está activa en `/`. «A
 | [Taller](bottega.md#taller-por-tareas) → `/bottega/#taller` | `tools.js` guarda la escala en memoria, `ensayo.js` los registros y fotos locales, `officina.js` las tres medidas en el fragmento. | 04 · Se conservan `#laboratorio`, `#ensayos`, `#calculadora`, `#officina`, `#TOOL-02/ddt` y `#CAD-01/…`. |
 | [Sobre mí](officina.md#cómo-ha-crecido-il-forno) → `/sobre-mi/` | `sobre-mi/relato.js` alimenta la página propia y `/bottega/#ingegnere`. | 04 · La búsqueda anterior abre L’Ingegnere. `/historia/` conserva los siete pasos de la pizza. |
 | [Juegos y secretos](minijuegos.md#juegos-y-secretos) → `/universo/`, `/juegos/?juego=…`, `/#segreti`, `/vicolo/`, `/bottega/accademia/` | `catalogo.js` y `elenco.js` definen juegos y personajes. `viaje.js:doors` deriva las diez llaves. `pasaporte.js` separa invitado local y partida de cuenta en `FATTORIA_DB`. | 05 · Cartelera compartida, diez puertas según perfil, postales y álbum de Asia separados. |
-| [La Collezione T1](minijuegos.md#la-collezione-t1) → `/coleccion/` | `temporada.js` identifica los 24 cromos, `catalogo.js` resuelve las fichas y `album.js` presenta los ID obtenidos. | 07 · Acceso desde Universo. `reglas.js` calcula el progreso y `archivo.js` guarda en IndexedDB por perfil y temporada. |
+| [La Collezione T1](minijuegos.md#la-collezione-t1) → `/coleccion/` | `temporada.js` identifica los 24 cromos, `catalogo.js` resuelve las fichas y `album.js` presenta los ID obtenidos. | 08 · Desde Universo, `reglas.js` y `archivo.js` mantienen el modo local. [Cuenta opcional](minijuegos.md#guardado-opcional-de-cuenta) mediante `/api/coleccion` en `FATTORIA_DB`. |
 | `/fattoria/` y premios | `FATTORIA_DB` lleva granja, acciones, premios y auditoría. `DB` guarda la configuración y el token de reserva. | Mantener separados el álbum, las campañas y los QR. |
 | `/#portal-asia` ↔ `https://asia.fornodijaume.com/#portal` | `asia/site/` es dueño del contenido y del progreso local en su origen. | Con bolsa, abrir otra pestaña. Nunca pasar pedido ni sesión. |
 
@@ -108,6 +108,20 @@ Recuperada `fase-2-web` desde el cierre 06, `db85a529`, sin cambios locales ni d
 
 En 08 partir de `reglas.js:reproducir` y del formato local de `archivo.js`. Conservar el modo invitado. Validar en servidor identidad, revisión, fecha e intenciones de cuenta. No aceptar saldos locales ni fusionar partidas sin elección. Comprobar el siguiente número libre en `FATTORIA_DB` y conservar `004_aventura.sql`.
 
+## Comprobación de 08
+
+Se recuperó la base de 07 en un árbol separado. `HEAD`, `origin/fase-2-web` y el relevo coincidían en `74c01208`, con el árbol limpio. Pages seguía `main` con vistas previas habilitadas para todas las ramas. Mantener `[CF-Pages-Skip]` y comprobar el SHA remoto antes de avanzar.
+
+[La cuenta de T1](ARCHITECTURE.md#cuenta-de-la-collezione) es opcional por perfil y dispositivo. El invitado conserva su registro v1. «Consultar mi cuenta» permite comparar sin enviar la partida. «Unir a mi cuenta» guarda una copia previa y reproduce el registro acotado en el servidor. Una cuenta vacía puede adoptarlo una vez. En una existente solo se añaden cromos inéditos de procedencia local, con valor cosmético. «Mantener separada» conserva las dos partidas. [Recuperación y pausa](minijuegos.md#guardado-opcional-de-cuenta) con `nubeActiva` para la web y `COLECCION_NUBE=0` para el corte de API. Sin cambios en el acceso, la economía de 07 ni los canjes.
+
+- Node 24.24.0 con `npm run prepare`. Primero `accademia-sync`, `coleccion*`, `fattoria-v2` y `universo`. Base 56/56 y etapa 08 con 67/67. Después `node --test tests/*.test.mjs`, de 147/147 a 158/158. Probados 401, 403, 409, 413, 429 y 503, JSON inválido, desconexión después de escribir, nueva lectura y reintento, doble gasto, perfiles, dos dispositivos, registro manipulado, importación repetida y vista previa obsoleta.
+- [005_coleccion.sql](../migrations/005_coleccion.sql) añade `coleccion_partidas` y `coleccion_limites`. Dos enlaces independientes con SQLite en las pruebas y D1 local con Wrangler 3.114.17. Aplicada 005 dos veces en `FATTORIA_DB`. Verificada 004 intacta con partida anterior, `DB` sin tablas de colección y aperturas concurrentes con 200 y 409. Sin D1 remota. Límite de 60 peticiones por titular y minuto, 64 KiB y 1024 operaciones por importación.
+- Chromium 149.0.7827.0 con tacto, teclado y movimiento reducido. Revisados 320 × 480, 360, 768 y 1280 px, preferencia por perfil, copia descargable, cancelación si falla IndexedDB, apertura tras confirmación, última tirada y pausa independiente. Al cargar el adaptador de señales ya queda disponible `guardarHito` para evitar descargas interrumpidas al salir de la celda. Dos pruebas pulsaban Intro antes de acabar la lectura. Ahora esperan el foco de la vista previa y de la copia validada. Comprobadas también la lectura lenta y la recuperación del mismo sobre tras 409 y 503 en dos contextos.
+- `npm run test:web` en la base dio 72/74 en dos ejecuciones. Ambas detectaron peticiones canceladas en Rincones. El segundo fallo varió entre Anclajes y Miniatura activa. Las dos ejecuciones finales de 08 dieron 78/79 cada una. Pasaron los recorridos de Colección en ambas. En la primera falló Miniatura activa (ayer en lugar de radio, también en la base). En la segunda se cancelaron las peticiones de `tareas.svg` y `platos.svg` durante la navegación en Bottega. Al repetir solo esos recorridos, Bottega pasó 3/3 y Miniatura 2/3. Sin cambios en Bottega ni en el selector. Tres cargas de Universo sin errores, 176 909 bytes y 29 peticiones frente a 176 806 y 29 en la base.
+- Wrangler en localhost con compatibilidad efectiva de 2025-07-18 y Asia en 8263. Datos ficticios y Supabase simulado, incluido el retorno PKCE por `/auth/callback/`. Sin proyecto de pruebas con plantilla y comprobación de código por correo disponibles. No se probó el código ni se envió correo. Sin dispositivos físicos ni despliegue.
+
+En 09 revisar el contrato de códigos y el panel antes de introducir canjes. Comprobar de nuevo el número libre de migración (006 si sigue disponible). Mantener aisladas las reservas, la granja y la aventura. Nunca conceder canjes por un registro local.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -119,6 +133,6 @@ En 08 partir de `reglas.js:reproducir` y del formato local de `archivo.js`. Cons
 | 05 · Universo | Cerrada | `e4faffaa950ac4a7f6579d52b98cf19e7675fd2b` | `abrir`, `galeria`, `montarRincones`, `Passport`, `leerRespuesta`, `forno:senal` | `npm run prepare` y `npm run css`. Node afectadas 108→111, suite 131→134, web 44→61. Recorridos y límites arriba. | Ninguno en la suite. Corregida la llamada a `fetch` de la base. | 06 · Álbum, sin activar La Collezione hasta que funcione. |
 | 06 · Álbum | Cerrada | `695c1a8567b112808f934810ce4d1d9bce86561f` | `familias`, `progreso`, `catalogo`, `destino`, `montarAlbum`, `expositor` | Node afectadas 39→44, suite 134→139, web 61→68. Límites arriba. | Intermitencias de Sobre mí y de la miniatura de Universo observadas en la base. Detalle arriba. | 07 · Economía y obtención por ID antes de activar el enlace público. |
 | 07 · Economía | Cerrada | `db85a529a8de463e3b0628b2eca30a530095c8c8` | `activa`, `aplicar`, `reproducir`, `turno`, `guardarHito`, `revelar`, `celebrar` | Node afectadas 92→100, suite 139→147, web 68→74. Simulación y límites arriba. | Ninguno en las ejecuciones finales. | 08 · Guardado opcional de cuenta y recuperación con confirmación. |
-| 08 · Cuenta | Pendiente | — | — | — | — | — |
+| 08 · Cuenta | Cerrada | `74c0120824febd8e21f1b6850f60739a7297deb4` | `PanelCuenta`, `CuentaT1`, `respaldar`, `confirmarHitos`, `coleccion.js:onRequest`, `005_coleccion.sql` | Node afectadas 56→67, suite 147→158. Web 72/74 → 78/79. | Rincones y dos fallos intermitentes en la base. Detalle arriba. | 09 · Códigos. |
 | 09 · Códigos | Pendiente | — | — | — | — | — |
 | 10 · Salida | Pendiente | — | — | — | — | — |

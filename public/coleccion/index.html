@@ -30,6 +30,40 @@
         <progress aria-label="Cromos reunidos" value="0" max="24"></progress>
       </div>
     </div>
+    <aside id="nube" aria-label="Guardado de cuenta" hidden>
+      <div class="linea-nube">
+        <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M12 37a9 9 0 0 1-1-18 13 13 0 0 1 25 0 9 9 0 0 1 0 18Z" fill="#fffbed" stroke="currentColor" stroke-width="2.5"/>
+          <path d="m23 15 3.4 6.6 7.4 1.1-5.3 5.2 1.2 7.4-6.7-3.5-6.6 3.5 1.2-7.4-5.3-5.2 7.4-1.1Z" fill="#ffc93c" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div><strong id="modo">Guardado en este dispositivo</strong>
+          <p id="estado-nube" role="status"></p></div>
+        <button type="button" class="destino" id="consultar">Consultar mi cuenta</button>
+      </div>
+      <div id="comparar" hidden>
+        <h2 tabindex="-1" id="titulo-cuenta">Tu partida de cuenta</h2>
+        <p id="actual"></p>
+        <div id="opciones-copia" hidden>
+          <label for="origen-local">Partida para unir</label>
+          <select id="origen-local"></select>
+          <p id="diferencia" aria-live="polite"></p>
+          <p id="detalle-union"></p>
+          <p>Los cromos locales solo cuentan en el álbum. No dan premios físicos, descuentos ni llaves.</p>
+          <button type="button" class="destino" id="unir">Unir a mi cuenta</button>
+          <button type="button" class="texto" id="separar">Mantener separada</button>
+        </div>
+        <div class="botonera">
+          <button type="button" class="destino" id="usar-cuenta"></button>
+          <button type="button" class="texto" id="volver-cuenta">Volver</button>
+        </div>
+      </div>
+      <div class="botonera">
+        <button type="button" class="texto" id="reintentar" hidden>Volver a consultar</button>
+        <a class="texto" id="acceder" href="/#cuenta" hidden>Iniciar sesión</a>
+        <button type="button" class="texto" id="desconectar" hidden>Usar solo este dispositivo</button>
+      </div>
+      <div id="respaldos" class="botonera"></div>
+    </aside>
     <div id="mesa" hidden>
       <div class="mostrador">
         <div class="reserva">
@@ -68,6 +102,7 @@
           <summary>Mi partida</summary>
           <div class="papel">
             <p id="perfil"></p>
+            <p id="acceso-cuenta"><a href="/#cuenta">Inicia sesión</a> para guardar el álbum en tu cuenta si quieres.</p>
             <p>Descarga una copia para recuperarla aquí o en otro dispositivo con el mismo perfil.</p>
             <div class="botonera">
               <button type="button" class="destino" id="guardar">Descargar copia</button>

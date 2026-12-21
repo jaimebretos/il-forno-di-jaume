@@ -1,5 +1,8 @@
 import {temporada} from './temporada.js';
 import {actualizar, aplicar, crearRegistro, hitos, reproducir} from './reglas.js';
+import {marcarHito} from './preferencia.js';
+import {perfilLocal} from './perfil.js';
+export {perfilLocal};
 
 const tabla = 'partidas';
 const memoria = new Map();
@@ -8,15 +11,6 @@ const canal = (() => {
   if (typeof window === 'undefined') return null;
   try { return new BroadcastChannel('ifj-coleccion'); } catch { return null; }
 })();
-
-// La copia no incluye el identificador de cuenta ni datos de sesión.
-// Esta etiqueta separa partidas locales. No acredita identidad ante un servidor.
-export async function perfilLocal(sesion) {
-  if (!sesion?.user?.id) return 'invitado';
-  const dato = new TextEncoder().encode('ifj-coleccion/' + sesion.user.id);
-  const bytes = await crypto.subtle.digest('SHA-256', dato);
-  return 'perfil-' + Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
-}
 
 function abrirBase() {
   return new Promise((resolve, reject) => {
@@ -124,6 +118,47 @@ export async function guardarHito(tipo, cliente) {
   if (typeof tipo !== 'string' || !Object.hasOwn(hitos, tipo)) return;
   const auth = await cliente;
   const sesion = auth && (await auth.auth.getSession()).data.session;
-  const resultado = await turno(await perfilLocal(sesion), {id:'hito:' + tipo});
+  const perfil = await perfilLocal(sesion);
+  if (marcarHito(perfil, tipo)) {
+    canal?.postMessage(temporada);
+    window.dispatchEvent(new Event('forno:cromo'));
+    return;
+  }
+  const resultado = await turno(perfil, {id:'hito:' + tipo});
   if (resultado.aceptado) window.dispatchEvent(new Event('forno:cromo'));
+}
+
+// Consultar un posible origen no crea una partida ni adelanta su reloj.
+export async function leerLocal(perfil) {
+  const clave = temporada + '/' + perfil;
+  let db;
+  try {
+    db = await abrirBase();
+    const {registro} = await transaccion(db, clave, registro => ({registro}));
+    if (registro && !temporales.has(clave)) return registro;
+  } catch { /* Comprobar la copia de esta pestaña. */ }
+  finally { db?.close(); }
+  return memoria.get(clave) ?? sesionTemporal(clave);
+}
+
+const respaldo = (perfil, origen) => 'respaldo/' + temporada + '/' + perfil + '/' + origen;
+
+// No cambiar la clave original al importar. La última copia por origen queda aparte.
+export async function respaldar(perfil, registro) {
+  const origen = registro.perfil;
+  if (origen !== perfil && origen !== 'invitado') throw new RangeError();
+  validarCopia(registro, origen, Date.now());
+  const db = await abrirBase();
+  try {
+    await transaccion(db, respaldo(perfil, origen), () => ({registro, cambio:true}));
+  } finally { db.close(); }
+}
+
+export async function recuperarRespaldo(perfil, origen) {
+  const db = await abrirBase();
+  try {
+    const {registro} = await transaccion(db, respaldo(perfil, origen), registro => ({registro}));
+    if (registro) reproducir(registro, origen);
+    return registro;
+  } finally { db.close(); }
 }

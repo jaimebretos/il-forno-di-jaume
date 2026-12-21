@@ -16,11 +16,12 @@ npm run db:init:local
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/002_la_fattoria.sql
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/003_la_fattoria_phase2.sql
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/004_aventura.sql
+npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/005_coleccion.sql
 ```
 
 La instalación ejecuta `npm run prepare`. Con Node 24, [el generador del Cuaderno](scripts/cuaderno.mjs) lee los catálogos del repositorio y escribe `public/bottega/recetas-publicas.js`. Si has desactivado los scripts de npm o editas las recetas, ejecútalo expresamente. Guarda el índice junto con los cambios de origen. En un clon limpio, `git diff --exit-code -- public/bottega/recetas-publicas.js` debe quedar vacío tras regenerar.
 
-El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las tres migraciones preparan granja y aventura. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
+El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las cuatro migraciones preparan granja, aventura y el guardado opcional de La Collezione. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
 
 ### 2. Inicia Pages y las funciones
 
@@ -81,7 +82,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
-node --test tests/{universo,coleccion,coleccion-reglas,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
+node --test tests/{universo,coleccion,coleccion-reglas,coleccion-api,coleccion-sync,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -99,6 +100,8 @@ En [Sobre mí](http://127.0.0.1:8788/sobre-mi/) revisa las cuatro etapas y los c
 En [Juegos y secretos](http://127.0.0.1:8788/universo/) filtra por Ritmo, abre una demo y pulsa P, P y Escape. Vuelve con Atrás y comprueba el filtro y el foco. En Mis rincones, compara el estado vacío con una partida de prueba. [Los recorridos](tests/web/universo.mjs) simulan cambios de perfil, respuestas HTML en la granja y las cuatro señales locales. El Festival y el álbum se prueban en el origen local de Asia.
 
 Abre [Colecciones](http://127.0.0.1:8788/universo/#colecciones) y entra en La Collezione. Con un perfil nuevo hay un sobre y 0/24 cromos. Ábrelo, salta la animación y recarga. Ver el último sobre debe enseñar las mismas tres cartas. Abre un hueco con Espacio y vuelve con Escape. «Mi partida» permite descargar y comprobar una copia local.
+
+Para probar el [guardado opcional](docs/minijuegos.md#guardado-opcional-de-cuenta), ejecuta `node --test tests/{accademia-sync,coleccion-api,coleccion-sync}.test.mjs`. El [soporte de prueba](tests/soporte/coleccion.mjs) usa dos bases SQLite independientes en memoria y simula Supabase. Con ambos servidores, `node --test tests/web/coleccion-cuenta.mjs` prueba el panel, la copia previa y dos dispositivos sin credenciales ni correo.
 
 Con ambos servidores ejecuta `node --test --test-concurrency=1 tests/web/coleccion*.mjs tests/web/universo.mjs` para comprobar teclado, perfiles, dos pestañas, las cuatro señales y la escena de 24/24. Las partidas de muestra solo se preparan en Playwright. Para repetir [los seis escenarios de progresión](docs/minijuegos.md#simulación-de-la-t1) basta con `node scripts/simular-coleccion.mjs`.
 
