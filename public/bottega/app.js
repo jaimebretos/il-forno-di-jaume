@@ -249,6 +249,19 @@ function render(){
   if($('#tool'))mountTool($('#tool'),active,sub);
   if($('#notebook'))notebook($('#notebook'),current);
 }
+// En el Cuaderno no se necesita la sala. Compartir la carga entre cambios de hash.
+let estilosSala;
+function cargarSala(){
+  estilosSala??=new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href=new URL('./estanteria.css?v=2',import.meta.url).href;
+    link.onload=resolve;
+    link.onerror=()=>{link.remove();estilosSala=null;reject(new Error('Estantería sin estilos'))};
+    document.head.append(link);
+  });
+  return Promise.all([import('./estanteria.js?v=2'),estilosSala]);
+}
 // Conserva la vista activa hasta tener sus dependencias. El último enlace gana
 // incluso si un módulo solicitado antes tarda más en llegar.
 async function route(){
@@ -263,7 +276,7 @@ async function route(){
   try{
     if((id==='taller'||(id==='ensayos'&&part==='medir'))&&!workbench)workbench=await import('./taller.js');
     if(id==='quaderno'&&!cuaderno)cuaderno=await import('./cuaderno.js');
-    if(!nextSpace&&!shelf)({shelf,mountShelf}=await import('./estanteria.js?v=2'));
+    if(!nextSpace&&!shelf)[{shelf,mountShelf}]=await cargarSala();
     if(nextSpace==='ingegnere'&&!story)({story}=await import('./ingegnere.js'));
     if(nextSpace==='officina'&&!icon)({icon,featured,configure}=await import('./officina.js'));
     if(item&&(nextGroup==='herramientas'||protocols[id])&&!mountTool)({mountTool}=await import('./tools.js'));

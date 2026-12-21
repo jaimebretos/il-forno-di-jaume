@@ -57,7 +57,7 @@ export function galeria(root,{choose,selected,count}={}){
   }
   function refresh(){
     const visible='[data-visible]:not([hidden])';
-    const target=grid.querySelector(visible+':focus-visible')||
+    const target=grid.querySelector(visible+(touch.matches?':focus':':focus-visible'))||
       grid.querySelector(visible+':hover')||(touch.matches?grid.querySelector(visible):null);
     play(target)
   }

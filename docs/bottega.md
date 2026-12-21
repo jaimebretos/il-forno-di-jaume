@@ -40,11 +40,13 @@ La fase 1 adapta el documento base v1 de «Biblioteca de Ingeniería» y conserv
 
 `findRecipes` cruza palabras sin tildes, cocina y duración. Los límites de 30 y 60 min son inclusivos. Las recetas sin tiempo aparecen con «Cualquier duración» o «Sin tiempo indicado». Intro en el buscador enfoca el primer resultado y «Limpiar filtros» vuelve al campo. `mountCookbook` guarda consulta, cocina, tiempo, posición y clave de tarjeta en `history.state.cuaderno` de esa entrada. Atrás los recupera incluso tras visitar Asia. «Volver al Cuaderno» recupera también la selección al salir de una ficha italiana. Nada se añade al enlace.
 
+`app.js:cargarSala` descarga el módulo y los estilos de la estantería al entrar en la sala. Si el usuario cambia de sección mientras se carga la sala, la respuesta tardía respeta la última navegación. [La prueba de salida](../tests/web/salida.mjs) comprueba la ausencia del CSS al buscar, su carga al abrir la estantería y la vuelta a la consulta con Atrás.
+
 ### Medición opcional
 
 [El módulo de medición](../public/bottega/metricas.js) comprueba `ifj_cookie_consent.analytics === true` al iniciar y enviar. El buscador general y el Cuaderno cuentan una consulta con texto que deja cero resultados al pulsar Intro o después de 750 ms de pausa. Limpiar, volver por el historial o teclear una consulta con resultados cancela la espera. Nunca se envía el texto. Se cuenta la apertura al mostrar una ficha del Ricettario o al pulsar un enlace de receta externa desde La Bottega. En ese último caso se mide la salida, sin comprobar la carga del destino.
 
-[La API de contadores](ARCHITECTURE.md#campañas-y-contadores) solo recibe el tipo de evento y el consentimiento. Los fallos no bloquean la navegación ni generan una cola. La pestaña Campañas del panel muestra ambos totales aparte de las cifras de canje. [Cómo comprobarlos en local](../README.md#campañas-de-prueba).
+[La API de contadores](ARCHITECTURE.md#campañas-y-contadores) solo recibe el tipo de evento y el consentimiento. Los fallos no bloquean la navegación ni generan una cola. La pestaña Campañas del panel muestra ambos totales aparte de las cifras de canje. [Cómo comprobarlos en local](../README.md#campañas-de-prueba). Para evaluar la facilidad de búsqueda usa la [prueba de dos recetas en un minuto](salida-web.md#dos-recetas-en-un-minuto) y los [cortes de seguimiento](salida-web.md#seguimiento).
 
 ### Añadir una cocina
 

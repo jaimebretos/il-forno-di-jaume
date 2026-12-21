@@ -20,13 +20,13 @@ function partida(semilla, dias, tope) {
   throw Error('Horizonte insuficiente');
 }
 
-console.log('Visitas | Tope | Mediana | P90 | Completas al día 56');
+console.log('Visitas | Tope | Mediana | P90 | Completas D7 | D30 | D56');
 for (const [nombre, dias] of [['L J',[0,3]], ['L X S',[0,2,5]], ['Diario',[0,1,2,3,4,5,6]]]) {
   for (const tope of [1,2]) {
     const azar = generador(20261221);
     const fin = Array.from({length:muestra}, () => partida(Math.floor(azar() * 4294967296), dias, tope));
     fin.sort((a,b) => a - b);
-    const porcentaje = 100 * fin.filter(d => d <= 56).length / muestra;
-    console.log([nombre, tope, fin[4999], fin[8999], porcentaje.toFixed(2) + '%'].join(' | '));
+    const completas = [7,30,56].map(dia => (100 * fin.filter(d => d <= dia).length / muestra).toFixed(2) + '%');
+    console.log([nombre, tope, fin[4999], fin[8999], ...completas].join(' | '));
   }
 }

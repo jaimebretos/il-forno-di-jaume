@@ -34,6 +34,7 @@ test('Universo, doble gesto, saltar y recuperar el sobre tras recargar sin gasta
   await page.goto('/universo/#colecciones', {waitUntil:'networkidle'});
   await page.locator('#coleccion').press('Enter');
   await esperar(page, '#sobres', '1 sobre listo');
+  await page.evaluate(async () => { await document.activeViewTransition?.finished; });
   await page.clock.setFixedTime(new Date('2026-03-28T23:00:00Z'));
   await page.reload({waitUntil:'networkidle'});
   await esperar(page, '#sobres', '2 sobres listos');

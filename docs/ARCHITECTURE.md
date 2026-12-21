@@ -128,6 +128,8 @@
 
 ## D1
 
+La [guía de salida](salida-web.md#bases-y-reversión) recoge el orden aditivo, el ensayo con el código anterior y los cambios de filas observados en local. [La prueba](../tests/salida.test.mjs) comprueba que las escrituras de T1 y de los contadores permanecen fuera de las reservas.
+
 Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varía por entorno según [wrangler.toml](../wrangler.toml).
 
 | Enlace | Producción | `env.preview` | Fuente del esquema |

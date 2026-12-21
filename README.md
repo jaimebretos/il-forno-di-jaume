@@ -71,6 +71,8 @@ La prueba de asociación del pedido habilita las pizzas personalizadas en su bas
 
 ### Compatibilidad de la web
 
+Consulta el [dictamen por módulo y el ensayo de reversión](docs/salida-web.md) antes de proponer una salida. Para repetir la comparación, conserva el código de pruebas de la rama y cambia solo el servidor local de Pages. Con `main` en 8788 usa `FORNO_REFERENCIA=main node --test tests/web/movil.mjs`. Con la candidata en 8788 ejecuta `node --test tests/web/movil.mjs`. `FORNO_RECURSOS=1` muestra las rutas de la primera muestra sin consultas. Usa dos bases locales separadas incluso al probar la versión anterior.
+
 En un clon de `fase-2-web`, sigue [el arranque local](#arranque-local) con Node 24, las dos D1 vacías y los tres HTTP 200. Usa `SITE_URL="http://127.0.0.1:8788"` en el archivo local `.dev.vars`, sin credenciales. Mantén Pages en 8788 y arranca Asia en otra terminal desde la raíz.
 
 ```sh
@@ -81,14 +83,14 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 
 ```bash
 npx playwright install chromium --only-shell
-node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
+node --test tests/{salida,events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
 node --test tests/{bottega,taller,sobre-mi,cuaderno,asia-festival,asia-farol}.test.mjs
 node --test tests/{universo,coleccion,coleccion-reglas,coleccion-api,coleccion-sync,coleccion-canje,panel-campanas,vicolo,calabozo,accademia,accademia-aventura,fattoria-clock}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
 
-[El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes. En los QR se cuentan los dos documentos y se mide el tiempo de la navegación final. [Pizzas](tests/web/pizzas.mjs) intercepta la reserva y comprueba los 410 esperados de códigos usados o revocados. No introduzcas códigos ni contactos reales.
+[El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes. En los QR antiguos se cuentan los dos documentos. `carga` y `fcp` corresponden a la navegación final y `hastaCarga` incluye el salto desde la entrada original. [La prueba de salida](tests/web/salida.mjs) abre las 21 demos y las 21 intros con invitación ficticia, y verifica que las rutas públicas funcionan sin pedir. [Pizzas](tests/web/pizzas.mjs) intercepta la reserva y comprueba los 410 esperados de códigos usados o revocados. No introduzcas códigos ni contactos reales.
 
 En `/` comprueba que puedes abrir el Cuaderno y la cuenta con teclado. Recorrer la página hasta el portal de Asia no debe descargar carta, bolsa ni motores. En `/pizzas/` comprueba que «Tengo invitación» permite reintentar sin perder la bolsa y que solo una validación correcta permite elegir recogida.
 

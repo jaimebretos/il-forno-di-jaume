@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**09 cerrada · sigue 10 en `fase-2-web`.** Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**10/10 · preparación local en `fase-2-web`.** [Dictamen, evidencias y guía de salida](salida-web.md). Pendientes las validaciones externas y la decisión expresa de Jaime. Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -136,6 +136,17 @@ Base recuperada del cierre de 08 en `2a53446f151c601564c616bd22601ca4e800b940`. 
 
 En 10 comparar con la punta de 09, repetir los recorridos y revisar las condiciones de salida. Conservar las campañas desactivadas y separar cualquier activación, migración remota o publicación de esta comprobación local.
 
+## Comprobación de 10
+
+`HEAD` y la rama remota coincidían en `c822a89109cb23a61abe080c62585b96826a7acb`, sin cambios desde 09 ni cambios locales. Se recuperaron árboles separados de 09 y de `main`. Este último coincidía con el SHA canónico de producción de Pages, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. [Despliegues independientes y dictamen por módulo](salida-web.md#qué-se-comparó). Asia, calabozo y avisos sin cambios.
+
+- Node 24.24.0, `npm run prepare` y `npm run css`. Focales y después `node --test tests/*.test.mjs`. `main` 90/90 y 123/123, 09 con 137/137 y 166/166, 10 con 140/140 y 169/169. Chromium local de 84/84 a 93/93. [Pruebas, límites e intermitencias](salida-web.md#cómo-repetir-las-pruebas).
+- Corregidos el foco táctil de las miniaturas, la carga anticipada de estilos de la estantería y la falta de la hoja común de movimiento en el álbum. `noindex` permanente en retorno de cuenta y descripciones de las tres páginas legales. [Tres cargas en frío](salida-web.md#tres-cargas-en-frío) y análisis del umbral del 10 %. Repetir en dispositivos y CDN.
+- [Ensayo de reversión](salida-web.md#bases-y-reversión) a la interfaz de `main` y vuelta en local con dos D1 persistentes. 005 y 006 aditivas en `FATTORIA_DB`. Se conservó incluso un avance guardado por el código anterior. Cero pedidos e invitaciones, seis campañas en pausa. Identidad ficticia. Sin SQL remoto.
+- [Prueba de dos recetas](salida-web.md#dos-recetas-en-un-minuto) preparada sin participantes. [Seguimiento en D7, D30 y D56](salida-web.md#seguimiento) separado de la simulación. [Revisión pendiente del obrador, configuración y gestoría](salida-web.md#revisión-previa).
+
+Siguiente paso para Jaime · revisar las condiciones de salida, completar las comprobaciones humanas y decidir si autoriza actuaciones remotas. Mantener separadas fusión, publicación, migración y activación de campañas. Si cambia un SHA, volver a comparar antes de actuar.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -149,4 +160,4 @@ En 10 comparar con la punta de 09, repetir los recorridos y revisar las condicio
 | 07 · Economía | Cerrada | `db85a529a8de463e3b0628b2eca30a530095c8c8` | `activa`, `aplicar`, `reproducir`, `turno`, `guardarHito`, `revelar`, `celebrar` | Node afectadas 92→100, suite 139→147, web 68→74. Simulación y límites arriba. | Ninguno en las ejecuciones finales. | 08 · Guardado opcional de cuenta y recuperación con confirmación. |
 | 08 · Cuenta | Cerrada | `74c0120824febd8e21f1b6850f60739a7297deb4` | `PanelCuenta`, `CuentaT1`, `respaldar`, `confirmarHitos`, `coleccion.js:onRequest`, `005_coleccion.sql` | Node afectadas 56→67, suite 147→158. Web 72/74 → 78/79. | Rincones y dos fallos intermitentes en la base. Detalle arriba. | 09 · Códigos. |
 | 09 · Códigos | Cerrada | `2a53446f151c601564c616bd22601ca4e800b940` | `proponer`, `canjear`, `reproducir`, `ficha`, `medir`, `006_campanas.sql` | Node afectadas 101→109, suite 158→166. Web 79→84, todas verdes al cierre. | Ninguno en la base. Límites arriba. | 10 · Salida. |
-| 10 · Salida | Pendiente | — | — | — | — | — |
+| 10 · Salida | Ensayo local cerrado | `c822a89109cb23a61abe080c62585b96826a7acb` | `cargarSala`, `galeria`, `movimiento.css`, `simular-coleccion.mjs` | Node 137→140 y 166→169. Web 84→93. | Foco táctil reproducido y corregido. Vigilar transiciones y tiempos. | [Validaciones y autorización de Jaime](salida-web.md#guía-de-salida). |

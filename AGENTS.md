@@ -2,7 +2,7 @@
 
 Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `jaimebretos/il-forno-di-jaume`.
 
-**Migración web** · En `fase-2-web`, continúa desde [el relevo de la rama](docs/fase-2-web.md). Revisa los cambios desde su último cierre y [repite los recorridos](README.md#compatibilidad-de-la-web). Para trabajar sin publicar, comprueba los ajustes de Pages y antepón `[CF-Pages-Skip]` al mensaje del commit que envías.
+**Migración web** · En `fase-2-web`, consulta [el relevo de la rama](docs/fase-2-web.md) y el [dictamen de salida](docs/salida-web.md). La preparación local no autoriza fusionar, publicar ni migrar las bases remotas. Revisa los cambios desde su último cierre y [repite los recorridos](README.md#compatibilidad-de-la-web). Para trabajar sin publicar, comprueba los ajustes de Pages y antepón `[CF-Pages-Skip]` al mensaje del commit que envías.
 
 ## Inicio rápido y continuidad entre chats
 
@@ -25,6 +25,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 
 | Carpeta | Responsabilidad | Entrada o símbolo | Prueba asociada |
 |---|---|---|---|
+| `./` | [Verificación de salida](docs/salida-web.md) | `sitemap.xml`, metadatos, estáticos, dos D1, perfiles y reversión | `salida.test.mjs`, `web/salida.mjs`, `web/movil.mjs` |
 | `navegacion/` | [Cabecera compartida](docs/INTEGRATION_GUIDE.md#cabecera-compartida) | `cabecera.js` → `montarCabecera`, `cabecera.css`, `iconos.svg`, `visita.js` (cuenta, avisos y consentimiento) | `web/cabecera.mjs`, `web/rutas.mjs`, `web/movil.mjs` con `npm run test:web` |
 | `./` | Portada y entradas antiguas | `index.html` → `continuarEnPizzas`, `navegacion/inicio.css` | `web/rutas.mjs`, `web/movil.mjs` |
 | `pizzas/` | Carta, bolsa, reserva y gestión | `index.html`, `../navegacion/entrada.js`, `../portada.js` → `validateInviteCode`, `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), `web/pizzas.mjs` |

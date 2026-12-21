@@ -15,6 +15,8 @@
 | `#mis-rincones` · Mis rincones | [Las diez puertas](accademia.md#el-llavero-de-la-portada) dependen de `doors(profile.current)`. [El mismo llavero](../public/rincones/secretos.js) pinta únicamente las obtenidas. La importación de invitado sigue siendo voluntaria en la portada. |
 | `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. [La Collezione](#la-collezione-t1) abre el álbum de 24 cromos en `/coleccion/` si T1 está activa. |
 
+En pantallas táctiles, `galeria` da prioridad a la tarjeta visible con foco incluso si el navegador oculta el indicador del teclado. El observador mantiene el umbral del 65 %. Comprueba la vuelta al filtro y las 21 aperturas con y sin invitación en [las pruebas de salida](../tests/web/salida.mjs).
+
 Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
 
 ## Señales locales
@@ -139,14 +141,14 @@ En `/coleccion/` abre «Código de campaña» o entra con `?c=…`. [La propuest
 
 Ejecuta `node scripts/simular-coleccion.mjs` en Node 24. [La simulación](../scripts/simular-coleccion.mjs) usa el motor de la web. Reinicia Mulberry32 con 20261221 para generar las mismas 10.000 semillas de partida por escenario. Día 1 en lunes, apertura de todos los sobres disponibles en cada visita y forja solo al poder cubrir todos los huecos. Sin códigos, hitos ni abandonos. Mediana y P90 en los puestos 5.000 y 9.000 de la serie ordenada.
 
-| Visitas | Tope | Mediana en días | P90 en días | 24/24 al día 56 |
-|---|---:|---:|---:|---:|
-| Lunes y jueves | 1 | 95 | 116 | 0,49 % |
-| Lunes y jueves | 2 | 50 | 60 | 74,46 % |
-| Lunes, miércoles y sábado | 1 | 64 | 78 | 20,39 % |
-| Lunes, miércoles y sábado | 2 | 34 | 41 | 100,00 % |
-| A diario | 1 | 28 | 34 | 100,00 % |
-| A diario | 2 | 28 | 34 | 100,00 % |
+| Visitas | Tope | Mediana en días | P90 en días | 24/24 día 7 | Día 30 | Día 56 |
+|---|---:|---:|---:|---:|---:|---:|
+| Lunes y jueves | 1 | 95 | 116 | 0,00 % | 0,00 % | 0,49 % |
+| Lunes y jueves | 2 | 50 | 60 | 0,00 % | 1,11 % | 74,46 % |
+| Lunes, miércoles y sábado | 1 | 64 | 78 | 0,00 % | 0,02 % | 20,39 % |
+| Lunes, miércoles y sábado | 2 | 34 | 41 | 0,00 % | 26,76 % | 100,00 % |
+| A diario | 1 | 28 | 34 | 0,00 % | 67,08 % | 100,00 % |
+| A diario | 2 | 28 | 34 | 0,00 % | 67,08 % | 100,00 % |
 
 El anexo del plan emplea `random.Random` de Python 3.12 en un flujo continuo. Coinciden las seis medianas y los seis P90. Las tasas de esa referencia para dos visitas fueron 0,31 % y 74,79 %, y para tres visitas con tope uno, 19,26 %. La secuencia de sorteos es distinta. Se trata de resultados simulados, sin participantes reales.
 

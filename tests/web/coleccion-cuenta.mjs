@@ -5,7 +5,7 @@ import {visita, forno} from './entorno.mjs';
 import {a,b,sesion,servidor,orden,muestra} from '../soporte/coleccion.mjs';
 
 async function navegador(t, servidorLocal, width, filtro) {
-  const {page} = await visita(t,{auth:true,width,height:width===320 ? 480 : 800});
+  const {page,errors} = await visita(t,{auth:true,width,height:width===320 ? 480 : 800});
   const eventos = [];
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', r=>r.fulfill({
     contentType:'text/javascript',
@@ -36,7 +36,7 @@ async function navegador(t, servidorLocal, width, filtro) {
     await page.evaluate(s=>window.cambiar(s),id ? sesion(id) : null);
     await page.locator('#mesa').waitFor();
   };
-  return {page,cambiar,eventos};
+  return {page,cambiar,eventos,errors};
 }
 
 async function medir(page) {
@@ -201,4 +201,34 @@ test('Si falla la copia previa, el invitado conserva sus cromos y el servidor no
   await cambiar(null);
   await page.reload({waitUntil:'networkidle'});
   assert.equal(await page.textContent('#cuenta'),cantidad);
+});
+
+test('Cuenta sin red antes de enviar el sobre, consulta y apertura tras recuperar la conexión',async t=>{
+  const local=servidor(t);
+  let sinRed=true;
+  const {page,cambiar,errors}=await navegador(t,local,360,async(id,ruta)=>{
+    if (!sinRed || id!=='sobre:1') return;
+    await ruta.abort('internetdisconnected');
+    return true;
+  });
+  await cambiar(a);
+  await page.locator('#consultar').press('Enter');
+  await page.locator('#usar-cuenta').waitFor();
+  await page.locator('#usar-cuenta').press('Enter');
+  await page.locator('#estado-nube',{hasText:'Guardado en tu cuenta'}).waitFor();
+  await page.locator('#abrir:enabled').waitFor();
+  await page.locator('#abrir').press('Enter');
+  await page.locator('#estado-nube',{hasText:'Sin confirmación'}).waitFor();
+  assert.ok(await page.locator('#abrir').isDisabled());
+  assert.equal(await page.locator('.premio').count(),0);
+  assert.equal((await (await local.pedir()).json()).estado.abiertos,0);
+  sinRed=false;
+  await page.locator('#reintentar').press('Enter');
+  await page.locator('#abrir:enabled').waitFor();
+  await page.locator('#abrir').press('Enter');
+  await page.locator('.premio').first().waitFor();
+  assert.equal((await (await local.pedir()).json()).estado.abiertos,1);
+  assert.equal(errors.filter(e=>e==='net::ERR_INTERNET_DISCONNECTED /api/coleccion').length,1);
+  assert.ok(errors.every(e=>e.includes('net::ERR_INTERNET_DISCONNECTED')));
+  errors.length=0;
 });
