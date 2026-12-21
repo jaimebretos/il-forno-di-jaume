@@ -152,7 +152,7 @@ test('Dos importaciones lentas no desplazan la última navegación',{timeout:150
   const {page}=await visita(t);
   const tareas=Promise.withResolvers(),bio=Promise.withResolvers(),soltar=Promise.withResolvers();
   for(const [path,started] of [['taller.js',tareas],['ingegnere.js',bio]]){
-    await page.route('**/bottega/'+path,async route=>{
+    await page.route(url=>url.pathname==='/bottega/'+path,async route=>{
       started.resolve();
       await soltar.promise;
       await route.continue();
@@ -166,7 +166,7 @@ test('Dos importaciones lentas no desplazan la última navegación',{timeout:150
   await bio.promise;
   await page.evaluate(()=>{location.hash='CAD-01/6-32-100'});
   await page.locator('.reading').waitFor();
-  const recibidas=['taller.js','ingegnere.js'].map(file=>page.waitForResponse('**/bottega/'+file));
+  const recibidas=['taller.js','ingegnere.js'].map(file=>page.waitForResponse(r=>new URL(r.url()).pathname==='/bottega/'+file));
   soltar.resolve();
   for(const response of await Promise.all(recibidas))await response.finished();
   await page.waitForLoadState('networkidle');

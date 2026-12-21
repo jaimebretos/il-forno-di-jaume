@@ -165,6 +165,10 @@ Con autorización de Jaime, el commit de fusión `2780203ce35f1c45dba962a6b9ac63
 
 En producción, el Cuaderno recibió un índice anterior sin `kitchens` incluso tras purgar las URL afectadas. La entrada de Bottega versiona ahora las dependencias y las precargas juntas. En Chromium 149 se reprodujo además una espera de cuatro segundos entre Universo y el álbum cuando no llegaba el evento `pagereveal`. La entrada en `public/movimiento.css` usa una animación local de 160 ms solo si se admite movimiento. Comprobar `tests/web/cuaderno.mjs` y `tests/web/coleccion-juego.mjs` en cada salida. La revisión de datos del obrador, las sesiones reales, los dispositivos físicos y la prueba con personas siguen pendientes.
 
+La corrección de recursos `c983efe8982c09d24db6fafabb0539e14b1e5670` quedó canónica en Pages con estado satisfactorio y sin omitir. En una pestaña nueva, la portada abrió el Cuaderno con 25 recetas, «48 h» devolvió REC-02 y Atrás conservó el filtro y el foco. Se verificaron también CAD-01 (38 mm y 70 mm), los cuatro accesos del Taller, la entrada de invitado al álbum desde Universo y el paso del archivo a Pizzas. En los servicios independientes se abrieron la sala 1 de 72 de la fuga y la 1 de 5 de la prisión del farol. No se publicaron esos Workers. Las pruebas públicas se detuvieron antes de pedidos, canjes o sesiones reales.
+
+La prueba de importaciones lentas de `tests/web/taller.mjs` compara ahora el nombre de ruta al interceptar y esperar las respuestas, conservando el retraso simulado con o sin versión. Con Node 24.24.0 y Chromium 149, la última ejecución dio 169/169 en Node y 94/94 en navegador. Una pasada anterior registró la cancelación de `platos.svg` al cambiar rápidamente entre vistas de Bottega. Se repitieron ese caso y la suite sin suprimir errores. Estas comprobaciones usan datos ficticios y bases locales independientes.
+
 ## Guía de salida
 
 ### Revisión previa
