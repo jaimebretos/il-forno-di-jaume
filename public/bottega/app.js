@@ -1,10 +1,10 @@
 import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
 import {cover,diagram,sequence} from './dibujos.js';
-import {find,annotate} from './indexer.js';
+import {find,annotate,kitchens} from './indexer.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 
 let closeBook, shelf, mountShelf, mountTool, notebook, story, icon, featured, configure;
-let navigation=0;
+let navigation=0,cuaderno,returnTo;
 window.addEventListener('pagehide',()=>closeBook?.());
 const $=s=>document.querySelector(s);
 const page=$('#page'),rail=$('#rail'),drawer=$('#drawer'),definition=$('#definition');
@@ -18,6 +18,10 @@ let read=new Set(),temporary=false;
 try{read=new Set(JSON.parse(localStorage.getItem(progressKey)||'[]').filter(id=>byId.get(id)?.state==='published'))}catch{}
 const published=library.filter(e=>e.state==='published');
 const section=id=>library.filter(e=>e.group===id);
+const type=e=>({
+  ricettario:'Receta',guias:'Técnica',ensayos:'Ensayo',glosario:'Glosario',
+  despensa:e.category==='harinas'?'Ingrediente':e.shelf
+})[e.group];
 const state=e=>`<span class="state ${e.state}">${states[e.state]}</span>`;
 const tag=e=>e.shelf||(e.tag?e.id+' · '+e.tag:e.id);
 const count=n=>n+(n===1?' ficha':' fichas');
@@ -65,8 +69,24 @@ function attachSearch(){
     if(/^(jaume|sobre m[ií]|qui[eé]n soy|ingegnere|l.ingegnere|ingeniero|mi historia)$/i.test(query))
       result.unshift({id:'ingegnere',title:'L’Ingegnere · Sobre mí'});
     const route=e=>e.id==='TOOL-02'&&/ddt|temperatura del agua/i.test(query)?'TOOL-02/ddt':e.id;
-    matches.innerHTML=`<div role="status">${result.length?count(result.length):'Sin resultados. Prueba con «agua» o «horno».'}</div>`+result.map(e=>
-      `<a href="#${route(e)}"><small>${e.id==='ingegnere'?'04 // Jaume':spaces[owner(e.group)].title+' · '+tag(e)}</small>${e.title}</a>`).join('')
+    const info=document.createElement('div');
+    info.setAttribute('role','status');
+    info.textContent=result.length?count(result.length):'Sin resultados. Prueba con «agua» o «horno».';
+    matches.replaceChildren(info);
+    for(const entry of result){
+      const a=document.createElement('a'),caption=document.createElement('small');
+      if(entry.source){
+        a.href=entry.url;
+        a.rel='noopener noreferrer';
+        caption.textContent='Receta · Abrir en '+kitchens[entry.source];
+      }else{
+        a.href='#'+route(entry);
+        caption.textContent=entry.id==='ingegnere'?'04 // Jaume':
+          (type(entry)||spaces[owner(entry.group)].title)+' · '+tag(entry);
+      }
+      a.append(caption,entry.title);
+      matches.append(a);
+    }
   };
   input.oninput=paint;
   form.onreset=()=>{input.value='';paint();input.focus()};
@@ -90,18 +110,17 @@ function tile(e){
   return `<article class="tile">
     <a href="#${e.id}"><div class="meta"><small>${tag(e)}</small>${mark(e.id)}${e.state==='published'?'':state(e)}<span class="arrow">→</span></div>
     ${owner(e.group)==='officina'?icon(e):''}${e.image?`<img width="54" height="54" alt="" loading="lazy" src="${e.image}">`:''}<h3>${e.title}</h3>
-    <p>${e.summary}</p></a>${example}</article>`
+    <p>${e.summary}</p>${e.group==='ricettario'&&!e.confirmed?'<small>Pendiente de confirmar en el obrador</small>':''}</a>${example}</article>`
 }
 function grid(list){return `<div class="grid">${list.map(tile).join('')}</div>`}
 function overview(){
+  if(space==='quaderno')return crumbs()+cuaderno.cookbook(cover);
   if(space==='ingegnere')return crumbs()+story();
   const s=spaces[space];
-  const quick={quaderno:['REC-01','GUI-03'],laboratorio:['TOOL-02','TOOL-04'],officina:['OFF-01','OFF-02']};
+  const quick={laboratorio:['TOOL-02','TOOL-04'],officina:['OFF-01','OFF-02']};
   const cards=(list)=>list.map(g=>`<a href="#${g}"><small>${count(section(g).filter(e=>e.state!=='soon').length)} activas</small><h3>${groups[g]}</h3><span>→</span></a>`).join('');
   return `${crumbs()}<section class="banner ${space}"><div><small>${s.n} // ${s.verb}</small><h1>${s.title}</h1><p>${s.summary}</p></div>${cover(space)}</section>
-    ${space==='officina'?workshop():space==='quaderno'?`<h2>El manual práctico</h2><div class="sections">${cards(s.groups.slice(0,3))}</div>
-      <a class="archive" href="#despensa">Despensa del obrador · ${count(section('despensa').length)} de harinas, fermentos y preparaciones →</a>`:
-    `<h2>Herramientas</h2>${grid(section('herramientas'))}<h2>La ciencia por fases</h2><div class="sections phases">${cards(s.groups.slice(1,5))}</div>
+    ${space==='officina'?workshop():`<h2>Herramientas</h2>${grid(section('herramientas'))}<h2>La ciencia por fases</h2><div class="sections phases">${cards(s.groups.slice(1,5))}</div>
       <a class="archive" href="#ensayos">Registro de ensayos · Ver pruebas y anotar resultados →</a>
       <h2>Modelos de ingeniería</h2><div class="related">${related(library.filter(e=>e.modeloIngenieria).map(e=>e.id))}</div>`}
     ${space==='officina'?'':`<h2>Para empezar</h2><div class="related">${related(quick[space])}</div>`}`
@@ -123,6 +142,7 @@ function groupView(){
   const list=section(group);
   const candidates=section('ensayos').filter(e=>e.id.startsWith('REC-')&&e.state==='lab').map(e=>e.id);
   return `${crumbs()}<h1>${groups[group]}</h1>
+    ${group==='ricettario'?'<a class="archive" href="#quaderno">Ver todas las cocinas en el Cuaderno →</a>':''}
     ${group==='despensa'?filtered(list,CATEGORIES.slice(1).map(x=>x.name)):
       group==='disenos'?filtered(list,['Horno / Cocina','Otros diseños']):grid(list)}
     ${group==='ricettario'&&candidates.length?`<h2>Todavía en pruebas</h2><div class="related">${related(candidates)}</div>`:''}
@@ -166,8 +186,9 @@ function detail(e){
   for(const entry of library){
     if(entry.group==='ensayos'&&entry.links.includes(e.id)&&!links.includes(entry.id))links.push(entry.id)
   }
-  return `${crumbs()}<article class="sheet${e.design?.generator?' part':''}">
-    <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool||e.design?.generator?'Interactivo':e.state==='soon'?'Avance':minutes+' min'}</small></div>
+  const back=group==='ricettario'?'<a class="volver-recetas" href="#quaderno">← Volver al Cuaderno</a>':'';
+  return `${crumbs()}${back}<article class="sheet${e.design?.generator?' part':''}">
+    <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool||e.design?.generator?'Interactivo':e.state==='soon'?'Avance':minutes+' min de lectura'}</small></div>
     <h1>${e.title}</h1><p class="lead">${text(e.summary)}</p>
     ${e.group==='ricettario'&&!e.confirmed?'<p class="note">Fórmula de referencia del borrador. Pendiente de confirmar en el obrador.</p>':''}
     ${e.id.startsWith('LOG-')&&e.state==='published'?'<p class="note">Ensayo del documento base · Resultados pendientes de contrastar con las mediciones del obrador.</p>':''}
@@ -228,6 +249,7 @@ async function route(){
   const nextSpace=nextGroup?owner(nextGroup):Object.hasOwn(spaces,id)?id:null;
   page.setAttribute('aria-busy','true');
   try{
+    if(id==='quaderno'&&!cuaderno)cuaderno=await import('./cuaderno.js');
     if(!nextSpace&&!shelf)({shelf,mountShelf}=await import('./estanteria.js?v=2'));
     if(nextSpace==='ingegnere'&&!story)({story}=await import('./ingegnere.js'));
     if(nextSpace==='officina'&&!icon)({icon,featured,configure}=await import('./officina.js'));
@@ -250,12 +272,18 @@ async function route(){
   if(drawer.open)drawer.close();
   if(definition.open)definition.close();
   document.body.dataset.space=space||'home';
-  document.title=[current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
+  document.title=[id==='quaderno'?'Cuaderno de recetas':current?.title||groups[group]||spaces[space]?.title,'La Bottega','Il Forno di Jaume'].filter(Boolean).join(' · ');
   $('#volumes').innerHTML=Object.entries(spaces).map(([id,s])=>`<a class="${id}" aria-current="${id===space}" href="#${id}">${s.title}</a>`).join('');
   rail.innerHTML=space?index():'';
   render();attachSearch();
   page.focus({preventScroll:true});
-  if(active==='estanteria') $('#estanteria')?.scrollIntoView({block:'center'});
+  if(active==='quaderno'){
+    if(returnTo&&!history.state?.cuaderno)history.replaceState({cuaderno:returnTo},'');
+    returnTo=null;
+    cuaderno.mountCookbook($('#cuaderno'));
+    if(!history.state?.cuaderno)window.scrollTo(0,0);
+  }
+  else if(active==='estanteria') $('#estanteria')?.scrollIntoView({block:'center'});
   else window.scrollTo(0,0);
 }
 function closeDrawer(){
@@ -267,6 +295,11 @@ $('#open').onclick=()=>{drawer.append(rail);drawer.showModal()};
 for(const d of [drawer,definition])d.onclick=e=>{if(e.target===d)d.close()};
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');
+  if(a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+    // Usar también la última selección al volver por las migas de una receta.
+    if(a.closest('#cuaderno') && a.origin===location.origin)returnTo=history.state?.cuaderno;
+    else if(a.hash!=='#quaderno')returnTo=null;
+  }
   if(a&&a.hash&&a.hash===location.hash&&a.pathname===location.pathname){
     if(drawer.open)drawer.close();if(definition.open)definition.close();window.scrollTo(0,0)
   }

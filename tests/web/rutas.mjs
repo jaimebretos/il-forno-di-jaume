@@ -80,7 +80,8 @@ test('Cuenta · retorno PKCE limpio, error recuperable y diálogo por fragmento'
 test('Bottega · espacios, alias, fichas, subruta, Atrás y recarga', async t => {
   const {page} = await visita(t);
   for (const [hash, titulo] of [
-    ['quaderno','Il Quaderno'], ['biblioteca','Il Quaderno'], ['recetas','Ricettario'], ['ricettario','Ricettario'],
+    ['quaderno','Cuaderno de recetas'], ['biblioteca','Cuaderno de recetas'], ['recetas','Ricettario'], ['ricettario','Ricettario'],
+    ['guias','Guías de ejecución'], ['glosario','Conceptos básicos'], ['despensa','Despensa del obrador'],
     ['REC-01','Masa directa'], ['laboratorio','Il Laboratorio'], ['ensayos','Registro de ensayos'],
     ['calculadora','Calculadora de masas'],
     ['ddt','Calculadora de masas'], ['TOOL-02/ddt','Calculadora de masas'],

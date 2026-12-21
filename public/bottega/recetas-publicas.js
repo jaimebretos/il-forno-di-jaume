@@ -1,0 +1,28 @@
+// Generado con npm run prepare. Edita el catálogo de origen.
+export const recipes=[
+  {"source":"italia","id":"REC-01","title":"Masa directa · 24 h al 66 %","tags":["Pizza","Masa directa"],"minutes":1440,"url":"/bottega/#REC-01"},
+  {"source":"italia","id":"REC-02","title":"Contemporánea · 48 h al 70–72 %","tags":["Pizza","Masa contemporánea"],"minutes":2880,"url":"/bottega/#REC-02"},
+  {"source":"italia","id":"REC-05","title":"Bases bianche y equilibrio de ingredientes","tags":["Pizza","Bases blancas"],"url":"/bottega/#REC-05"},
+  {"source":"asia","id":"gohan","title":"Gohan","tags":["Arroces","Japón"],"minutes":55,"url":"https://asia.fornodijaume.com/#receta/gohan"},
+  {"source":"asia","id":"sushi","title":"Arroz para sushi","tags":["Arroces","Japón"],"minutes":65,"url":"https://asia.fornodijaume.com/#receta/sushi"},
+  {"source":"asia","id":"jazmin","title":"Arroz jazmín","tags":["Arroces","Tailandia"],"minutes":25,"url":"https://asia.fornodijaume.com/#receta/jazmin"},
+  {"source":"asia","id":"congee","title":"Congee de jengibre","tags":["Arroces","China"],"minutes":60,"url":"https://asia.fornodijaume.com/#receta/congee"},
+  {"source":"asia","id":"nikujaga","title":"Nikujaga","tags":["Guisos","Japón"],"minutes":40,"url":"https://asia.fornodijaume.com/#receta/nikujaga"},
+  {"source":"asia","id":"kare","title":"Karē de verduras","tags":["Guisos","Japón"],"minutes":45,"url":"https://asia.fornodijaume.com/#receta/kare"},
+  {"source":"asia","id":"dubu","title":"Dubu jorim","tags":["Guisos","Corea"],"minutes":25,"url":"https://asia.fornodijaume.com/#receta/dubu"},
+  {"source":"asia","id":"dal","title":"Dal de lenteja roja","tags":["Guisos","India"],"minutes":35,"url":"https://asia.fornodijaume.com/#receta/dal"},
+  {"source":"asia","id":"coco","title":"Calabaza al curry rojo","tags":["Guisos","Tailandia"],"minutes":30,"url":"https://asia.fornodijaume.com/#receta/coco"},
+  {"source":"asia","id":"adobo","title":"Adobo de patata y berenjena","tags":["Guisos","Filipinas"],"minutes":35,"url":"https://asia.fornodijaume.com/#receta/adobo"},
+  {"source":"asia","id":"gyoza","title":"Gyozas de col y jengibre","tags":["Bocados","Japón"],"minutes":45,"url":"https://asia.fornodijaume.com/#receta/gyoza"},
+  {"source":"asia","id":"bao","title":"Pan bao al vapor","tags":["Bocados","China"],"minutes":115,"url":"https://asia.fornodijaume.com/#receta/bao"},
+  {"source":"asia","id":"onigiri","title":"Onigiri de sésamo","tags":["Bocados","Japón"],"minutes":15,"url":"https://asia.fornodijaume.com/#receta/onigiri"},
+  {"source":"asia","id":"yakisoba","title":"Yakisoba de verduras","tags":["Fideos","Japón"],"minutes":20,"url":"https://asia.fornodijaume.com/#receta/yakisoba"},
+  {"source":"asia","id":"japchae","title":"Japchae de colores","tags":["Fideos","Corea"],"minutes":35,"url":"https://asia.fornodijaume.com/#receta/japchae"},
+  {"source":"asia","id":"goreng","title":"Mie goreng con tofu","tags":["Fideos","Indonesia"],"minutes":25,"url":"https://asia.fornodijaume.com/#receta/goreng"},
+  {"source":"asia","id":"banh","title":"Bánh mì de tofu","tags":["Bocados","Vietnam"],"minutes":35,"url":"https://asia.fornodijaume.com/#receta/banh"},
+  {"source":"asia","id":"okonomi","title":"Okonomiyaki de col","tags":["Bocados","Japón"],"minutes":30,"url":"https://asia.fornodijaume.com/#receta/okonomi"},
+  {"source":"asia","id":"paratha","title":"Paratha de capas","tags":["Bocados","India"],"minutes":55,"url":"https://asia.fornodijaume.com/#receta/paratha"},
+  {"source":"asia","id":"dorayaki","title":"Dorayaki de judía roja","tags":["Dulces","Japón"],"minutes":35,"url":"https://asia.fornodijaume.com/#receta/dorayaki"},
+  {"source":"asia","id":"mango","title":"Arroz dulce con mango","tags":["Dulces","Tailandia"],"minutes":285,"url":"https://asia.fornodijaume.com/#receta/mango"},
+  {"source":"asia","id":"turon","title":"Turón al horno","tags":["Dulces","Filipinas"],"minutes":30,"url":"https://asia.fornodijaume.com/#receta/turon"}
+];

@@ -39,6 +39,7 @@ El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`,
 
 ### Ejemplo de integración en La Bottega
 
+- Para [añadir una cocina](bottega.md#añadir-una-cocina), conserva el detalle en su catálogo original. Regenera los metadatos públicos con `npm run prepare` y comprueba `tests/cuaderno.test.mjs` y `tests/web/cuaderno.mjs`.
 - Sigue `TOOL-02` desde [biblioteca-data.js](../public/bottega/biblioteca-data.js). El grupo pertenece a un espacio mediante `spaces` y `owner`. Para otra ficha conserva el formato de `add(id,group,title,summary,links,extra)`, asigna ID único y usa enlaces a fichas reales.
 - Comprueba `route()` en [app.js](../public/bottega/app.js). Resuelve alias y separa ficha y subruta. `#calculadora` sigue apuntando a `TOOL-02` y `#ddt` a `TOOL-02/ddt`. Conserva enlaces antiguos al renombrar.
 - Localiza `mountTool`, conecta los controles y presenta resultados con `role="status"`. Verifica buscador y relaciones en [indexer.js](../public/bottega/indexer.js), índice móvil, unidades, límites y redondeo. Sigue [bottega.md](bottega.md) y, para CAD, [officina.md](officina.md).

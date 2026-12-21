@@ -64,6 +64,8 @@ Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima d
 
 En la [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) reutiliza los símbolos de [iconos.svg](../public/navegacion/iconos.svg) con `use` y el logo del horno. Reserva el borde discontinuo para la invitación. El subrayado identifica el destino actual. Conserva objetivos de 44 × 44 px y foco azul de 3 px. El pequeño giro al enfocar solo se activa con movimiento permitido.
 
+La selección de portada y las tarjetas de [cuaderno.css](../public/bottega/cuaderno.css) comparten los símbolos de [platos.svg](../public/bottega/platos.svg). Una tarjeta entera es un enlace. Identifica la cocina en texto y marca la salida a otro origen con `#salir`. Conserva el estado de confirmación, el foco de 3 px y controles de al menos 44 px. La lista se actualiza sin animación.
+
 ## Cómo dibujar una entrada
 
 1. Busca `#la-fattoria` en [public/index.html](../public/index.html). La bienvenida `#la-bottega` comparte la escena con pizzas y prioriza «Abrir el Cuaderno». `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.

@@ -18,6 +18,8 @@ npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/003_la_fattoria_
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/004_aventura.sql
 ```
 
+La instalación ejecuta `npm run prepare`. Con Node 24, [el generador del Cuaderno](scripts/cuaderno.mjs) lee los catálogos del repositorio y escribe `public/bottega/recetas-publicas.js`. Si has desactivado los scripts de npm o editas las recetas, ejecútalo expresamente. Guarda el índice junto con los cambios de origen. En un clon limpio, `git diff --exit-code -- public/bottega/recetas-publicas.js` debe quedar vacío tras regenerar.
+
 El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las tres migraciones preparan granja y aventura. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
 
 ### 2. Inicia Pages y las funciones
@@ -56,7 +58,7 @@ Abre [la portada local](http://127.0.0.1:8788/), [Pizzas](http://127.0.0.1:8788/
 ## Pruebas
 
 ```sh
-node --test tests/bottega.test.mjs
+node --test tests/bottega.test.mjs tests/cuaderno.test.mjs tests/asia*.test.mjs tests/estanteria.test.mjs
 node --test tests/accademia*.mjs
 node --test tests/*.test.mjs
 ```
@@ -78,6 +80,7 @@ En una tercera terminal instala Chromium para Playwright una vez o define `CHROM
 ```bash
 npx playwright install chromium --only-shell
 node --test tests/{events,custom-pizzas,juegos,fattoria-v2,accademia-sync,caso-404,estanteria,asia}.test.mjs
+node --test tests/{bottega,cuaderno,asia-festival,asia-farol}.test.mjs
 npm run test:web
 node --test tests/*.test.mjs
 ```
@@ -85,6 +88,8 @@ node --test tests/*.test.mjs
 [El entorno de prueba](tests/web/entorno.mjs) solo deja salir lecturas locales de estáticos, carta y fechas. Simula autenticación, recursos externos y datos privados. El test de reservas intercepta los avisos en memoria. [La cabecera aislada](tests/web/cabecera.html) se sirve desde Playwright, fuera de `public/`. [Las medidas](tests/web/movil.mjs) usan tres contextos limpios por ruta, pantalla táctil de 360 × 800, DPR 2, movimiento normal y red local sin limitación. Incluyen cuerpos descomprimidos, peticiones, errores, primer contenido visible (FCP) y fin de carga en ms. Se espera a la red en reposo y las fuentes. En los QR se cuentan los dos documentos y se mide el tiempo de la navegación final. [Pizzas](tests/web/pizzas.mjs) intercepta la reserva y comprueba los 410 esperados de códigos usados o revocados. No introduzcas códigos ni contactos reales.
 
 En `/` comprueba que puedes abrir el Cuaderno y la cuenta con teclado. Recorrer la página hasta el portal de Asia no debe descargar carta, bolsa ni motores. En `/pizzas/` comprueba que «Tengo invitación» permite reintentar sin perder la bolsa y que solo una validación correcta permite elegir recogida.
+
+En [el Cuaderno local](http://127.0.0.1:8788/bottega/#quaderno) busca «48 h» y vuelve desde la ficha. Comprueba «Sin tiempo indicado», limpia y prueba «sushi». [El recorrido automatizado](tests/web/cuaderno.mjs) intercepta el enlace de Asia y sirve la ficha desde 8263. Con Atrás deben volver búsqueda, cocina, tiempo, foco y posición. El enlace normal sale al dominio canónico.
 
 Para reconstruir la referencia de 01 sin mover la rama, usa el padre del primer cierre. Para comparar otra etapa usa su SHA de entrada del [relevo](docs/fase-2-web.md).
 

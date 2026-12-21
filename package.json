@@ -4,7 +4,8 @@
   "private": true,
   "description": "Il Forno di Jaume — Pizzeria Artesanal bajo reserva con QR de un solo uso, Cloudflare Pages + D1 + WhatsApp",
   "scripts": {
-    "test:web": "node --test --test-concurrency=1 tests/web/rutas.mjs tests/web/pizzas.mjs tests/web/cabecera.mjs tests/web/movil.mjs",
+    "prepare": "node scripts/cuaderno.mjs",
+    "test:web": "node --test --test-concurrency=1 tests/web/rutas.mjs tests/web/pizzas.mjs tests/web/cuaderno.mjs tests/web/cabecera.mjs tests/web/movil.mjs",
     "dev": "npx wrangler pages dev public --d1=DB --persist-to=.wrangler/state",
     "db:init:local": "npx wrangler d1 execute il-forno-db --local --file=./schema.sql",
     "db:init:remote": "npx wrangler d1 execute il-forno-db --remote --file=./schema.sql",

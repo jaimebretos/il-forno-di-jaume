@@ -12,6 +12,12 @@ La última sección de `public/index.html` y de `public/pizzas/index.html`, desp
 
 - El recetario contiene 22 platos de acceso libre y 2 secretos. [puestos.js](../asia/site/puestos.js) añade los nuevos platos, fichas de despensa y técnicas. [vajilla.js](../asia/site/vajilla.js) contiene sus ilustraciones. El campo opcional `pieces` indica unidades por comensal. El cambio de raciones reinicia las casillas de ingredientes para revisar las cantidades.
 
+## Platos visibles en el Cuaderno
+
+`npm run prepare` genera el [índice del Forno](bottega.md#cuaderno-de-recetas) sin arrancar el sitio de Asia. [El adaptador](../scripts/cuaderno.mjs) parte de `cocina.js:recetas`, incluidas las incorporaciones de `puestos.js`. Respeta la visibilidad de `app.js` y `album.js:recetasAbiertas` mediante `visible(normalizar(), r)`, sin progreso. Excluye también cualquier `unlock` y todo `regalos`. Si cambian las reglas, revisa el adaptador y la prueba de regeneración.
+
+El enlace directo usa `https://asia.fornodijaume.com/#receta/<id>` con `rel="noopener noreferrer"`. Asia conserva instrucciones, raciones, progreso y estado de sus juegos. Los accesos desde el Cuaderno y los dos destacados de portada son independientes del portal. Comprueba el regreso en [las pruebas locales](../README.md#compatibilidad-de-la-web).
+
 ## Festival y secretos
 
 Diseño de diez mundos · [La prisión del farol](asia-prision-del-farol.md).
@@ -43,7 +49,7 @@ Prueba `node --test tests/asia-farol.test.mjs` y recorre las cinco salas, el reg
 
 ## Verificación y publicación
 
-1. Ejecuta `node --test tests/asia*.test.mjs tests/estanteria.test.mjs` y después `node --test tests/*.test.mjs`. Sigue el [arranque local](../README.md#bottega-de-asia).
+1. Ejecuta `node --test tests/asia*.test.mjs tests/estanteria.test.mjs tests/cuaderno.test.mjs` y después `node --test tests/*.test.mjs`. Sigue el [arranque local](../README.md#bottega-de-asia).
 2. Comprueba el portal con teclado, movimiento reducido y móvil. Prueba la receta de sushi con tres raciones y su enlace al laboratorio. Abre el libro rojo, falla y acierta una pregunta, recarga y comprueba el repaso.
 3. Completa los tres puestos, recarga y abre el río. Prueba también el fallo, la pausa y el reinicio. Completa el álbum y cambia el menú de la postal. Verifica los enlaces de las dos recetas secretas antes y después del desbloqueo.
 4. Para desplegar el sitio con autorización, publica el contenido de `node asia/preparar.mjs` como recursos estáticos del Worker `forno-asia` en Cloudflare, sin script de servidor, bindings ni rutas comodín. El dominio personalizado es `asia.fornodijaume.com`. Los fragmentos se resuelven en el navegador. Los archivos inexistentes deben devolver 404.

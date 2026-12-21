@@ -13,6 +13,7 @@
 |---|---|---|
 | [Cabecera compartida](INTEGRATION_GUIDE.md#cabecera-compartida) | `public/navegacion/cabecera.js` → `montarCabecera` | [Rutas actuales y transición](fase-2-web.md). Solo enlaces, sin lecturas de cuenta, API ni almacenamiento. |
 | Portada `/` | `public/index.html` → `continuarEnPizzas`, `navegacion/inicio.css`, `rincones/puertas.js` | Cuaderno, pistas públicas y acceso a la cuenta |
+| [Cuaderno de recetas](bottega.md#cuaderno-de-recetas) `/bottega/#quaderno` | `public/bottega/app.js:route` → `cuaderno.js:mountCookbook` y `indexer.js:findRecipes` | `scripts/cuaderno.mjs` genera metadatos de lectura pública. La Bottega sirve `#REC-xx` y Asia sirve `/#receta/<id>`. Filtros en la entrada del historial, sin API ni tablas. |
 | Pizzas y recogida `/pizzas/` | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
@@ -176,6 +177,8 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 La portada resuelve primero los enlaces antiguos. Conserva únicamente el par completo `manage` y `token` o la invitación `codigo`/`code` y el ancla `#carta` o `#pedido`. `location.replace` salta al mismo origen. [entrada.js](../public/navegacion/entrada.js) limpia el fragmento transitorio o la consulta directa con `history.replaceState`. La gestión tiene prioridad y no se persiste. El retorno PKCE y el evento usan sus propios documentos.
 
 Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rincones/dibujos.js) comparte las pistas SVG. [puertas.js](../public/rincones/puertas.js) importa las partidas y el obrador al pulsar una pista o una llave. La cuenta y el consentimiento se montan antes de `dialogos.js` en ambas páginas.
+
+La selección de `/` enlaza directamente al Ricettario y a Asia con ilustraciones de [platos.svg](../public/bottega/platos.svg). El índice [recetas-publicas.js](../public/bottega/recetas-publicas.js) solo se carga en La Bottega. El navegador del Forno no importa módulos ni lee el almacenamiento de Asia.
 
 En `/pizzas/` los scripts clásicos usan `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
 

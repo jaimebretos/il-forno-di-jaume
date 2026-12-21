@@ -33,7 +33,8 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
 | `../asia/site/` | [Prisión del farol](docs/asia.md#la-prisión-del-farol) | `farol.html`, `farol.js`, `farol-reglas.js`, `farol-sonido.js`, `festival.js` | `asia-farol.test.mjs`, manual |
 | `bottega/` | Biblioteca, buscador y rutas por fragmento | `index.html` → `app.js`, `route()`, `indexer.js` | `bottega.test.mjs` |
-| `bottega/` | Il Quaderno, recetas y glosario | `#quaderno`, `biblioteca-data.js`, `bottega-data.js` | `bottega.test.mjs` |
+| `bottega/` | [Cuaderno de recetas](docs/bottega.md#cuaderno-de-recetas), glosario y despensa | `#quaderno` → `cuaderno.js`, `cuaderno.css`, `platos.svg`, `indexer.js:findRecipes`, `biblioteca-data.js` y `bottega-data.js` | `bottega.test.mjs`, `cuaderno.test.mjs`, `web/cuaderno.mjs` |
+| `../scripts/` | Índice público de Italia y [Asia](docs/asia.md). Regenera con `npm run prepare` tras editar las fuentes | `cuaderno.mjs:generar` → `bottega/recetas-publicas.js` | `cuaderno.test.mjs`, `asia*.test.mjs`, `estanteria.test.mjs` |
 | `bottega/` | Il Laboratorio, cálculo y ensayos | `#laboratorio`, `tools.js`, `calculator.js`, `lab-data.js`, `ensayo.js` | `bottega.test.mjs` |
 | `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs` |
 | `bottega/` | L’Ingegnere, trayectoria de Jaume | `#ingegnere`, `ingegnere.js`, `taller.css` | `taller.test.mjs` (catálogo), manual |

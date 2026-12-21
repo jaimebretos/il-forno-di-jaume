@@ -1,7 +1,7 @@
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 
 export const spaces={
-  quaderno:{n:'01',title:'Il Quaderno',verb:'Cocinar',summary:'Conceptos, recetas y técnicas para llevar la masa a la mesa.',groups:['glosario','ricettario','guias','despensa']},
+  quaderno:{n:'01',title:'Il Quaderno',verb:'Cocinar',summary:'Recetas de Italia y Asia, guías, glosario y despensa del obrador.',groups:['glosario','ricettario','guias','despensa']},
   laboratorio:{n:'02',title:'Il Laboratorio',verb:'Experimentar',summary:'La ciencia de la pizza, calculadoras y ensayos del obrador.',groups:['herramientas','fase-1','fase-2','fase-3','fase-4','ensayos']},
   officina:{n:'03',title:'L’Officina',verb:'Fabricar',summary:'Útiles, planos y piezas para imprimir en 3D.',groups:['disenos','equipo']},
   ingegnere:{n:'04',title:'L’Ingegnere',verb:'Conocer',summary:'De los circuitos a la cocina. La historia de Jaume.',groups:[]}
@@ -53,7 +53,7 @@ export const protocols={
 };
 add('REC-01','ricettario','Masa directa · 24 h al 66 %','La base de la casa. Una masa fácil de abrir, con centro fino y un borde tierno. Cuenta unas 24 horas en total.',
   'GUI-01 GUI-02 GUI-03 GUI-04 LAB-2.3 TOOL-01 TOOL-02/ddt LOG-001 TOOL-04/encoge',{
-  metrics:[['Bola','250–260 g'],['Frío','18–20 h a 4 °C'],['Masa final','23–24 °C']],
+  tags:['Pizza','Masa directa'],metrics:[['Bola','250–260 g'],['Frío','18–20 h a 4 °C'],['Masa final','23–24 °C']],
   timeline:['15 min · Amasado','1 h 30 · Bloque','18–20 h · Frío','3–4 h · En bola'],
   steps:['Calcula la temperatura del agua según tu cocina y el método de amasado. Pesa cada ingrediente por separado.',
   'Disuelve la levadura fresca en el agua. Si usas instantánea, sigue el envase. Mezcla con cuatro quintas partes de la harina hasta que desaparezcan las zonas secas.',
@@ -64,7 +64,7 @@ add('REC-01','ricettario','Masa directa · 24 h al 66 %','La base de la casa. Un
   check:'La bola cede bajo los dedos y el disco mantiene el tamaño al soltarlo. Si vuelve hacia el centro, dale algo más de reposo en caja.'});
 add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más húmeda para un borde de alvéolos grandes. El agua entra en dos tandas para que puedas evaluar la estructura.',
   'Q-00.6 GUI-01 GUI-02 GUI-04 LAB-2.2 LOG-003 TOOL-02/ddt TOOL-04/pegajosa',{
-  level:'Avanzado',metrics:[['Bola','260–270 g'],['Frío','40–42 h a 4 °C'],['Masa final','Hasta 24 °C']],
+  tags:['Pizza','Masa contemporánea'],level:'Avanzado',metrics:[['Bola','260–270 g'],['Frío','40–42 h a 4 °C'],['Masa final','Hasta 24 °C']],
   timeline:['30 min · Autólisis','15 min · Amasado','2 h · Pliegues','40–42 h · Frío','4 h · En bola'],
   steps:['Mezcla la harina con agua equivalente al 62 % del peso de la harina. Cubre y deja reposar 30 minutos.',
   'Añade la levadura con una pequeña parte del agua reservada. Cuando la mezcla gane consistencia, incorpora la sal.',
@@ -74,7 +74,7 @@ add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más h
   'Deja relajar unas 4 horas en caja a 21–22 °C. Abre sin aplastar la corona y hornea según el equipo de la guía de horneado.'],
   check:'Después de cada pliegue la masa debe sostenerse un poco mejor. Si se desparrama y se calienta, interrumpe el amasado y mide la temperatura.'});
 add('REC-05','ricettario','Bases bianche y equilibrio de ingredientes','Para una pizza blanca, reparte la crema en una capa fina y limita el líquido que llega al centro.',
-  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
+  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{tags:['Pizza','Bases blancas'],metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
   table:[['Base','Al horno','Al salir'],['Ricotta batida','Fior di latte escurrido','Limón, pimienta y albahaca'],['Calabaza asada','Provola escurrida','Guanciale cocinado y romero'],['Fior di latte','Queso curado rallado','Mortadela, stracciatella y pistacho']],
   steps:['Escurre el queso en frío y corta en piezas de tamaño parecido.','Extiende una película fina de base. Si el queso hace de base, cuenta su peso una sola vez.','Distribuye la cobertura sin amontonar en el centro. Hornea y añade los acabados al salir.'],
   check:'Al levantar una porción, el centro se dobla pero conserva su estructura.'});
