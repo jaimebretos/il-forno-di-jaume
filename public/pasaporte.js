@@ -23,7 +23,7 @@ const messages={
 };
 
 export class Passport {
-  constructor({storage,session=null,send=fetch,update=()=>{}}){
+  constructor({storage,session=null,send=fetch.bind(globalThis),update=()=>{}}){
     this.storage=storage;
     this.send=send;
     this.update=update;

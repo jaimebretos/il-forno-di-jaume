@@ -1,3 +1,4 @@
+import {recipes} from './recetas-publicas.js';
 import {library,groups,spaces,owner,terms} from './biblioteca-data.js';
 import {flours,failures} from './lab-data.js';
 import {PRESETS} from './bottega-data.js';
@@ -19,8 +20,10 @@ export function find(query){
   records??=library.map(record);
   const score=({item,title,id})=>id===q?4:
     (q==='ddt'||q==='temperatura del agua')&&item.id==='TOOL-02'?3:title.includes(q)?2:0;
-  return records.filter(({index})=>bits.every(bit=>index.includes(bit)))
-    .sort((a,b)=>score(b)-score(a)).map(r=>r.item)
+  const local=records.filter(({index})=>bits.every(bit=>index.includes(bit)))
+    .sort((a,b)=>score(b)-score(a)).map(r=>r.item);
+  // El Ricettario ya está en library. Incorporar solo las otras cocinas.
+  return local.concat(findRecipes({query}).filter(r=>r.source!=='italia'));
 }
 
 const dictionary=new Map(terms.flatMap(t=>t.words.map(w=>[w.toLowerCase(),t.id])));
@@ -35,4 +38,32 @@ export function annotate(text){
     used.add(id);
     return `${prefix}<button type="button" class="word" data-term="${id}" aria-haspopup="dialog">${word}</button>`
   })
+}
+
+// El Cuaderno solo indexa metadatos de recetas. Las lecturas, guías y pruebas
+// siguen en la biblioteca, cada una con su grupo y su enlace de siempre.
+export const kitchens={italia:'Italia',asia:'Asia'};
+export const times={
+  '30':['Hasta 30 min',m=>m<=30],
+  '60':['Hasta 1 hora',m=>m<=60],
+  long:['Más de 1 hora',m=>m>60],
+  unknown:['Sin tiempo indicado',m=>m==null]
+};
+export function duration(minutes){
+  if(minutes==null)return 'Sin tiempo indicado';
+  return minutes%60===0 ? minutes/60+' h' : minutes+' min';
+}
+const recipeIndex=recipes.map(recipe=>{
+  const {source,id,title,tags,minutes}=recipe;
+  const text=[id,title,...tags,kitchens[source]];
+  if(minutes!=null)text.push(duration(minutes),minutes+' min');
+  return {recipe,text:clean(text.join(' '))};
+});
+export function findRecipes({query='',kitchen='',time=''}={}){
+  const words=clean(query).split(' ');
+  return recipeIndex.filter(({recipe,text})=>
+    (!kitchen||kitchen===recipe.source) &&
+    (!time||Object.hasOwn(times,time)&&times[time][1](recipe.minutes)) &&
+    words.every(word=>text.includes(word))
+  ).map(row=>row.recipe);
 }

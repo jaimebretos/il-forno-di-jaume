@@ -1,31 +1,5 @@
 // Partidas locales independientes de la economía y las invitaciones de La Fattoria.
-(() => {
-  // La escena animada solo se necesita cerca del horno o al usar su llave.
-  const scene = document.getElementById('obrador-escena');
-  const studio = () => import('./obrador.js?v=4');
-  const prepare = () => studio().catch(() => {
-    scene.querySelector('.obrador-aviso').textContent = 'El horno no se ha podido abrir.';
-  });
-  window.addEventListener('forno:brigade', async ({detail}) => {
-    const oven = await prepare();
-    if (oven) oven.abrirBrigada(detail);
-    else showToast('No se pudo abrir la brigada. Vuelve a cargar la página.');
-  });
-  if (location.hostname.endsWith('.pages.dev') && location.hash.split('/')[0] === '#caso-112') {
-    prepare();
-  } else if ('IntersectionObserver' in window) {
-    const nearby = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      nearby.disconnect();
-      prepare();
-    }, {rootMargin:'650px 0px'});
-    nearby.observe(scene);
-    const scenes = new IntersectionObserver(entries => {
-      for (const entry of entries) entry.target.classList.toggle('fuera-de-vista', !entry.isIntersecting);
-    });
-    for (const id of ['la-bottega','la-fattoria']) scenes.observe(document.getElementById(id));
-  }
-
+export const jugar = (() => {
   const dialog = document.querySelector('#place-game');
   const get = selector => dialog.querySelector(selector);
   const title = get('#game-title'), rule = get('#game-rule'), board = get('#game-board');
@@ -36,16 +10,6 @@
   ];
   let opener, dispose, bestPairs = Infinity, bestOven = 0;
   let turns = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  for (const secret of document.querySelectorAll('.place-secret')) {
-    secret.addEventListener('click', () => {
-      const reveal = secret.getAttribute('aria-pressed') !== 'true';
-      secret.setAttribute('aria-pressed', String(reveal));
-      if (reveal) secret.setAttribute('aria-label', secret.querySelector('.place-bubble').textContent + ' Ocultar');
-      else secret.setAttribute('aria-label', secret.dataset.label);
-    });
-    secret.dataset.label = secret.getAttribute('aria-label');
-  }
 
   function start() {
     dispose?.();
@@ -67,20 +31,19 @@
     end.hidden = false;
     end.querySelector('button').focus();
   }
-  for (const play of document.querySelectorAll('.place-play')) {
-    play.hidden = false;
-    play.addEventListener('click', () => {
-      opener = play;
-      dialog.showModal();
-      start();
-    });
+  let origen;
+  function abrir(play, foco) {
+    opener = play;
+    origen = foco;
+    dialog.showModal();
+    start();
   }
   end.querySelector('button').addEventListener('click', start);
   dialog.addEventListener('close', () => {
     dispose?.();
     dispose = null;
     board.replaceChildren();
-    opener.focus({preventScroll:true});
+    origen.focus({preventScroll:true});
   });
 
   function memory() {
@@ -250,4 +213,5 @@
     prepare();
     return () => cancelAnimationFrame(frame);
   }
+  return abrir;
 })();

@@ -5,6 +5,10 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://fornodijaume.com/pizzas/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://fornodijaume.com/legal/privacidad</loc>
     <priority>0.3</priority>
   </url>
@@ -19,6 +23,12 @@
   <url>
     <loc>https://fornodijaume.com/bottega/</loc>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fornodijaume.com/sobre-mi/</loc>
+  </url>
+  <url>
+    <loc>https://fornodijaume.com/universo/</loc>
   </url>
   <url>
     <loc>https://fornodijaume.com/fattoria/</loc>

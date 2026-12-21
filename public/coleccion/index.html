@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>La Collezione · Il Forno di Jaume</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/fonts/forno.css">
+  <link rel="stylesheet" href="/navegacion/cabecera.css">
+  <link rel="stylesheet" href="/movimiento.css">
+  <link rel="stylesheet" href="./album.css">
+  <link rel="stylesheet" href="./mesa.css">
+  <script type="module" src="./entrada.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al álbum</a>
+  <header id="cabecera"></header>
+  <main id="contenido" tabindex="-1">
+    <a class="volver" href="/universo/#colecciones">← Juegos y secretos</a>
+    <div class="portada">
+      <img src="./baraja.svg" alt="" width="216" height="160">
+      <div>
+        <span class="serie">Temporada 1</span>
+        <h1>La <em>Collezione</em></h1>
+        <p id="ayuda">Elige un hueco para leer su pista.</p>
+      </div>
+      <div class="total">
+        <span>Mi álbum</span>
+        <strong id="cuenta"></strong>
+        <progress aria-label="Cromos reunidos" value="0" max="24"></progress>
+      </div>
+    </div>
+    <aside id="nube" aria-label="Guardado de cuenta" hidden>
+      <div class="linea-nube">
+        <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M12 37a9 9 0 0 1-1-18 13 13 0 0 1 25 0 9 9 0 0 1 0 18Z" fill="#fffbed" stroke="currentColor" stroke-width="2.5"/>
+          <path d="m23 15 3.4 6.6 7.4 1.1-5.3 5.2 1.2 7.4-6.7-3.5-6.6 3.5 1.2-7.4-5.3-5.2 7.4-1.1Z" fill="#ffc93c" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div><strong id="modo">Guardado en este dispositivo</strong>
+          <p id="estado-nube" role="status"></p></div>
+        <button type="button" class="destino" id="consultar">Consultar mi cuenta</button>
+      </div>
+      <div id="comparar" hidden>
+        <h2 tabindex="-1" id="titulo-cuenta">Tu partida de cuenta</h2>
+        <p id="actual"></p>
+        <div id="opciones-copia" hidden>
+          <label for="origen-local">Partida para unir</label>
+          <select id="origen-local"></select>
+          <p id="diferencia" aria-live="polite"></p>
+          <p id="detalle-union"></p>
+          <p>Los cromos locales solo cuentan en el álbum. No dan premios físicos, descuentos ni llaves.</p>
+          <button type="button" class="destino" id="unir">Unir a mi cuenta</button>
+          <button type="button" class="texto" id="separar">Mantener separada</button>
+        </div>
+        <div class="botonera">
+          <button type="button" class="destino" id="usar-cuenta"></button>
+          <button type="button" class="texto" id="volver-cuenta">Volver</button>
+        </div>
+      </div>
+      <div class="botonera">
+        <button type="button" class="texto" id="reintentar" hidden>Volver a consultar</button>
+        <a class="texto" id="acceder" href="/#cuenta" hidden>Iniciar sesión</a>
+        <button type="button" class="texto" id="desconectar" hidden>Usar solo este dispositivo</button>
+      </div>
+      <div id="respaldos" class="botonera"></div>
+    </aside>
+    <div id="mesa" hidden>
+      <div class="mostrador">
+        <div class="reserva">
+          <img src="./sobre.svg" width="92" height="96" alt="">
+          <div>
+            <strong id="sobres"></strong>
+            <p id="proximo">Un sobre al día. Guarda hasta dos.</p>
+          </div>
+          <button type="button" class="destino" id="abrir">Abrir sobre</button>
+        </div>
+        <div class="molino">
+          <span class="grano" aria-hidden="true">✦</span>
+          <div>
+            <strong><span id="harina">0</span> de Harina Dorada</strong>
+            <p>Elige un hueco para forjar su cromo.</p>
+          </div>
+        </div>
+      </div>
+      <div class="utiles">
+        <button type="button" class="texto" id="repetir" hidden>Ver último sobre</button>
+        <details id="reglas">
+          <summary>Sobres y forja</summary>
+          <div class="papel">
+            <p>Cada sobre trae tres cromos. A medianoche en Madrid recibes otro sobre si queda sitio. El álbum sigue abierto sin fecha límite.</p>
+            <p>Las repetidas se convierten en Harina Dorada. Abre un hueco para gastar harina y conseguir justo ese cromo.</p>
+            <table>
+              <caption>Harina Dorada por rareza</caption>
+              <thead><tr><th>Rareza</th><th>Repetida</th><th>Forja</th></tr></thead>
+              <tbody id="tarifas"></tbody>
+            </table>
+            <p>El sexto sobre sin épica trae una épica o superior. La primera legendaria llega como tarde en el décimo sobre. Después, como máximo cada 16 sobres. Mientras te falte alguna, las legendarias salen sin repetir.</p>
+            <p id="logros"></p>
+          </div>
+        </details>
+        <details id="campana">
+          <summary>Código de campaña</summary>
+          <form class="papel" autocomplete="off">
+            <h2>Un sobre extra</h2>
+            <p>El primer cromo es el destacado de la campaña. Conservas tus sobres diarios y puedes completar el álbum sin códigos.</p>
+            <p id="ambito-canje"></p>
+            <div class="botonera">
+              <label for="clave-campana">Código</label>
+              <input id="clave-campana" maxlength="6" spellcheck="false" autocapitalize="characters" aria-describedby="ambito-canje">
+              <button type="submit" class="destino" id="canjear">Confirmar y abrir</button>
+            </div>
+            <p id="resultado-canje" role="status"></p>
+          </form>
+        </details>
+        <details id="copias">
+          <summary>Mi partida</summary>
+          <div class="papel">
+            <p id="perfil"></p>
+            <p id="acceso-cuenta"><a href="/#cuenta">Inicia sesión</a> para guardar el álbum en tu cuenta si quieres.</p>
+            <p>Descarga una copia para recuperarla aquí o en otro dispositivo con el mismo perfil.</p>
+            <div class="botonera">
+              <button type="button" class="destino" id="guardar">Descargar copia</button>
+              <button type="button" class="destino" id="leer">Leer copia</button>
+              <input type="file" id="archivo" accept=".json,application/json" hidden>
+            </div>
+            <div id="vista" hidden>
+              <p id="resumen"></p>
+              <button type="button" class="destino" id="importar">Recuperar esta partida</button>
+              <button type="button" class="texto" id="cancelar">Cancelar</button>
+            </div>
+            <p id="mensaje" role="status"></p>
+          </div>
+        </details>
+      </div>
+      <div id="emblema" hidden>
+        <img src="./emblema.svg" alt="" width="78" height="84">
+        <div><strong>La mesa de los 24</strong><p>Has ganado el emblema de la temporada.</p></div>
+        <button type="button" class="destino" id="celebrar">Ver escena</button>
+      </div>
+    </div>
+    <p id="temporal" role="alert" hidden>Tu progreso es temporal. Descarga una copia en «Mi partida» antes de salir.</p>
+    <p id="noticia" role="status"></p>
+    <div id="familias"></div>
+    <noscript>Activa JavaScript para consultar las fichas del álbum.</noscript>
+  </main>
+  <dialog aria-labelledby="nombre" id="detalle">
+    <button class="cerrar" type="button" autofocus>← Volver al álbum</button>
+    <div class="contenido">
+      <div id="lamina"></div>
+      <div>
+        <p id="grupo"></p>
+        <h2 id="nombre"></h2>
+        <p id="rol"></p>
+        <blockquote id="frase"></blockquote>
+        <p id="pista"></p>
+        <p id="origen"></p>
+        <div id="accion"></div>
+      </div>
+    </div>
+  </dialog>
+  <template id="teatro">
+    <dialog class="teatro" aria-labelledby="titular">
+      <div class="funcion">
+        <div class="rotulo"><span class="serie">Temporada 1</span><h2 id="titular"></h2></div>
+        <div class="escenario"></div>
+        <p class="pie" role="status"></p>
+      </div>
+      <button type="button" class="destino" autofocus>Volver al álbum</button>
+    </dialog>
+  </template>
+  <footer>
+    <a href="/">← Volver a Il Forno</a>
+    <nav aria-label="Información legal">
+      <a href="/legal/privacidad">Privacidad</a>
+      <a href="/legal/aviso-legal">Aviso legal</a>
+      <a href="/legal/cookies">Cookies</a>
+    </nav>
+  </footer>
+</body>
+</html>

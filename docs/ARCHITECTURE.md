@@ -11,16 +11,23 @@
 
 | Punto de entrada del navegador | Código que une las piezas | Destino |
 |---|---|---|
-| Portada y recogida | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
+| [Cabecera compartida](INTEGRATION_GUIDE.md#cabecera-compartida) | `public/navegacion/cabecera.js` → `montarCabecera` | [Rutas actuales y transición](fase-2-web.md). Solo enlaces, sin lecturas de cuenta, API ni almacenamiento. |
+| Portada `/` | `public/index.html` → `continuarEnPizzas`, `navegacion/inicio.css`, `rincones/puertas.js` | Cuaderno, pistas públicas y acceso a la cuenta |
+| [Cuaderno de recetas](bottega.md#cuaderno-de-recetas) `/bottega/#quaderno` | `public/bottega/app.js:route` → `cuaderno.js:mountCookbook` y `indexer.js:findRecipes` | `scripts/cuaderno.mjs` genera metadatos de lectura pública. La Bottega sirve `#REC-xx` y Asia sirve `/#receta/<id>`. Filtros en la entrada del historial, sin API ni tablas. |
+| [Taller](bottega.md#taller-por-tareas) `/bottega/#taller` | `app.js:route` → `taller.js`. `#ensayos/medir` abre el selector. `#<id>/medir` abre `ensayo.js:notebook` | El navegador conserva registros y fotos por ensayo, el historial guarda la lectura y `#CAD-01/…` solo contiene tres medidas. Sin API ni tablas. |
+| [Sobre mí](officina.md#04--la-historia-de-jaume) `/sobre-mi/` y `/bottega/#ingegnere` | `sobre-mi/pagina.js` y `bottega/app.js` → `ingegnere.js:story` | `sobre-mi/relato.js` mantiene la carta, cuatro etapas y cinco hitos. Sin API ni almacenamiento. `/historia/` sigue siendo el proceso de la pizza. |
+| Pizzas y recogida `/pizzas/` | `public/portada.js`, `loadMenuSettings`, `submitOrder`, `public/recoger/pedido.js` | Carta, códigos, fechas, pedidos y gestión |
 | Panel `/patata/` | `public/patata/panel.js`, `editor.js`, `events.js`, `fattoria-admin.js` | Sesión del panel y operaciones administrativas |
 | Invitación `/evento/` | `public/evento/index.html` y `card.js` | `/api/events` |
+| [Juegos y secretos](minijuegos.md#juegos-y-secretos) `/universo/` | `public/universo/menu.js:abrir`, `juegos/cartelera.js:galeria` y `rincones/secretos.js:montarRincones` | Reutiliza el catálogo y el pasaporte. Asia guarda su colección en su origen. |
+| [La Collezione T1](minijuegos.md#la-collezione-t1) `/coleccion/` | `/universo/#colecciones` → `public/coleccion/entrada.js`, `mesa.js`, `album.js` y [motor local](minijuegos.md#sobres-forja-y-guardado) | `archivo.js` separa perfiles por temporada en IndexedDB. `reglas.js` reproduce la partida. Sesión existente para seleccionar perfil y pasaporte para la llave de la celda. [Cuenta opcional](#cuenta-de-la-collezione) con `cuenta.js`, `nube.js` y `/api/coleccion`. |
 | Granja `/fattoria/` | `public/fattoria/app.js`, `game-rules.js`, `economy.js` | `/api/fattoria/*` |
 | Aventura y puertas de la portada | `public/bottega/accademia.js`, `public/rincones/secretos.js`, `public/pasaporte.js`, `public/viaje.js` | Almacenamiento local y `/api/aventura` con cuenta |
 | Asia `/#festival` y `/farol` | `asia/site/festival.js`, `farol.html`, `farol.js` | Worker estático `forno-asia`; progreso local independiente |
 
 ## API
 
-16 rutas, 31 combinaciones explícitas de ruta y método. Cada ruta enlaza a su manejador en `functions/api/`. Los archivos auxiliares con prefijo `_` se importan internamente. El inventario recoge los métodos de aplicación, sin inferir otros verbos del servidor HTTP.
+17 rutas, 33 combinaciones explícitas de ruta y método. Cada ruta enlaza a su manejador en `functions/api/`. Los archivos auxiliares con prefijo `_` se importan internamente. El inventario recoge los métodos de aplicación, sin inferir otros verbos del servidor HTTP.
 
 - **Panel** requiere `isAdminAuthorized`. **Cuenta** requiere Bearer de Supabase verificado por `account`. **Granja** permite cuenta o el modo invitado descrito en [identidad](#identidad).
 - **Origen estricto** exige que `Origin` exista y coincida con `new URL(request.url).origin`. Las demás escrituras siguen sujetas al [control común](CONVENTIONS_AND_SECURITY.md#peticiones-y-cabeceras).
@@ -51,12 +58,17 @@
 | [`/api/events`](../functions/api/events.js) | POST | Panel para `save`, `issue`, `game` y `revoke`. Invitado con `id` y `ticket` para `view` y `confirm` | Edita con revisión, emite o revoca una plaza y asigna la intro del evento o la de un QR pendiente. El invitado solo recibe su vista y confirma fecha y hora. |
 | [`/api/analytics`](../functions/api/analytics.js) | POST | Público, consentimiento gestionado en portada | Admite `view_pizzas`, `add_ingredient`, `open_order` y `submit_reservation`. Intenta registrar el paso. |
 
-### Aventura y granja
+### Aventura, colección y granja
 
 | Ruta | Método | Acceso | Operación |
 |---|---|---|---|
 | [`/api/aventura`](../functions/api/aventura.js) | GET | Cuenta | Lee `revision` y `state`. Sin fila devuelve una partida inicial con revisión 0. |
 | [`/api/aventura`](../functions/api/aventura.js) | PUT | Cuenta y origen estricto | Normaliza estado v2 y combina progreso. Devuelve estado vigente y 409 si hay conflicto. |
+| [`/api/coleccion`](../functions/api/coleccion.js) | GET | Cuenta | Devuelve la revisión de T1 y el estado visible. Sin partida devuelve revisión 0 y estado nulo. |
+| [`/api/coleccion`](../functions/api/coleccion.js) | POST | Cuenta y origen estricto | Intención con revisión. Importación validada o jugada confirmada por servidor. 409 si ha cambiado la revisión. |
+| [`/api/coleccion/canje`](../functions/api/coleccion/canje.js) | POST | Origen estricto, cuenta o local explícito | Valida la campaña de T1. En cuenta confirma el sobre y guarda su resultado. En local cuenta la solicitud válida. |
+| [`/api/coleccion/campanas`](../functions/api/coleccion/campanas.js) | GET, PATCH | Panel | Vigencia, pausa y totales. Escritura condicionada por revisión. |
+| [`/api/metricas`](../functions/api/metricas.js) | POST | Origen estricto y consentimiento declarado | Acumula aperturas de receta y búsquedas sin resultados en dos filas de `FATTORIA_DB`. |
 | [`/api/fattoria/game`](../functions/api/fattoria/game.js) | GET | Granja | Abre o crea la granja, emite cookie de invitado si procede y devuelve estado, configuración, revisión y tiempos. |
 | [`/api/fattoria/game`](../functions/api/fattoria/game.js) | POST | Granja y origen estricto | Aplica una acción por `kind`, `id` UUID y `revision`. Invitado con cookie existente. |
 | [`/api/fattoria/action`](../functions/api/fattoria/action.js) | POST | Igual que POST de `game` | El cliente envía aquí sus acciones. Delega en `game.js`. |
@@ -80,11 +92,33 @@
 ### Entrada de una cuenta
 
 1. [auth/config.js](../functions/api/auth/config.js) exige `SUPABASE_URL` HTTPS y `SUPABASE_ANON_KEY` publicable o de rol `anon`. Consulta `/auth/v1/settings` para Google, Apple y correo. Si falla esta consulta aún se puede restaurar una sesión.
-2. En la portada, `initAuth` usa el cliente con PKCE y `detectSessionInUrl: false`. Se inicia OAuth con `signInWithOAuth` o correo con `signInWithOtp`.
+2. En ambas páginas, `initAuth` de [visita.js](../public/navegacion/visita.js) usa el cliente con PKCE y `detectSessionInUrl: false`. Se inicia OAuth con `signInWithOAuth` o correo con `signInWithOtp`.
 3. [public/auth/callback/index.html](../public/auth/callback/index.html) recoge `code`, limpia la URL con `history.replaceState`, usa `exchangeCodeForSession` y vuelve a `/` si hay éxito. Autoriza en Supabase el retorno `/auth/callback/` del entorno correspondiente.
 4. El cliente pasa el token de acceso a la API. `account` devuelve un error de sesión si la identidad no es válida (401) o no puede verificarse por configuración o red (503). `SUPABASE_JWT_SECRET` figura en un comentario de Wrangler. La comprobación activa es remota.
 
 **Dónde configurar el acceso** — Los campos Supabase vacíos y el comentario de `public/config.js` son anteriores al flujo de `/api/auth/config`. La configuración efectiva procede de `env` en Pages. [La Fattoria](../public/fattoria/index.html) omite el SDK al abrir `?modo=juego` y lo carga antes de importar `/auth-client.js` en los demás casos.
+
+### Cuenta de La Collezione
+
+[El endpoint](../functions/api/coleccion.js) deriva `owner` de `account` de Supabase. Solo admite T1, sin parámetros de consulta. Verifica `Origin` en POST y cuando se incluye en GET, y comprueba `Sec-Fetch-Site` si se envía. Todas las respuestas son `private, no-store`. Limita la suma de lecturas y escrituras a 60 por minuto fijo y titular mediante una escritura condicional. Al agotar la ventana responde 429 con `Retry-After`.
+
+- **GET** devuelve `temporada`, `version`, `revision`, `estado`, `locales` y `aceptado`. Proyecta el día de Madrid usando el reloj del servidor. La consulta consume cuota sin crear ni modificar una partida. La semilla y las garantías permanecen en servidor.
+- **POST** acepta JSON de hasta 64 KiB con `temporada`, `revision` e `id`. Solo `adoptar` y `unir` requieren además `registro`. La API reproduce de 1 a 1024 operaciones v1 de invitado o del mismo perfil local con [las reglas de 07](../public/coleccion/reglas.js). Rechaza fechas futuras, totales declarados, órdenes desconocidas y registros incoherentes.
+- `iniciar` crea la partida de cuenta. `adoptar` requiere revisión cero y fila ausente. Usa el estado reconstruido y renueva la semilla para las tiradas futuras. `unir` requiere una partida existente, incorpora solo ID de cromos ausentes, marca los hitos ya usados en la copia para impedir su repetición y comprueba el emblema. El saldo, los contadores y el calendario de cuenta se conservan. Se registra la procedencia local, exclusivamente cosmética. No se importan canjes.
+- `sobre:N`, `forja:S1-NN` y `hito:tipo` identifican intenciones estables. El ordinal, los ID poseídos y los hitos procesados impiden repetir el gasto. Una operación ya aplicada con revisión al día devuelve `aceptado=false`. Cada cambio se confirma con un único `INSERT OR IGNORE` o `UPDATE` condicionado por titular, temporada y revisión, con parámetros ligados. Si la revisión es obsoleta o se pierde la carrera, la API devuelve 409 y el estado actual.
+- [CuentaT1](../public/coleccion/nube.js) hace GET tras un 409 y conserva la misma intención hasta tres intentos de escritura en total. La unión exige una nueva confirmación si cambia la revisión. Al perder la conexión, comprueba el estado antes de seguir y recupera las últimas tres cartas con «Ver último sobre».
+
+**Preparación y recuperación** — Aplicar [005](../migrations/005_coleccion.sql) en `FATTORIA_DB` tras 004 siguiendo el [arranque local](../README.md#arranque-local). Comprobar las dos tablas, la conservación de `aventura_partidas` y el aislamiento de `DB` antes de activar la nube. No hay creación automática. Si falta el esquema o se fija `COLECCION_NUBE=0`, la API responde 503. Para revertir, [pausar solo la nube](minijuegos.md#guardado-opcional-de-cuenta), conservar las filas y usar las partidas locales. Ante una pérdida de datos remotos recuperar la base desde su respaldo, verificar titular, versión y revisión antes de reactivar. Las copias del dispositivo restauran el perfil local y solo admiten importación por el flujo validado.
+
+### Campañas y contadores
+
+[006](../migrations/006_campanas.sql) sigue a 005 en `FATTORIA_DB`. Repetirla conserva fechas, estado y totales. Las rutas comparten [origen, lectura acotada y límites](../functions/api/coleccion/_comun.js). Sin parámetros de consulta. GET de administración valida el origen cuando se incluye. Las escrituras exigen el origen exacto y JSON. Se rechazan campos adicionales.
+
+- **Canje**. Hasta 1024 bytes con `{"temporada":"T1","modo":"cuenta","codigo":"CASO01"}`. El código canónico debe pertenecer a las seis campañas. La cuenta se deriva del Bearer con `account` y comparte las 60 operaciones por minuto de T1. Primero se busca el resultado previo del titular. Si existe, se devuelve el `sobre` original con su ordinal y sus tres cartas junto al estado actual, incluso después de la pausa. En un canje nuevo se abre un sobre extra usando el motor de 07. Un solo `batch` condiciona la partida a la revisión, ausencia de canje y vigencia, y registra el resultado si `changes()=1`. La clave primaria protege de repeticiones y un fallo revierte ambas escrituras. Tras un conflicto se vuelve a leer hasta tres intentos en total. Si persiste se responde 409. Confirmar otra vez el mismo código recupera el resultado.
+- **Modo local**. `"modo":"local"` exige omitir Authorization. El reloj del servidor decide `inicio ≤ ahora < fin`. Un único UPDATE devuelve el destacado y suma una solicitud válida. La ventana global es de 120 intentos por minuto. Se cuentan también las validaciones repetidas. La unicidad es local por perfil y depende de IndexedDB. [El registro local](minijuegos.md#campañas-web-de-t1) no acredita un canje de cuenta.
+- **Panel**. Se exige `X-Forno-Panel: 1` e `isAdminAuthorized` en los dos métodos. GET devuelve hora del servidor, campañas y conteos agregados sin titulares. PATCH admite hasta 1024 bytes con `temporada`, `codigo`, `revision`, `activa` booleana, `inicio` y `fin` en milisegundos UTC, ambos nulos solo si está en pausa. La revisión de edición no cambia al contar solicitudes. Si hay conflicto, 409 y nueva lectura. Para suspender todas las concesiones, pausar las seis filas desde el panel. No eliminar datos ni migraciones.
+- **Analítica opcional**. Hasta 128 bytes con `consentimiento:true` y `evento` limitado a `receta_abierta` o `sin_resultados`. El [cliente](bottega.md#medición-opcional) comprueba el permiso local. Se omiten cookies, referente, sesión, URL y texto. Límite global independiente de 600 por minuto. Solo se confirma si el incremento afecta una fila. Los totales son indicativos, el servidor no puede verificar el consentimiento del navegador por sí solo. No se usa el embudo de pedidos.
+- **Errores**. 400 por formato incorrecto, 401 por falta de autorización, 403 por origen, 410 por campaña fuera de plazo o pausada, 413 por tamaño y 429 con `Retry-After` al agotar una ventana. Si falta el esquema o falla D1 se devuelve 503. [Pruebas reproducibles](../README.md#campañas-de-prueba).
 
 ### Sesión del obrador
 
@@ -94,12 +128,14 @@
 
 ## D1
 
+La [guía de salida](salida-web.md#bases-y-reversión) recoge el orden aditivo, el ensayo con el código anterior y los cambios de filas observados en local. [La prueba](../tests/salida.test.mjs) comprueba que las escrituras de T1 y de los contadores permanecen fuera de las reservas.
+
 Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varía por entorno según [wrangler.toml](../wrangler.toml).
 
 | Enlace | Producción | `env.preview` | Fuente del esquema |
 |---|---|---|---|
 | `DB` | `il-forno-db` | `il-forno-fattoria-preview` | [schema.sql](../schema.sql) y creación de `app_settings` en [menu-settings.js](../functions/api/menu-settings.js) |
-| `FATTORIA_DB` | `il-forno-fattoria-production` | `il-forno-fattoria-preview` | [002_la_fattoria.sql](../migrations/002_la_fattoria.sql), [003_la_fattoria_phase2.sql](../migrations/003_la_fattoria_phase2.sql), [004_aventura.sql](../migrations/004_aventura.sql) |
+| `FATTORIA_DB` | `il-forno-fattoria-production` | `il-forno-fattoria-preview` | [002_la_fattoria.sql](../migrations/002_la_fattoria.sql), [003_la_fattoria_phase2.sql](../migrations/003_la_fattoria_phase2.sql), [004_aventura.sql](../migrations/004_aventura.sql), [005_coleccion.sql](../migrations/005_coleccion.sql), [006_campanas.sql](../migrations/006_campanas.sql) |
 
 | Enlace y fuente | Tabla | Clave y columnas relevantes | Invariante |
 |---|---|---|---|
@@ -112,6 +148,11 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 | `FATTORIA_DB` · 003 | `fattoria_prizes` | `id` PK, `code` único, `owner`, `user_email`, `prize_label`, `demo`, `created_at`, `expires_at`, `redeemed_at`, `redeemed_by` | Canje único. Índice por propietario y fecha. |
 | `FATTORIA_DB` · 003 | `fattoria_audit_log` | `id` PK, `owner`, `event_type`, `detail_json`, `ip_hash`, `created_at` | Índice temporal e índice único parcial `idx_fattoria_guest_claim_once` por propietario para `guest_claimed`. |
 | `FATTORIA_DB` · 004 | `aventura_partidas` | `owner` PK, `revision`, `partida`, `updated_at` | Una partida por cuenta. `aventura.js` también puede crear la tabla si falta tras verificar la sesión. |
+| `FATTORIA_DB` · 005 | `coleccion_partidas` | PK compuesta `(owner, temporada)`, `revision` positiva, `partida` JSON, `updated_at` en ms | Una fila por titular y temporada con versión, estado completo, ID de origen local e hitos importados descartados. |
+| `FATTORIA_DB` · 005 | `coleccion_limites` | `owner` PK, `ventana` en minutos desde época Unix, `usadas` | Una fila reutilizable por cuenta y dos claves globales independientes, `web:canje` y `web:metricas`. Sin correo, IP o token. |
+| `FATTORIA_DB` · 006 | `coleccion_campanas` | PK `(temporada,codigo)`, destacado único por temporada, activa, inicio, fin, revisión y solicitudes | Seis filas T1 en pausa de origen. Se conserva el contador al editar fechas. |
+| `FATTORIA_DB` · 006 | `coleccion_canjes` | PK `(owner,temporada,codigo)`, FK a campaña, resultado y fecha | Solo concesiones de cuenta confirmadas. Índice por temporada y campaña para totales. |
+| `FATTORIA_DB` · 006 | `bottega_metricas` | `evento` PK y `total` positivo | Dos eventos permitidos, sin historial individual. |
 
 **Claves de `app_settings`**. Los prefijos con `…` representan valores variables.
 
@@ -128,7 +169,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 ### Reserva, cancelación y avisos
 
-1. La portada lee `?code=`, carta y fechas. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
+1. [Pizzas](../public/pizzas/index.html) consulta carta y fechas. `validateInviteCode` valida el código recibido o guardado en la sesión antes de permitir la recogida. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
 2. `isDateBookable` en [_utils.js](../functions/api/_utils.js) toma las 20:00 UTC del día y resta `cutoff_hours` (48 por defecto). Este reloj difiere de `Europe/Madrid` en eventos y misiones.
 3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409.
 4. El panel valida `pending` → `validated` y entrega `validated` o `confirmed` → `delivered`. `cancelOrder` permite cancelar `pending`, `validated` o `confirmed` una sola vez. Libera el cupo y puede reactivar un código ordinario. La gestión por cliente pide reactivación al cancelar.
@@ -145,6 +186,12 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 - [pasaporte.js](../public/pasaporte.js) separa las copias locales por identidad con el prefijo `ifj_viaje_1/`. Distingue invitado y cuenta y permite importar el progreso local. Conserva compatibilidad con `ifj_accademia_v1` y `ifj_accademia_v2`.
 - [viaje.js](../public/viaje.js) normaliza el formato y combina base, progreso local y remoto. [aventura.js](../functions/api/aventura.js) comprueba `state.version === 2`, `done` y revisión. Una escritura concurrente devuelve 409 con la copia actual para combinar los cambios.
 - Los sellos, postales y accesos son simbólicos. Mantén separados este guardado y la economía de la granja. Véanse [La Accademia](accademia.md) y [las pruebas de sincronización](../tests/accademia-sync.test.mjs).
+
+### Juegos y secretos
+
+[El menú](../public/universo/menu.js) reutiliza las rutas de cada juego. Guarda el filtro y el origen del foco en la entrada del historial. Los tres botones integrados vuelven a `/#segreti` con una intención de sesión que caduca y se consume al llegar. La portada comprueba de nuevo las llaves del perfil. El acceso sigue funcionando manualmente si falla ese almacenamiento. Sin rutas de API, tablas ni campos de progreso adicionales.
+
+En [La Fattoria](../public/fattoria/app.js), `leerRespuesta` comprueba la respuesta antes de reemplazar `confirmed`. Si se pierde la confirmación de una acción, `run` descarta la proyección y vuelve a leer la granja. Un fallo de lectura conserva la última partida y ofrece recarga. Las [señales opcionales](minijuegos.md#señales-locales) no participan en la conciliación.
 
 ## Workers
 
@@ -171,6 +218,12 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 ## Carga de vistas
 
-La portada ejecuta los scripts clásicos con `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
+La portada resuelve primero los enlaces antiguos. Conserva únicamente el par completo `manage` y `token` o la invitación `codigo`/`code` y el ancla `#carta` o `#pedido`. `location.replace` salta al mismo origen. [entrada.js](../public/navegacion/entrada.js) limpia el fragmento transitorio o la consulta directa con `history.replaceState`. La gestión tiene prioridad y no se persiste. El retorno PKCE y el evento usan sus propios documentos.
+
+Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rincones/dibujos.js) comparte las pistas SVG. [puertas.js](../public/rincones/puertas.js) importa las partidas y el obrador al pulsar una pista o una llave. La cuenta y el consentimiento se montan antes de `dialogos.js` en ambas páginas.
+
+La selección de `/` enlaza directamente al Ricettario y a Asia con ilustraciones de [platos.svg](../public/bottega/platos.svg). El índice [recetas-publicas.js](../public/bottega/recetas-publicas.js) solo se carga en La Bottega. El navegador del Forno no importa módulos ni lee el almacenamiento de Asia.
+
+En `/pizzas/` los scripts clásicos usan `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
 
 En La Fattoria, [clock.js](../public/fattoria/clock.js) elige el próximo vencimiento con la hora corregida del servidor. Las cuentas visibles avanzan cada 500 ms (120 ms en laboratorio) o antes si termina la espera. El reloj se cancela al ocultar la página y se calcula de nuevo al volver. Las acciones y el cambio de día se siguen confirmando en el servidor.

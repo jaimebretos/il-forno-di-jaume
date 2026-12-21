@@ -4,6 +4,8 @@ La Bottega conserva `/bottega/` y los enlaces anteriores. Los cuatro accesos com
 
 ## 03 // El taller
 
+Desde [el Taller por tareas](bottega.md#taller-por-tareas) entra en «Fabricar un útil» o sigue la fórmula `REC-02` hasta el indicador. Puedes volver al punto de lectura con Atrás o «Volver a REC-02». El enlace compartido incluye las medidas y funciona por sí solo.
+
 La entrada `#officina` destaca la pieza que se puede adaptar a la caja de cada persona. Le siguen los equipos que ya se pueden consultar y los bocetos. Se filtra por `Horno / Cocina` y `Otros diseños`. El catálogo distingue equipamiento (`OFF-…`, grupo `equipo`) de diseños (`CAD-…`, grupo `disenos`).
 
 ### Plantilla de una ficha
@@ -37,16 +39,31 @@ El ejemplo sitúa la primera marca a 5 + 30 = 35 mm. La segunda queda a 35 + 30 
 
 - `#CAD-01` abre el ejemplo. `#CAD-01/6-32-100` recupera otra geometría con cotas de 38 y 70 mm. La configuración viaja en el fragmento del enlace.
 - La vista de uso y el plano comparten vértices con el modelo. El STL está orientado para apoyar la cara ancha en la cama. Importar en milímetros. OpenSCAD permite cambiar las tres entradas y regenerar el contorno.
-- El botón de impresión compone una ficha A4. Las cotas escritas son las que mandan. Las vistas se adaptan al papel.
+- El botón de impresión compone una ficha A4 vertical. `taller.css` fija márgenes de 10 mm y oculta los controles y el enlace de regreso. Las cotas escritas son las que mandan. Las vistas se adaptan al papel.
 - Verificación digital de las dos configuraciones de ejemplo. Cada STL consta de 76 triángulos. La malla de cada descarga y la que se obtiene al compilar su fuente OpenSCAD tienen los mismos vértices y volumen. El volumen geométrico del sólido difiere del consumo de filamento con relleno parcial.
 
 **Prueba física pendiente.** Medir la caja real, laminar una unidad, anotar material, boquilla, capa, tiempo y masa de la pieza. Comprobar planitud, estabilidad, alcance visual y altura de cada punta con una regla. Fotografiarla desde el nivel de lectura. Repetir con la caja en su lugar de uso. Revisar la base si vuelca. La pieza solo se apoya por fuera. No se propone contacto con alimentos ni uso cerca del horno.
 
 ## 04 // La historia de Jaume
 
-La página `#ingegnere` abre con la cocina y el origen del reto. Las cuatro etapas enlazan competición y materiales, diseño y liderazgo, análisis de fallos y control de procesos. Una nota firmada cierra el texto con el guiño al viernes siguiente. El lector puede salir hacia una receta, un cálculo o la pieza del taller.
+La cabecera y el acceso de la portada llevan a `/sobre-mi/`. `/bottega/#ingegnere` y la búsqueda por «Jaume», «Sobre mí», «ingeniero» o «mi historia» mantienen la entrada anterior. En ambos casos la página abre con la cocina y el origen del reto. Las cuatro etapas enlazan competición y materiales, diseño y liderazgo, análisis de fallos y control de procesos. Una nota firmada cierra el texto con el guiño al viernes siguiente. El lector puede salir hacia una receta, un cálculo o la pieza del taller.
 
-El relato se mantiene en `ingegnere.js` una sola vez. Las ilustraciones del menú y la cabecera comparten el dibujo de Jaume en `dibujos.js`. No se han añadido empresas, fechas, puestos concretos ni datos de contacto. Para actualizar el perfil, conservar la primera persona y los cuatro momentos, con un detalle concreto y una enseñanza en cada uno.
+[relato.js](../public/sobre-mi/relato.js) es la fuente de `carta`, `stages` e `hitos`. [ingegnere.js](../public/bottega/ingegnere.js) aporta una sola vista `story` a [pagina.js](../public/sobre-mi/pagina.js) y a La Bottega. El retrato procede de `dibujos.js`. Para editar el perfil conserva la primera persona, los cuatro momentos y la nota firmada. Las fechas pertenecen a la web. `/historia/` sigue contando cómo se hace la pizza en siete pasos.
+
+### Cómo ha crecido Il Forno
+
+Cinco hitos con seis cambios. La Bottega y el indicador comparten uno. Fechas de diciembre de 2026 en hora de Madrid. La primera columna temporal usa la fecha del commit. La segunda recoge el primer despliegue correcto de producción encontrado en Pages que contiene el cambio. Para Asia se verificó la apertura del portal en el Forno. El sitio independiente tiene su propio calendario.
+
+| Cambio | En Git | En la web del Forno | Destino actual |
+|---|---|---|---|
+| Carta por invitación | 09 · 17:29 · `e76039a` | 09 · 17:41 · `9ed1491` | `/pizzas/` |
+| La Bottega | 11 · 13:02 · `4165426` | 11 · 13:03 · `4165426` | `/bottega/` |
+| Indicador 3D | 18 · 12:34 · `34320aa` | 18 · 13:42 · `89ffd30` | `/bottega/#CAD-01` |
+| Ampliación de La Accademia a diez mundos | 19 · 01:29 · `1a0a4c2` | 19 · 07:17 · `232bcfc` | `/bottega/accademia/` |
+| Portal a Asia | 19 · 13:47 · `f0378b3` | 19 · 19:19 · `8785bab` | `https://asia.fornodijaume.com/#portal` |
+| Reparto vectorial y 21 menús | 20 · 10:43 · `e8f9ca7` | 20 · 19:06 · `e8f9ca7` | `/juegos/` |
+
+Para contrastar una fila revisa `git show --stat <cambio>` y `git merge-base --is-ancestor <cambio> <publicado>`. Comprueba en Pages el final del despliegue de producción. Una vista previa o una fecha de commit por sí solas no acreditan el estreno. Las pruebas de [Sobre mí](../tests/web/sobre-mi.mjs) recorren los destinos localmente.
 
 ## Revisión de documentos y calendario editorial
 
@@ -81,4 +98,4 @@ Dentro de `science()` las fichas piloto guardan `enLaMesa` como texto práctico,
 
 ### Cómo validar un cambio
 
-Ejecutar `node --test tests/*.mjs`. Abrir la portada y seguir `#Q-00.2` → `#REC-01` → `#TOOL-02/REC-01`. Desde `#officina` cambiar los filtros y entrar en `#CAD-01`. Variar las medidas, recargar el enlace, comprobar impresión y descargar ambos formatos. Revisar `#ingegnere` y abrir `#LAB-2.3` desde el final de la historia. Activar el Modo Ingeniero, navegar a `#LAB-2.5` y confirmar que el cálculo continúa abierto.
+Con Node 24, ejecutar `node --test tests/bottega.test.mjs tests/taller.test.mjs tests/sobre-mi.test.mjs`, [los recorridos locales](../README.md#compatibilidad-de-la-web) y `node --test tests/*.test.mjs`. Abrir la portada y seguir `#Q-00.2` → `#REC-01` → `#TOOL-02/REC-01`. Desde `#officina` cambiar los filtros y entrar en `#CAD-01`. Variar las medidas, recargar el enlace, comprobar impresión y descargar ambos formatos. Revisar `#ingegnere` y abrir `#LAB-2.3` desde el final de la historia. Activar el Modo Ingeniero, navegar a `#LAB-2.5` y confirmar que el cálculo continúa abierto.

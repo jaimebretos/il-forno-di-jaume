@@ -584,6 +584,7 @@ function end(r){
     won?'+'+xpPerLesson+' XP · '+(seal?'Sello recuperado':grad?'Primer mundo desbloqueado':lesson.exam?'Capítulo completado':'Nueva parada desbloqueada'):'Bloque repasado';
   const action=final?'Ir a la graduación':grad?'Entrar en el primer mundo':seal?'Descubrir el próximo mundo':'Siguiente parada';
   save();status();
+  if(won&&selected===prologue)import('../universo/senales.js').then(s=>s.mision(won,lesson.id)).catch(()=>{});
   if(won||film!==null)chime(seal||grad?[392,523,659,784,1047]:film!==null?[523,659,784,988,1047]:[523,659,784]);
   display('result',`<section class="paper centered result">
     ${film!==null?`<div class="screening">${filmArt(film,state.hat,moves())}</div>`:seal?medallion(area-1):teacher((preview||area)===10)}

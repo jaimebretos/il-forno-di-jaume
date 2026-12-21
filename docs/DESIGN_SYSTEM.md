@@ -6,7 +6,7 @@ Empieza por el HTML del espacio. Comprueba qué hojas carga y en qué orden. La 
 
 ## Paleta y alcance
 
-La portada declara estas variables en el `:root` de [public/index.html](../public/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
+La portada declara estas variables en [inicio.css](../public/navegacion/inicio.css) y el pedido en [pizzas/index.html](../public/pizzas/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
 
 | Variable | Color | Uso de referencia |
 |---|---|---|
@@ -39,6 +39,8 @@ Al añadir una página independiente, declara en ella las variables que necesite
 | Acción y carta | `.bt-enter` toma `var(--acento,var(--tomate))`. La etiqueta explica el destino. | Base de 50 px de alto mínimo, radio de 40 px, relleno `12px clamp(16px,5vw,26px)` y sombra de 4 px. `pedido.css` aplica `padding:10px` y `gap:0 12px` a `#menu-cards article`. Controles de cantidad y recogida de al menos 44 × 44 px. |
 | La Bottega | Nunito `600 16px/1.53`. `--serif` usa Fraunces y Georgia, `--round` Fredoka y Trebuchet MS, `--mono` ui-monospace, SFMono-Regular y Consolas. | `.wrap` de `min(1140px,93%)`, índice de 265 px en `.layout`. Cuadrícula de papel de 27 px en `body[data-space=home]`. Foco de 3 px en `#166997`. |
 | La Accademia | Nunito `700 16px/1.45`, `--serif` en títulos y `--round` en acciones. | Papel cuadriculado de 27 px. `.wrap` de `min(1140px,94%)`. `.primary` base con mínimo de 55 px, radio de 17 px y relleno `12px 22px`. Foco de 4 px en `#1770a1`. |
+| [Juegos y secretos](minijuegos.md#juegos-y-secretos) | Fredoka en rótulos y Nunito en texto. [Ilustraciones](../public/universo/ilustraciones.svg) en SVG con trazo carbón. | Cuatro enlaces en dos filas hasta 740 px. Cartelera oscura de dos, tres o cuatro columnas. Las aventuras conservan valle, papel y mercado nocturno. |
+| [La Collezione](minijuegos.md#la-collezione-t1) | Fredoka en rótulos, Nunito en pistas. [Cuatro tintes](../public/coleccion/album.css) y rareza escrita. | Seis cromos por fila, tres hasta 780 px y dos hasta 350 px. Solo el dibujo activo y visible recibe el brillo. El detalle conserva la vuelta accesible al desplazar el texto. [Los sobres](../public/coleccion/mesa.css) pasan a tres filas hasta 520 px. «Saltar» y el movimiento reducido muestran el resultado inmediatamente. La escena de cierre conserva texto y emblema. |
 | La Fattoria | Nunito para el cuerpo, Fredoka para títulos. | La última regla de `main` limita el ancho a 680 px y deja 12 px laterales y `calc(105px + env(safe-area-inset-bottom))` abajo. Respeta las barras fijas. |
 | Obrador | Nunito en controles y Fredoka para títulos, marca y pestañas. | `#obrador .card` usa borde de 2 px y sombra de 4 px. `.tabs` reparte seis columnas con `gap:7px`. |
 
@@ -52,6 +54,7 @@ Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima d
 
 | Referencia | Consultas que conviene probar |
 |---|---|
+| [Cabecera compartida](../public/navegacion/cabecera.css) | A 360 px una columna, a 768 dos y a 1440 barra abierta. Probar a ambos lados de 38 y 78 rem. El menú admite Intro, Espacio y Escape. |
 | `entrada.css`, `rincones/secretos.css` | Desde 730, la bienvenida reparte 54/46 y se adapta el estante. Desde 750, `.forno-place` reserva 55 % a la escena. Ajustes entre 750 y 950 y hasta 365. |
 | `recoger/pedido.css` | Desde 730 y hasta 540 y 370. Revisa carta y pasos de recogida por separado. |
 | `bottega/bottega.css` | Hasta 1040, 880, 700 y 390. Prueba índice lateral, menú móvil y buscador. [taller.css](../public/bottega/taller.css) también define impresión. |
@@ -61,9 +64,17 @@ Puntos de cambio principales en píxeles. Prueba justo por debajo y por encima d
 | `patata/obrador.css` | Hasta 800, 740 (tres columnas de pestañas) y 560. Hay reglas desde 440. |
 | `historia/historia.css` | Desde 800 de ancho o en apaisado hasta 540 de alto. Revisa los siete actos y el final con desplazamiento reducido. |
 
+En la [cabecera](INTEGRATION_GUIDE.md#cabecera-compartida) reutiliza los símbolos de [iconos.svg](../public/navegacion/iconos.svg) con `use` y el logo del horno. Reserva el borde discontinuo para la invitación. El subrayado identifica el destino actual. Conserva objetivos de 44 × 44 px y foco azul de 3 px. El pequeño giro al enfocar solo se activa con movimiento permitido.
+
+La selección de portada y las tarjetas de [cuaderno.css](../public/bottega/cuaderno.css) comparten los símbolos de [platos.svg](../public/bottega/platos.svg). Una tarjeta entera es un enlace. Identifica la cocina en texto y marca la salida a otro origen con `#salir`. Conserva el estado de confirmación, el foco de 3 px y controles de al menos 44 px. La lista se actualiza sin animación.
+
+El Taller usa los símbolos de [tareas.svg](../public/bottega/tareas.svg). Las cuatro tareas pasan a una columna hasta 700 px. El verde identifica Il Laboratorio y el azul L’Officina. Escribe el estado de cada prototipo o ensayo en texto. [taller.css](../public/bottega/taller.css) reserva la página de impresión `indicador` para el plano A4.
+
+Sobre mí reutiliza `cover("ingegnere")` y los estilos de lectura de La Bottega en ambas entradas. Distingue las cuatro etapas personales con números romanos y los hitos de la web con fecha, ilustración y enlace. Reserva `/historia/` para los siete pasos de la pizza.
+
 ## Cómo dibujar una entrada
 
-1. Busca `#la-bottega` en [public/index.html](../public/index.html). `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.
+1. Busca `#la-fattoria` en [public/index.html](../public/index.html). La bienvenida `#la-bottega` comparte la escena con pizzas y prioriza «Abrir el Cuaderno». `.forno-place` contiene `.bt-scene` y `.bt-invite`. La ilustración enlaza con `.bt-front`. El texto reúne `.bt-label`, titular, una frase corta y `.bt-enter`. `.bt-fast` sirve para atajos.
 2. Mantén el formato 720 × 510 de [escaparate.svg](../public/assets/cartoon/escaparate.svg), [valle.svg](../public/rincones/valle.svg) y [horno.svg](../public/rincones/horno.svg). Declara tamaño en el HTML y usa `loading="lazy"` y `decoding="async"` para las escenas bajo la primera pantalla.
 3. Dibuja siluetas legibles con rellenos cálidos, bordes oscuros y uniones redondas. El horno usa trazo 5 en `#321c15`. [ing-basil.svg](../public/assets/cartoon/ing-basil.svg) usa 3,2 sobre 48 × 48 y [coin.svg](../public/fattoria/art/coin.svg) usa 2,5 sobre 64 × 64. Ajusta el trazo al tamaño visible.
 4. Si el enlace ya tiene nombre accesible, marca el adorno con `alt=""` o `aria-hidden="true"`. Si el dibujo transmite información, da una alternativa. Conserva el foco visible. Una flecha puede heredar `currentColor`.
@@ -83,6 +94,6 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 ## Voz y secretos
 
 - Conserva los nombres propios italianos de la casa, como **La Bottega**, **Il Quaderno**, **La Fattoria**, **La Accademia** e **Il Professore**. Explica las acciones en español y de tú. Usa los nombres exactos en la navegación.
-- La portada invita con «Hoy amasas tú» y «Del campo al horno». Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
+- La portada abre con «¿Qué cocinamos hoy?». Pizzas ofrece «Tengo invitación» antes de la carta. Los botones concretan la acción con «Elegir pizza», «Entrar en la granja» o «Ver la historia». Para un error, explica qué pasó y cómo seguir. Evita el humor en alergias, datos personales o confirmaciones.
 - El gato enlaza con `/bottega/#estanteria`. El libro rojo lleva a `/bottega/accademia/#libro`. La piña activa el caso de [secreto/caso.js](../public/secreto/caso.js). La sorpresa debe permitir volver al pedido.
 - En «Mis rincones secretos», [rincones/secretos.js](../public/rincones/secretos.js) dibuja solo llaves obtenidas. Los títulos, iconos y destinos salen de `corners`. Los progresos alimentan `doors` en [viaje.js](../public/viaje.js). Mantén destinos fijos y diferencia enlaces de botones que abren juegos.

@@ -81,6 +81,16 @@ function feedback(message, retry = false) {
   el('retry').hidden = !retry;
 }
 
+// Una página de error o una respuesta truncada no sustituyen la última partida.
+async function leerRespuesta(response) {
+  const data = await response.json().catch(() => null);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw Error('No se pudo leer la respuesta de la granja. Vuelve a intentarlo.');
+  }
+  if (!response.ok) throw Error(typeof data.error === 'string' ? data.error : 'La granja no está disponible.');
+  return data;
+}
+
 async function request(command) {
   const token = await sessionToken();
   const headers = token ? { Authorization: 'Bearer ' + token } : {};
@@ -90,8 +100,11 @@ async function request(command) {
     method: command ? 'POST' : 'GET', headers,
     body: command ? JSON.stringify(command) : undefined, cache: 'no-store'
   });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error || 'No se pudo abrir la granja.');
+  const data = await leerRespuesta(response);
+  if (!Array.isArray(data.farm?.plots) || !data.config?.crops || !Number.isSafeInteger(data.revision)
+      || data.revision < 0 || !Number.isFinite(data.now) || !Number.isFinite(data.nextDayAt)) {
+    throw Error('La partida ha llegado incompleta. Vuelve a cargarla.');
+  }
   confirmed = state = data;
   if (JSON.stringify(config) !== JSON.stringify(data.config)) {
     document.querySelectorAll('select[data-options]').forEach(s=>delete s.dataset.options);
@@ -122,6 +135,10 @@ async function run(command) {
       const before = confirmed?.farm;
       if (current) current.revision = confirmed.revision;
       await request(current);
+      if (current?.kind === 'oven_collect') {
+        const {revision} = confirmed;
+        import('../universo/senales.js').then(s => s.horno(current.kind, current.revision, revision)).catch(() => {});
+      }
       if (current) queued.shift();
       const {farm, now} = state;
       const left = current?.kind === 'harvest_all' && farm.plots.some(p=>p?.ready<=now);
@@ -143,7 +160,7 @@ async function run(command) {
   } catch (error) {
     queued.length = 0;
     state = confirmed;
-    feedback(error.message, !state);
+    feedback(error.message, !state || !command);
     if (command && !(error instanceof FarmError)) {
       try { await request(); } catch { feedback('No se pudo sincronizar la partida.',true); }
     }
@@ -550,8 +567,7 @@ async function openAccount() {
     setText(panel, 'Cargando tus pedidos…');
     const token = await sessionToken();
     const response = await fetch('/api/fattoria/orders', { headers: token ? { Authorization: 'Bearer ' + token } : {} });
-    const data = await response.json();
-    if (!response.ok) throw Error(data.error);
+    const data = await leerRespuesta(response);
     if (!data.orders.length) {
       setText(panel, 'Todavía no hay pedidos para esta cuenta.');
       return;
@@ -576,8 +592,7 @@ async function claimGuest() {
     const response = await fetch('/api/fattoria/claim-guest', { method: 'POST',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ welcome: true }) });
-    const result = await response.json();
-    if (!response.ok) throw Error(result.error);
+    await leerRespuesta(response);
     welcomeFlag(false);
     await run();
     if (state.farm.level >= config.welcome.level) celebrate(1, state.farm.level);

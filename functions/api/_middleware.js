@@ -1,6 +1,7 @@
 import { errorJson } from './_utils.js';
 
 const limits = new Map([
+  ['/api/coleccion', 64 * 1024],
   ['/api/aventura', 256 * 1024],
   ['/api/order', 128 * 1024],
   ['/api/menu-settings', 128 * 1024],

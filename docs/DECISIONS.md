@@ -64,6 +64,34 @@ Los registros 001–009 se reconstruyen a partir del [código de referencia](htt
 - **Razón** — Experimentar con otra cocina y sus lecciones sin alterar el pasaporte italiano, los pedidos ni la economía de juego. El viaje se anima en el destino para poder mostrar la cocina en cuanto acaba.
 - **Coste** — Los avances quedan en cada navegador. Si cambia un recurso compartido, hay que probar los dos sitios y volver a generar los archivos de Asia.
 
+## ADR-011 · Activar cada destino cuando se pueda recorrer
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la migración.
+- **Decisión** — Preparar [la navegación compartida](INTEGRATION_GUIDE.md#cabecera-compartida) en aislamiento y conservar las entradas que ya funcionan. Activar cada destino después de verificar enlaces directos, vuelta y recarga.
+- **Motivo** — Un cambio simultáneo de portada y reservas dificultaría aislar fallos en los QR ya entregados. La cabecera solo necesita rutas fijas. El servidor conserva identidad, cupo y precios.
+- **Seguimiento** — El [relevo](fase-2-web.md) identifica la etapa y la fuente de cada dato. Si falla un destino nuevo, recuperar el enlace anterior y repetir [las pruebas de compatibilidad](../README.md#compatibilidad-de-la-web).
+
+## ADR-012 · Reproducir la colección desde operaciones locales
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 07.
+- **Decisión** — Separar el [motor de T1](minijuegos.md#sobres-forja-y-guardado) de la vista. Guardar semilla e intenciones únicas por temporada y perfil en IndexedDB. Resolverlas dentro de una transacción y mostrar las cartas tras la confirmación.
+- **Motivo** — Una recarga o el mismo gesto en dos pestañas debe conservar la tirada. El invitado puede jugar sin cuenta y recuperar una copia comprobada.
+- **Seguimiento** — Los datos del dispositivo solo tienen valor lúdico. En 08 cualquier guardado de cuenta deberá verificar identidad, versión e intenciones en servidor y pedir confirmación antes de unir progresos.
+
+## ADR-013 · Confirmar las jugadas de cuenta en el servidor
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 08.
+- **Decisión** — Mantener [el registro local de 07](#adr-012--reproducir-la-colección-desde-operaciones-locales) y ofrecer [una cuenta independiente por temporada](ARCHITECTURE.md#cuenta-de-la-collezione). Crear una copia antes de importar. Una cuenta vacía puede adoptar una reproducción validada. A partir de ahí solo se unen ID inéditos con confirmación.
+- **Motivo** — El cliente puede producir una historia coherente de juego local sin acreditar cómo obtuvo los cromos. Se declara la procedencia y se limita el efecto al álbum. La revisión condicional y las intenciones estables evitan gastar dos veces entre dispositivos.
+- **Seguimiento** — Conservar el servidor como autoridad sobre las aperturas de cuenta. Mantener fuera del registro importable los canjes y cualquier premio con valor externo.
+
+## ADR-014 · Separar la concesión del sobre de las mediciones
+
+- **Fecha y estado** — 2026-12-21 · aceptada para la etapa 09.
+- **Decisión** — La cuenta conserva el resultado del [canje](ARCHITECTURE.md#campañas-y-contadores) en la misma transacción que el álbum. Una validación anónima se cuenta sin identificar al navegador. El perfil local guarda la operación por destacado. Los extras se excluyen al importar. La analítica opcional de La Bottega tiene dos contadores propios sin sesión.
+- **Motivo** — Un registro local puede reproducirse y modificarse. Tampoco una petición de validación confirma que se haya guardado el sobre en el dispositivo. Mezclar estas cifras con el embudo de pedidos impediría distinguir entregas de intentos.
+- **Consecuencias** — [006](../migrations/006_campanas.sql) es aditiva. Las campañas se pueden pausar sin anular los resultados anteriores. Se admite el coste de no garantizar unicidad anónima entre navegadores. [Las pruebas](../tests/coleccion-canje.test.mjs) verifican reintentos, concurrencia, reversión e importación.
+
 ## Plantilla para la próxima decisión
 
 Añade el siguiente número libre antes de esta plantilla. Conserva el registro anterior y enlázalo si queda sustituido. Para una decisión nueva documenta la razón confirmada por quien la toma.

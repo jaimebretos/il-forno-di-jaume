@@ -24,15 +24,40 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 4. Si el acceso es un enlace, deja un `href` funcional sin animación. Si abre un juego, usa un botón con `aria-haspopup="dialog"`. Devuelve el foco al cerrarlo. Para un espacio secreto sigue el apartado siguiente y oculta el acceso hasta el descubrimiento.
 5. Comprueba la página por URL directa, desde portada, con recarga y con Atrás. Para páginas públicas indexables revisa URL canónica y [public/sitemap.xml](../public/sitemap.xml). Respeta el tratamiento de páginas ocultas de [robots.txt](../public/robots.txt) y [public/_headers](../public/_headers).
 
+### Cabecera compartida
+
+La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido mantiene su barra de bolsa. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
+
+Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. En [Sobre mí](../public/sobre-mi/pagina.js), `biografia` marca la sección activa. En el menú compartido Juegos y secretos abre `/universo/`, Taller abre `/bottega/#taller` y Sobre mí abre `/sobre-mi/`.
+
+```js
+import {montarCabecera} from '/navegacion/cabecera.js';
+montarCabecera(document.querySelector('header'), 'cuaderno');
+```
+
+El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`, `juegos`, `biografia`, `pizzas` o `cuenta`. Monta una vez por documento. El HTML se construye con valores internos. Mantén destinos fijos y deja la cuenta a cargo de su vista. Al activar una nueva ruta cambia el enlace y su expectativa en [cabecera.mjs](../tests/web/cabecera.mjs). Mantén [las entradas antiguas](../tests/web/rutas.mjs) y ejecuta [la comparación móvil](../README.md#compatibilidad-de-la-web).
+
 ### Ejemplo de integración en La Bottega
 
+- Para [añadir una cocina](bottega.md#añadir-una-cocina), conserva el detalle en su catálogo original. Regenera los metadatos públicos con `npm run prepare` y comprueba `tests/cuaderno.test.mjs` y `tests/web/cuaderno.mjs`.
+- Para [añadir una tarea al Taller](bottega.md#taller-por-tareas), enlaza la ficha o herramienta que ya gestiona el dato. Mantén la comprobación de `navigation` tras cada carga diferida y prueba cambios rápidos de fragmento.
 - Sigue `TOOL-02` desde [biblioteca-data.js](../public/bottega/biblioteca-data.js). El grupo pertenece a un espacio mediante `spaces` y `owner`. Para otra ficha conserva el formato de `add(id,group,title,summary,links,extra)`, asigna ID único y usa enlaces a fichas reales.
 - Comprueba `route()` en [app.js](../public/bottega/app.js). Resuelve alias y separa ficha y subruta. `#calculadora` sigue apuntando a `TOOL-02` y `#ddt` a `TOOL-02/ddt`. Conserva enlaces antiguos al renombrar.
 - Localiza `mountTool`, conecta los controles y presenta resultados con `role="status"`. Verifica buscador y relaciones en [indexer.js](../public/bottega/indexer.js), índice móvil, unidades, límites y redondeo. Sigue [bottega.md](bottega.md) y, para CAD, [officina.md](officina.md).
 
+### Juegos y secretos
+
+Conserva la entrada de la demo en `/juegos/?juego=<id>` y añade el género en [cartelera.js](../public/juegos/cartelera.js). La misma `galeria` sirve a la sala, a [Universo](minijuegos.md#juegos-y-secretos) y al selector de Patata. Comprueba el filtro, la animación única y la vuelta a la tarjeta con el teclado. Mantén en el espacio de origen el guardado, las reglas, el sonido y los botones integrados. Para una colección derivada de una llave, usa el mismo destino de `corners` solo cuando lo permita `doors`.
+
+Para [La Collezione](minijuegos.md#la-collezione-t1) conserva los ID de temporada al modificar títulos o al reordenar una familia. Usa `montarAlbum(ids)` con identificadores de cromo y resuelve las fichas desde el catálogo local. El enlace en Universo, la ruta y el consumo de señales comparten `activacion.js`. Para obtener cartas usa [el motor de T1](minijuegos.md#sobres-forja-y-guardado) desde `archivo.js:turno` y presenta el resultado tras la confirmación. Verifica con y sin llave y después de un cambio de perfil. Prueba [fichas](../tests/web/coleccion.mjs), [sobres y copias](../tests/web/coleccion-juego.mjs) y los juegos de origen.
+
+Para [guardar T1 en cuenta](minijuegos.md#guardado-opcional-de-cuenta) conserva la elección explícita y el modo invitado. Mantén en el servidor las intenciones permitidas y la escritura por titular, temporada y revisión. Si cambia el formato, prueba el registro v1 anterior, la vista previa y la [reproducción en servidor](ARCHITECTURE.md#cuenta-de-la-collezione) con dos dispositivos. Ejecuta `coleccion-api`, `coleccion-sync`, `accademia-sync` y [el recorrido de cuenta](../tests/web/coleccion-cuenta.mjs).
+
+Para [campañas web](minijuegos.md#campañas-web-de-t1) conserva la correspondencia única entre campaña y destacado de T1 en D1. No reutilices un destacado para una segunda campaña de esta temporada. Su ID identifica también la operación local. Prueba [canje](../tests/coleccion-canje.test.mjs), [panel](../tests/panel-campanas.test.mjs) y [confirmación en navegador](../tests/web/campanas.mjs). Mantén fuera de `public/` el listado de códigos. Repite la [comprobación local de agregados](../README.md#campañas-de-prueba).
+
 ### Ejemplo de juego con una llave en portada
 
-1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
+1. Busca los botones `.place-play` con `data-game="memory"` y `data-game="oven"`. `rincones/puertas.js` importa `jugar` al pulsar y emite `forno:partida` al abrir. En `rincones/juegos.js`, `start()` distingue hoy esos dos casos. Añade la rama explícita para el nuevo juego o acabará abriendo el horno. Conserva la limpieza de `dispose` al repetir y salir.
 2. Define cómo se consigue la llave. [viaje.js](../public/viaje.js) mantiene `places` para descubrimientos guardados y `doors(s)` para los derivados de la partida. Por ejemplo, una postal abre `album`. Elige una de las dos formas según el estado que ya exista.
 3. En [rincones/secretos.js](../public/rincones/secretos.js), registra en `corners` el mismo identificador, nombre, acción, destino fijo, color e ilustración. Revisa `unlock` y el manejo de clics para llaves sin URL. Los eventos `forno:cell`, `forno:ticket` y `forno:brigade` muestran el patrón de comunicación.
 4. Prueba que `#segreti` no revele nada antes del hallazgo, que la llave se abra tras recargar y que no aparezca en otra cuenta. Si afecta a sincronización, amplía [accademia-sync.test.mjs](../tests/accademia-sync.test.mjs). Mantén fuera de esta vía la economía y las invitaciones.
@@ -42,7 +67,7 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 | Dato | Fuente y uso |
 |---|---|
 | Negocio, datos legales y visualización | [public/config.js](../public/config.js) expone `window.IFJ_CONFIG`. Una cadena vacía mantiene oculto un dato pendiente. Revisa [PENDIENTES.md](../PENDIENTES.md). |
-| Carta, bases y precios | [menu-config.js](../public/menu-config.js) expone `IFJ_MENU`. `loadMenuSettings` en la portada aplica `/api/menu-settings`. Si cambian las reglas, revisa [la tarificación del servidor](../functions/api/_pricing.js) y el editor del panel. |
+| Carta, bases y precios | [menu-config.js](../public/menu-config.js) expone `IFJ_MENU`. `loadMenuSettings` en `/pizzas/` aplica `/api/menu-settings`. Si cambian las reglas, revisa [la tarificación del servidor](../functions/api/_pricing.js) y el editor del panel. |
 | Extras y recogida | [complementos.js](../public/complementos.js), [recoger/pizza.js](../public/recoger/pizza.js) y [recoger/pedido.js](../public/recoger/pedido.js). Conserva sus dependencias y `iniciarRecogida(state, pizzaCount)`. |
 | Identidad y progreso | Carga [auth-client.js](../public/auth-client.js) antes del módulo que espera `window.ifjAuthReady`. Para las llaves usa [pasaporte.js](../public/pasaporte.js). Comprueba también el caso sin sesión. |
 | Banco de preguntas | `cuaderno.txt`, `encargos.txt`, `mediciones.txt` y `desenlaces.txt` en [content/accademia/](../content/accademia/). Conserva IDs publicados como `AC-W01-C01-M01-Q01`. Regenera solo si has cambiado el banco. |
@@ -80,7 +105,7 @@ export async function onRequestGet({ request, env }) {
 
 ## 5. Añade una migración si cambia D1
 
-1. Identifica el enlace por [tabla y dominio](ARCHITECTURE.md#d1). Las migraciones 002 a 004 corresponden a `FATTORIA_DB`. `schema.sql` inicializa `DB`. En producción son bases distintas. No apliques en bloque la carpeta a ambas.
+1. Identifica el enlace por [tabla y dominio](ARCHITECTURE.md#d1). Las migraciones 002 a 006 corresponden a `FATTORIA_DB`. `schema.sql` inicializa `DB`. En producción son bases distintas. No apliques en bloque la carpeta a ambas.
 2. Revisa `ls migrations` y crea el siguiente archivo libre siguiendo el formato de tres cifras, guion bajo y descripción en minúsculas de [004_aventura.sql](../migrations/004_aventura.sql). Señala qué enlace necesita. Mantén las migraciones ya aplicadas.
 3. Define clave, nulabilidad, restricciones e índices según las consultas. Para crear tablas e índices sigue `IF NOT EXISTS` cuando corresponda. En cambios sobre datos existentes documenta cómo migrar, comprobar y recuperar los valores anteriores.
 4. Aplica en local tras preparar el esquema base. El ejemplo usa el archivo y enlace reales de la aventura. Para tu cambio sustituye ambos por los que acabas de revisar.

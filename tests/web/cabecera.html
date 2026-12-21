@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuaderno de recetas · Il Forno di Jaume</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/fonts/forno.css">
+  <link rel="stylesheet" href="/navegacion/cabecera.css">
+  <style>
+    body { margin:0; color:#2b1b14; background:#fff4e0; font:700 1rem/1.5 Nunito,sans-serif }
+    main, footer { width:min(92%,1100px); margin:auto }
+    main { padding-block:3rem }
+    h1 { font:600 clamp(2rem,6vw,4rem)/1.04 Fredoka,sans-serif; margin:0 }
+    footer nav { display:flex; flex-wrap:wrap; gap:0 20px; border-top:1px solid #8a4b24 }
+    a { color:inherit; display:inline-flex; align-items:center; min-height:44px }
+    :focus-visible { outline:3px solid #166997; outline-offset:3px }
+    .saltar { position:absolute; left:12px; top:-100px; background:white; padding:0 12px }
+    .saltar:focus { top:10px }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header><a href="/">Il Forno di Jaume</a> <a href="/#cuenta">Mi cuenta</a></header>
+  <main id="contenido" tabindex="-1"><h1>Cuaderno de recetas</h1></main>
+  <footer>
+    <nav aria-label="Enlaces legales">
+      <a href="/legal/privacidad">Política de privacidad</a>
+      <a href="/legal/aviso-legal">Aviso legal</a>
+      <a href="/legal/cookies">Política de cookies</a>
+    </nav>
+  </footer>
+  <script type="module">
+    import {montarCabecera} from '/navegacion/cabecera.js';
+    montarCabecera(document.querySelector('header'), 'cuaderno');
+  </script>
+</body>
+</html>

@@ -4,15 +4,43 @@
 
 [Catálogo](../public/juegos/catalogo.js) · [Sala de demos](../public/juegos/index.html) · [Pruebas](../tests/juegos.test.mjs)
 
+## Juegos y secretos
+
+[Universo](../public/universo/index.html) se abre desde la cabecera y los accesos de portada. [El menú](../public/universo/menu.js) conserva los fragmentos de sus cuatro secciones, el foco y el historial. No transporta la partida ni parámetros del pedido entre páginas.
+
+| Entrada | Recorrido |
+|---|---|
+| `#rapida` · Partida rápida | [La cartelera](../public/juegos/cartelera.js) usa el catálogo de 21 demos, los mismos cinco géneros y los enlaces `/juegos/?juego=<id>`. La sala completa permanece en `/juegos/` y la carrera libre en `/vicolo/`. |
+| `#aventuras` · Aventuras | Entradas originales a La Fattoria, La Accademia y el Festival de Asia. Accesos a `/bottega/#estanteria` y `/#portal-asia`. |
+| `#mis-rincones` · Mis rincones | [Las diez puertas](accademia.md#el-llavero-de-la-portada) dependen de `doors(profile.current)`. [El mismo llavero](../public/rincones/secretos.js) pinta únicamente las obtenidas. La importación de invitado sigue siendo voluntaria en la portada. |
+| `#colecciones` · Colecciones | Postales de Jaume abre `/bottega/accademia/#album` al obtener la llave. La cuenta de postales sobre 50 es independiente de las diez llaves. [Asia](asia.md#festival-y-secretos) muestra las pegatinas sobre cuatro en su propio origen. [La Collezione](#la-collezione-t1) abre el álbum de 24 cromos en `/coleccion/` si T1 está activa. |
+
+En pantallas táctiles, `galeria` da prioridad a la tarjeta visible con foco incluso si el navegador oculta el indicador del teclado. El observador mantiene el umbral del 65 %. Comprueba la vuelta al filtro y las 21 aperturas con y sin invitación en [las pruebas de salida](../tests/web/salida.mjs).
+
+Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
+
+## Señales locales
+
+[senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. El juego conserva la señal en el dispositivo. Si se eligió el [guardado de cuenta](#guardado-opcional-de-cuenta), el álbum confirma después el tipo de hito con su API. Las señales carecen de valor fuera de la colección.
+
+| `detail` | Origen | Condición |
+|---|---|---|
+| `oven_collect` | `fattoria/app.js:run` → `horno` | Respuesta válida del POST de recogida con la revisión siguiente. Se excluyen proyección, fallo y lectura de recuperación. |
+| `vicolo_result` | `vicolo/carrera.js:result` → `carrera` | Resultado de la carrera libre. Se excluyen invitaciones, pausa y abandono. |
+| `first_mission` | `bottega/accademia.js:end` → `mision` | `finish` avanzó de verdad en `W01-C01-M01`, tras el prólogo. Una visita o un repaso no cuentan. |
+| `cell` | `rincones/secretos.js` → `celda` | Un aviso por `forno:cell`. No se reenvían su raíz DOM ni los datos del caso. |
+
+El consumidor opcional llama a `guardarHito` en la página de origen. Cada señal cuenta una vez por perfil y temporada. Horno da S1-10, carrera S1-16, misión S1-17 y celda S1-23. Si ya tienes la carta, la primera consecución da la harina de una repetida. Las cuatro cartas siguen disponibles en sobres y forja. [Pruebas de los adaptadores](../tests/universo.test.mjs) y [recorridos de navegador](../tests/web/universo.mjs).
+
 ## Cartelera
 
 [/juegos/](../public/juegos/index.html) muestra 21 escenas SVG que se pueden filtrar por género. En Patata, «Galería» abre el mismo menú junto a los selectores de reserva, evento, emisión e invitado pendiente. [selectorVisual](../public/juegos/cartelera.js) usa el select existente y los eventos locales de formulario. La selección mantiene los permisos, el guardado y la restauración de valor si falla la API. Tras restablecer valores por código se envía `ifj-sync` al select. Los modos sin juego fijo se muestran por separado. Las filas con el mismo juego comparten la definición SVG mediante `use`.
 
-[escena](../public/juegos/escenas.js) compone cada escenario en 360 × 252 unidades lógicas. [arte](../public/juegos/arte.js) y [vector](../public/juegos/vector.js) permiten dibujar la misma escena en el Canvas de la partida y en el SVG de [portada](../public/juegos/portada.js). Cada pista de movimiento indica posición relativa, grados, escala y opacidad. Las miniaturas se animan al recibir el foco o el puntero. En pantallas táctiles se anima una de las tarjetas visibles. Con movimiento reducido se usa el primer fotograma y las fichas cambian sin giro. La portada detiene la animación al abrir la partida. Los cuatro juegos originales conservan sus motores.
+[escena](../public/juegos/escenas.js) compone cada escenario en 360 × 252 unidades lógicas. [arte](../public/juegos/arte.js) y [vector](../public/juegos/vector.js) permiten dibujar la misma escena en el Canvas de la partida y en el SVG de [portada](../public/juegos/portada.js). Cada pista de movimiento indica posición relativa, grados, escala y opacidad. Solo se anima la miniatura activa por foco o puntero. La galería se detiene al quedar oculta, al cambiar de sección o al cerrar el selector. En pantallas táctiles se anima una de las tarjetas visibles. Con movimiento reducido se usa el primer fotograma y las fichas cambian sin giro. La portada detiene la animación al abrir la partida. Los cuatro juegos originales conservan sus motores.
 
 ## Personajes
 
-[elenco](../public/juegos/elenco.js) asocia a cada protagonista con un identificador estable, nombre, rol, color, frase y juego. `protagonistas.premio` busca por juego y `elenco.lola` por personaje. Usa el identificador de personaje para el futuro álbum. La posición en la galería y el nombre visible pueden cambiar.
+[elenco](../public/juegos/elenco.js) asocia a cada protagonista con un identificador estable, nombre, rol, color, frase y juego. `protagonistas.premio` busca por juego y `elenco.lola` por personaje. El álbum usa el identificador del personaje para buscar su retrato. La posición en la galería y el nombre visible pueden cambiar.
 
 ```js
 import {retrato} from '/juegos/elenco.js';
@@ -25,9 +53,106 @@ animar(lola, !matchMedia('(prefers-reduced-motion: reduce)').matches);
 animar(lola, false);
 ```
 
-El retrato es un SVG independiente de fondo transparente con un encuadre de 224 × 224. Para componer en Canvas, llama a `interpretar(g, id, opciones)` dentro de `g.place`. Los accesorios y gestos dependen del personaje. «Ver ficha» en cada portada muestra el retrato y la frase. La colección y el progreso del álbum quedan para la siguiente fase.
+El retrato es un SVG independiente de fondo transparente con un encuadre de 224 × 224. Para componer en Canvas, llama a `interpretar(g, id, opciones)` dentro de `g.place`. Los accesorios y gestos dependen del personaje. «Ver ficha» en cada portada muestra el retrato y la frase. La ficha de la sala no otorga cromos.
 
 [rodaje](../public/juegos/rodaje.js) dispone a los personajes y objetos de cada final. [cine](../public/juegos/cine.js) revela la escena siguiente mediante un recorte distinto por aventura. [acentos](../public/juegos/acentos.js) reúne las reacciones, tintas y secuencias de notas que interpreta [sonido](../public/juegos/sonido.js) en Web Audio. En las pruebas de navegador comprobar las dos vistas previas de cada ficha, el paso al juego, la vuelta al QR, el silencio y la reducción de movimiento.
+
+## La Collezione T1
+
+Abre «Colecciones» en `/universo/`. [La entrada](../public/coleccion/entrada.js) activa la mesa desde `/coleccion/`. Se conserva el acceso directo y se mantiene fuera de la portada y del mapa del sitio. El total sobre 24 es independiente de las postales de Jaume, las llaves y las pegatinas del Festival.
+
+[La temporada](../public/coleccion/temporada.js) fija el ID de cada cromo. El orden solo sirve para presentarlos. `progreso(ids)` cuenta una vez cada ID conocido y agrupa por familia. C significa común, R rara, E épica y L legendaria.
+
+| Familia | ID | Rarezas en orden |
+|---|---|---|
+| En el horno | S1-01 a S1-06 | CCRREL |
+| De viaje | S1-07 a S1-12 | CCCREL |
+| A contrarreloj | S1-13 a S1-18 | CCCREE |
+| Al caer la noche | S1-19 a S1-24 | CCRREL |
+
+Los huecos ofrecen una pista. [El álbum](../public/coleccion/album.js) importa [el catálogo](../public/coleccion/catalogo.js) al entrar en pantalla un cromo obtenido o al abrir su detalle. Para 21 personajes cruza `elenco` y `protagonistas`, conserva las frases de los guiones y dibuja con `retrato(personaje)`. La demo recibe únicamente el ID de juego de la sala. El pistacho y la piña dorada usan los SVG de La Fattoria y enlazan a la granja.
+
+S1-23 usa `secreto/gato.svg`. Para visitar el calabozo también hace falta `cell` en `doors(perfil.current)`. Al cambiar de perfil el pasaporte actualiza el origen y quita el enlace si se pierde la llave. Abrir una ficha no gasta harina ni inicia la partida de su juego.
+
+[El control del catálogo](../tests/coleccion.test.mjs) comprueba las identidades, el reparto 10/6/5/3 y los destinos. [Los recorridos locales](../tests/web/coleccion.mjs) sustituyen solo la entrada de ese navegador. No hay un modo de muestra por URL o almacenamiento. Intro y Espacio abren el detalle. Escape, Atrás y el botón de vuelta devuelven el foco. El brillo se detiene al ocultar el dibujo o la página y se desactiva con movimiento reducido.
+
+### Sobres, forja y guardado
+
+[Las reglas puras](../public/coleccion/reglas.js) reciben semilla, fecha en milisegundos UTC e intención. No leen el reloj ni el almacenamiento. El primer acceso o hito inicia la partida con un sobre. Cada nueva fecha de Europe/Madrid aporta uno, con dos como máximo. Se cuentan fechas civiles incluso en jornadas de 23 o 25 horas. El máximo de fecha guardado impide recobrar días al atrasar el reloj. Un almacén lleno descarta los días sobrantes. La T1 sigue abierta.
+
+| Rareza | Hueco 1 | Hueco 2 | Hueco 3 | Harina por repetida | Coste de forja |
+|---|---:|---:|---:|---:|---:|
+| Común | 90 % | 80 % | 0 % | 5 | 30 |
+| Rara | 10 % | 16 % | 75 % | 15 | 90 |
+| Épica | 0 % | 3,5 % | 20,5 % | 40 | 240 |
+| Legendaria | 0 % | 0,5 % | 4,5 % | 120 | 540 |
+
+Se sortean las tres rarezas antes de elegir las cartas. Si el sobre no cumple por sí solo, se sustituye el tercer hueco. La primera legendaria llega como tarde en el sobre 10 y las siguientes con un intervalo máximo de 16. Esta garantía tiene prioridad sobre la épica o superior del sexto sobre. Dentro de cada rareza se elige uniformemente entre ID ordenados. Se excluyen legendarias propias mientras falte alguna, incluso dentro de la misma apertura. La forja y los hitos dejan intactos los contadores de sobres.
+
+[La mesa](../public/coleccion/mesa.js) muestra el saldo y el coste en cada hueco. La selección de un hueco permite leer la pista antes de gastar. [La apertura](../public/coleccion/teatro.js) permite saltar la animación o volver a ver el último sobre. A 24/24 se obtiene una única vez el emblema de «La mesa de los 24» y se puede repetir la escena. El álbum solo concede recompensas digitales. Ni la forja ni el emblema alteran códigos, permisos, llaves, pedidos o saldos de otros juegos.
+
+[El archivo](../public/coleccion/archivo.js) usa IndexedDB `ifj-coleccion`, almacén `partidas`. Las claves distinguen temporada e invitado o perfil local. La sesión existente selecciona el perfil. El inicio de sesión no importa el invitado. Si falta IndexedDB se avisa del modo temporal y se conserva la partida en la pestaña cuando hay almacenamiento de sesión o en memoria si tampoco lo hay. Si se bloquea todo el almacenamiento, salir de la página pierde los cambios sin exportar.
+
+- Formato v1 con `temporada`, `version`, `perfil`, `semilla`, `inicio`, `fecha` y `operaciones`. Cada operación guarda `id` y `fecha`. El perfil de cuenta es una etiqueta seudónima, sin correo ni token. Una partida usa su semilla de 32 bits y el ordinal del sobre para reproducir los sorteos. Conservar el motor v1 para las copias existentes si cambian las reglas.
+- `turno` lee, reproduce y escribe en una transacción de lectura y escritura. La clave lógica de operación es `sobre:N`, `forja:S1-NN` o `hito:tipo`. Se confirma la transacción antes de revelar. Las pestañas se avisan por `BroadcastChannel` y cada una lee su propio perfil. Al volver al primer plano también se actualiza.
+- «Mi partida» permite exportar JSON y previsualizar una copia de hasta 2 MiB. `validarCopia` comprueba esquema, perfil, versión, cronología y operaciones reproduciéndolas. La restauración requiere confirmación y un álbum vacío o una continuación exacta. La copia no aporta totales, multiplicadores ni permisos. El control local detecta inconsistencias, pero no acredita juego legítimo ni una fecha fiable para un servidor.
+- Para pausar T1 cambia `activa` a `false` en [activacion.js](../public/coleccion/activacion.js). Al cargar de nuevo se ocultan el enlace y los controles, la ruta directa avisa de la pausa y las señales dejan de escribir. Restablece `true` y recarga para recuperar el mismo registro. Las páginas que ya estaban abiertas conservan la configuración con la que se cargaron.
+
+### Guardado opcional de cuenta
+
+El invitado sigue en IndexedDB. Al iniciar sesión se abre el perfil local de esa persona, salvo que haya elegido la cuenta antes en este navegador. El [panel de cuenta](../public/coleccion/cuenta.js) conserva el acceso y el retorno por `/auth/callback/` existentes.
+
+1. «Consultar mi cuenta» lee la partida remota. Si hay registros locales con jugadas, elige «Invitado» o «Perfil local». La comparación muestra qué cromos faltan, el total resultante y el efecto sobre la harina. «Mantener separada» cierra la vista sin importar. También se puede abrir el álbum remoto o empezar uno vacío.
+2. «Unir a mi cuenta» guarda primero el registro elegido en IndexedDB, en `respaldo/T1/<perfil>/<origen>` del mismo almacén. Mantiene el original y la última copia previa por origen y perfil. Si falla la escritura se cancela el envío. El [servidor](ARCHITECTURE.md#cuenta-de-la-collezione) reproduce el registro, con un máximo de 1024 operaciones y 64 KiB por petición.
+3. Una cuenta vacía puede adoptar el progreso reconstruido una vez. Una existente recibe únicamente los ID inéditos. Conserva sus días, sobres, harina, garantías y contadores. Los cromos de origen local solo tienen valor cosmético. Mientras uses la cuenta, cada apertura espera confirmación del servidor. Puedes volver a ver el último sobre.
+4. [La preferencia](../public/coleccion/preferencia.js) se guarda por temporada y [perfil](../public/coleccion/perfil.js) en `localStorage`. Las cuatro señales de juegos pueden dejar una marca pendiente por tipo. Al leer el álbum de cuenta se confirma cada hito y se retira la marca tras la respuesta. Si el almacenamiento está bloqueado la elección puede durar solo hasta recargar y los hitos se procesan en local.
+
+**Recuperación y pausa**
+
+- Tras una desconexión, respuesta ilegible o error, pulsa «Volver a consultar» y comprueba el último sobre. Con sesión caducada vuelve a entrar. Si la revisión cambia durante la unión, revisa de nuevo la diferencia antes de confirmar. [El cliente](../public/coleccion/nube.js) cancela las peticiones del perfil anterior al cambiar la cuenta.
+- «Usar solo este dispositivo» vuelve a la partida local sin borrar la remota. «Copia previa» descarga el JSON local. Para recuperarlo abre «Mi partida» en el perfil original, sin sesión para el invitado. Siguen vigentes los controles de continuidad de v1. Para recuperar la cuenta en otro dispositivo inicia sesión, consulta y abre el álbum existente.
+- Para pausar solo el guardado de cuenta, deja `activa = true` y establece `nubeActiva = false` en [activacion.js](../public/coleccion/activacion.js). Tras recargar, el invitado y los perfiles locales siguen disponibles. Restablece `true` para recuperar el acceso a la cuenta. El corte de emergencia `COLECCION_NUBE=0` devuelve 503 solo en la API y permite elegir el modo local en la web. No borres preferencias, registros ni tablas.
+
+[Pruebas de API](../tests/coleccion-api.test.mjs), [conflictos y reintentos](../tests/coleccion-sync.test.mjs) y [recorrido de cuenta](../tests/web/coleccion-cuenta.mjs).
+
+### Campañas web de T1
+
+Las seis campañas de [006](../migrations/006_campanas.sql) son opcionales. Empiezan en pausa y sin fechas. Se puede completar el álbum sin usarlas. No requieren redes sociales, publicaciones, pruebas externas ni una reserva.
+
+| Código | Primer hueco |
+|---|---|
+| CASO01 | S1-02 |
+| CASO02 | S1-03 |
+| CASO03 | S1-05 |
+| CASO04 | S1-07 |
+| CASO05 | S1-19 |
+| CASO06 | S1-21 |
+
+En `/coleccion/` abre «Código de campaña» o entra con `?c=…`. [La propuesta](../public/coleccion/canje.js) retira solo `c` de la URL. No usa `?codigo=` ni la sesión de invitación. Confirma para abrir directamente un sobre adicional, incluso con cero o dos sobres diarios. Sustituye el primer hueco antes de comprobar garantías. Los otros dos mantienen sus probabilidades. Se cuentan las rarezas entregadas, las repetidas dan harina y la apertura avanza el ordinal habitual. El estreno y la repetición usan el mismo teatro del álbum.
+
+- **Cuenta**. Con el álbum de cuenta activo, el [servidor](ARCHITECTURE.md#campañas-y-contadores) decide la concesión. Si se corta la red, confirma de nuevo el mismo código. Se muestran las tres cartas originales aunque ya hayas abierto otro sobre. Una sesión inválida no pasa a invitado.
+- **Dispositivo**. El servidor valida el plazo y devuelve el destacado. `turno` registra `extra:S1-NN` en IndexedDB una vez por perfil y temporada. Cada destacado identifica una campaña distinta. Se exige almacenamiento persistente. El límite anónimo no se comparte entre dispositivos, navegadores ni perfiles. Borrar el almacenamiento elimina esa protección.
+- **Unión**. El registro local conserva sus extras. Al adoptar o unir, la vista previa y el servidor reconstruyen solo el progreso ordinario. Se excluyen todos los extras, incluso los ya canjeados en cuenta, sus duplicados y las forjas que dependían de su harina. Se conservan los cromos de aperturas diarias posteriores. Si quieres usar una campaña vigente en tu cuenta, confirma el código con ese álbum activo.
+- **Panel**. En `/patata/` → Campañas configura inicio y fin en hora local. Marca «Habilitar durante el plazo» y guarda. El servidor acepta desde el inicio incluido hasta el fin excluido. «Pausar» conserva las fechas, los canjes y los contadores. Actualiza los totales antes de editar si otra sesión cambió la configuración.
+
+[Prueba local paso a paso](../README.md#campañas-de-prueba) · [API](../tests/coleccion-canje.test.mjs) · [panel](../tests/panel-campanas.test.mjs) · [navegador](../tests/web/campanas.mjs).
+
+### Simulación de la T1
+
+Ejecuta `node scripts/simular-coleccion.mjs` en Node 24. [La simulación](../scripts/simular-coleccion.mjs) usa el motor de la web. Reinicia Mulberry32 con 20261221 para generar las mismas 10.000 semillas de partida por escenario. Día 1 en lunes, apertura de todos los sobres disponibles en cada visita y forja solo al poder cubrir todos los huecos. Sin códigos, hitos ni abandonos. Mediana y P90 en los puestos 5.000 y 9.000 de la serie ordenada.
+
+| Visitas | Tope | Mediana en días | P90 en días | 24/24 día 7 | Día 30 | Día 56 |
+|---|---:|---:|---:|---:|---:|---:|
+| Lunes y jueves | 1 | 95 | 116 | 0,00 % | 0,00 % | 0,49 % |
+| Lunes y jueves | 2 | 50 | 60 | 0,00 % | 1,11 % | 74,46 % |
+| Lunes, miércoles y sábado | 1 | 64 | 78 | 0,00 % | 0,02 % | 20,39 % |
+| Lunes, miércoles y sábado | 2 | 34 | 41 | 0,00 % | 26,76 % | 100,00 % |
+| A diario | 1 | 28 | 34 | 0,00 % | 67,08 % | 100,00 % |
+| A diario | 2 | 28 | 34 | 0,00 % | 67,08 % | 100,00 % |
+
+El anexo del plan emplea `random.Random` de Python 3.12 en un flujo continuo. Coinciden las seis medianas y los seis P90. Las tasas de esa referencia para dos visitas fueron 0,31 % y 74,79 %, y para tres visitas con tope uno, 19,26 %. La secuencia de sorteos es distinta. Se trata de resultados simulados, sin participantes reales.
+
+[Pruebas del motor](../tests/coleccion-reglas.test.mjs) y [recorrido completo](../tests/web/coleccion-juego.mjs). Mantener las dos pruebas de origen de cada señal, la del adaptador y la del juego que la provoca.
 
 ## Probar las aventuras
 
@@ -251,7 +376,7 @@ La portada es el primer gesto jugable. La aventura continúa sobre los tejados, 
 ## Mapa para desarrollo
 
 - [Catálogo](../public/juegos/catalogo.js) define identificadores y títulos. `auto` reparte los cuatro juegos de forma determinista por código, sin calendario. Una misma invitación recibe el mismo juego al escribir o escanear. Cada nueva partida vuelve a sortear la escena o sus reglas. `directo` omite el juego. Al ampliar el catálogo, revisar el reparto para que un cambio en el tamaño de la lista no reasigne por sorpresa los enlaces anteriores.
-- [Página principal](../public/index.html) valida tanto `?codigo=` y `?code=` como el texto del formulario. [API de invitaciones](../functions/api/tokens.js) devuelve `game` tras validar el estado. En [el historial de Patata](../public/patata/panel.js) buscar el código completo y seleccionar el juego. El panel hace `PATCH /api/tokens` con `code` y `game_mode`. D1 guarda la preferencia en `app_settings` bajo `invite_game:<código>`. Se mantiene el QR original.
+- [Pizzas](../public/pizzas/index.html) valida `?codigo=`, `?code=` y el formulario mediante `portada.js`. Los QR antiguos entran por `/`. `startChase` respeta el movimiento reducido, la gestión y el modo directo. Si falla la importación, conserva la invitación válida. [Pruebas](../tests/web/pizzas.mjs). [API de invitaciones](../functions/api/tokens.js) devuelve `game` tras validar el estado. En [el historial de Patata](../public/patata/panel.js) buscar el código completo y seleccionar el juego. El panel hace `PATCH /api/tokens` con `code` y `game_mode`. D1 guarda la preferencia en `app_settings` bajo `invite_game:<código>`. Se mantiene el QR original.
 - [Fechas especiales](../public/patata/events.js) guarda el valor general del evento y permite cambiarlo para cada invitado pendiente. `heredar` retira la excepción. [API de eventos](../functions/api/events.js) aplica la preferencia individual, después la del evento y por defecto el acceso directo. [La invitación](../public/evento/index.html) conserva el enlace privado y devuelve al botón de confirmación. Solo ese botón confirma asistencia.
 - [Sala](../public/juegos/index.html), [motor común](../public/juegos/festival.js), [estilos](../public/juegos/festival.css), [dibujo](../public/juegos/arte.js) y [reglas](../public/juegos/reglas.js). Para ampliar, registrar una edición con carga diferida y crear un módulo que exporte una función con el mismo identificador. Implementar `intro` o `start`, `step`, `fire`, `render`, `hint`, `score`, `result`, `poster` y duración. Seguir `doomsday.js` para un botón, `navidad.js` para dos acciones que cambian en el final o `nonna.js` para una secuencia. Los efectos comunes están en [efectos.js](../public/juegos/efectos.js) y la música en [sonido.js](../public/juegos/sonido.js). La carrera conserva su motor.
 - Verificación con Node 24 mediante `node --test tests/*.mjs`. Probar también en pantalla estrecha, horizontal, teclado, movimiento reducido, pausa y pestaña en segundo plano. Verificar entradas inválidas o ya usadas, juego forzado y automático, salida inmediata, fin sin puntos, repetición y vuelta al pedido o evento. Usar datos ficticios en un entorno de pruebas.

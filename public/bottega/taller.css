@@ -87,6 +87,35 @@
   .downloads{justify-content:center;gap:.25rem}
 }
 /* L’Ingegnere */
+/* El relato se comparte con /sobre-mi/. */
+.biografia{width:min(900px,91%);margin:clamp(1.6rem,4vw,3.8rem) auto 4rem}
+.biografia .letter,.indice-personal{margin-inline:auto}
+.biografia .story .banner{margin-bottom:1.55rem}
+.biografia .banner p{font-size:clamp(1rem,2.1vw,1.32rem);max-width:31ch}
+.indice-personal,.destinos{display:flex;flex-wrap:wrap;gap:0 1.4rem}
+.indice-personal{justify-content:center;border-bottom:1px dashed #bb805b;padding-bottom:.5rem}
+.indice-personal a,.destinos a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:800}
+.indice-personal a:hover,.destinos a:hover{color:var(--tomato)}
+.hitos{list-style:none;padding:0;margin:1.4rem 0}
+.hitos li{border-top:1px dashed #bb805b;display:grid;grid-template-columns:4rem 1fr;gap:1.2rem;padding:1.05rem 0 .45rem}
+.hitos small{color:var(--accent);font-size:.84rem}
+.hitos h3{margin:.25rem 0 .55rem;font-size:1.4rem}
+.letter .hitos p{margin:0;line-height:1.55}
+.fechas{margin-bottom:2.4rem;border-bottom:1px solid var(--line);font-size:.95rem}
+.fechas time{display:block;color:var(--muted);font-weight:650}
+.fechas caption{text-align:left;color:var(--muted);margin-bottom:.5rem}
+.fechas th[scope=row]{background:none}
+@media(max-width:550px){
+  .hitos li{grid-template-columns:3rem 1fr;gap:.45rem .8rem}
+  .hitos li>div{display:contents}
+  .hitos svg{grid-row:1/3;align-self:center}
+  .hitos h3{margin:0;font-size:1.22rem}
+  .hitos p,.destinos{grid-column:1/-1}
+  .hitos small{font-size:.78rem}
+  .indice-personal{justify-content:start;gap:0 .8rem;font-size:.95rem}
+  .biografia .banner .cover{width:37%}
+  .fechas :is(th,td){font-size:.85rem;padding:.5rem .3rem}
+}
 .letter{max-width:67ch;font-size:1.09rem;line-height:1.72}
 .letter p{margin:0 0 1.15rem}
 .letter h2{margin-top:2.2rem}
@@ -128,20 +157,58 @@
 .extra-actions{display:flex;justify-content:space-between;align-items:center;margin:-.65rem 0}
 .extra-actions button{margin:0;min-height:44px;font-size:.82rem;color:#76533e;text-decoration:underline;text-underline-offset:3px;font-weight:800}
 .extra-actions button:disabled{opacity:.55}
+/* Las dos áreas del Taller comparten una entrada por tarea. */
+#page.sin-entrada>*{animation:none}
+.banco{--tint:#cbe5e1;--shadow:#66a293;--accent:#245446}
+.banner.banco{padding-block:.9rem;margin-bottom:1.75rem}
+.banco .cover{width:min(33%,190px)}
+.tareas,.volumenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.tareas a,.practica{
+  border:1.6px solid var(--ink);border-radius:20px;box-shadow:0 3px var(--ink);
+  text-decoration:none;background:var(--card);padding:1rem;
+}
+.tareas a{
+  display:grid;grid-template-columns:4.2rem 1fr auto;align-items:center;gap:.8rem;
+  font-size:.94rem;line-height:1.37;color:var(--muted);
+}
+.tareas a>span:last-child{align-self:start;font-size:1.3rem;color:var(--ink)}
+.tareas b,.practica b{display:block;color:var(--ink);font:600 1.28rem/1.12 var(--round);margin-bottom:.35rem;text-wrap:balance}
+.tareas a:is(:hover,:focus-visible){background:#ffedc5}
+.practica{display:block;background:#ffe4a3;margin:1.45rem 0 1.25rem;padding:1.15rem 1.35rem}
+.practica small{color:#7b361f}
+.practica b{margin:.5rem 0 .25rem}
+.practica:hover b{text-decoration:underline}
+.volumenes section{padding:1.1rem 1.35rem .7rem;border-radius:20px;background:var(--tint)}
+.volumenes h2{margin:0 0 .4rem;font-size:1.45rem}
+.volumenes a{display:flex;align-items:center;min-height:44px;color:var(--accent)}
+.volumenes section>a{border-top:1px dashed var(--shadow)}
+.pendientes .archive,.elegir-ensayo .archive,.con-nivel{margin:0;gap:.4rem;flex-wrap:wrap}
+.elegir-ensayo .archive,.pendientes .archive{padding-block:1rem}
+.elegir-ensayo .archive{flex-direction:column;align-items:start;font-size:1.08rem}
+@media(max-width:700px){
+  .tareas,.volumenes{grid-template-columns:1fr;gap:.85rem}
+  .tareas a{grid-template-columns:3.5rem 1fr auto;gap:.6rem;font-size:.88rem;padding:.78rem}
+  .tareas b{font-size:1.18rem}
+  .banco small{font-size:.69rem}
+  .banco h1{font-size:2.1rem}
+}
 .paper{display:none}
+@page indicador{size:A4 portrait;margin:10mm}
 @media print{
-  body:has(.part){background:white;font:11pt/1.26 system-ui;color:#281d13}
-  body:has(.part) :is(.mast,footer,#rail,.crumbs,.viewbar,.drawing,.settings,.how,.next-title,.related,.skip){display:none}
+  body:has(.part){page:indicador;background:white;font:11pt/1.26 system-ui;color:#281d13}
+  body:has(.part) :is(.mast,footer,#rail,.crumbs,.viewbar,.drawing,.settings,.how,.next-title,.related,.skip,.volver-lectura){display:none}
   body:has(.part) .layout,.part .build,.part .plan{display:block;width:100%;margin:0;padding:0;border:0;background:white;max-width:none}
   .part:before{content:'Il Forno di Jaume   /   L’Officina';display:block;font:800 13pt var(--serif);margin-bottom:3mm}
   .part .paper{display:grid;grid-template-columns:1fr 1fr}
   .part .paper p{grid-column:span 2;margin:.25rem auto;font-size:10pt}
-  .part .paper svg{width:100%;max-height:53mm}
+  .part .paper svg{width:100%;max-height:46mm}
   .sheet.part h1{font-size:21pt;margin:3mm 0 1mm}
-  .sheet.part h2{font-size:13pt;margin:3.5mm 0 1.5mm}
+  .sheet.part h2{font-size:13pt;margin:2.5mm 0 1mm}
   .sheet.part .lead,.part p,.part li,.part td,.part th{font-size:10pt;line-height:1.26;max-width:none}
-  .part table,.part p,.part .steps{margin:1.5mm auto}
-  .part :is(th,td){padding:1.25mm}
+  .part table,.part p,.part .steps{margin:1mm auto}
+  .part h2{break-after:avoid}
+  body:has(.part) #page>*{animation:none}
+  .part :is(th,td){padding:.85mm 1.25mm}
   .part .note{padding:1.5mm 0}
   .part .steps li{padding:.8mm 0;gap:2mm}
   .part .steps li:before{width:16px;height:16px;font-size:9pt}

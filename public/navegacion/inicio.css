@@ -1,0 +1,150 @@
+:root {
+  --crema:#fff4e0;
+  --crema-horneada:#f6dfb5;
+  --tomate:#c8321e;
+  --brasa:#f29b26;
+  --mantequilla:#ffc93c;
+  --albahaca:#2f6b3a;
+  --carbon:#2b1b14;
+  --corteza:#8a4b24;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+body {
+  background:var(--crema);
+  color:var(--carbon);
+  font:700 1rem/1.45 Nunito,system-ui,sans-serif;
+}
+:is(a,button,input):focus-visible {
+  outline:3px solid #126179;
+  outline-offset:3px;
+}
+#cookie-banner {bottom:max(16px,env(safe-area-inset-bottom))}
+[role=dialog] button,#secret-jump {min-height:44px}
+#portada {
+  border:0;
+  padding:clamp(28px,5vw,74px) 0 16px;
+  background:radial-gradient(ellipse at top,#fffbee,transparent 55%);
+}
+#la-bottega,.accesos,.rincones {
+  width:min(1100px,92%);
+  margin-inline:auto;
+  display:grid;
+  align-items:center;
+  gap:clamp(22px,3vw,42px);
+}
+.bienvenida {text-align:center}
+.bienvenida .bt-label {display:flex;margin-bottom:14px}
+.bienvenida h1 {
+  margin:auto;
+  font:600 clamp(2.6rem,11.8vw,4.6rem)/1.01 Fredoka,system-ui;
+  letter-spacing:-.035em;
+  max-width:9.6em;
+  text-wrap:balance;
+}
+.bienvenida em {position:relative;font-style:normal;color:var(--tomate)}
+.bienvenida em svg {position:absolute;width:100%;top:96%;left:0}
+.bienvenida p {
+  max-width:41ch;
+  margin:24px auto 22px;
+  font-size:clamp(1rem,1.55vw,1.18rem);
+  text-wrap:pretty;
+}
+.abrir {
+  display:inline-flex;
+  align-items:center;
+  min-height:54px;
+  gap:18px;
+  padding:12px 24px;
+  border:2px solid var(--carbon);
+  border-radius:36px;
+  background:var(--tomate);
+  color:#fff9e9;
+  box-shadow:0 4px var(--carbon);
+  font:600 clamp(1.16rem,2vw,1.36rem)/1.2 Fredoka,system-ui;
+}
+.abrir svg {width:23px}
+.abrir:hover {background:#af2719}
+.abrir:active {transform:translateY(3px);box-shadow:0 1px var(--carbon)}
+#secret-jump {margin-top:20px}
+#la-bottega .bt-scene {
+  border:3px solid var(--carbon);
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:0 5px var(--carbon);
+}
+#la-bottega .bt-front:focus-visible {outline-offset:-6px}
+#la-bottega .pista-forno {right:3%;bottom:3%}
+.accesos {
+  margin-block:clamp(28px,5vw,62px);
+  padding-block:14px;
+  border-block:2px dashed #c69154;
+  gap:4px;
+}
+.accesos a {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:10px;
+  border-radius:18px;
+  font:600 clamp(1.02rem,2vw,1.4rem)/1.2 Fredoka,system-ui;
+}
+.accesos a:hover {background:#ffe9bb}
+.accesos svg {width:48px;height:48px;flex:none}
+.accesos small {display:block;margin-top:3px;font:800 .91rem/1.3 Nunito,system-ui;color:var(--corteza)}
+.rincones {align-items:stretch}
+.rincones .forno-place {margin:0 auto;width:100%}
+@media(min-width:750px) {
+  #la-bottega {grid-template-columns:42% 1fr}
+  .bienvenida {text-align:left}
+  .bienvenida .bt-label {justify-content:start}
+  .bienvenida .bt-label::before {display:none}
+  .bienvenida h1 {margin:0;font-size:clamp(2.6rem,5.35vw,4.18rem)}
+  .bienvenida p,#secret-jump {margin-left:0}
+  .rincones {grid-template-columns:1fr 1fr}
+  .accesos {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .accesos a {justify-content:center}
+  .accesos svg {width:56px;height:56px}
+  .rincones :is(#la-fattoria,#el-obrador) {grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .rincones #la-fattoria .bt-scene {grid-column:1}
+  .rincones :is(#la-fattoria,#el-obrador) .bt-invite {
+    grid-row:2;
+    border:0;
+    border-top:2px solid;
+    padding:28px 14px 14px;
+  }
+}
+.seleccion {
+  width:min(1100px,92%);
+  margin:clamp(36px,4vw,60px) auto 0;
+}
+.seleccion h2 {
+  margin-bottom:18px;
+  font:600 clamp(1.55rem,3vw,2rem)/1.08 Fredoka,system-ui;
+}
+.seleccion>div {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
+  gap:clamp(16px,2.5vw,36px);
+}
+.seleccion a {
+  display:grid;
+  grid-template-columns:clamp(60px,7vw,84px) 1fr auto;
+  gap:clamp(8px,1vw,14px);
+  align-items:center;
+  padding:clamp(12px,1.4vw,20px);
+  border:2px solid var(--carbon);
+  border-radius:22px;
+  box-shadow:0 4px var(--carbon);
+  background:#ffe5ac;
+  font-size:.88rem;
+}
+.seleccion a+a {background:#dfefda}
+.seleccion svg:first-child {width:100%;height:auto;aspect-ratio:1}
+.seleccion a:hover b {text-decoration:underline;text-underline-offset:4px}
+.seleccion small {font-size:.84rem;font-weight:900;color:var(--corteza)}
+.seleccion b {display:block;margin:.2rem 0;font:600 clamp(1.1rem,1.7vw,1.45rem)/1.15 Fredoka,system-ui;text-wrap:balance}
+.seleccion a span:last-child {font-size:1.4rem}
+@media(min-width:1060px) {
+  .accesos {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .accesos a {gap:10px;font-size:1.15rem}
+}

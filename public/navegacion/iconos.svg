@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="cuaderno" viewBox="0 0 48 48">
+    <g fill="#fffaf0" stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 24 24)">
+      <rect x="8" y="6" width="32" height="37" rx="5" fill="#c8321e"/>
+      <path d="M37 8v29H14a4 4 0 0 0-4 3V10Z"/>
+      <rect x="8" y="4" width="30" height="32" rx="4" fill="#ed6041"/>
+      <path d="M15 5v30M24 37v8l4-2 4 2v-8" fill="#ffc93c"/>
+      <circle cx="26" cy="21" r="6.8" fill="#ffc93c"/>
+      <path d="M26 16q-7-2-5-6 6 0 5 6 1-7 6-7 1 5-6 7Z" fill="#63a455" stroke-width="2"/>
+      <path d="M23 20v1" stroke="#fffaf0"/>
+    </g>
+  </symbol>
+  <symbol id="taller" viewBox="0 0 48 48">
+    <g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 11 6-6 29 29-6 6Z" fill="#ffc93c"/>
+      <path d="m15 9-3 3m9 3-3 3m14 8-3 3m9 3-3 3" fill="none" stroke-width="2"/>
+      <path d="M27 11Q34 2 42 7l-8 7 1 5 5 1 5-5c0 8-6 12-14 11L16 41A6.4 6.4 0 0 1 7 32l18-14q-1-4 2-7Z" fill="#84c7c0"/>
+      <path d="m17 32 10-9" stroke="#effbf6"/>
+      <circle cx="12" cy="36" r="2" fill="#fff4e0" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="juegos" viewBox="0 0 48 48">
+    <g stroke="#2b1b14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 20V9q1-5 7-5" fill="none"/>
+      <path d="M13 14h22q6 0 8 11l2 11q0 10-9 5l-7-7H19l-7 7q-9 5-9-5l2-11q2-11 8-11Z" fill="#ffc93c"/>
+      <path d="M10 24h10m-5-5v10" stroke-width="4"/>
+      <circle cx="30" cy="26.5" r="3" fill="#61a473" stroke-width="2"/>
+      <circle cx="36" cy="21" r="3" fill="#ee543c" stroke-width="2"/>
+      <path d="m36 2 2 4 4 1-4 2-2 4-2-4-4-2 4-1Z" fill="#fffaf0" stroke-width="1.8"/>
+    </g>
+  </symbol>
+  <symbol id="biografia" viewBox="0 0 48 48">
+    <g stroke="#2b1b14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(7 24 24)">
+      <rect x="6" y="4" width="36" height="40" rx="3" fill="#fffbef"/>
+      <path d="M11 10h26v23H11Z" fill="#ffb584"/>
+      <path d="M18 33v-6a6 6 0 0 1 12 0v6M13 33h22" fill="#683423"/>
+      <path d="M22 30q-2-3 2-6 4 5 2 6" fill="#ffce46" stroke="#ffce46" stroke-width="1.4"/>
+      <path d="M24 17v-3m-7 5-2-2m16 2 2-2M19 38h10"/>
+    </g>
+  </symbol>
+  <symbol id="pizzas" viewBox="0 0 48 48">
+    <g stroke="#2b1b14" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 40 14 8q18 2 27 19L10 43q-3 1-2-3Z" fill="#ffcf4c"/>
+      <path d="M15 12c-6-1-5-9 2-8q18 3 27 20c2 5-5 9-8 4Q29 15 15 12Z" fill="#ec9444"/>
+      <g fill="#de4328" stroke-width="1.9"><circle cx="19" cy="21" r="3.8"/><circle cx="28" cy="28" r="3.3"/></g>
+      <path d="M14 30q6-3 7 2-5 4-7-2Z" fill="#4a944d" stroke-width="1.9"/>
+    </g>
+  </symbol>
+  <symbol id="cuenta" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="3.3">
+      <circle cx="24" cy="15" r="9" fill="#f6dfb5"/>
+      <path d="M7 40c0-15 34-15 34 0Z" fill="#ffc93c" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <symbol id="menu" viewBox="0 0 24 24">
+    <path d="M3 5h18M3 12h13M3 19h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+</svg>

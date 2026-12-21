@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>if(location.hostname.endsWith('.pages.dev')){const meta=document.createElement('meta');meta.name='robots';meta.content='noindex, nofollow';document.head.append(meta)}</script>
+  <title>Juegos y secretos · Il Forno di Jaume</title>
+  <meta name="description" content="Elige una partida rápida, sigue tus aventuras y vuelve a los rincones que hayas descubierto en Il Forno di Jaume.">
+  <link rel="canonical" href="https://fornodijaume.com/universo/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/fonts/forno.css">
+  <link rel="stylesheet" href="/navegacion/cabecera.css">
+  <link rel="stylesheet" href="/juegos/cartelera.css">
+  <link rel="stylesheet" href="/rincones/secretos.css">
+  <link rel="stylesheet" href="/movimiento.css">
+  <link rel="stylesheet" href="./menu.css">
+  <script type="module" src="./menu.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header id="cabecera"></header>
+  <main id="contenido" tabindex="-1">
+    <div class="rotulo">
+      <h1>Juegos y <em>secretos</em></h1>
+      <svg aria-hidden="true" viewBox="0 0 270 150"><use href="./ilustraciones.svg#porcion"/></svg>
+    </div>
+    <nav aria-label="Juegos y secretos" class="opciones">
+      <a href="#rapida" aria-current="location"><svg aria-hidden="true"><use href="/navegacion/iconos.svg#juegos"/></svg>Partida rápida</a>
+      <a href="#aventuras"><svg aria-hidden="true"><use href="./ilustraciones.svg#brujula"/></svg>Aventuras</a>
+      <a href="#mis-rincones"><svg aria-hidden="true"><use href="./ilustraciones.svg#llave"/></svg>Mis rincones</a>
+      <a href="#colecciones"><svg aria-hidden="true"><use href="./ilustraciones.svg#album"/></svg>Colecciones</a>
+    </nav>
+    <section id="rapida" class="ifj-cartelera" aria-labelledby="cartelera">
+      <div class="marco">
+        <h2 id="cartelera">Partida rápida <small role="status"></small></h2>
+        <div><a href="/vicolo/">Carrera libre →</a><a href="/juegos/">Ir a la sala →</a></div>
+      </div>
+      <div id="demos"><p role="status">Preparando la cartelera…</p></div>
+    </section>
+    <section id="aventuras" aria-label="Aventuras" hidden>
+      <div class="destinos">
+        <a class="granja" href="/fattoria/">
+          <img width="720" height="240" src="/fattoria/art/valle.svg" loading="lazy" alt="">
+          <b>La Fattoria</b><span>Cultiva trigo, pon en marcha el molino y hornea tus pizzas.</span>
+          <small>Entrar en la granja →</small>
+        </a>
+        <a class="libro" href="/bottega/accademia/">
+          <svg aria-hidden="true"><use href="./ilustraciones.svg#libro"/></svg>
+          <b>La Accademia</b><span>Recorre diez mundos de cocina, misión a misión.</span>
+          <small>Abrir el libro →</small>
+        </a>
+        <a class="asia" href="https://asia.fornodijaume.com/#festival" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="./ilustraciones.svg#faroles"/></svg>
+          <b>Festival de Asia</b><span>Elige un puesto del mercado nocturno y enciende sus faroles.</span>
+          <small>Visitar el festival ↗︎</small>
+        </a>
+      </div>
+      <div class="atajos"><a href="/bottega/#estanteria">La estantería →</a><a href="/#portal-asia">El portal de Asia →</a></div>
+    </section>
+    <section id="mis-rincones" class="papel" aria-labelledby="llaves" hidden>
+      <div class="marco"><h2 id="llaves">Mis rincones</h2><strong id="secret-count"></strong></div>
+      <div id="secret-shelf"></div>
+      <p id="sin-llaves" hidden>Aún no tienes llaves. Aquí verás los rincones que descubras jugando.</p>
+      <div class="secret-foot">
+        <span id="secret-feedback" role="status">Consultando tu pasaporte…</span>
+        <button type="button" id="secret-retry" hidden>Reintentar</button>
+        <a id="secret-login" href="/#cuenta" hidden>Entrar en mi cuenta</a>
+        <a id="en-portada" href="/#segreti" hidden>Ver en portada →</a>
+      </div>
+    </section>
+    <section id="colecciones" aria-label="Colecciones" hidden>
+      <div class="destinos">
+        <a id="coleccion" hidden>
+          <img src="/coleccion/baraja.svg" alt="" width="216" height="160" loading="lazy">
+          <b>La Collezione</b><span>Abre sobres, reúne a los 24 personajes y forja los cromos que te faltan.</span>
+          <small>Abrir mi álbum →</small>
+        </a>
+        <a id="postales" class="libro" hidden>
+          <svg aria-hidden="true"><use href="./ilustraciones.svg#postal"/></svg>
+          <b></b><small></small>
+        </a>
+        <a class="asia" href="https://asia.fornodijaume.com/#album" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="./ilustraciones.svg#faroles"/></svg>
+          <b>Álbum de Asia</b><span>Tu colección de cuatro pegatinas se guarda en Asia.</span>
+          <small>Ver mi progreso en Asia ↗︎</small>
+        </a>
+      </div>
+    </section>
+    <p id="aviso" role="status" hidden></p>
+    <noscript><p>Activa JavaScript para ver tus llaves y filtrar las partidas.</p></noscript>
+  </main>
+  <footer>
+    <a href="/">← Volver a Il Forno</a>
+    <nav aria-label="Información legal">
+      <a href="/legal/privacidad">Privacidad</a>
+      <a href="/legal/aviso-legal">Aviso legal</a>
+      <a href="/legal/cookies">Cookies</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -229,7 +229,8 @@ html:has(#place-game[open]) {overflow:hidden}
 
 /* La escena y los dos controles comparten el encuadre 720 × 510. */
 #obrador-escena {overflow:hidden;container-type:inline-size}
-#obrador-escena .obrador-arte {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#obrador-escena:has(.obrador-arte) .obrador-reposo {display:none}
+#obrador-escena :is(.obrador-arte,.obrador-reposo) {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .obrador-toque {
   position:absolute;display:block;touch-action:manipulation;cursor:pointer;
   background:transparent;border:0;border-radius:46%;min-height:44px;
