@@ -222,7 +222,7 @@ El archivo de [old.fornodijaume.com](https://old.fornodijaume.com/) se sirve con
 
 La portada resuelve primero los enlaces antiguos. Conserva únicamente el par completo `manage` y `token` o la invitación `codigo`/`code` y el ancla `#carta` o `#pedido`. `location.replace` salta al mismo origen. [entrada.js](../public/navegacion/entrada.js) limpia el fragmento transitorio o la consulta directa con `history.replaceState`. La gestión tiene prioridad y no se persiste. El retorno PKCE y el evento usan sus propios documentos.
 
-Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rincones/dibujos.js) comparte las pistas SVG. [puertas.js](../public/rincones/puertas.js) importa las partidas y el obrador al pulsar una pista o una llave. La cuenta y el consentimiento se montan antes de `dialogos.js` en ambas páginas.
+Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rincones/dibujos.js) comparte las pistas SVG. [puertas.js](../public/rincones/puertas.js) carga [amasado.js](../public/rincones/amasado.js) al acercarse a la ilustración. La portada y Pizzas comparten el dibujo y un solo reloj. [obrador.js](../public/rincones/obrador.js) añade los efectos al primer toque o al abrir la brigada. Las partidas de [juegos.js](../public/rincones/juegos.js) se cargan al elegirlas. La cuenta y el consentimiento se montan antes de `dialogos.js` en ambas páginas.
 
 La selección de `/` enlaza directamente al Ricettario y a Asia con ilustraciones de [platos.svg](../public/bottega/platos.svg). El índice [recetas-publicas.js](../public/bottega/recetas-publicas.js) solo se carga en La Bottega. El navegador del Forno no importa módulos ni lee el almacenamiento de Asia.
 

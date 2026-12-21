@@ -56,7 +56,7 @@ function abrir() {
     });
   }
   if (['#mis-rincones','#colecciones'].includes(opcion.hash)) {
-    pasaporte ??= Promise.all([import('../rincones/secretos.js'), import('../auth-client.js?v=2')])
+    pasaporte ??= Promise.all([import('../rincones/secretos.js?v=3'), import('../auth-client.js?v=2')])
       .then(([{montarRincones}]) => montarRincones(devolverFoco))
       .catch(() => {
         pasaporte = null;

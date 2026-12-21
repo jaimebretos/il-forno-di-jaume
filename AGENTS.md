@@ -41,14 +41,14 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `bottega/` | L’Officina, planos y exportación 3D | `#officina`, `officina.js`, `indicador.js` | `taller.test.mjs`, `web/taller.mjs` (A4 y descargas) |
 | `sobre-mi/` y `bottega/` | [Sobre mí y L’Ingegnere](docs/officina.md#04--la-historia-de-jaume) | `pagina.js` y `#ingegnere` → `bottega/ingegnere.js:story`. Fuente única en `sobre-mi/relato.js` | `sobre-mi.test.mjs`, `web/sobre-mi.mjs` |
 | `bottega/` | Estantería y libro rojo | `#estanteria`, `estanteria.js`, `estanteria-art.js` | `estanteria.test.mjs` |
-| `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs` |
+| `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs`, `web/rincones.mjs` (once objetos) |
 | `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
 | `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js`, `clock.js` | `fattoria-v2.test.mjs`, `fattoria-clock.test.mjs` |
 | `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js`, `editor.js`, `qr-share.js` | `fattoria-v2.test.mjs` (API), manual |
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
-| `rincones/` | Puertas, juegos del escaparate y persecución | `puertas.js`, `dibujos.js`, `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs` (puertas), manual |
+| `rincones/` | [Ilustraciones, puertas y persecución](docs/accademia.md#el-llavero-de-la-portada) | `puertas.js`, `dibujos.js`, `amasado.js`, `secretos.js`, `juegos.js`, `obrador.js`, `persecucion.js` | `accademia-sync.test.mjs`, `web/rincones.mjs` |
 | `universo/` | [Juegos y secretos](docs/minijuegos.md#juegos-y-secretos), cuatro vistas y retorno | `menu.js` → `abrir`, `menu.css`, `ilustraciones.svg`, `../juegos/cartelera.js:galeria`, `../rincones/secretos.js:montarRincones` | `web/universo.mjs`, `web/movil.mjs`, `juegos.test.mjs`, `accademia-sync.test.mjs` |
 | `universo/` | [Señales locales](docs/minijuegos.md#señales-locales) → hitos cosméticos T1 | `senales.js` desde `fattoria/app.js:run`, `vicolo/carrera.js:result`, `bottega/accademia.js:end` y `rincones/secretos.js` | `universo.test.mjs`, `web/universo.mjs` |
 | `coleccion/` | [La Collezione T1](docs/minijuegos.md#la-collezione-t1), álbum y fichas por ID | `temporada.js:progreso`, `catalogo.js:destino`, `album.js:montarAlbum`, `entrada.js` | `coleccion.test.mjs`, `juegos.test.mjs`, `web/coleccion.mjs` |

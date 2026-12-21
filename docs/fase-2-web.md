@@ -1,6 +1,6 @@
 # Fase 2 · Relevo de la web
 
-**10/10 · preparación local en `fase-2-web`.** [Dictamen, evidencias y guía de salida](salida-web.md). Pendientes las validaciones externas y la decisión expresa de Jaime. Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
+**Después de 10/10** · [Publicación del 21 de diciembre](salida-web.md#publicación-y-comprobación-del-21-de-diciembre) y [corrección de las imágenes con secretos](#imágenes-con-secretos) en `fase-2-web`. La corrección sigue pendiente de autorización para publicar. Lee [AGENTS.md](../AGENTS.md), comprueba estado y remotos y compara desde el último cierre. Recupera los SHA de salida con `git log --format="%H %s" -- docs/fase-2-web.md`. Al cerrar, completa una fila en el mismo commit que el cambio.
 
 El 21-12-2026 la rama faltaba. Se creó desde `origin/main` vigente, `e8f9ca740c722a45ef190d191a17a6dabc09573f`. Pages `il-forno-di-jaume` servía ese mismo SHA en su despliegue canónico de producción, correcto y sin diferencia con `main`. Es una referencia histórica. Continúa desde la punta común.
 
@@ -147,6 +147,16 @@ En 10 comparar con la punta de 09, repetir los recorridos y revisar las condicio
 
 Siguiente paso para Jaime · revisar las condiciones de salida, completar las comprobaciones humanas y decidir si autoriza actuaciones remotas. Mantener separadas fusión, publicación, migración y activación de campañas. Si cambia un SHA, volver a comparar antes de actuar.
 
+## Imágenes con secretos
+
+La referencia de producción de Pages coincide con `origin/main` en `f95a4b047451693652aa91963b84bb59a68d9394`. La rama de trabajo partía de `1077988`. Se incorporaron los tres commits publicados por avance directo antes de probar los cambios.
+
+- **Escaparate y Pizzas.** Al entrar en pantalla, el obrador vuelve a mostrar a Jaume con la masa, las manos y la pizza. El primer toque activa los efectos sobre el mismo SVG. Se probaron doble toque durante la carga, lanzamiento con acierto y caída, pizza servida, horno vacío, la brigada y regreso con Escape. También la gallina, el gato y el libro rojo, las seis parejas, el horno por turnos y los cuatro escondites de la piña. Se inspeccionaron los cuatro guardias del caso 404 y las tres rutas del 112 en local.
+- **La Accademia.** En el prólogo, la etiqueta de una lección interceptaba parte de la llave. A 320 px se solapaban también dos pistas de los mundos 7 y 9 con los rótulos superiores. Tras el ajuste, un barrido con `elementFromPoint` sobre el círculo táctil del secreto, el centro de las lecciones y las postales de los 51 mapas, a 320, 360, 600, 680, 681, 768, 1024 y 1440 px, dio 408 combinaciones sin interferencias en los puntos muestreados. [La prueba permanente](../tests/web/rincones.mjs) cubre los once objetos, el foco y el cambio de ancho.
+- **Juegos y secretos.** Se corrigieron el encuadre del molino y las flechas de los enlaces externos. Revisión visual del llavero completo a 320 px. En 96 SVG locales de los módulos revisados se comprobó la sintaxis XML, los identificadores y las referencias internas.
+- **Pruebas.** Node 24.24.0, `npm run prepare` y `npm run css`. Focales 69/69. La suite `node --test tests/*.test.mjs` pasó 169/169 en la base publicada y en la rama. `npm run test:web` pasó 101/101, incluidas las siete pruebas nuevas. En tres cargas móviles limpias de portada se mantuvieron las 34 peticiones iniciales.
+- **Límites.** Chromium 158 local, tacto emulado, teclado y ambas preferencias de movimiento. Se simuló un fallo de descarga de la ilustración. Quedan visibles la pizza y la masa, con aviso de recarga al intentar jugar. Falta contraste en móviles físicos, Safari y Firefox. Sin pedidos, datos reales, cambios en D1 ni publicación.
+
 ## Cierres
 
 | Etapa | Estado | SHA de entrada | Símbolos | Pruebas | Fallos heredados | Próximo paso |
@@ -161,3 +171,4 @@ Siguiente paso para Jaime · revisar las condiciones de salida, completar las co
 | 08 · Cuenta | Cerrada | `74c0120824febd8e21f1b6850f60739a7297deb4` | `PanelCuenta`, `CuentaT1`, `respaldar`, `confirmarHitos`, `coleccion.js:onRequest`, `005_coleccion.sql` | Node afectadas 56→67, suite 147→158. Web 72/74 → 78/79. | Rincones y dos fallos intermitentes en la base. Detalle arriba. | 09 · Códigos. |
 | 09 · Códigos | Cerrada | `2a53446f151c601564c616bd22601ca4e800b940` | `proponer`, `canjear`, `reproducir`, `ficha`, `medir`, `006_campanas.sql` | Node afectadas 101→109, suite 158→166. Web 79→84, todas verdes al cierre. | Ninguno en la base. Límites arriba. | 10 · Salida. |
 | 10 · Salida | Ensayo local cerrado | `c822a89109cb23a61abe080c62585b96826a7acb` | `cargarSala`, `galeria`, `movimiento.css`, `simular-coleccion.mjs` | Node 137→140 y 166→169. Web 84→93. | Foco táctil reproducido y corregido. Vigilar transiciones y tiempos. | [Validaciones y autorización de Jaime](salida-web.md#guía-de-salida). |
+| Tras la salida · Imágenes con secretos | Verificado en local | `f95a4b047451693652aa91963b84bb59a68d9394` | `amasar`, `posar`, `tocar`, `map`, `clues` | Node 169/169, navegador 101/101 y [barrido de mapas](#imágenes-con-secretos). | Sin fallos pendientes en las suites. | Comprobar en móvil físico y esperar autorización de Jaime para publicar. |

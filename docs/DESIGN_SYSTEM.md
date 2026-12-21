@@ -84,9 +84,10 @@ Sobre mí reutiliza `cover("ingegnere")` y los estilos de lectura de La Bottega 
 
 | Efecto | Implementación | Duración observada |
 |---|---|---|
-| Cambio de documento | [movimiento.css](../public/movimiento.css) con `@view-transition` y `prefers-reduced-motion: no-preference` | `salidaForno` 140 ms, `entradaForno` 280 ms |
+| Cambio de documento | [movimiento.css](../public/movimiento.css) con `prefers-reduced-motion: no-preference` | `mostrarPagina` 160 ms |
 | Apertura de diálogo, cambio de panel y paso de recogida | `abrirForno`, `entradaForno` y `pasoForno` con `--paso-x` | 310, 240 y 250 ms respectivamente |
-| Puerta y gato del escaparate | [escaparate.js](../public/bottega/escaparate.js) respeta teclas modificadoras y movimiento reducido. Limpia al salir con `pagehide`. | Puerta 445 ms, gato 320 ms |
+| Puerta y gato del escaparate | [escaparate.js](../public/bottega/escaparate.js) respeta teclas modificadoras y movimiento reducido. Cancela la navegación pendiente con otro clic, Escape o `pagehide`. | Puerta 445 ms, gato 320 ms |
+| Amasado | [amasado.js](../public/rincones/amasado.js) mantiene las manos, la cara y el disco en el encuadre del horno. Con movimiento reducido usa poses fijas. | En pausa fuera de pantalla y al ocultar la pestaña |
 | Flecha de entrada | `entrada.css` toma `--spring` de la portada, `cubic-bezier(0.34, 1.56, 0.64, 1)`. | 240 ms para desplazarla 4 px |
 
 Conserva el `href` y el resultado de la acción aunque se omita la animación. Para efectos nuevos, comprueba la preferencia en CSS y en el JS que arranca temporizadores o dibuja fotogramas. Detén el trabajo al salir. En portada, [dialogos.js](../public/dialogos.js) observa la clase `hidden` de los diálogos ya presentes, apila paneles, aplica `inert` y devuelve el foco. Un diálogo creado después necesita gestionar su propio ciclo.

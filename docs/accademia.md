@@ -38,6 +38,8 @@ El mapa muestra un capítulo a la vez. La ficha roja indica la siguiente parada 
 
 En el prólogo y en cada mundo hay un objeto, once en total. Se mantiene en la misma ubicación durante los cinco capítulos de un mundo. **Pista de Jaume** permite señalizarlo. Tiene un botón accesible por teclado y un área táctil de 46 píxeles. La colección de **Mi cuaderno** permite consultar cada historia. [El taller](../public/bottega/accademia-taller.js) contiene las ilustraciones, las coordenadas para los dos tamaños del mapa y las pistas. Jaume conserva las gafas y el tupé de [su aparición en el calabozo](../public/secreto/reparto.js).
 
+Para mover una pista comprueba el círculo entero, incluidos los rótulos de las lecciones, el botón Mundos y los bordes. El prólogo usa `geometry` de [accademia-art.js](../public/bottega/accademia-art.js). El cambio de composición está entre 680 y 681 px. Al descubrir un objeto, `map` devuelve el foco al destello que acaba de dibujar antes de abrir la historia. [La prueba de navegador](../tests/web/rincones.mjs) recorre los once destinos y cierra con Escape.
+
 El primer objeto abre [la buhardilla](../public/bottega/accademia-buhardilla.js). Las cuatro masas se pueden tocar libremente o con las teclas 1 a 4. Al jugar, Jaume dirige cinco rondas de tres a siete notas. Cada acierto colectivo añade una nota a la secuencia. Se puede escuchar otra vez o repetir la misma ronda tras un fallo. La luz, el número y el nombre de la masa permiten jugar con el sonido desactivado. Al salir se cancelan los temporizadores y se conserva la mejor ronda.
 
 <details>
@@ -74,7 +76,9 @@ Se puede visitar cualquier mundo desde `/bottega/accademia/#atlas` y cambiar de 
 
 ### El llavero de la portada
 
-`rincones/juegos.js` importa `obrador.js` cuando el horno se acerca a la pantalla, cuando se usa la llave de la brigada o al entrar en la vista previa del caso 112. La llave llama a `abrirBrigada` tras la carga.
+En `/` y `/pizzas/`, [puertas.js](../public/rincones/puertas.js) carga [amasado.js](../public/rincones/amasado.js) cuando el horno lleva 120 ms a menos de 240 px de la vista. Mientras llega, `dibujos.js` mantiene visibles la pizza y la masa. Tocar el horno o la masa adelanta la carga y ejecuta `tocar` una sola vez. La llave de la brigada y la vista previa del caso 112 llaman a `abrirBrigada`. Ambas acciones usan [obrador.js](../public/rincones/obrador.js) sobre el mismo dibujo.
+
+Comprueba que se puede sacar la pizza con el teclado y que un segundo toque con el horno vacío lleva a los bomberos. Al cerrar el diálogo, el foco regresa al horno o a la llave que lo abrió. Con movimiento reducido se conserva la secuencia mediante poses fijas y se omite la persecución.
 
 [Mis rincones](../public/rincones/secretos.js) aparece al descubrir el primer lugar, con un acceso junto a la carta y una sección en `/#segreti`. Las partidas antiguas permiten deducir qué colecciones de La Accademia estaban abiertas. Los lugares externos que antes carecían de guardado aparecen al visitarlos de nuevo.
 

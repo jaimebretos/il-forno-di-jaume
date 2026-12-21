@@ -177,7 +177,7 @@ const landmarks=[mill,group(0,0,.98,village(3)),mill,fountain,orchard,group(0,0,
 export function geometry(small,count,world=0,chapter=0){
  if(world)return worldLayout(small,world,chapter);
  const coords=small?
-   (count===5?[[123,486],[313,405],[485,480],[458,281],[231,216]]:[[95,506],[280,459],[495,495],[475,295],[290,317],[122,209]]) :
+   (count===5?[[123,486],[313,405],[448,480],[458,281],[231,216]]:[[95,506],[280,459],[495,495],[475,295],[290,317],[122,209]]) :
    (count===5?[[167,342],[390,234],[620,326],[830,205],[1050,294]]:[[130,340],[310,223],[505,336],[685,222],[870,332],[1060,234]]);
  return {w:small?620:1200,h:small?640:492,coords}
 }

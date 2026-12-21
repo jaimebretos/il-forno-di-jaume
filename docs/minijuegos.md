@@ -19,6 +19,8 @@ En pantallas táctiles, `galeria` da prioridad a la tarjeta visible con foco inc
 
 Parejas del huerto, Pizza al punto y la brigada usan los botones del escaparate. Al pulsar una llave, `ifj_abrir_rincon` guarda en la sesión el identificador de acción y un vencimiento de 30 segundos. En `/#segreti` se consume una vez, se comprueba la llave y se espera al cierre del aviso de cookies. Sin almacenamiento se puede pulsar la llave en portada. Las carpetas de scripts carecen de página. Los casos 404 y 112 conservan sus entradas anteriores. La celda y la fuga mantienen la pestaña independiente del llavero.
 
+Al revisar las imágenes, prueba `#aventuras` a 320 px. El encuadre de La Fattoria conserva las aspas del molino y el tejado. Las flechas diagonales de Asia y las llaves externas salen de la misma flecha horizontal girada. Para probar los secretos de las imágenes de portada, consulta [el llavero y la brigada](accademia.md#el-llavero-de-la-portada).
+
 ## Señales locales
 
 [senales.js](../public/universo/senales.js) se importa bajo demanda. Cada adaptador emite en `window` un `CustomEvent` llamado `forno:senal` con una única cadena en `detail`. El juego continúa si falla la importación o no hay oyentes. Los eventos son efímeros y se pueden simular desde el navegador. El juego conserva la señal en el dispositivo. Si se eligió el [guardado de cuenta](#guardado-opcional-de-cuenta), el álbum confirma después el tipo de hito con su API. Las señales carecen de valor fuera de la colección.
