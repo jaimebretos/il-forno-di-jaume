@@ -19,7 +19,7 @@ const CONFIG = window.IFJ_CONFIG = {
   get WHATSAPP_PHONE() { return this.whatsapp; },
 
   // Muestra u oculta los precios en la web (true = visibles, false = modo invitación sin precios)
-  SHOW_PRICES: true,
+  SHOW_PRICES: false,
 
   // Autenticación con Supabase (Google, Apple y Email)
   // 1. Crea un proyecto gratis en https://supabase.com

@@ -66,3 +66,8 @@ export async function priceItems(db, items) {
     };
   });
 }
+
+export async function pricesEnabled(db) {
+  const row = await db.prepare("SELECT value_json FROM app_settings WHERE key='prices_enabled'").first();
+  return row?.value_json === 'true';
+}

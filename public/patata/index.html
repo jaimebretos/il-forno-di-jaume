@@ -25,7 +25,8 @@
   <link rel="stylesheet" href="/fonts/forno.css">
 <link rel="stylesheet" href="/patata/events.css">
 <link rel="stylesheet" href="/juegos/cartelera.css">
-<link rel="stylesheet" href="/patata/obrador.css?v=6"></head>
+<link rel="stylesheet" href="/patata/obrador.css?v=6">
+<link rel="stylesheet" href="/recoger/papeleria.css"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
   <!-- LOGIN GATE -->
@@ -154,14 +155,27 @@
               <input id="tk-count" type="number" min="1" max="50" value="1" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Máx. pizzas / código</label>
+              <label for="tk-max" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Máx. pizzas / código</label>
               <input id="tk-max" type="number" min="1" max="20" value="4" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta</label>
+              <label for="tk-label" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Etiqueta privada</label>
               <input id="tk-label" type="text" placeholder="Ej: Cena viernes" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
-            <div><label for="tk-discount" class="block text-[11px] font-semibold mb-1">Ventaja de la invitación</label><select id="tk-discount" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]"><option value="0">Precio de carta</option><option value="50">50 % de descuento</option><option value="100">Pedido gratis</option></select><p class="text-[11px] mt-1">Se aplica al pedido completo. La imagen compartida muestra solo la invitación.</p></div><div class="flex items-end">
+            <div><label for="tk-discount" class="block text-[11px] font-semibold mb-1">Ventaja de la invitación</label><select id="tk-discount" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]"><option value="0">Precio de carta</option><option value="50">50 % de descuento</option><option value="100">Pedido gratis</option></select><p class="text-[11px] mt-1">Se aplica al pedido completo. La imagen compartida muestra solo la invitación.</p></div>
+            <div>
+              <label for="tk-mode" class="block mb-1">Modalidad</label>
+              <select id="tk-mode" class="w-full"><option value="vicolo">El ticket dorado</option></select>
+            </div>
+            <div id="tk-recipient" hidden>
+              <label for="tk-name" class="block mb-1">Nombre del invitado</label>
+              <input id="tk-name" class="w-full" maxlength="160" placeholder="Opcional" autocomplete="off">
+              <p class="text-xs mt-1">Aparecerá en todas las cartas de este lote.</p>
+            </div>
+            <div class="flex items-end" id="tk-preview" hidden>
+              <button type="button" class="w-full" aria-haspopup="dialog">Vista previa</button>
+            </div>
+            <div class="flex items-end">
               <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">+ Generar QR</button>
             </div>
           </form>
@@ -248,6 +262,11 @@
 
       <!-- TAB 5: CARTA (ACTIVAR/DESACTIVAR INGREDIENTES) Y HASTA 10 PIZZAS DESTACADAS -->
       <section id="tab-fattoria" class="hidden"></section><section id="tab-menu" class="hidden space-y-6">
+          <div class="card p-5 forno-custom-setting">
+            <div><h2>Precios de la carta</h2><p>Con los precios desactivados, todo el pedido es una invitación, incluidos los complementos. Las tarifas se conservan aquí.</p></div>
+            <label class="forno-switch"><input type="checkbox" id="admin-prices" aria-label="Activar precios" disabled><span aria-hidden="true"></span><b id="admin-prices-status" aria-live="polite">Cargando…</b></label>
+            <p class="forno-setting-note">Se aplica a las nuevas reservas al pulsar el interruptor.</p>
+          </div>
           <div class="card p-5 forno-custom-setting"><div><h2>Pizzas personalizadas</h2><p>Permite crear una pizza fuera de la carta. No afecta a las pizzas destacadas ni a los pedidos existentes.</p></div><label class="forno-switch"><input type="checkbox" id="admin-custom-pizzas" aria-label="Permitir pizzas personalizadas" disabled><span aria-hidden="true"></span><b id="admin-custom-status" aria-live="polite">Cargando…</b></label><p class="forno-setting-note">El cambio se guarda al pulsar el interruptor.</p></div>
           <div class="card p-5"><div id="admin-featured-list"></div></div>
       <!-- A. Ingredientes activos / desactivados -->
@@ -280,7 +299,7 @@
     </main>
   </div>
 
-  <script defer src="/patata/panel.js?v=8"></script>
+  <script defer src="/patata/panel.js?v=10"></script>
 <script type="module" src="/patata/campanas.js"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script defer src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js?v=2"></script></body>
 </html>

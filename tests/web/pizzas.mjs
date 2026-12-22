@@ -36,7 +36,8 @@ test('Carta, bolsa y recogida · se puede reintentar sin activar la reserva ante
   ]}}));
   await page.route(forno + '/api/order', r => {
     pedidos.push(r.request().postDataJSON());
-    return r.fulfill({json:{ok:true, order_id:'PED-DEMO', token_code:'IFJ-DEMO', total_pizzas:1, total_price:12}});
+    return r.fulfill({json:{ok:true, order_id:'PED-DEMO', token_code:'IFJ-DEMO',
+      service_date:'2099-12-10',pickup_slot:'21:00',total_pizzas:1,total_price:12}});
   });
   await page.goto('/pizzas/');
   await rechazar(page);
@@ -66,6 +67,9 @@ test('Carta, bolsa y recogida · se puede reintentar sin activar la reserva ante
   await page.locator('#siguiente').click();
   await page.locator('#checkout-btn').click();
   await page.locator('#success-modal').waitFor();
+  assert.equal(await page.locator('#success-title').textContent(),'Reserva recibida');
+  assert.doesNotMatch(await page.locator('body').innerText(),/€|Total:|ahorras/);
+  assert.equal(await page.locator('.escena-caja').evaluate(el=>el.getAnimations({subtree:true}).length),0);
   assert.equal(pedidos.length, 1);
   assert.equal(pedidos[0].token_code, 'IFJ-DEMO');
   assert.equal(pedidos[0].pickup_slot, '21:00');
@@ -173,17 +177,21 @@ test('El día elegido se agota en otra bolsa y exige seleccionar otro, sin cambi
   assert.equal(await page.locator('#checkout-slot').inputValue(),franja);
 });
 
-test('Patata · abre días adicionales con los ajustes de tarde y conserva el control de las franjas',async t=>{
-  const {page} = await visita(t);
-  const datos=[];
+async function simularPanel(page) {
   // Aislar el generador de QR que normalmente se sirve por CDN.
   await page.route(forno+'/patata/', async ruta=>{
     const res = await ruta.fetch();
     await ruta.fulfill({response:res,body:(await res.text()).replace(/<script defer src="https:\/\/cdnjs[^>]+><\/script>/,'')});
   });
   for (const ruta of ['admin/verify','order','tokens?buscar=','menu-settings']) {
-    await page.route(forno+'/api/'+ruta,r=>r.fulfill({json:{ok:true,tokens:[],orders:[]}}));
+    await page.route(forno+'/api/'+ruta,r=>r.fulfill({json:{ok:true,tokens:[],orders:[],siteUrl:forno}}));
   }
+}
+
+test('Patata · abre días adicionales con los ajustes de tarde y conserva el control de las franjas',async t=>{
+  const {page} = await visita(t);
+  const datos=[];
+  await simularPanel(page);
   await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:datos.map((d,id)=>({
     ...d,id,booked_pizzas:0,is_open:1,slots_json:JSON.stringify(d.slots.map(label=>({label})))
   }))}}));
@@ -230,4 +238,149 @@ test('Editar sustituye una sola pizza y la opción de personalizar sigue dependi
   await page.getByText('Volver a las pizzas destacadas').press('Enter');
   assert.ok(await page.locator('#menu-cards').isVisible());
   assert.equal(await page.locator('#cart-badge').textContent(),'1');
+});
+
+test('Patata · previsualizar la carta no crea un código y el QR solo recibe el enlace',async t=>{
+  const {page}=await visita(t,{width:320});
+  await simularPanel(page);
+  await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:[]}}));
+  await page.route(forno+'/patata/qr-share.js',r=>r.fulfill({
+    contentType:'text/javascript',body:'window.paintInvite=(canvas,url)=>{canvas.dataset.enlace=url}'
+  }));
+  const issued=[];
+  await page.route(forno+'/api/tokens',r=>{
+    issued.push(r.request().postDataJSON());
+    return r.fulfill({json:{ok:true,created:[{code:activa.code,discount_percent:0}]}});
+  });
+  await page.goto('/patata/',{waitUntil:'networkidle'});
+  await page.locator('#tab-btn-tokens').press('Enter');
+  assert.equal(await page.inputValue('#tk-mode'),'vicolo');
+  await page.selectOption('#tk-mode',{label:'Carta sellada'});
+  await page.fill('#tk-label','Solo administración');
+  await page.fill('#tk-name','Ángela');
+  await page.fill('#tk-max','1');
+  await page.locator('#tk-preview button').press('Enter');
+  await page.locator('.abrir:focus').press('Enter');
+  assert.equal(await page.textContent('.saludo'),'Hola, Ángela.');
+  assert.equal(await page.textContent('.pie-carta small'),'Hasta 1 pizza');
+  assert.match(await page.locator('.tarjeta h2').evaluate(el=>getComputedStyle(el).fontFamily),/Fraunces/);
+  await page.keyboard.press('Escape');
+  await page.locator('#tk-preview button:focus').waitFor();
+  assert.deepEqual(issued,[]);
+  await page.locator('form[data-submit="generateTokens"] button[type="submit"]').press('Enter');
+  const qr=page.locator('#qr-grid canvas[data-enlace]');
+  await qr.waitFor({state:'attached'});
+  assert.equal(await qr.getAttribute('data-enlace'),forno+'/?codigo=IFJ-DEMO');
+  assert.deepEqual(issued,[{game_mode:'sellada',guest_name:'Ángela',count:1,max_pizzas_allowed:1,
+    label:'Solo administración',discount_percent:0}]);
+});
+
+test('Carta sellada · texto, teclado, salida directa y repetición a 320 px con movimiento reducido',async t=>{
+  const {page}=await visita(t,{width:320,height:568});
+  const nombre='María de los Ángeles <b>Muñoz</b> '+'Á'.repeat(95);
+  const solicitudes=[];
+  page.on('request',req=>solicitudes.push(req.url()));
+  await page.route(api,r=>r.fulfill({json:{...activa,game:'sellada',guest_name:nombre}}));
+  await page.goto('/?codigo=IFJ-DEMO');
+  await rechazar(page);
+  const dialogo=page.locator('dialog.carta-sellada');
+  await dialogo.locator('.abrir:focus').waitFor();
+  assert.equal(page.url(),forno+'/pizzas/');
+  assert.ok(await dialogo.locator('article').isHidden());
+  await page.keyboard.press('Enter');
+  assert.ok(await dialogo.locator('h2:focus').isVisible());
+  assert.equal(await dialogo.locator('h2 strong').textContent(),'Una invitación de Il Forno di Jaume');
+  assert.deepEqual(await dialogo.locator('p').allInnerTexts(),['Hola, '+nombre+'.',
+    'Me hace ilusión que pruebes una de mis pizzas. Te invito a elegir la tuya y reservar un día :)','Nos vemos!\nJaume']);
+  assert.equal(await dialogo.locator('p strong').textContent(),'Jaume');
+  assert.equal(await dialogo.locator('.saludo *').count(),0);
+  assert.ok(await dialogo.evaluate(el=>el.scrollWidth<=el.clientWidth && !el.getAnimations({subtree:true}).length));
+  assert.ok(!(await page.locator('head').innerHTML()).includes('Ángeles'));
+  assert.ok(!solicitudes.some(url=>decodeURI(url).includes('Ángeles') || url.includes('/juegos/')));
+  await page.keyboard.press('Tab');
+  await dialogo.locator('.ver-carta:focus').press('Enter');
+  await page.locator('#carta-titulo:focus').waitFor();
+  await page.locator('#vicolo-jugar').press('Enter');
+  await dialogo.locator('.abrir').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#vicolo-jugar:focus').waitFor();
+  await page.keyboard.press('Enter');
+  await dialogo.getByText('Ir a la carta').press('Enter');
+  await page.locator('#carta-titulo:focus').waitFor();
+  assert.equal(await guardado(page),'IFJ-DEMO');
+});
+
+test('Resguardo · error, respuesta incompleta y doble clic, una sola animación y gestión inmediata',async t=>{
+  const {page,errors}=await visita(t,{width:1280,motion:'no-preference'});
+  await page.route(forno+'/api/menu-settings',r=>r.fulfill({json:{ok:true,prices_enabled:true}}));
+  const respuesta={ok:true,order_id:'IFJ-20991210-DEMO',status:'validated',token_code:activa.code,
+    service_date:'2099-12-10',pickup_slot:'21:00',total_pizzas:1,total_price:10};
+  await page.route(api,r=>r.fulfill({json:{...activa,game:'sellada'}}));
+  await page.route(forno+'/api/dates',r=>r.fulfill({json:{ok:true,dates:[
+    {service_date:respuesta.service_date,remaining_pizzas:2,slots:[{label:'21:00',remaining_pizzas:2}]}
+  ]}}));
+  let intentos=0;
+  const espera=Promise.withResolvers();
+  await page.route(forno+'/api/order',async r=>{
+    intentos++;
+    if (intentos===1) return r.fulfill({status:500,json:{error:'Prueba de error'}});
+    if (intentos===2) return r.fulfill({json:{ok:true}});
+    await espera.promise;
+    return r.fulfill({json:respuesta});
+  });
+  await page.route(forno+'/api/order-manage?id='+respuesta.order_id+'&token='+activa.code,r=>r.fulfill({
+    json:{ok:true,order:{...respuesta,id:respuesta.order_id,items:[{name:'Pizza de prueba'}]},available_slots:[]}
+  }));
+  await page.goto('/pizzas/?code=IFJ-DEMO');
+  await rechazar(page);
+  await page.locator('.abrir').press('Enter');
+  assert.equal(await page.textContent('.saludo'),'Hola.');
+  await page.locator('.ver-carta').press('Enter');
+  await page.locator('[data-pizza="0"] button').click();
+  await page.locator('#order-dock button').click();
+  await page.locator('#siguiente').click();
+  await page.locator('#hours label').first().click();
+  await page.locator('#siguiente').click();
+  await page.fill('#checkout-name','Cliente ficticio');
+  await page.fill('#checkout-phone','+12025550123');
+  await page.check('#checkout-rgpd');
+  await page.click('#siguiente');
+  await page.evaluate(()=>{
+    window.golpes=0;
+    document.addEventListener('animationstart',e=>{if(e.animationName==='estampar')window.golpes++});
+  });
+  const boton=page.locator('#checkout-btn');
+  for(const motivo of [/Prueba de error/,/No se pudo comprobar/]){
+    const aviso=page.waitForEvent('dialog');
+    await boton.evaluate(el=>{setTimeout(()=>el.click(),0)});
+    const alerta=await aviso;
+    assert.match(alerta.message(),motivo);
+    await alerta.accept();
+    await page.locator('#checkout-btn:enabled').waitFor();
+    assert.ok(await page.locator('#success-modal').isHidden());
+    assert.equal(await page.evaluate(()=>window.golpes),0);
+    assert.equal(await guardado(page),activa.code);
+  }
+  assert.deepEqual(errors.splice(0).sort(),['500 /api/order','Failed to load resource: the server responded with a status of 500 (Internal Server Error)']);
+  await boton.dblclick();
+  assert.ok(await boton.isDisabled());
+  assert.ok(await page.locator('#success-modal').isHidden());
+  espera.resolve();
+  await page.locator('#success-title:focus').waitFor();
+  assert.equal(intentos,3);
+  assert.equal(await page.textContent('#success-title'),'Reserva confirmada');
+  assert.ok(await page.locator('#success-review').isHidden());
+  assert.equal(await page.textContent('#success-order-id'),respuesta.order_id);
+  assert.match(await page.textContent('#success-summary-box'),/2099-12-10.*21:00.*10,00 €/s);
+  assert.equal(await guardado(page),null);
+  const descarga=page.waitForEvent('download');
+  await page.getByText('Añadir al calendario').click();
+  assert.equal((await descarga).suggestedFilename(),'recogida.ics');
+  await page.waitForFunction(()=>window.golpes===1);
+  await page.locator('#success-manage-btn').press('Enter');
+  await page.locator('#manage-modal').waitFor();
+  assert.match(await page.textContent('#manage-order-details'),/Reserva confirmada/);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('#success-modal').isHidden());
+  assert.equal(await page.evaluate(()=>window.golpes),1);
 });

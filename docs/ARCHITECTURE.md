@@ -41,17 +41,17 @@
 | [`/api/auth/config`](../functions/api/auth/config.js) | GET | Público | URL, clave publicable y proveedores disponibles, o `{}` si la configuración es inválida. |
 | [`/api/admin/verify`](../functions/api/admin/verify.js) | POST | Clave Bearer del panel o sesión de panel | Con clave abre sesión. Con cookie y cabecera comprueba la vigente. Devuelve la URL y disponibilidad de WhatsApp. |
 | [`/api/admin/verify`](../functions/api/admin/verify.js) | DELETE | `X-Forno-Panel: 1` | Cierra la sesión de la cookie si existe y la caduca. |
-| [`/api/menu-settings`](../functions/api/menu-settings.js) | GET | Público | Inicializa ajustes y revisión de precios. Devuelve ingredientes, destacadas y permiso de personalización. |
+| [`/api/menu-settings`](../functions/api/menu-settings.js) | GET | Público | Inicializa ajustes y revisión de precios. Devuelve ingredientes, destacadas, permiso de personalización y estado de los precios. |
 | [`/api/menu-settings`](../functions/api/menu-settings.js) | PUT | Panel | Valida y guarda los ajustes de carta suministrados. |
-| [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200 y admite buscar por código exacto con `?buscar=`. La validación devuelve la intro asignada. |
-| [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 invitaciones por lote y guarda descuentos de 0, 50 o 100 %. |
+| [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200 y admite buscar por código exacto con `?buscar=`. Devuelve la modalidad resuelta y solo para una carta sellada activa el nombre opcional `guest_name`. |
+| [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 códigos. Guarda en el mismo lote el descuento, `game_mode` (por defecto `vicolo`) y, para `sellada`, `guest_name` opcional de hasta 160 caracteres. |
 | [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado, o guarda la intro de un código activo. Los premios `FJ-` no se reactivan. |
 | [`/api/dates`](../functions/api/dates.js) | GET | Público. Panel con `?all=1` | Fechas dentro de plazo con cupos y `cutoff_at` (instante ISO en UTC). El panel recibe el listado completo y `slots_json` original. |
 | [`/api/dates`](../functions/api/dates.js) | POST | Panel | Crea o actualiza el día por `service_date` con cupo, antelación y franjas que empiezan por una hora local válida. |
 | [`/api/dates`](../functions/api/dates.js) | PATCH | Panel | Cambia `is_open` o `max_pizzas` por `id`. |
 | [`/api/dates`](../functions/api/dates.js) | DELETE | Panel | Elimina por `?id=` solo con `booked_pizzas=0`. |
 | [`/api/order`](../functions/api/order.js) | GET | Panel | Lista hasta 250 pedidos por fecha, franja y creación. |
-| [`/api/order`](../functions/api/order.js) | POST | `token_code` activo, cuenta opcional | Recalcula la cesta y valida consentimiento, plazo y cupos. Consume código, registra pedido e intenta avisar. |
+| [`/api/order`](../functions/api/order.js) | POST | `token_code` activo, cuenta opcional | Recalcula la cesta y valida consentimiento, plazo y cupos. Consume código, registra pedido e intenta avisar. Devuelve `status: "pending"` junto al identificador, código, día, franja, cantidad y precio. |
 | [`/api/order`](../functions/api/order.js) | PATCH | Panel | `validate`, `deliver` o `cancel`. En cancelación admite `reactivate_token`. |
 | [`/api/order-manage`](../functions/api/order-manage.js) | GET | `id` y `token` en la consulta | Devuelve el pedido asociado y las opciones de franja. |
 | [`/api/order-manage`](../functions/api/order-manage.js) | PATCH | `id` y `token` en JSON | `change_slot` con `new_slot` o `cancel` dentro del plazo. |
@@ -161,10 +161,11 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 | Claves | Quién las usa |
 |---|---|
-| `disabled_ingredients`, `custom_ingredients`, `featured_pizzas`, `custom_pizzas_enabled` | `menu-settings.js` y `_pricing.js` |
+| `disabled_ingredients`, `custom_ingredients`, `featured_pizzas`, `custom_pizzas_enabled`, `prices_enabled` | `menu-settings.js` y `_pricing.js` |
 | `prices_revision_20261211`, `price_backup_20261211_…` | `ensurePriceRevision` conserva los valores anteriores y aplica una vez el factor 0,8 a precios almacenados de ingredientes propios y destacadas. |
 | `invite_discount:…`, `fattoria_config` | `tokens.js`, `_pricing.js`, `fattoria/_reservation.js` y `fattoria/settings.js` |
-| `invite_game:…` | `tokens.js` guarda la intro de cada invitación de reserva por código. |
+| `invite_game:…` | `tokens.js` guarda la modalidad del código. En su ausencia mantiene `vicolo`. |
+| `invite_name:…` | Nombre de la carta sellada en JSON. La etiqueta de `invite_tokens` sigue siendo privada. Al cambiar de modalidad se conserva el nombre y se omite de la validación pública hasta volver a `sellada`. |
 | `event:…` | `events.js` guarda evento, revisión e invitados en un documento JSON. |
 | `panel:session:…`, `panel:attempt:…` | `_admin.js` mantiene caducidades y contadores. |
 
@@ -174,7 +175,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 
 1. [Pizzas](../public/pizzas/index.html) consulta carta y fechas. `validateInviteCode` valida el código recibido o guardado en la sesión antes de permitir la recogida. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
 2. [`bookingCutoff`](../functions/api/_utils.js) resuelve la primera franja de cada día en `Europe/Madrid` y resta `cutoff_hours` en horas transcurridas. Lee etiquetas antiguas y objetos con cupo. Si el reloj se retrasa, toma la primera ocurrencia. Rechaza horas inexistentes. Desde el instante de cierre, `GET /api/dates` omite el día e `isDateBookable` impide reservar y modificar en `order.js` y `order-manage.js`. Las fechas se guardan en `DB.available_dates`. Véase [pruebas de horarios](../tests/reservas.test.mjs).
-3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409.
+3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409. [La confirmación](../public/portada.js) requiere una respuesta correcta con identificador, código y turno coincidentes, cantidad y total válidos. `pending` o la respuesta antigua sin estado muestran «Reserva recibida». `validated` y `confirmed` muestran «Reserva confirmada». La gestión lee de nuevo el estado sin repetir la animación.
 4. El panel valida `pending` → `validated` y entrega `validated` o `confirmed` → `delivered`. `cancelOrder` permite cancelar `pending`, `validated` o `confirmed` una sola vez. Libera el cupo y puede reactivar un código ordinario. La gestión por cliente pide reactivación al cancelar.
 5. `order.js` intenta notificar al obrador al reservar y al cliente al validar. Lee `ADMIN_WHATSAPP_PHONE` o `WHATSAPP_PHONE`, `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y las opciones `WHATSAPP_ADMIN_TEMPLATE` y `WHATSAPP_CUSTOMER_TEMPLATE`. El resultado del aviso va separado de la escritura del pedido. `SITE_URL` define el enlace de gestión.
 

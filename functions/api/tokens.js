@@ -1,12 +1,14 @@
-import { modes, resolveGame } from '../../public/juegos/catalogo.js';
+import { invitationModes, resolveGame } from '../../public/juegos/catalogo.js';
 import { reservationReward } from './fattoria/_reservation.js';
 import { inviteDiscount } from './_pricing.js';
 import { json, errorJson, isAdminAuthorized, generateInviteCode } from "./_utils.js";
 
+const validMode = mode => typeof mode === 'string' && Object.hasOwn(invitationModes, mode);
+
 function readMode(stored) {
   try {
     const value=JSON.parse(stored);
-    if(modes.includes(value))return value;
+    if(validMode(value))return value;
   } catch {}
   return 'vicolo';
 }
@@ -21,9 +23,13 @@ export async function onRequestGet({ request, env }) {
   if (code) {
     const reward = await reservationReward(env,code);
     if (reward === false) return json({ok:false, valid:false,reason:'Invitación caducada, canjeada o no válida.'},410);
-    const token = await env.DB.prepare(
-      "SELECT t.code, t.status, t.max_pizzas_allowed, t.label, t.used_at, g.value_json AS game_json FROM invite_tokens t LEFT JOIN app_settings g ON g.key='invite_game:'||t.code WHERE t.code = ?"
-    ).bind(code).first();
+    const token = await env.DB.prepare(`
+      SELECT t.code, t.status, t.max_pizzas_allowed, g.value_json AS game_json,
+             n.value_json AS name_json FROM invite_tokens t
+      LEFT JOIN app_settings g ON g.key='invite_game:'||t.code
+      LEFT JOIN app_settings n ON n.key='invite_name:'||t.code
+      WHERE t.code = ?
+    `).bind(code).first();
 
     if (!token) {
       return json({ ok: false, valid: false, reason: "Código de invitación no encontrado." }, 404);
@@ -38,11 +44,13 @@ export async function onRequestGet({ request, env }) {
           : "Este código ha sido revocado."
       }, 410);
     }
+    const mode = readMode(token.game_json);
     return json({
       ok: true,
       valid: true,
       code: token.code,
-      game: resolveGame(token.code,readMode(token.game_json)),
+      game: mode === 'sellada' ? mode : resolveGame(token.code, mode),
+      guest_name: mode === 'sellada' && token.name_json ? JSON.parse(token.name_json) : undefined,
       reward: reward?.label,
       discount_percent: reward?.discount ?? await inviteDiscount(env.DB,token.code),
       max_pizzas_allowed: token.max_pizzas_allowed
@@ -74,26 +82,37 @@ export async function onRequestPost({ request, env }) {
   if (!await isAdminAuthorized(request, env)) {
     return errorJson("No autorizado.", 401);
   }
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return errorJson('Datos de invitación no válidos.');
+  const mode = body.game_mode ?? 'vicolo';
+  if (!validMode(mode)) return errorJson('Elige una modalidad de invitación válida.');
+  // La etiqueta histórica es privada, incluso si se cambia la modalidad en el historial.
+  const guest = mode === 'sellada' ? (body.guest_name ?? '') : '';
+  if (typeof guest !== 'string' || guest.length > 160 || /[\x00-\x1f]/.test(guest)) {
+    return errorJson('Indica un nombre de hasta 160 caracteres.');
+  }
   const count = Math.min(50, Math.max(1, parseInt(body.count || 1, 10)));
   const maxPizzas = Math.min(20, Math.max(1, parseInt(body.max_pizzas_allowed || 4, 10)));
+  if (!Number.isInteger(count) || !Number.isInteger(maxPizzas)) return errorJson('Revisa la cantidad y el máximo de pizzas.');
   const label = String(body.label || "").trim().slice(0, 80);
 
   const percent=Number(body.discount_percent ?? 0);
   if(![0,50,100].includes(percent))return errorJson('Elige tarifa normal, 50 % o gratis.');
   const created = [];
   for(let i=0;i<count;i++)created.push({
-    code:generateInviteCode(),max_pizzas_allowed:maxPizzas,label,status:'active',discount_percent:percent
+    code:generateInviteCode(),max_pizzas_allowed:maxPizzas,label,status:'active',discount_percent:percent,game_mode:mode
   });
+  const settings = {invite_discount:percent, invite_game:mode};
+  if (guest.trim()) settings.invite_name = guest.trim();
   const statements=[];
   for(let offset=0;offset<created.length;offset+=25) {
     const chunk=created.slice(offset,offset+25);
-    statements.push(
-      env.DB.prepare("INSERT INTO invite_tokens(code,status,max_pizzas_allowed,label) VALUES "+chunk.map(()=>"(?, 'active', ?, ?)").join(','))
-        .bind(...chunk.flatMap(t=>[t.code,maxPizzas,label])),
-      env.DB.prepare("INSERT INTO app_settings(key,value_json) VALUES "+chunk.map(()=>"(?,?)").join(','))
-        .bind(...chunk.flatMap(t=>['invite_discount:'+t.code,JSON.stringify(percent)]))
-    );
+    statements.push(env.DB.prepare("INSERT INTO invite_tokens(code,status,max_pizzas_allowed,label) VALUES "+chunk.map(()=>"(?, 'active', ?, ?)").join(','))
+      .bind(...chunk.flatMap(t=>[t.code,maxPizzas,label])));
+    for (const [prefix, value] of Object.entries(settings)) {
+      statements.push(env.DB.prepare("INSERT INTO app_settings(key,value_json) VALUES "+chunk.map(()=>"(?,?)").join(','))
+        .bind(...chunk.flatMap(t=>[prefix+':'+t.code,JSON.stringify(value)])));
+    }
   }
   await env.DB.batch(statements);
 
@@ -108,7 +127,7 @@ export async function onRequestPatch({ request, env }) {
   const body = await request.json().catch(() => null);
   if (body && Object.hasOwn(body,'game_mode')) {
     const code=typeof body.code==='string'?body.code.trim().toUpperCase():'';
-    if (!code || code.length>128 || !modes.includes(body.game_mode) || Object.hasOwn(body,'status')) {
+    if (!code || code.length>128 || !validMode(body.game_mode) || Object.hasOwn(body,'status')) {
       return errorJson('Selecciona una invitación y un juego válidos.');
     }
     const change=await env.DB.prepare(`

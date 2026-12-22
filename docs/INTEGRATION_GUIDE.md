@@ -43,6 +43,20 @@ montarCabecera(document.querySelector('header'), 'cuaderno');
 
 El segundo argumento es opcional. Marca `aria-current` con `cuaderno`, `taller`, `juegos`, `biografia`, `pizzas` o `cuenta`. Monta una vez por documento. El HTML se construye con valores internos. Mantén destinos fijos y deja la cuenta a cargo de su vista. Al activar una nueva ruta cambia el enlace y su expectativa en [cabecera.mjs](../tests/web/cabecera.mjs). Mantén [las entradas antiguas](../tests/web/rutas.mjs) y ejecuta [la comparación móvil](../README.md#compatibilidad-de-la-web).
 
+### Precios de las invitaciones
+
+En Patata → Carta → Precios de la carta, el interruptor afecta a todas las modalidades de Pizzas. Sin la clave `prices_enabled` en `app_settings` o con el valor `false`, la carta oculta los importes y el servidor registra a cero cada línea, incluidos suplementos, bebidas y postres. No requiere migración.
+
+El panel conserva las tarifas para poder reactivarlas. Se aplica el ajuste vigente al reservar, también para códigos anteriores. Los códigos creados con precios desactivados no llevan un descuento adicional. Al reactivar los precios vuelven a aplicarse las tarifas y los descuentos guardados. Una carta gratuita abierta debe actualizarse antes de enviar un pedido con precios. Los pedidos ya registrados conservan sus importes originales.
+
+### Probar la carta sellada y el resguardo
+
+1. Sigue el [arranque local con Node 24 y las dos D1](../README.md#arranque-local). Usa `SITE_URL="http://127.0.0.1:8788"` y un `ADMIN_SECRET` ficticio en `.dev.vars`, sin credenciales de mensajería. Inicializa la carta antes del panel. Se reutiliza `DB.app_settings` sin migración.
+2. En [Patata local](http://127.0.0.1:8788/patata/) abre un día futuro en **Fechas**. En **Códigos QR** elige **Carta sellada**, máximo 2 pizzas y nombre «María José». La etiqueta es privada. **Vista previa** usa [el mismo sobre](../public/recoger/carta-sellada.js) y ambas salidas vuelven al panel sin emitir códigos.
+3. Pulsa **Generar QR**. Abre el enlace copiado o decodifica el QR en el equipo local. Ambos llevan a `/?codigo=…`. Tras decidir sobre cookies, abre el sobre con Enter, prueba Escape y vuelve a abrirlo desde la carta. **Ir a la carta** y **Ver la carta** mantienen el código. Prueba también sin nombre y con movimiento reducido.
+4. Elige una pizza y una franja. Usa «Cliente ficticio» y `+12025550123`. Al registrar el pedido aparece «Reserva recibida». Comprueba la descarga del calendario. Valida en Patata y abre **Cambiar franja o cancelar reserva** para leer «Reserva confirmada». Reabrir el QR usado devuelve 410.
+5. Con el servidor local activo, `node --test tests/web/pizzas.mjs` simula también un pedido ya validado, una caída del servidor, una respuesta incompleta y un doble clic. [Las pruebas de API](../tests/fattoria-v2.test.mjs) verifican el consumo único y la privacidad del nombre.
+
 ### Ejemplo de integración en La Bottega
 
 - Para [añadir una cocina](bottega.md#añadir-una-cocina), conserva el detalle en su catálogo original. Regenera los metadatos públicos con `npm run prepare` y comprueba `tests/cuaderno.test.mjs` y `tests/web/cuaderno.mjs`.

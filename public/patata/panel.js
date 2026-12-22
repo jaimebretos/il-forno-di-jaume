@@ -214,6 +214,21 @@ async function orderAction(id, action) {
 }
 
 // ---- TOKENS & DATES ----
+const tokenMode = document.getElementById('tk-mode');
+const guestName = document.getElementById('tk-name');
+const previewLetter = document.getElementById('tk-preview');
+tokenMode.addEventListener('change', () => {
+  const sealed = tokenMode.value === 'sellada';
+  document.getElementById('tk-recipient').hidden = !sealed;
+  previewLetter.hidden = !sealed;
+});
+previewLetter.querySelector('button').addEventListener('click', async () => {
+  const max = document.getElementById('tk-max');
+  if (!max.reportValidity()) return;
+  const {mostrarCarta} = await import('/recoger/carta-sellada.js');
+  mostrarCarta({nombre:guestName.value, limite:max.valueAsNumber || 4});
+});
+
 async function generateTokens(e) {
   e.preventDefault();
   const res = await fetch("/api/tokens", {
@@ -221,7 +236,9 @@ async function generateTokens(e) {
     body: JSON.stringify({
       count: parseInt(document.getElementById("tk-count").value, 10) || 1,
       max_pizzas_allowed: parseInt(document.getElementById("tk-max").value, 10) || 4,
-      discount_percent: Number(document.getElementById("tk-discount").value),
+      discount_percent: pricesToggle.checked ? Number(document.getElementById("tk-discount").value) : 0,
+      game_mode: tokenMode.value,
+      guest_name: tokenMode.value === 'sellada' ? guestName.value.trim() : undefined,
       label: document.getElementById("tk-label").value.trim()
     })
   });
@@ -240,7 +257,7 @@ function renderQRCards(tokens) {
     const preview=document.createElement("canvas");preview.style.width="100%";preview.style.height="auto";
     preview.setAttribute("aria-label","Invitación QR "+t.code);
     const note=document.createElement("p");note.className="no-print text-xs";
-    note.textContent="Solo administración · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
+    note.textContent="Tarifa guardada · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
     card.append(preview,note);grid.append(card);
     const task=window.paintInvite(preview,url,t.code);
     for(const [text,handler] of [
@@ -263,7 +280,10 @@ const introCatalog = () => import('/juegos/catalogo.js');
 let tokenListRequest = 0;
 async function loadTokens() {
   const requestId = ++tokenListRequest;
-  const [{titles},{selectorVisual}] = await Promise.all([introCatalog(),import('/juegos/cartelera.js')]);
+  const [{invitationModes},{selectorVisual}] = await Promise.all([introCatalog(),import('/juegos/cartelera.js')]);
+  if (tokenMode.options.length === 1) {
+    tokenMode.replaceChildren(...Object.entries(invitationModes).map(([id,title]) => new Option(title,id)));
+  }
   const search = encodeURIComponent(introSearch.value.trim());
   const res = await fetch('/api/tokens?buscar='+search, { headers: apiHeaders() });
   const data = await res.json();
@@ -280,7 +300,7 @@ async function loadTokens() {
       <td data-title="Uso" class="py-2 text-[#6E6E73]">${FornoArt.esc(t.label || "")} ${t.used_by_email ? `(${FornoArt.esc(t.used_by_email)})` : ""}</td>
       <td data-title="Intro" class="py-2">
         ${t.status==="active"?`<select aria-label="Intro de ${FornoArt.esc(t.code)}" data-intro-index="${index}" style="max-width:100%">
-          ${Object.entries({...titles,auto:'Automática',directo:'Sin intro'}).map(([id,title])=>
+          ${Object.entries(invitationModes).map(([id,title])=>
             `<option value="${id}" ${id===t.game_mode?'selected':''}>${title}</option>`).join('')}
         </select>`:'—'}
       </td>
@@ -405,30 +425,37 @@ function normalizeAdminCat(cat) {
 let menuLoaded=false;
 const customToggle=document.getElementById('admin-custom-pizzas');
 const customStatus=document.getElementById('admin-custom-status');
-function paintCustomStatus(){customStatus.textContent=customToggle.checked?'Activadas':'Desactivadas';}
-customToggle.addEventListener('change', async () => {
-  const enabled = customToggle.checked;
-  customToggle.disabled = true;
-  customStatus.textContent = 'Guardando…';
-  try {
-    const res = await fetch('/api/menu-settings', {
-      method: 'PUT', headers: apiHeaders(),
-      body: JSON.stringify({custom_pizzas_enabled: enabled})
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw Error();
-    paintCustomStatus();
-    try { localStorage.setItem('ifj_menu_updated', String(Date.now())); } catch {}
-  } catch {
-    customToggle.checked = !enabled;
-    customStatus.textContent = 'Sin confirmar';
-    alert('No se pudo confirmar el cambio. Recarga la carta para comprobar el estado.');
-  } finally {
-    customToggle.disabled = false;
-  }
-});
+const pricesToggle=document.getElementById('admin-prices');
+const pricesStatus=document.getElementById('admin-prices-status');
+function bindSetting(toggle,status,key) {
+  const paint=()=>{
+    status.textContent=toggle.checked?'Activados':'Desactivados';
+    if (toggle===pricesToggle) {
+      document.getElementById('tk-discount').parentElement.hidden=!toggle.checked;
+    } else status.textContent=toggle.checked?'Activadas':'Desactivadas';
+  };
+  toggle.addEventListener('change',async()=>{
+    const enabled=toggle.checked;
+    toggle.disabled=true;
+    status.textContent='Guardando…';
+    try {
+      const res=await fetch('/api/menu-settings',{method:'PUT',headers:apiHeaders(),body:JSON.stringify({[key]:enabled})});
+      if(!res.ok || !(await res.json()).ok) throw Error();
+      paint();
+      try { localStorage.setItem('ifj_menu_updated',String(Date.now())); } catch {}
+    } catch {
+      toggle.checked=!enabled;
+      status.textContent='Sin confirmar';
+      alert('No se pudo confirmar el cambio. Recarga la carta para comprobar el estado.');
+    } finally { toggle.disabled=false; }
+  });
+  return data=>{toggle.checked=data[key]===true;toggle.disabled=false;paint()};
+}
+const loadCustom=bindSetting(customToggle,customStatus,'custom_pizzas_enabled');
+const loadPrices=bindSetting(pricesToggle,pricesStatus,'prices_enabled');
 async function loadAdminMenuSettings() {
   menuLoaded=false;
+  pricesToggle.disabled=true; pricesStatus.textContent='Cargando…';
   customToggle.disabled=true; customStatus.textContent='Cargando…';
   const MENU = window.IFJ_MENU;
   ADMIN_DISABLED_INGS = new Set();
@@ -439,7 +466,7 @@ async function loadAdminMenuSettings() {
     const data = await res.json();
     if (!res.ok || !data.ok || data.note) throw Error();
     menuLoaded=true;
-    customToggle.checked=data.custom_pizzas_enabled===true; customToggle.disabled=false; paintCustomStatus();
+    loadCustom(data); loadPrices(data);
       if (Array.isArray(data.disabled_ingredients)) {
         ADMIN_DISABLED_INGS = new Set(data.disabled_ingredients);
       }
@@ -450,7 +477,7 @@ async function loadAdminMenuSettings() {
         ADMIN_FEATURED_PIZZAS = data.featured_pizzas;
       }
   } catch {
-    customStatus.textContent='No disponible';
+    pricesStatus.textContent=customStatus.textContent='No disponible';
     document.getElementById('admin-featured-list').innerHTML = '<p>No se pudo leer la carta. Guardado bloqueado para proteger los datos.</p><button data-panel="loadAdminMenuSettings">Reintentar</button>';
     return;
   }

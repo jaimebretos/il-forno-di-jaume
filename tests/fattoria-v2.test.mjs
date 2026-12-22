@@ -334,6 +334,7 @@ test('bienvenida exige invitado válido y protege pedidos por correo verificado'
     email_confirmed_at: options.headers.Authorization === 'Bearer unconfirmed' ? null : '2026-01-03'
   }));
   const { sqlite, env } = createDb();
+  sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('prices_enabled','true')");
   sqlite.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
   sqlite.exec('PRAGMA foreign_keys=OFF');
   sqlite.exec("INSERT INTO orders(id,token_code,user_email,user_name,service_date,pickup_slot,items_json,total_pizzas,total_price) VALUES" +
@@ -394,6 +395,7 @@ test('reparto exacto por 2000 resultados y descarte del resto sesgado',()=>{
 
 test('dos activos por regalo, canje único con código real, trazabilidad y liberación de cupo',async t=>{
   const {sqlite,env}=createDb();
+  sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('prices_enabled','true')");
   createOrders(sqlite);
   sqlite.prepare('INSERT INTO app_settings(key,value_json) VALUES (?,?)').run('fattoria_config',
     JSON.stringify({schemaVersion:3,realPrizes:true,rewardVersion:2}));
@@ -532,6 +534,7 @@ test('mejorar en marcha conserva la cosecha y las tandas de los tres edificios',
 
 test('un QR anterior mantiene el descuento y los complementos no consumen masas', async()=>{
   const {sqlite,env}=createDb();
+  sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('prices_enabled','true')");
   createOrders(sqlite);
   sqlite.exec(`INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('ANTERIOR','active',1),('OTRO','active',3);
     INSERT INTO app_settings(key,value_json) VALUES ('invite_discount:ANTERIOR','50');`);
@@ -598,8 +601,54 @@ test('invitado obtiene código real canjeable cuando los premios están activos'
 import { onRequest as apiGuard } from '../functions/api/_middleware.js';
 import { onRequestPost as login, onRequestDelete as logout } from '../functions/api/admin/verify.js';
 import { onRequestPatch as manage, onRequestGet as readOrder } from '../functions/api/order-manage.js';
-import { onRequestGet as listTokens, onRequestPatch as changeToken } from '../functions/api/tokens.js';
+import { onRequestGet as listTokens, onRequestPatch as changeToken, onRequestPost as issueTokens } from '../functions/api/tokens.js';
 import { onRequestPatch as adminOrder } from '../functions/api/order.js';
+
+test('Carta sellada · el nombre está separado de la etiqueta, solo para el código activo y sin consumirlo', async t => {
+  const {env,sqlite}=createDb();
+  t.after(()=>sqlite.close());
+  createOrders(sqlite);
+  sqlite.exec('ALTER TABLE invite_tokens ADD COLUMN created_at INTEGER');
+  const admin=(api,method,body)=>api({env,request:new Request(origin+'/api/tokens',{
+    method,headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify(body)
+  })});
+  const issue=body=>admin(issueTokens,'POST',body);
+  const read=async code=>(await token({env,request:new Request(origin+'/api/tokens?code='+code)})).json();
+  const guest_name='María de los Ángeles <Prueba> '+ 'Á'.repeat(90);
+  const draft={game_mode:'sellada',guest_name,label:'Nota privada',count:50,max_pizzas_allowed:2,discount_percent:50};
+  for (const invalid of [{guest_name:'a'.repeat(161)},{guest_name:{}},{game_mode:'otro'},{game_mode:['sellada']}]) {
+    assert.equal((await issue({...draft,...invalid})).status,400);
+  }
+  const {created}=await (await issue(draft)).json();
+  assert.equal(created.length,50);
+  const [{code},revoked]=created;
+  for(const entry of [created[0],created[25],created[49]]) {
+    const info=await read(entry.code);
+    assert.equal(info.game,'sellada');
+    assert.equal(info.guest_name,guest_name);
+    assert.equal(info.discount_percent,50);
+    assert.equal(info.max_pizzas_allowed,2);
+    assert.ok(!JSON.stringify(info).includes(draft.label));
+    assert.deepEqual(await read(entry.code),info);
+  }
+  const patch=body=>admin(changeToken,'PATCH',body);
+  await patch({code:revoked.code,status:'revoked'});
+  assert.equal((await read(revoked.code)).guest_name,undefined);
+  await patch({code,game_mode:'directo'});
+  assert.equal((await read(code)).guest_name,undefined);
+  await patch({code,game_mode:'sellada'});
+  assert.equal((await read(code)).guest_name,guest_name);
+  const {created:[old]}=await (await issue({label:'Solo para Patata',guest_name})).json();
+  assert.equal((await read(old.code)).game,'vicolo');
+  await patch({code:old.code,game_mode:'sellada'});
+  assert.equal((await read(old.code)).guest_name,undefined);
+  const results=await Promise.all([reserve(env,code),reserve(env,code)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM orders').get().n,1);
+  assert.equal(sqlite.prepare('SELECT booked_pizzas FROM available_dates').get().booked_pizzas,1);
+  assert.equal((await reserve(env,code)).status,409);
+  assert.equal((await read(code)).guest_name,undefined);
+});
 
 test('QR de un uso, enlace de gestión privado y avisos simulados de reserva y validación', async t => {
   const {env,sqlite}=createDb();
@@ -613,6 +662,7 @@ test('QR de un uso, enlace de gestión privado y avisos simulados de reserva y v
   assert.equal((await reserve(env,'BAJA')).status,409);
   assert.equal((await (await check()).json()).valid,true);
   const result=await (await reserve(env,'IFJ-DEMO')).json();
+  assert.equal(result.status,'pending');
   assert.equal(result.admin_notified,true);
   assert.equal((await check()).status,410);
   assert.equal((await reserve(env,'IFJ-DEMO')).status,409);
@@ -628,6 +678,7 @@ test('QR de un uso, enlace de gestión privado y avisos simulados de reserva y v
   const validated=await adminOrder({env,request:new Request(origin+'/api/order',{method:'PATCH',
     headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({id:pedido.id,action:'validate'})})});
   assert.equal((await validated.json()).whatsapp_auto_sent,true);
+  assert.equal((await (await details(searchParams.get('token'))).json()).order.status,'validated');
   assert.equal(notices.mock.callCount(),2);
   for(const {arguments:[url,init]} of notices.mock.calls){
     assert.equal(new URL(url).pathname.endsWith('/demo/messages'),true);
@@ -729,6 +780,7 @@ test('Si la inserción falla, se revierten tanto el aforo como el canje del QR',
 
 test('Un pedido se asocia a Supabase verificado, con datos de carta y protección de premios',async t=>{
   const {env,sqlite}=createDb();
+  sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('prices_enabled','true')");
   createOrders(sqlite);
   sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('UNO','active',1),('DOS','active',1),('FJ-TEST','revoked',1)");
   sqlite.exec("INSERT INTO app_settings(key,value_json) VALUES ('custom_pizzas_enabled','true')");
@@ -750,4 +802,27 @@ test('Un pedido se asocia a Supabase verificado, con datos de carta y protecció
       headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({code,status:'active'})})});
     assert.equal(result.status,409);
   }
+});
+
+test('Patata · invitación gratuita de inicio, tarifas opcionales y vuelta al modo gratuito',async t=>{
+  const {env,sqlite}=createDb();
+  t.after(()=>sqlite.close());
+  createOrders(sqlite);
+  sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('A','active',2),('B','active',2),('C','active',2)");
+  const set=(prices_enabled,admin=true)=>saveMenu({env,request:new Request(origin+'/api/menu-settings',{method:'PUT',
+    headers:admin?{Authorization:'Bearer '+env.ADMIN_SECRET}:{},body:JSON.stringify({prices_enabled})})});
+  const send=(token_code,prices_enabled)=>order({env,request:new Request(origin+'/api/order',{method:'POST',body:JSON.stringify({
+    token_code,prices_enabled,user_name:'Demo',user_phone:'123456789',service_date:'2099-12-10',pickup_slot:'21:00',
+    items:[{meta:{classicId:globalThis.IFJ_MENU.CLASSICS[0].id,dough:'nogluten'}},{extra:'agua'},{extra:'cannolo'}]
+  })})});
+  assert.equal((await (await readMenu({env})).json()).prices_enabled,false);
+  assert.equal((await set(true,false)).status,401);
+  assert.equal((await set('false')).status,400);
+  assert.equal((await (await send('A',true)).json()).total_price,0);
+  assert.ok(JSON.parse(sqlite.prepare('SELECT items_json FROM orders').get().items_json).every(i=>i.price===0));
+  assert.equal((await set(true)).status,200);
+  assert.equal((await send('B',false)).status,409);
+  assert.ok((await (await send('B',true)).json()).total_price>0);
+  assert.equal((await set(false)).status,200);
+  assert.equal((await (await send('C',true)).json()).total_price,0);
 });

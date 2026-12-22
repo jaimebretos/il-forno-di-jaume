@@ -33,7 +33,6 @@
     "url": "https://fornodijaume.com/pizzas/",
     "image": "https://fornodijaume.com/assets/cartoon/og-forno.png",
     "servesCuisine": ["Italiana", "Pizza artesanal"],
-    "priceRange": "€€",
     "hasMenu": {
       "@type": "Menu",
       "name": "Carta de Pizzas Artesanales",
@@ -42,12 +41,12 @@
           "@type": "MenuSection",
           "name": "5 Clásicas y Pizza Dulce",
           "hasMenuItem": [
-            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE.", "offers": { "@type": "Offer", "price": "10.00", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja.", "offers": { "@type": "Offer", "price": "11.92", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno.", "offers": { "@type": "Offer", "price": "13.20", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada.", "offers": { "@type": "Offer", "price": "12.72", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas.", "offers": { "@type": "Offer", "price": "13.52", "priceCurrency": "EUR" } },
-            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado.", "offers": { "@type": "Offer", "price": "10.80", "priceCurrency": "EUR" } }
+            { "@type": "MenuItem", "name": "Margherita Verace", "description": "Tomate San Marzano, Fior di Latte, albahaca fresca y AOVE." },
+            { "@type": "MenuItem", "name": "Diavola Picante", "description": "Tomate, Fior di Latte, doble pepperoni y cebolla roja." },
+            { "@type": "MenuItem", "name": "Tartufata & Funghi", "description": "Base blanca, Fior di Latte, doble champiñón y rúcula al salir del horno." },
+            { "@type": "MenuItem", "name": "Quattro Formaggi", "description": "Base blanca, doble Fior di Latte, gorgonzola y cebolla caramelizada." },
+            { "@type": "MenuItem", "name": "Prosciutto & Rúcula", "description": "Tomate, Fior di Latte, jamón crudo y rúcula al salir del horno con aceitunas." },
+            { "@type": "MenuItem", "name": "Dolce al Pistacchio & Fresas", "description": "Masa madre horneada con crema de pistacho, fresas frescas y pistacho picado." }
           ]
         }
       ]
@@ -58,15 +57,15 @@
   <link rel="preload" href="/fonts/fraunces-72-latin-v40.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/forno.css">
 
-  <script defer src="/config.js"></script>
+  <script defer src="/config.js?v=sinprecios"></script>
   <script defer src="/auth-client.js?v=2"></script>
   <script defer src="/navegacion/visita.js"></script>
   <script defer src="/menu-config.js?v=261215b"></script>
   <script defer src="/miniaturas.js"></script>
   <script defer src="/complementos.js"></script>
   <script defer src="/recoger/pizza.js"></script>
-  <script defer src="/recoger/pedido.js?v=5"></script>
-  <script defer src="/portada.js?v=carta1"></script>
+  <script defer src="/recoger/pedido.js?v=7"></script>
+  <script defer src="/portada.js?v=carta3"></script>
   <script defer src="/dialogos.js"></script>
   <style>
     #invite-code-input:focus-visible,#auth-email-input:focus-visible{outline:3px solid #126179;outline-offset:3px}
@@ -219,7 +218,8 @@
   <link rel="stylesheet" href="/recoger/pedido.css?v=5">
   <link rel="stylesheet" href="/movimiento.css">
   <link rel="stylesheet" href="/utilidades.css">
-  <link rel="stylesheet" href="/recoger/invitacion.css?v=carta1">
+  <link rel="stylesheet" href="/recoger/invitacion.css?v=carta2">
+  <link rel="stylesheet" href="/recoger/papeleria.css">
 </head>
 <body>
   <a class="saltar" href="#carta">Saltar a las pizzas</a>
@@ -241,7 +241,7 @@
   <main id="pedido">
     <section class="cabecera" aria-labelledby="carta-titulo">
       <p class="rotulo">Pizzas · Solo por invitación</p>
-      <h1 id="carta-titulo">La carta</h1>
+      <h1 id="carta-titulo" tabindex="-1">La carta</h1>
       <button id="vicolo-jugar" type="button" hidden>Jugar con mi invitación</button>
       <p class="horario">Recogida en Pamplona<span id="horario-carta"></span></p>
       <div id="dias-carta" role="group" aria-label="Día de recogida"></div>
@@ -294,7 +294,7 @@
           <div class="mt-3 pt-2.5 border-t border-black/[0.06]">
             <button onclick="addCurrentPizzaToCart()" class="btn-secondary-forno w-full text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-1.5">
               <span id="pizza-action-label">+ Añadir a tu pedido</span>
-              <span class="price-ui">· <strong id="stage-pizza-price">10,00 €</strong></span>
+              <span class="price-ui">· <strong id="stage-pizza-price"></strong></span>
             </button>
             <button type="button" id="cancel-edit" hidden onclick="cancelCartEdit();openCart()">Cancelar edición</button>
           </div>
@@ -472,7 +472,7 @@
         <p data-available="formaPago" hidden><strong>Pago · </strong><span data-field="formaPago"></span></p>
         <p data-available="politicaCancelacion" hidden><strong>Cancelación · </strong><span data-field="politicaCancelacion"></span></p>
       </section>
-      <div class="topline"><b>Total</b><strong id="cart-total">0,00 €</strong></div>
+      <div class="topline price-ui"><b>Total</b><strong id="cart-total"></strong></div>
       <p role="status" id="aviso-paso"></p>
       <button id="siguiente" class="primary">Elegir recogida</button>
       <button id="checkout-btn" disabled hidden class="primary" onclick="submitOrder()">Confirmar reserva</button>
@@ -498,26 +498,40 @@
   </div>
 
   <!-- MODAL CONFIRMACIÓN CON RESUMEN COMPLETO + ENLACE CAMBIAR/CANCELAR -->
-  <div id="success-modal" role="dialog" aria-modal="true" aria-label="Reserva recibida" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
-    <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm text-center shadow-2xl space-y-3">
-      <img src="/assets/cartoon/reserva-ok.svg" alt="Ilustración cartoon de pizza con símbolo de confirmación" width="88" height="88" loading="lazy" class="w-22 h-22 mx-auto" />
-      <h3 class="text-xl font-bold">¡Reserva Recibida!</h3>
-      <p class="text-xs text-[var(--corteza)]">Pedido <strong id="success-order-id" class="text-[var(--carbon)]"></strong> recibido. <span data-confirmacion></span></p>
-      <div id="success-summary-box" class="text-left p-3.5 rounded-2xl bg-[var(--crema-horneada)] text-xs space-y-1.5"></div>
-      <div class="space-y-2 pt-1">
-        <p data-field="plazoConfirmacion"></p><button onclick="downloadPickup()">Añadir al calendario</button> <a id="success-wa" hidden>Abrir WhatsApp</a>
-        <button id="success-manage-btn" onclick="openManageCurrentOrder()" class="tap-btn w-full py-2.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-          Cambiar franja o cancelar reserva
-        </button>
-        <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="tap-btn w-full py-3 rounded-full bg-[var(--carbon)] text-white text-sm font-bold">
-          Entendido
-        </button>
+  <div id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-describedby="success-order-id success-summary-box" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+    <article class="resguardo">
+      <div class="escena-caja" aria-hidden="true">
+        <div class="talon"></div>
+        <div class="caja">
+          <div class="base-caja">
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="50" cy="50" r="44" fill="#d89343" stroke="#984620" stroke-width="2"/>
+              <circle cx="50" cy="50" r="36" fill="#ad3823"/>
+              <path d="M22 57C11 37 39 15 50 24Q74 17 81 49C73 62 81 76 58 74Q30 92 22 57" fill="#ffedbd"/>
+              <path d="M29 40a8 8 0 1 1 16 0 8 8 0 1 1-16 0M56 45a8 8 0 1 1 16 0 8 8 0 1 1-16 0M39 64a8 8 0 1 1 16 0 8 8 0 1 1-16 0" fill="#ae3627"/>
+              <path d="M51 39Q43 30 55 26Q61 35 51 39M59 60Q71 55 73 66Q64 72 59 60M37 56Q30 64 25 51Q36 47 37 56" fill="#52662d"/>
+            </svg>
+          </div>
+          <div class="tapa"></div>
+          <img class="medallon" src="/recoger/sello.svg" alt="">
+        </div>
       </div>
-    </div>
+      <h2 id="success-title" tabindex="-1"></h2>
+      <p>Pedido <strong id="success-order-id"></strong></p>
+      <div id="success-summary-box"></div>
+      <div id="success-review">
+        <p>Jaume revisará tu reserva y te comunicará la confirmación.</p>
+        <p data-field="plazoConfirmacion"></p>
+      </div>
+      <div class="acciones-resguardo">
+        <button onclick="downloadPickup()">Añadir al calendario</button>
+        <a id="success-wa" hidden>Abrir WhatsApp</a>
+        <button id="success-manage-btn" onclick="openManageCurrentOrder()">Cambiar franja o cancelar reserva</button>
+        <button onclick="document.getElementById('success-modal').classList.add('hidden')">Entendido</button>
+      </div>
+    </article>
   </div>
 
-  <!-- MODAL AUTOGESTIÓN DEL CLIENTE (CAMBIAR FRANJA O CANCELAR) -->
   <div id="manage-modal" role="dialog" aria-modal="true" aria-label="Gestionar reserva" tabindex="-1" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="document.getElementById('manage-modal').classList.add('hidden')" class="absolute inset-0 bg-black/45 backdrop-blur-xs"></div>
     <div class="relative bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl space-y-4">

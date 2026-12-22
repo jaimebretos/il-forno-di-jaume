@@ -23,13 +23,14 @@ export async function onRequestGet({ env }) {
   try {
     await ensureTable(env);
     const { results } = await env.DB.prepare(
-      "SELECT key, value_json FROM app_settings WHERE key IN ('disabled_ingredients', 'custom_ingredients', 'featured_pizzas', 'custom_pizzas_enabled')"
+      "SELECT key, value_json FROM app_settings WHERE key IN ('disabled_ingredients', 'custom_ingredients', 'featured_pizzas', 'custom_pizzas_enabled', 'prices_enabled')"
     ).all();
 
     let disabled_ingredients = [];
     let custom_ingredients = [];
     let featured_pizzas = null;
     let custom_pizzas_enabled = false;
+    const prices_enabled = results.some(row => row.key === 'prices_enabled' && row.value_json === 'true');
 
     for (const row of results || []) {
       if (row.key === "custom_pizzas_enabled") custom_pizzas_enabled = JSON.parse(row.value_json) === true;
@@ -46,7 +47,7 @@ export async function onRequestGet({ env }) {
 
     if (!Array.isArray(disabled_ingredients) || !Array.isArray(custom_ingredients) ||
         (featured_pizzas !== null && !Array.isArray(featured_pizzas))) throw Error('Carta no válida');
-    return json({ ok: true, disabled_ingredients, custom_ingredients, featured_pizzas, custom_pizzas_enabled });
+    return json({ ok: true, disabled_ingredients, custom_ingredients, featured_pizzas, custom_pizzas_enabled, prices_enabled });
   } catch (err) {
     return errorJson('No se pudo cargar la carta.',503);
   }
@@ -63,9 +64,10 @@ export async function onRequestPut({ request, env }) {
   await ensureTable(env);
 
   const writes = [];
-  if (Object.hasOwn(body, 'custom_pizzas_enabled')) {
-    if (typeof body.custom_pizzas_enabled !== 'boolean') return errorJson('El estado debe ser verdadero o falso.');
-    writes.push(env.DB.prepare(`INSERT INTO app_settings(key,value_json,updated_at) VALUES ('custom_pizzas_enabled',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=CURRENT_TIMESTAMP`).bind(JSON.stringify(body.custom_pizzas_enabled)));
+  for (const key of ['custom_pizzas_enabled','prices_enabled']) {
+    if (!Object.hasOwn(body,key)) continue;
+    if (typeof body[key] !== 'boolean') return errorJson('El estado debe ser verdadero o falso.');
+    writes.push(env.DB.prepare(`INSERT INTO app_settings(key,value_json,updated_at) VALUES (?,?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=CURRENT_TIMESTAMP`).bind(key,JSON.stringify(body[key])));
   }
   if (Array.isArray(body.disabled_ingredients)) {
     const cleanIds = [...new Set(body.disabled_ingredients.map(x => String(x).trim()).filter(Boolean))];

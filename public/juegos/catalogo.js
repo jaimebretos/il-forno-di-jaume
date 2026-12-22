@@ -24,6 +24,8 @@ export const titles = {
 };
 export const games = Object.keys(titles);
 export const modes = ['auto',...games,'directo'];
+// Solo para códigos de Pizzas. Los eventos y el reparto automático siguen usando los juegos.
+export const invitationModes = {...titles, sellada:'Carta sellada', auto:'Automática', directo:'Sin intro'};
 
 // Orden estable: los códigos ya impresos deben resolver igual por QR y por teclado.
 // No usar este reparto para premios, autenticación ni descuentos.

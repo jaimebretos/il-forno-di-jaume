@@ -1,6 +1,6 @@
 import '../../public/complementos.js';
 import { reservationReward, recordReservation } from './fattoria/_reservation.js';
-import { priceItems, inviteDiscount } from './_pricing.js';
+import { priceItems, inviteDiscount, pricesEnabled } from './_pricing.js';
 import { account, SessionError } from "./fattoria/_session.js";
 import { json, errorJson, cancelOrder, isAdminAuthorized, isDateBookable } from "./_utils.js";
 
@@ -116,7 +116,13 @@ export async function onRequestPost({ request, env }) {
 
   try { items=[...await priceItems(env.DB,pizzas), ...extras.map(it=>globalThis.IFJ_EXTRAS.line(it.extra))]; }
   catch { return errorJson('No se pudo validar la carta. Revisa las pizzas y los complementos.',400); }
-  const discountPercent=reward?.discount ?? await inviteDiscount(env.DB,code);
+  const priced = await pricesEnabled(env.DB);
+  if (priced && body.prices_enabled === false) {
+    return errorJson('La carta ha cambiado. Revisa el pedido antes de continuar.',409);
+  }
+  // Valida también las líneas gratuitas. Un premio parcial nunca deja extras de pago.
+  if (!priced) items = items.map(item => ({...item, price:0}));
+  const discountPercent = priced ? (reward?.discount ?? await inviteDiscount(env.DB,code)) : 0;
   const quote = globalThis.IFJ_EXTRAS.quote(items, discountPercent, reward?.type);
   const totalPrice = quote.total;
   if (!Number.isFinite(totalPrice) || totalPrice < 0) return errorJson('No se pudo calcular el precio.');
@@ -158,11 +164,12 @@ export async function onRequestPost({ request, env }) {
     env.DB.prepare(
       `UPDATE invite_tokens SET status='used', used_at=?, used_by_email=?, order_id=?
        WHERE code=? AND status='active' AND max_pizzas_allowed>=?
+       AND EXISTS(SELECT 1 FROM app_settings WHERE key='prices_enabled' AND value_json='true')=?
        AND EXISTS (SELECT 1 FROM available_dates WHERE service_date=? AND is_open=1
          AND booked_pizzas+?<=max_pizzas AND max_pizzas=? AND slots_json=? AND cutoff_hours=?)
        AND (SELECT COALESCE(SUM(total_pizzas),0) FROM orders
          WHERE service_date=? AND pickup_slot=? AND status!='cancelled')+?<=?`
-    ).bind(new Date().toISOString(),userEmail,orderId,code,totalPizzas,serviceDate,totalPizzas,
+    ).bind(new Date().toISOString(),userEmail,orderId,code,totalPizzas,Number(priced),serviceDate,totalPizzas,
       dateRow.max_pizzas,dateRow.slots_json,dateRow.cutoff_hours,serviceDate,pickupSlot,totalPizzas,selectedSlotCfg.max_pizzas),
     env.DB.prepare(
       "UPDATE available_dates SET booked_pizzas=booked_pizzas+? WHERE service_date=? AND changes()=1"
@@ -211,6 +218,8 @@ export async function onRequestPost({ request, env }) {
   return json({
     ok: true,
     order_id: orderId,
+    status: 'pending',
+    prices_enabled: priced,
     token_code: code,
     service_date: serviceDate,
     pickup_slot: pickupSlot,

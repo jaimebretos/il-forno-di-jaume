@@ -174,3 +174,7 @@ h1 {font-size:clamp(50px,6.1vw,80px);line-height:1.04;letter-spacing:-.05em;font
   #order-dock button {font-size:12px;padding-inline:12px}
   #order-dock strong {font-size:15px}
 }
+
+/* La primera pintura y los errores de red mantienen la invitación sin importes. */
+html:not(.con-precios) :is(.price-ui,.precio,#invitation-saving,[data-available="formaPago"]) {display:none!important}
+html:not(.con-precios) .buy {justify-content:flex-end}

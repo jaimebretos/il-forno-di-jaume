@@ -26,7 +26,7 @@ function iniciarRecogida(state, pizzaCount) {
     });
     precios();
     $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<section><h2>'+group+'</h2><div class="extras">'+
-      IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small>'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div></section>').join('');
+      IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small class="price-ui">'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div></section>').join('');
     controls = [...document.querySelectorAll('#carta [data-pizza],#carta [data-extra]')].map(el=>{
       const extra=el.dataset.extra;
       const p=extra?IFJ_EXTRAS.line(extra):pizzas[Number(el.dataset.pizza)];
@@ -89,7 +89,7 @@ function iniciarRecogida(state, pizzaCount) {
     list.replaceChildren(...state.cart.map(it=>{
       const row=document.createElement('div');
       row.className='line';
-      row.innerHTML='<div><b>'+esc(it.name)+'</b><small>'+esc(it.details)+'</small></div><strong>'+money(it.price)+'</strong>';
+      row.innerHTML='<div><b>'+esc(it.name)+'</b><small>'+esc(it.details)+'</small></div><strong class="price-ui">'+money(it.price)+'</strong>';
       if(it.meta){
         const edit=document.createElement('button');edit.textContent='Editar';edit.onclick=()=>editPizza(it.id);row.append(edit);
       }
@@ -177,7 +177,7 @@ function iniciarRecogida(state, pizzaCount) {
     }));
   }
   function invitacion(){
-    $('checkout-btn').disabled=!state.invite.valid;
+    $('checkout-btn').disabled=!state.invite.valid || state.submitting;
     if(!current)$('siguiente').textContent=state.invite.valid?'Elegir recogida':'Tengo invitación';
   }
   function paso(n){
@@ -200,7 +200,7 @@ function iniciarRecogida(state, pizzaCount) {
     if(n>=2)$('recap').textContent=formatDay(date.value)+' · '+slot.value;
     if(n===3){
       $('revision').replaceChildren(...[$('checkout-name').value+' · '+$('checkout-phone').value,
-        ...state.cart.map(i=>i.name+' · '+(i.meta?.dough==='nogluten'?'Sin gluten · ':'')+money(i.price)),
+        ...state.cart.map(i=>i.name+(i.meta?.dough==='nogluten'?' · Sin gluten':'')+(CFG.SHOW_PRICES?' · '+money(i.price):'')),
         $('checkout-notes').value,$('checkout-allergies').value,$('invitation-saving').hidden?'':$('invitation-saving').textContent]
         .filter(Boolean).map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
     }

@@ -576,7 +576,7 @@ async function openAccount() {
     panel.replaceChildren(...data.orders.map(order => {
       const card = node('article', '', 'account-entry');
       card.append(node('strong', order.date + ' · ' + order.slot),
-        node('p', (statuses[order.status] ?? order.status) + ' · ' + order.pizzas + ' pizzas · ' + euro.format(order.total)));
+        node('p', (statuses[order.status] ?? order.status) + ' · ' + order.pizzas + ' pizzas' + (order.total > 0 ? ' · ' + euro.format(order.total) : '')));
       return card;
     }));
   } catch (error) {
