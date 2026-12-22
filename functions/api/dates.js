@@ -1,4 +1,4 @@
-import { json, errorJson, isAdminAuthorized, isDateBookable } from "./_utils.js";
+import { json, errorJson, isAdminAuthorized, bookingCutoff } from "./_utils.js";
 
 // Normaliza slots_json tanto si viene como ["20:00 - 20:30"] o como [{"label":"20:00 - 20:30","max_pizzas":4}]
 function parseSlotsWithCapacity(slotsJson, maxPizzasDay) {
@@ -55,7 +55,8 @@ export async function onRequestGet({ request, env }) {
 
   const dates = dateRows.map(d => {
     const dailyRemaining = Math.max(0, d.max_pizzas - d.booked_pizzas);
-    const inCutoff = isDateBookable(d.service_date, d.cutoff_hours);
+    const cutoff = bookingCutoff(d.service_date, d.cutoff_hours, d.slots_json);
+    const inCutoff = Date.now() < cutoff;
     const slots = parseSlotsWithCapacity(d.slots_json, d.max_pizzas).map(s => {
       const bookedInSlot = slotBookedMap[`${d.service_date}__${s.label}`] || 0;
       // Lo que queda en la franja no puede superar las masas restantes del día
@@ -79,6 +80,7 @@ export async function onRequestGet({ request, env }) {
       booked_pizzas: d.booked_pizzas,
       remaining_pizzas: dailyRemaining,
       cutoff_hours: d.cutoff_hours,
+      cutoff_at: inCutoff ? new Date(cutoff).toISOString() : null,
       slots,
       in_cutoff: inCutoff,
       sold_out: soldOut,
@@ -129,6 +131,7 @@ export async function onRequestPost({ request, env }) {
   }).filter(s => s.label);
 
   if (![maxPizzas,cutoffHours,perSlotCap].every(Number.isSafeInteger) || !normalizedSlots.length ||
+      !Number.isFinite(bookingCutoff(serviceDate, cutoffHours, JSON.stringify(normalizedSlots))) ||
       new Set(normalizedSlots.map(s=>s.label)).size !== normalizedSlots.length ||
       normalizedSlots.some(s=>!Number.isSafeInteger(s.max_pizzas) || s.label.length > 80 || /[<>"'\x00-\x1f]/.test(s.label))) {
     return errorJson('Revisa las capacidades y las franjas.');

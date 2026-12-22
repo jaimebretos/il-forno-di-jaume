@@ -18,14 +18,15 @@ function iniciarRecogida(state, pizzaCount) {
     $('menu-cards').innerHTML=pizzas.map((p,i)=>{
       const src=miniaturaForno(p);
       const art=src && src!==p.img ? '<img alt="" loading="lazy">' : pizza(p,MENU.INGREDIENTS);
-      return '<article><div class="art">'+art+(p.badge?'<small>'+esc(p.badge)+'</small>':'')+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="buy">'+money(p.price)+'<span data-pizza="'+i+'"></span></div></article>';
+      return '<article><div class="art">'+art+'</div><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="buy"><span class="precio"></span><span data-pizza="'+i+'"></span></div></article>';
     }).join('') || '<p>Ahora mismo no hay pizzas destacadas disponibles.</p>';
     $('menu-cards').querySelectorAll('article').forEach((el,i)=>{
       const img=el.querySelector('.art>img');
       if(img) img.src=miniaturaForno(pizzas[i]);
     });
-    $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<h2>'+group+'</h2><div class="extras">'+
-      IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small>'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div>').join('');
+    precios();
+    $('complementos').innerHTML=['Bebidas','Postres'].map(group=>'<section><h2>'+group+'</h2><div class="extras">'+
+      IFJ_EXTRAS.menu.filter(p=>p.group===group).map(p=>'<div class="extra">'+illustration(p.id)+'<div>'+p.name+'<small>'+money(p.price)+'</small></div><span data-extra="'+p.id+'"></span></div>').join('')+'</div></section>').join('');
     controls = [...document.querySelectorAll('#carta [data-pizza],#carta [data-extra]')].map(el=>{
       const extra=el.dataset.extra;
       const p=extra?IFJ_EXTRAS.line(extra):pizzas[Number(el.dataset.pizza)];
@@ -42,6 +43,15 @@ function iniciarRecogida(state, pizzaCount) {
       return {el,add,extra,id:p.id,name:p.name};
     });
   }
+  function precios(){
+    const extra = state.dough === 'nogluten' ? MENU.PRICES.glutenFreeExtra : 0;
+    const pizzas = getActiveFeatured();
+    for (const root of [$('menu-cards'), $('classics-list')]) {
+      root.querySelectorAll('.precio').forEach((el,i) => {
+        el.textContent = CFG.SHOW_PRICES === false || !pizzas[i] ? '' : money(pizzas[i].price + extra);
+      });
+    }
+  }
   let controls=[];
   // Conserva el botón de añadir (y su foco) entre pulsaciones.
   function cantidades(){
@@ -56,7 +66,7 @@ function iniciarRecogida(state, pizzaCount) {
       control.last=last;
       if(control.count===count)continue;
       control.count=count;
-      add.textContent=count||extra?'+':'Añadir +';
+      add.textContent='+';
       if(!count){
         control.remove?.remove();
         control.amount?.remove();
@@ -87,32 +97,79 @@ function iniciarRecogida(state, pizzaCount) {
       return row;
     }));
   }
-  const formatDay=(d,full=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{
-    weekday:full?'long':'short',day:'numeric',month:full?'long':'short',timeZone:'Europe/Madrid'});
+  const formatDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{
+    weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Madrid'});
+  const shortDay = new Intl.DateTimeFormat('es-ES', {
+    weekday:'short', day:'numeric', month:'short', timeZone:'Europe/Madrid'
+  });
   const fits=s=>!s.is_full && s.remaining_pizzas>=pizzaCount();
   const possible=d=>!d.sold_out && d.remaining_pizzas>=pizzaCount() && d.slots.some(fits);
-  function fechas(){
-    const dates=state.availableDates;
-    const prev=slot.value;
-    const chosen=dates.find(d=>d.service_date===date.value&&possible(d))||dates.find(possible);
-    date.value=chosen?.service_date||'';
-    populateSlotsForDate();
-    $('dias').replaceChildren(...dates.map(d=>{
-      const b=document.createElement('button');
-      b.textContent=formatDay(d.service_date);
-      b.disabled=!possible(d);
-      b.setAttribute('aria-pressed',String(d===chosen));
-      b.onclick=()=>{date.value=d.service_date;slot.value='';fechas()};
+  // Mantener la elección entre la carta, la bolsa y las recargas de disponibilidad.
+  // Si el cupo cambia, la persona debe confirmar otra fecha explícitamente.
+  let selectedDay = '';
+  function dayButtons(container, dates, chosen) {
+    const focus = container.contains(document.activeElement);
+    const buttons = dates.map(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const { weekday, day, month } = Object.fromEntries(shortDay
+        .formatToParts(new Date(d.service_date + 'T12:00Z')).map(p => [p.type, p.value]));
+      const number = document.createElement('b');
+      number.textContent = day;
+      b.append(weekday, number, month);
+      b.disabled = !possible(d);
+      b.setAttribute('aria-pressed', String(d === chosen));
+      b.setAttribute('aria-label', formatDay(d.service_date) + (b.disabled ? ', sin cupo' : ''));
+      b.onclick = () => {
+        if (d === chosen) return;
+        selectedDay = d.service_date;
+        slot.value = '';
+        $('aviso-paso').textContent = '';
+        fechas();
+      };
       return b;
-    }));
-    if(!chosen){
-      $('hours').textContent=date.disabled?'Consultando disponibilidad…':!$('retry-dates').hidden?'No se pudieron cargar las fechas.':dates.length?'No hay hueco para todas las pizzas. Reduce el pedido o vuelve más tarde.':'Aún no hay fechas abiertas.';
+    });
+    container.replaceChildren(...buttons);
+    if (focus) buttons[dates.indexOf(chosen)]?.focus({preventScroll:true});
+  }
+  function fechas(){
+    const dates = state.availableDates;
+    const prev = slot.value;
+    const chosen = dates.find(d => (!selectedDay || d.service_date === selectedDay) && possible(d));
+    date.value = chosen?.service_date || '';
+    if (chosen) selectedDay = chosen.service_date;
+    populateSlotsForDate();
+    dayButtons($('dias'), dates, chosen);
+    dayButtons($('dias-carta'), dates, chosen);
+    const summary = $('daily-quota-pill');
+    const single = chosen?.slots.length === 1;
+    $('horario-carta').textContent = single ? ' · ' + chosen.slots[0].label.replace(/\s*-\s*/, ' – ') : '';
+    if (!chosen) {
+      const msg = date.disabled ? 'Consultando disponibilidad…' : !$('retry-dates').hidden
+        ? 'No se pudieron cargar las fechas.' : !dates.length ? 'Aún no hay fechas abiertas.'
+        : dates.some(possible) ? 'Ese día ya no tiene cupo para tu pedido. Elige otra fecha.'
+        : pizzaCount() ? 'No hay hueco para todas las pizzas. Reduce el pedido o vuelve más tarde.'
+        : 'Todas las fechas están completas.';
+      $('hours').textContent = msg;
+      if ($('retry-dates').hidden) summary.textContent = msg;
       return;
     }
+    const available = single ? chosen.slots[0].remaining_pizzas : chosen.remaining_pizzas;
+    const cutoff = Date.parse(chosen.cutoff_at);
+    let deadline = '';
+    if (Number.isFinite(cutoff)) {
+      const hour = new Date(cutoff).toLocaleTimeString('es-ES', {
+        timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'
+      });
+      const sameDay = shortDay.format(new Date(chosen.service_date + 'T12:00Z')) === shortDay.format(new Date(cutoff));
+      if (sameDay) deadline = ' · Cierre a las ' + hour;
+    }
+    summary.textContent = (available === 1 ? 'Queda 1 pizza' : 'Quedan ' + available + ' pizzas') +
+      (single ? deadline : ' · Elige la hora en tu pedido');
     $('hours').replaceChildren(...chosen.slots.map(s=>{
       const l=document.createElement('label');
       const r=document.createElement('input');r.type='radio';r.name='horario';r.disabled=!fits(s);
-      if(fits(s)&&s.label===prev){r.checked=true;slot.value=prev}
+      if(fits(s) && (single || s.label===prev)){r.checked=true;slot.value=s.label}
       r.onchange=()=>{slot.value=s.label;$('aviso-paso').textContent='';checkSelectedSlotCapacity()};
       const hint=document.createElement('span');
       hint.textContent=s.is_full?'Completa':!fits(s)?'Sin cupo':s.remaining_pizzas+(s.remaining_pizzas===1?' libre':' libres');
@@ -140,7 +197,7 @@ function iniciarRecogida(state, pizzaCount) {
     invitacion();
     if(n===1)fechas();
     $('recap').hidden=n<2;
-    if(n>=2)$('recap').textContent=formatDay(date.value,true)+' · '+slot.value;
+    if(n>=2)$('recap').textContent=formatDay(date.value)+' · '+slot.value;
     if(n===3){
       $('revision').replaceChildren(...[$('checkout-name').value+' · '+$('checkout-phone').value,
         ...state.cart.map(i=>i.name+' · '+(i.meta?.dough==='nogluten'?'Sin gluten · ':'')+money(i.price)),
@@ -169,5 +226,5 @@ function iniciarRecogida(state, pizzaCount) {
     }
     paso(current+1);
   };
-  return {carta,cantidades,bolsa,fechas,paso,invitacion};
+  return {carta,precios,cantidades,bolsa,fechas,paso,invitacion};
 }

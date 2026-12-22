@@ -65,7 +65,7 @@ export async function onRequestPatch({ request, env }) {
 
   const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(order.service_date).first();
   if (!dateRow) return errorJson("Contacta con Jaume para gestionar este pedido.",409);
-  if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
+  if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours, dateRow.slots_json)) {
     return errorJson(`Ya ha pasado el plazo de cambios (${dateRow.cutoff_hours}h antes). Contacta con Jaume por WhatsApp.`, 409);
   }
 

@@ -28,12 +28,41 @@ export function generateInviteCode() {
   return `IFJ-${part1}-${part2}`;
 }
 
-export function isDateBookable(serviceDateStr, cutoffHours = 48) {
-  // Se toma como referencia las 20:00 UTC del día de servicio
-  const serviceTime = new Date(`${serviceDateStr}T20:00:00Z`).getTime();
-  if (Number.isNaN(serviceTime)) return false;
-  const cutoffMs = cutoffHours * 60 * 60 * 1000;
-  return Date.now() <= (serviceTime - cutoffMs);
+const madrid = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Madrid", hourCycle: "h23",
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+});
+
+// Un cierre por jornada, calculado desde la primera recogida en Pamplona.
+// Admite las etiquetas antiguas y los objetos con capacidad de Patata.
+export function bookingCutoff(day, hours = 48, slotsJson = "[]") {
+  let slots;
+  try { slots = JSON.parse(slotsJson); } catch { return NaN; }
+  if (!Array.isArray(slots) || !Number.isSafeInteger(hours) || hours < 0) return NaN;
+  if (!slots.length) slots = ["20:00"]; // primera franja del horario por defecto
+  const starts = slots.map(slot => {
+    const label = typeof slot === "string" ? slot : slot?.label ?? slot?.slot;
+    const match = /^\s*([01]?\d|2[0-3]):([0-5]\d)\b/.exec(label);
+    return match ? Number(match[1]) * 60 + Number(match[2]) : NaN;
+  });
+  const midnight = Date.parse(day + "T00:00:00Z");
+  const wall = midnight + Math.min(...starts) * 60000;
+  if (!Number.isFinite(wall) || new Date(midnight).toISOString().slice(0, 10) !== day) return NaN;
+
+  // Comprobar la hora civil evita aceptar horas inexistentes en marzo.
+  // En octubre, si se repite una hora, cerrar según la primera ocurrencia.
+  for (const offset of [2, 1]) {
+    const instant = wall - offset * 3600000;
+    const parts = Object.fromEntries(madrid.formatToParts(instant).map(p => [p.type, p.value]));
+    if (Date.UTC(+parts.year, parts.month - 1, +parts.day, +parts.hour, +parts.minute) === wall) {
+      return instant - hours * 3600000;
+    }
+  }
+  return NaN;
+}
+
+export function isDateBookable(day, hours, slotsJson) {
+  return Date.now() < bookingCutoff(day, hours, slotsJson);
 }
 
 // El cambio de estado, la devolución de plazas y la posible reactivación

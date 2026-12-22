@@ -125,7 +125,7 @@ export async function onRequestPost({ request, env }) {
   // 2. Validar fecha, cupo diario y cupo de la franja horaria (por número de pizzas)
   const dateRow = await env.DB.prepare("SELECT * FROM available_dates WHERE service_date = ?").bind(serviceDate).first();
   if (!dateRow || dateRow.is_open !== 1) return errorJson("La fecha seleccionada ya no está disponible.", 409);
-  if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours)) {
+  if (!isDateBookable(dateRow.service_date, dateRow.cutoff_hours, dateRow.slots_json)) {
     return errorJson(`Esta fecha cerró pedidos (${dateRow.cutoff_hours}h de antelación).`, 409);
   }
   if (dateRow.booked_pizzas + totalPizzas > dateRow.max_pizzas) {

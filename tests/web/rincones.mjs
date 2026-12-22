@@ -15,7 +15,7 @@ async function centrar(locator) {
   await locator.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
 }
 
-for (const [ruta,width] of [['/',320],['/pizzas/',768],['/',1440]]) {
+for (const [ruta,width] of [['/',320],['/',768],['/',1440]]) {
   test('Escenas a '+width+' px en '+ruta+' · imágenes, pistas y amasado antes del primer toque', async t => {
     const page = await abrir(t,{width});
     const modulos = [];
@@ -83,6 +83,8 @@ test('Horno · doble toque durante la carga, vuelo, servicio, bomberos y regreso
   await escena.locator('.crew').waitFor();
   await page.locator('dialog.caso[open] .brand',{hasText:'Caso 112'}).waitFor();
   await page.keyboard.press('Escape');
+  // El navegador puede devolver el foco antes de que onclose reponga la pizza.
+  await page.locator('dialog.caso').filter({hasText:'Caso 112'}).waitFor({state:'detached'});
   await escena.locator('.piedra:focus').waitFor();
   assert.equal(await horno.getAttribute('aria-label'),'Sacar la pizza del horno');
   await escena.locator('.cocida use').waitFor();
@@ -90,9 +92,9 @@ test('Horno · doble toque durante la carga, vuelo, servicio, bomberos y regreso
   assert.equal(await page.locator('[data-corner=brigade]').count(),1);
 });
 
-test('Pizzas · se retoma el amasado al volver a la escena, fallo de la masa y reducción en caliente',async t=>{
+test('Portada · se retoma el amasado al volver a la escena, fallo de la masa y reducción en caliente',async t=>{
   const page=await abrir(t,{motion:'no-preference',width:768,height:520});
-  await page.goto('/pizzas/');
+  await page.goto('/');
   const escena=page.locator('#obrador-escena');
   await centrar(escena);
   const disco=escena.locator('.disco');

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS available_dates (
   service_date TEXT UNIQUE NOT NULL,        -- 'YYYY-MM-DD'
   max_pizzas INTEGER NOT NULL DEFAULT 15,   -- Capacidad máxima de bolas de masa para ese día
   booked_pizzas INTEGER NOT NULL DEFAULT 0, -- Pizzas ya reservadas
-  cutoff_hours INTEGER NOT NULL DEFAULT 48, -- Antelación mínima en horas antes de las 20:00 del día
+  cutoff_hours INTEGER NOT NULL DEFAULT 48, -- Horas antes de la primera recogida en Europe/Madrid
   slots_json TEXT NOT NULL DEFAULT '["20:00 - 20:30","20:30 - 21:00","21:00 - 21:30","21:30 - 22:00"]',
   is_open INTEGER NOT NULL DEFAULT 1,       -- 1 = abierto, 0 = cerrado manualmente
   notes TEXT DEFAULT '',

@@ -342,6 +342,12 @@ async function saveDate(e) {
   loadDates();
 }
 
+function slotLabels(raw) {
+  try {
+    return JSON.parse(raw).map(s => typeof s === 'string' ? s : s.label || s.slot).join(', ');
+  } catch { return 'Revisar franjas'; }
+}
+
 async function loadDates() {
   const res = await fetch("/api/dates?all=1", { headers: apiHeaders() });
   const data = await res.json();
@@ -349,6 +355,7 @@ async function loadDates() {
   document.getElementById("dates-tbody").innerHTML = data.dates.map(d => `
     <tr>
       <td data-title="Fecha" class="py-2 font-semibold">${FornoArt.esc(d.service_date)}</td>
+      <td data-title="Recogida" class="py-2">${FornoArt.esc(slotLabels(d.slots_json))}</td>
       <td data-title="Masas" class="py-2">${d.booked_pizzas} / ${d.max_pizzas}</td>
       <td data-title="Antelación" class="py-2">${d.cutoff_hours}h</td>
       <td data-title="Estado" class="py-2">${d.is_open ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-semibold">Abierta</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-semibold">Cerrada</span>'}</td>

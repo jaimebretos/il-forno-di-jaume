@@ -1,109 +1,176 @@
-/* Solo /pizzas/. Los estados de visibilidad y de reserva siguen en pedido.css y el editor. */
+/* Carta por invitación. El calendario de la carta y el de la bolsa comparten estado. */
 :root {
   --vino:#601e30;
   --rubor:#81283a;
-  --laton:#e7bf7e;
-  --borde:#d6bb93;
-  --marfil:#fff9ed;
+  --laton:#a2723d;
+  --borde:#dfccb5;
+  --marfil:#fffaf1;
+  --tinta:#351c22;
   --titulo:Fraunces,Georgia,serif;
+  --ancho:min(1120px,92%);
+  --carbon:var(--tinta);
+  --tomate:var(--vino);
 }
-.forno-header,#order-dock {background:#fffaf0f5;border-color:var(--borde);border-width:0 0 1px}
-.forno-header .font-display,.forno-header #invite-pill-header {color:var(--vino)}
-.forno-header .font-display {font:800 clamp(.86rem,2vw,1.14rem)/1.15 var(--titulo)}
-.forno-header .btn-secondary-forno {
-  background:var(--marfil);color:var(--vino);border:1px solid #b89874;box-shadow:none
+html {scroll-padding:90px 0 106px}
+body {background:var(--marfil);color:var(--tinta)}
+:is(h1,h2,h3,.marca) {font-family:var(--titulo);color:var(--vino)}
+:is(button,a,summary,input,textarea):focus-visible {outline:3px solid #146572;outline-offset:3px}
+button {cursor:pointer}
+button:disabled {cursor:default}
+.saltar {position:fixed;top:-100px;left:8px;z-index:49;background:white;padding:12px}
+.saltar:focus {top:10px}
+.forno-header {background:#fffaf1f5;border-bottom:1px solid var(--borde)}
+.barra,.marca,.bolsa,.encabezado,.rotulo,.masas,.controls,.extra,.buy {
+  display:flex;
+  align-items:center;
 }
-#order-dock {border-width:1px 0 0;color:var(--vino);box-shadow:0 -4px 30px #4f201511}
-#portada {
-  color:var(--marfil);border-bottom:4px double var(--laton);
-  background:radial-gradient(ellipse at 74% 40%,#99423760,transparent 58%),
-    linear-gradient(125deg,#32111f,#601e30 64%,#421525);
-  box-shadow:inset 0 0 0 6px #471527,inset 0 0 0 7px #d6ac6c60
+.barra,#carta,.pie {width:var(--ancho);margin-inline:auto}
+.barra {min-height:74px;gap:22px}
+.marca {gap:12px;margin-right:auto;font-size:23px;letter-spacing:-.04em;font-weight:650;line-height:1}
+.marca i {font-weight:500}
+.bolsa,#invite-start,#vicolo-jugar,#seg-custom {color:var(--vino);min-height:44px;font-weight:800;font-size:15px}
+.bolsa {gap:8px;justify-content:center;min-width:44px}
+#cart-badge {font-variant-numeric:tabular-nums}
+#invite-start,#seg-custom {padding:8px 18px;border:1px solid #b78a79;border-radius:32px}
+#vicolo-jugar {text-decoration:underline;text-underline-offset:4px}
+#seg-custom {display:block;margin:20px auto}
+#seg-custom.hidden,body:not(.editing-pizza) #pizza-editor,#panel-custom.hidden,#custom-hud-counter.hidden {display:none}
+.cabecera {text-align:center;margin:clamp(22px,3vw,42px) auto 22px;width:var(--ancho)}
+.rotulo {
+  color:var(--vino);font-size:12px;font-weight:900;
+  letter-spacing:.19em;text-transform:uppercase;gap:14px;justify-content:center;
 }
-.welcome {padding:24px 6px}
-.welcome small {
-  display:flex;align-items:center;gap:.7rem;justify-content:center;
-  text-transform:uppercase;letter-spacing:.13em;color:#ffdc9b;font-size:clamp(.65rem,2.7vw,.76rem)
+.rotulo::before,.rotulo::after {content:"";width:min(9vw,62px);height:1px;background:var(--laton)}
+h1 {font-size:clamp(50px,6.1vw,80px);line-height:1.04;letter-spacing:-.05em;font-weight:550;margin:8px 0 12px}
+.horario {font-weight:700;font-size:17px}
+#horario-carta {white-space:nowrap}
+#dias-carta {display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:640px;margin:17px auto 8px}
+#dias-carta:empty {display:none}
+#dias-carta button,#recogida .days button {
+  text-transform:capitalize;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-size:13px;font-weight:700;line-height:1.2;
+  min-height:76px;padding:7px 4px;color:var(--vino);border:1px solid var(--borde);border-radius:14px
 }
-.welcome h1 {font-family:var(--titulo);font-weight:800;letter-spacing:-.043em;font-size:clamp(2rem,10vw,4.55rem);text-wrap:balance;color:var(--marfil)}
-.welcome h1 em {color:#ffd89a}
-.welcome .copy p {font-weight:600;line-height:1.55;color:#ffe9cf;text-wrap:balance}
-.welcome .dish {isolation:isolate;width:min(70vw,30svh,410px);margin:14px auto}
-.welcome .dish::before,.welcome .dish::after {
-  content:"";position:absolute;inset:-2%;border:1px solid #fbd89699;border-radius:50%;pointer-events:none;z-index:-1
+#dias-carta button {width:76px}
+#dias-carta b,#dias b {font:600 24px/1.15 var(--titulo)}
+#dias-carta [aria-pressed=true],#recogida .days [aria-pressed=true],.masas [aria-pressed=true] {
+  background:var(--vino);border-color:var(--vino);color:#fffaf1
 }
-.welcome .dish::after {inset:-4%;border:1px dashed #fbd89666}
-.welcome .dish>img {filter:drop-shadow(0 14px 14px #20061280)}
-.welcome .choose {color:#ffe8c7}
-.welcome .choose .menu-link {
-  color:#381221;background:linear-gradient(115deg,#e8ba72,#ffe1a8,#e8b673);border:1px solid #ffe7b0;
-  padding:13px 30px;border-radius:12px;box-shadow:inset 0 0 0 3px #661f3026,0 6px 20px #26031040;
-  font:900 1.07rem Nunito,system-ui;text-decoration:none
+#dias-carta button:disabled,#recogida .days button:disabled {color:#76675c;background:#f1e9de;text-decoration:line-through}
+#daily-quota-pill {min-height:22px;font-size:14px;color:#6b5245;font-weight:700}
+#daily-quota-pill button {min-height:44px;text-decoration:underline}
+#carta {border-top:1px solid var(--borde)}
+.editing-pizza #carta {display:none}
+#classics-list button {
+  display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:12px;
+  background:#fffdf9;border:1px solid var(--borde);border-radius:16px;
 }
-.welcome .choose .menu-link:hover {background:#ffe5b6}
-.welcome .choose p {margin-top:11px}
-.welcome .choose a,.welcome .choose button:not(.menu-link) {color:inherit;text-decoration-color:#c89a6f}
-#portada :focus-visible {outline:3px solid #fff7cf;outline-offset:3px}
-#carta,#recogida {--red:var(--vino);--paper:var(--marfil);--ink:#371b22}
-#carta {padding-block:clamp(28px,4vw,48px) 12px;color:var(--ink)}
-#carta h2,#carta h3,#pedido h2,#recogida h2,#invite-modal h3 {
-  color:var(--vino);font-family:var(--titulo);letter-spacing:-.028em;font-weight:800;line-height:1.15
+#classics-list button[aria-pressed=true] {outline:2px solid var(--vino);background:#fff1df}
+#classics-list button:focus-visible {outline:3px solid #146572;outline-offset:3px}
+#classics-list small {display:block}
+#classics-list img {flex:none}
+#classics-list b {margin-left:auto;font-size:14px}
+.btn-secondary-forno {background:var(--vino);color:white;min-height:44px;font-weight:800;border-radius:26px}
+#cancel-edit {height:44px;font-weight:800;text-decoration:underline}
+#pizza-editor .masas {margin-inline:auto}
+.encabezado {justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px 0 4px}
+#carta h2 {font-size:clamp(32px,3.3vw,42px);line-height:1.05;font-weight:550;letter-spacing:-.04em}
+#carta-options {max-width:32rem}
+.masas {border:1px solid var(--borde);border-radius:34px;padding:3px;width:fit-content;margin-left:auto}
+.masas button {min-height:44px;border-radius:28px;padding:6px 16px;font-weight:800;font-size:14px}
+#menu-cards,#complementos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,5vw,70px)}
+#menu-cards article {
+  display:grid;grid-template-columns:clamp(122px,12vw,158px) minmax(0,1fr);
+  grid-template-rows:auto 1fr auto;column-gap:clamp(16px,1.8vw,26px);
+  padding:24px 0;align-items:start;
 }
-#carta .menu-head {border-bottom:1px solid var(--borde);padding-bottom:12px;position:relative}
-#carta .menu-head::after {content:"";position:absolute;background:#ac7841;bottom:-4px;left:8px;width:7px;height:7px;transform:rotate(45deg)}
-#next-bake {margin-top:12px}
-#menu-cards article,#carta .extra,#recogida .box,#pedido .apple-card,#recogida .line {
-  background:#fffaf1;border:1px solid var(--borde);border-radius:16px;box-shadow:0 5px 16px #6222170b
+#menu-cards article:nth-child(n+3),.extra+.extra {border-top:1px solid var(--borde)}
+#menu-cards .art {grid-row:1 / 4;align-self:center;aspect-ratio:1;display:grid;place-items:center}
+.art>img,.art>svg {width:100%;height:auto;filter:drop-shadow(0 5px 5px #3614161f)}
+#menu-cards h3 {font-size:clamp(22px,1.95vw,26px);font-weight:600;line-height:1.13;letter-spacing:-.03em;text-wrap:pretty}
+#menu-cards p {font-size:15px;font-weight:550;line-height:1.4;margin:7px 0;color:#624c41;text-wrap:pretty}
+.buy {justify-content:space-between;gap:4px;flex-wrap:wrap}
+.precio,.extra small {font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.controls {gap:9px;font-weight:800}
+.controls button {
+  width:44px;height:44px;border:1px solid #bca08b;border-radius:50%;font:400 24px/1 Nunito,system-ui;
+  color:var(--vino);background:#fffdf9;display:grid;place-items:center;
 }
-#menu-cards article {padding:14px}
-#menu-cards article:nth-child(n) .art {
-  background:radial-gradient(circle,#fff6db,#f1ddba);border-radius:50% 50% 14px 14px;
-  box-shadow:inset 0 0 0 4px #f7e8ce,inset 0 0 0 5px #c89b5b70
+.controls button:last-child {color:white;background:var(--vino);border-color:var(--vino)}
+#complementos {margin-top:14px}
+#complementos section {border-top:1px solid var(--borde);padding:24px 0 12px}
+#complementos h2 {margin-bottom:8px}
+.extra {padding:12px 0;gap:14px;font:550 19px/1.25 var(--titulo)}
+.extra svg {width:56px;flex-shrink:0}
+.extra small {display:block;font:800 15px/1.5 Nunito,system-ui}
+.extra .controls {margin-left:auto}
+.pie {font-size:13px;line-height:1.6;text-align:center;padding:24px 0;color:#654f44;border-top:1px solid var(--borde)}
+.pie a,.pie button {text-underline-offset:3px}
+#order-dock {position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;z-index:41;width:min(520px,94%)}
+#order-dock button {
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;width:100%;min-height:60px;
+  background:var(--vino);color:var(--marfil);border-radius:36px;box-shadow:0 6px 22px #35162338;
+  font-size:14px;font-weight:700;padding:10px 24px;
 }
-#menu-cards article:nth-child(3n+2) .art {background:radial-gradient(circle,#fff4e2,#edcabb)}
-#menu-cards article:nth-child(3n) .art {background:radial-gradient(circle,#fff6df,#d9debd)}
-#menu-cards article .art small {color:var(--vino);border-color:#b99061}
-#menu-cards p {font-size:.94rem;line-height:1.45}
-#menu-cards .buy,#carta .extra,#recogida .topline:not(:first-child) {font-family:var(--titulo);font-weight:800;color:var(--vino)}
-#carta .controls button,#recogida button {border-width:1px;border-color:#ac805a}
-#carta .controls button:only-child,#recogida .primary:not(:disabled),#invite-validate,#order-dock button {
-  background:var(--vino);color:var(--marfil);border-radius:12px;
-  border:1px solid var(--vino);box-shadow:0 3px 8px #53172b22
-}
-#carta .controls button:only-child:hover,#recogida .primary:not(:disabled):hover,#invite-validate:hover,#order-dock button:hover {background:var(--rubor)}
-#carta .controls button:disabled,#invite-validate:disabled {background:#e8dcc8;color:#645243}
-#invite-modal>div.absolute,#cart-modal>div.absolute {background:#240e1bc7;backdrop-filter:blur(6px)}
-#invite-modal>div.relative,#recogida {
-  background:var(--marfil);border-color:var(--borde);box-shadow:0 12px 50px #24091540
-}
-#invite-modal>div.relative {
-  padding:28px;border:1px solid var(--laton);outline:1px solid var(--borde);outline-offset:-8px;
-  border-radius:20px;max-height:92dvh;overflow-y:auto
-}
-#invite-modal>div.relative::before {content:"";display:block;width:64px;height:64px;background:url(./sello.svg) center/contain;margin:auto}
-#invite-modal h3 {font-size:1.4rem}
-#invite-modal>div.relative>div.flex {margin-top:12px}
-#carta .controls button {font-family:Nunito,system-ui}
-#invite-code-input {background:#fffdf9;border:1px solid #aa8555;border-radius:10px;font-size:1rem}
+#order-dock strong {font-size:17px;font-weight:900}
+#bottom-bar-count {text-align:left}
+#bottom-bar-total {text-align:right}
+#recogida h2,#invite-modal h3,#recogida .topline:not(:first-child) {font-family:var(--titulo);font-weight:600;color:var(--vino)}
+#invite-modal>div.relative,#recogida {background:var(--marfil);border-color:var(--borde)}
+#recogida .box,#recogida .line {border:1px solid var(--borde);background:#fffdf9;box-shadow:none}
+#recogida .account-row button {border-radius:0}
 #recogida .steps li {border-width:2px 0 0}
 #recogida .steps [aria-current] {border-color:var(--vino);font-weight:900}
-#recogida .days [aria-pressed=true] {background:var(--vino)}
-#recogida .account-row button {border-radius:0}
-:is(#carta,#invite-modal,#recogida,#order-dock,.forno-header) :is(input,button,a,summary,textarea):focus-visible {
-  outline:3px solid #1e6c63;outline-offset:2px
+#recogida .primary:not(:disabled),#invite-validate {background:var(--vino);box-shadow:none;border:0}
+#recogida #hours label {font:800 16px Nunito,system-ui}
+@media (hover:hover) {
+  #invite-start:hover,#seg-custom:hover,.controls button:hover,#dias-carta button:enabled:hover,
+  #recogida .primary:not(:disabled):hover,#invite-validate:hover,#order-dock button:hover {background:var(--rubor);color:white}
 }
-@media(min-width:730px){
-  .welcome {padding:clamp(38px,5vw,76px) 1rem}
-  .welcome small {justify-content:start}
-  .welcome h1 {font-size:clamp(2.4rem,5.25vw,4.55rem);margin-block:18px}
-  .welcome .dish {width:92%}
-  #menu-cards article {padding:clamp(14px,1.6vw,22px)}
-  #menu-cards h3 {font-size:clamp(1.28rem,2vw,1.6rem)}
-  #menu-cards .buy {border-top:1px solid #e8d6ba}
-  #menu-cards p {margin-bottom:1rem}
+@media (max-width:860px) {
+  #menu-cards,#complementos {grid-template-columns:minmax(0,1fr)}
+  #menu-cards article {grid-template-columns:min(30%,160px) minmax(0,1fr)}
+  #menu-cards article+article {border-top:1px solid var(--borde)}
+  #carta,.pie {max-width:640px}
 }
-@media(max-width:370px){
-  #menu-cards article {padding:10px}
-  #menu-cards p {font-size:.86rem}
-  .welcome {padding:18px 4px}
+@media (max-width:640px) {
+  .barra {min-height:64px;gap:12px}
+  .marca {font-size:17px;gap:6px}
+  .marca i {display:block}
+  .marca img {width:39px;height:39px}
+  #invite-start {font-size:13px;padding:5px 12px}
+  .bolsa {gap:4px}
+  .rotulo {font-size:10px;letter-spacing:.14em;gap:10px}
+  .cabecera {margin-bottom:14px}
+  h1 {margin:6px 0}
+  .horario {font-size:15px}
+  #dias-carta {gap:4px;margin:13px auto 6px}
+  #dias-carta button {width:calc((100% - 24px)/7);min-width:40px;font-size:12px;min-height:66px;padding:5px 0;border-radius:11px}
+  #dias-carta b {font-size:21px}
+  #daily-quota-pill {font-size:13px}
+  .encabezado {padding:16px 0 0}
+  .masas {margin:0}
+  .masas button {font-size:13px;padding:5px 11px}
+  #menu-cards article {padding:18px 0;column-gap:14px}
+  #menu-cards p {font-size:14px}
+  .precio {font-size:16px}
+  .controls {gap:6px}
+  .extra {font-size:17px;gap:10px}
+  .extra svg {width:42px}
+  #order-dock button {font-size:13px;padding-inline:16px}
+}
+@media (max-width:480px) {
+  #carta-options,.masas {width:100%}
+  .masas button {flex:1;padding-inline:2px}
+}
+@media (max-width:360px) {
+  .marca span {display:none}
+  .rotulo {letter-spacing:.1em}
+  #dias-carta {max-width:254px}
+  #dias-carta button {width:23%}
+  #menu-cards article {grid-template-columns:26% minmax(0,1fr);column-gap:10px}
+  .horario {font-size:14px}
+  #order-dock button {font-size:12px;padding-inline:12px}
+  #order-dock strong {font-size:15px}
 }

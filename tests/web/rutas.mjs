@@ -139,7 +139,7 @@ test('Llaves · invitado, destinos fijos, acciones y persistencia', async t => {
   await page.locator('[data-corner="oven"]:focus').waitFor();
 });
 
-test('Asia · enlaces de ida y vuelta, bolsa protegida y portal local', async t => {
+test('Asia · enlaces de ida y vuelta, carta sin desvíos y portal local', async t => {
   const {page} = await visita(t);
   await page.goto('/#portal-asia', {waitUntil:'networkidle'});
   const portal = page.locator('#portal-asia a');
@@ -147,16 +147,9 @@ test('Asia · enlaces de ida y vuelta, bolsa protegida y portal local', async t 
   assert.deepEqual(await portal.evaluateAll(nodes => nodes.map(a => a.href)), [destino,destino]);
   await page.getByRole('button',{name:'Rechazar'}).click();
   await page.goto('/pizzas/', {waitUntil:'networkidle'});
-  // Comprobar el manejador real sin abrir pestañas ni contactar con otro origen.
-  const cruzar = () => portal.evaluateAll(nodes => nodes.map(a => {
-    a.addEventListener('click', e => e.preventDefault(), {once:true});
-    a.click();
-    return [a.href, a.target, a.rel];
-  }));
-  for (const target of ['_self','_blank']) {
-    if (target === '_blank') await page.locator('#menu-cards [data-pizza] button').first().click();
-    assert.deepEqual(await cruzar(), Array(2).fill([destino, target, 'noopener noreferrer']));
-  }
+  assert.equal(await portal.count(), 0);
+  await page.locator('#menu-cards [data-pizza] button').first().click();
+  assert.equal(await page.locator('a[href*="asia.fornodijaume.com"]').count(), 0);
   assert.equal(await page.locator('#cart-badge').textContent(), '1');
   await page.goto(asia + '/#portal', {waitUntil:'networkidle'});
   assert.equal(page.url(), asia + '/#inicio');

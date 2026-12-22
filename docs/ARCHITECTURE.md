@@ -46,8 +46,8 @@
 | [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200 y admite buscar por código exacto con `?buscar=`. La validación devuelve la intro asignada. |
 | [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 invitaciones por lote y guarda descuentos de 0, 50 o 100 %. |
 | [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado, o guarda la intro de un código activo. Los premios `FJ-` no se reactivan. |
-| [`/api/dates`](../functions/api/dates.js) | GET | Público. Panel con `?all=1` | Fechas y cupos por franja o listado completo administrativo. |
-| [`/api/dates`](../functions/api/dates.js) | POST | Panel | Crea o actualiza el día por `service_date` con cupo, antelación y franjas. |
+| [`/api/dates`](../functions/api/dates.js) | GET | Público. Panel con `?all=1` | Fechas dentro de plazo con cupos y `cutoff_at` (instante ISO en UTC). El panel recibe el listado completo y `slots_json` original. |
+| [`/api/dates`](../functions/api/dates.js) | POST | Panel | Crea o actualiza el día por `service_date` con cupo, antelación y franjas que empiezan por una hora local válida. |
 | [`/api/dates`](../functions/api/dates.js) | PATCH | Panel | Cambia `is_open` o `max_pizzas` por `id`. |
 | [`/api/dates`](../functions/api/dates.js) | DELETE | Panel | Elimina por `?id=` solo con `booked_pizzas=0`. |
 | [`/api/order`](../functions/api/order.js) | GET | Panel | Lista hasta 250 pedidos por fecha, franja y creación. |
@@ -173,7 +173,7 @@ Los nombres de enlace son los que recibe `env` en Pages. El nombre físico varí
 ### Reserva, cancelación y avisos
 
 1. [Pizzas](../public/pizzas/index.html) consulta carta y fechas. `validateInviteCode` valida el código recibido o guardado en la sesión antes de permitir la recogida. `order.js` valida datos, consentimiento si hay alergias, invitación, cesta y capacidad. [_pricing.js](../functions/api/_pricing.js) reconstruye las pizzas desde `public/menu-config.js` y D1. `public/complementos.js` resuelve complementos y presupuesto.
-2. `isDateBookable` en [_utils.js](../functions/api/_utils.js) toma las 20:00 UTC del día y resta `cutoff_hours` (48 por defecto). Este reloj difiere de `Europe/Madrid` en eventos y misiones.
+2. [`bookingCutoff`](../functions/api/_utils.js) resuelve la primera franja de cada día en `Europe/Madrid` y resta `cutoff_hours` en horas transcurridas. Lee etiquetas antiguas y objetos con cupo. Si el reloj se retrasa, toma la primera ocurrencia. Rechaza horas inexistentes. Desde el instante de cierre, `GET /api/dates` omite el día e `isDateBookable` impide reservar y modificar en `order.js` y `order-manage.js`. Las fechas se guardan en `DB.available_dates`. Véase [pruebas de horarios](../tests/reservas.test.mjs).
 3. Un `DB.batch` condiciona el consumo del código al cupo y al estado. `changes()=1` encadena incremento de reservas e inserción de `pending`. Si el estado cambió, devuelve 409.
 4. El panel valida `pending` → `validated` y entrega `validated` o `confirmed` → `delivered`. `cancelOrder` permite cancelar `pending`, `validated` o `confirmed` una sola vez. Libera el cupo y puede reactivar un código ordinario. La gestión por cliente pide reactivación al cancelar.
 5. `order.js` intenta notificar al obrador al reservar y al cliente al validar. Lee `ADMIN_WHATSAPP_PHONE` o `WHATSAPP_PHONE`, `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y las opciones `WHATSAPP_ADMIN_TEMPLATE` y `WHATSAPP_CUSTOMER_TEMPLATE`. El resultado del aviso va separado de la escritura del pedido. `SITE_URL` define el enlace de gestión.
@@ -229,6 +229,6 @@ Si se queda en `/`, activa los estilos y la cabecera. [dibujos.js](../public/rin
 
 La selección de `/` enlaza directamente al Ricettario y a Asia con ilustraciones de [platos.svg](../public/bottega/platos.svg). El índice [recetas-publicas.js](../public/bottega/recetas-publicas.js) solo se carga en La Bottega. El navegador del Forno no importa módulos ni lee el almacenamiento de Asia.
 
-En `/pizzas/` los scripts clásicos usan `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. Los enlaces a Asia consultan el contador actualizado.
+En `/pizzas/` los scripts clásicos usan `defer` en orden. [portada.js](../public/portada.js) monta la carta al entrar y prepara el editor según la configuración o al editar una pizza. [pedido.js](../public/recoger/pedido.js) conserva los botones de cantidad. El contenido de la bolsa se monta al abrirla. La carta y la bolsa comparten la fecha elegida. Una franja única queda marcada automáticamente. Si falta cupo al actualizar, se pide otra fecha. La portada conserva los accesos a los demás espacios.
 
 En La Fattoria, [clock.js](../public/fattoria/clock.js) elige el próximo vencimiento con la hora corregida del servidor. Las cuentas visibles avanzan cada 500 ms (120 ms en laboratorio) o antes si termina la espera. El reloj se cancela al ocultar la página y se calcula de nuevo al volver. Las acciones y el cambio de día se siguen confirmando en el servidor.

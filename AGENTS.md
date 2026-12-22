@@ -28,7 +28,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `./` | [Verificación de salida](docs/salida-web.md) | `sitemap.xml`, metadatos, estáticos, dos D1, perfiles y reversión | `salida.test.mjs`, `web/salida.mjs`, `web/movil.mjs` |
 | `navegacion/` | [Cabecera compartida](docs/INTEGRATION_GUIDE.md#cabecera-compartida) | `cabecera.js` → `montarCabecera`, `cabecera.css`, `iconos.svg`, `visita.js` (cuenta, avisos y consentimiento) | `web/cabecera.mjs`, `web/rutas.mjs`, `web/movil.mjs` con `npm run test:web` |
 | `./` | Portada y entradas antiguas | `index.html` → `continuarEnPizzas`, `navegacion/inicio.css` | `web/rutas.mjs`, `web/movil.mjs` |
-| `pizzas/` | Carta, bolsa, reserva y gestión | `index.html`, `../recoger/invitacion.css`, `../recoger/sello.svg`, `../navegacion/entrada.js`, `../portada.js` → `validateInviteCode`, `submitOrder` | `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), `web/pizzas.mjs` |
+| `pizzas/` | Carta por invitación, bolsa, fechas y gestión | `index.html`, `../recoger/invitacion.css`, `../recoger/sello.svg`, `../navegacion/entrada.js`, `../portada.js` → `loadAvailableDates`, `validateInviteCode`, `submitOrder` | `reservas.test.mjs`, `custom-pizzas.test.mjs` (precios), `fattoria-v2.test.mjs` (pedido y avisos), `web/rutas.mjs` (QR y gestión), `web/pizzas.mjs` |
 | `auth/callback/` | Retorno de Supabase | `index.html`, `../../auth-client.js` | `fattoria-v2.test.mjs` (servidor), `web/rutas.mjs` (retorno simulado) |
 | `../asia/` | [Asia](docs/asia.md), Bottega y Accademia independientes. Entrada al pie del escaparate | `preparar.mjs`, `site/app.js` → `route()`, `site/escuela.js`, `site/portal.js` → `cross()`, `rincones/portal-asia.svg` | `asia.test.mjs`, `estanteria.test.mjs`, manual |
 | `../asia/site/` | [Festival, álbum y banquete](docs/asia.md#festival-y-secretos) | `festival.js` → `montarJuego`, `festival-reglas.js`, `fiesta-arte.js`, `album.js`, `banquete.js`, `puestos.js`, `vajilla.js`, `clases.js` | `asia-festival.test.mjs`, `asia.test.mjs` |
@@ -45,7 +45,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `bottega/accademia/` | Aventura, mundos, capítulos y repaso | `index.html` → `../accademia.js`, `../accademia-rules.js` | `accademia.test.mjs`, `accademia-aventura.test.mjs`, `web/rincones.mjs` (once objetos) |
 | `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
 | `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js`, `clock.js` | `fattoria-v2.test.mjs`, `fattoria-clock.test.mjs` |
-| `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js`, `editor.js`, `qr-share.js` | `fattoria-v2.test.mjs` (API), manual |
+| `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js` → `saveDate`, `loadDates`, `editor.js`, `qr-share.js` | `reservas.test.mjs`, `web/pizzas.mjs` (fechas), `fattoria-v2.test.mjs` (API), manual |
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
@@ -63,12 +63,12 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `juegos/` | [Intros de invitación y demos](docs/minijuegos.md) | `catalogo.js`, `festival.js`, `sesiones.js`, `sesion.js`, `aventuras.js`, `estrenos.js`, `cine.js`, `compania.js`, `decorados.js`, `guiones.js`, `finales.js`, `../portada.js`, `../evento/index.html`, `../patata/events.js`, `../patata/panel.js` | `juegos.test.mjs`, `events.test.mjs` |
 | `juegos/` | [Menús vectoriales y selección de intro en Patata](docs/minijuegos.md#cartelera) | `cartelera.js` → `selectorVisual`, `portada.js`, `escenas.js`, `vector.js`, `arte.js`, `rodaje.js`, `acentos.js` | `juegos.test.mjs`, manual |
 | `juegos/` | [Catálogo de personajes y retratos](docs/minijuegos.md#personajes) | `elenco.js` → `retrato`, `compania.js`, `abuela.js`, `reparto.js`, `basilico.js`, `../vicolo/corredores.js` | `juegos.test.mjs`, `vicolo.test.mjs`, manual |
-| `recoger/` | Flujo de recogida y dibujo de pizza | `pedido.js`, `iniciarRecogida`, `pizza.js` | `web/pizzas.mjs`, `custom-pizzas.test.mjs` (precios) |
+| `recoger/` | Carta y recogida con un mismo calendario | `pedido.js` → `iniciarRecogida`, `fechas`, `pizza.js`, `../../functions/api/_utils.js` → `bookingCutoff` | `web/pizzas.mjs`, `custom-pizzas.test.mjs` (precios) |
 | `evento/` | Invitación y confirmación | `index.html`, `card.js` | `events.test.mjs` |
 | `historia/` | Proceso de la pizza en siete pasos | `index.html`, `historia.js`, `historia.css` | `web/sobre-mi.mjs`, manual |
 | `legal/` | Aviso, privacidad y cookies | `aviso-legal.html`, `privacidad.html`, `cookies.html`, `datos.js` | Manual |
 
-`recoger/` pertenece a `/pizzas/`. La portada y pizzas comparten `rincones/` y `secreto/`. Desde `/universo/` los juegos integrados vuelven a los botones de `/#segreti`. Las carpetas por sí solas no tienen página de entrada.
+`recoger/` pertenece a `/pizzas/`. La portada conserva `rincones/` y `secreto/`. El pedido carga solo la intro asignada tras validar la invitación. Desde `/universo/` los juegos integrados vuelven a los botones de `/#segreti`. Las carpetas por sí solas no tienen página de entrada.
 
 ## Atajos para archivos grandes
 

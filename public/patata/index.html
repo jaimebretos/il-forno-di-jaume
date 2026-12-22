@@ -202,27 +202,27 @@
         <details id="special" class="card p-5"><summary>Fechas especiales · Invitaciones QR</summary></details>
         <div class="card p-5">
           <h2 class="text-base font-bold mb-1">Fechas y capacidad</h2>
-          <p class="text-xs text-[#6E6E73] mb-3">La capacidad se calcula en número de pizzas por franja y total de masas al día.</p>
+          <p class="text-xs text-[#6E6E73] mb-3">Elige una fecha y guarda para abrirla. El cierre se calcula desde la primera franja en hora de Pamplona.</p>
           <form data-submit="saveDate" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Fecha</label>
+              <label for="dt-date" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Fecha</label>
               <input id="dt-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Masas totales día</label>
-              <input id="dt-max" type="number" min="1" value="14" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+              <label for="dt-max" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Masas totales día</label>
+              <input id="dt-max" type="number" min="1" value="6" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Pizzas máx. / franja</label>
-              <input id="dt-slot-cap" type="number" min="1" value="4" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+              <label for="dt-slot-cap" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Pizzas máx. / franja</label>
+              <input id="dt-slot-cap" type="number" min="1" value="6" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cierre (horas antes)</label>
-              <input id="dt-cutoff" type="number" min="0" value="48" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+              <label for="dt-cutoff" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Cierre (horas antes)</label>
+              <input id="dt-cutoff" type="number" min="0" value="12" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Franjas (comas)</label>
-              <input id="dt-slots" type="text" value="20:00 - 20:30, 20:30 - 21:00, 21:00 - 21:30, 21:30 - 22:00" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
+              <label for="dt-slots" class="block text-[11px] font-semibold text-[#6E6E73] mb-1">Franjas (comas)</label>
+              <input id="dt-slots" type="text" value="20:30 - 21:00" class="w-full px-3 py-2.5 rounded-xl bg-[#F5F5F7]" />
             </div>
             <div class="flex items-end">
               <button type="submit" class="w-full py-3 rounded-xl bg-[#1D1D1F] text-white text-sm font-semibold">Guardar</button>
@@ -238,7 +238,7 @@
           <table class="w-full text-left text-xs">
             <thead>
               <tr class="border-b border-black/10 text-[#6E6E73]">
-                <th class="pb-2">Fecha</th><th class="pb-2">Masas reservadas / Cupo</th><th class="pb-2">Antelación</th><th class="pb-2">Estado</th><th class="pb-2 text-right">Acciones</th>
+                <th class="pb-2">Fecha</th><th class="pb-2">Recogida</th><th class="pb-2">Masas reservadas / Cupo</th><th class="pb-2">Antelación</th><th class="pb-2">Estado</th><th class="pb-2 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody id="dates-tbody" class="divide-y divide-black/5"></tbody>
@@ -280,7 +280,7 @@
     </main>
   </div>
 
-  <script defer src="/patata/panel.js?v=7"></script>
+  <script defer src="/patata/panel.js?v=8"></script>
 <script type="module" src="/patata/campanas.js"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script defer src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js?v=2"></script></body>
 </html>

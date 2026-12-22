@@ -6,7 +6,7 @@ Empieza por el HTML del espacio. Comprueba qué hojas carga y en qué orden. La 
 
 ## Paleta y alcance
 
-La portada declara estas variables en [inicio.css](../public/navegacion/inicio.css) y el pedido en [pizzas/index.html](../public/pizzas/index.html). [entrada.css](../public/entrada.css) las consume. [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
+La portada declara estas variables en [inicio.css](../public/navegacion/inicio.css) y el pedido en [pizzas/index.html](../public/pizzas/index.html). La portada usa [entrada.css](../public/entrada.css). [fattoria/farm.css](../public/fattoria/farm.css) vuelve a declararlas en su primer `:root`.
 
 | Variable | Color | Uso de referencia |
 |---|---|---|
@@ -101,6 +101,6 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 
 ## Pizzas por invitación y mesas del Cuaderno
 
-[Invitación](../public/recoger/invitacion.css) se carga al final de `/pizzas/`. Combina vino `#601e30`, marfil `#fff9ed` y latón `#e7bf7e`. Fraunces local identifica la carta, Nunito conserva la lectura de importes, formularios y acciones. [El sello](../public/recoger/sello.svg) enmarca el horno de la casa. El marco del plato no captura pulsaciones. Mantén visibles el foco, las pistas, la disponibilidad y los avisos sobre alérgenos. Evita redefinir la visibilidad de los paneles o del editor.
+[La carta](../public/recoger/invitacion.css) combina vino `#601e30`, marfil `#fffaf1` y detalles en latón. [El sello](../public/recoger/sello.svg) enlaza al inicio. Fraunces identifica títulos y fechas, y Nunito se usa para ingredientes, precios y controles. La cabecera reúne código y bolsa. El calendario muestra la disponibilidad del día seleccionado y comparte la elección con la recogida. La carta se lee en una columna en móvil y dos en escritorio. Mantén visibles el foco, los avisos sobre alérgenos y las cantidades. Los rincones, relatos y portales permanecen en la portada.
 
 En el Cuaderno el mismo color vino identifica la edición, con el papel habitual para leer y marcar ingredientes. [Los diez retratos](../public/ediciones/reparto.svg) usan contornos de 4 sobre 120, siluetas de ingredientes o utensilios y un fragmento SVG estable por personaje. Se distinguen incluso sin color. El nombre acompaña al retrato en cada mesa y en su ficha del álbum. Revisa los filtros con textos completos a 320 y 360 px y la navegación por teclado sin depender de animaciones.

@@ -1,6 +1,6 @@
 # La Bottega de Asia
 
-La última sección de `public/index.html` y de `public/pizzas/index.html`, después del pie legal, enlaza desde `#portal-asia` a [Asia](https://asia.fornodijaume.com/#portal). En pizzas, si la bolsa contiene artículos se abre otra pestaña. La portada no monta una bolsa. El origen principal conserva la sesión de compra. El portal no envía datos del pedido.
+La última sección de `public/index.html`, después del pie legal, enlaza desde `#portal-asia` a [Asia](https://asia.fornodijaume.com/#portal). El portal se mantiene en la portada y en los accesos de Universo. La carta de pizzas se dedica al pedido.
 
 ## Sitio y contenido
 

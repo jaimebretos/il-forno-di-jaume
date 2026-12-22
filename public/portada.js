@@ -25,7 +25,7 @@ const getTotalExtraDoses = () => Object.values(state.customToppings).reduce((s, 
 const getBaseObj = id => MENU.BASES.find(b => b.id === id) || MENU.BASES[0];
 const getIngObj = id => MENU.INGREDIENTS.find(i => i.id === id);
 
-document.getElementById('gf-price-tag').textContent = `+${formatEuro(MENU.PRICES.glutenFreeExtra)}`;
+document.getElementById('gf-price-tag').textContent = MENU.PRICES.glutenFreeExtra ? `+${formatEuro(MENU.PRICES.glutenFreeExtra)}` : '';
 
 function calculateCurrentPrice() {
   const doughExtra = state.dough === 'nogluten' ? MENU.PRICES.glutenFreeExtra : 0;
@@ -182,10 +182,15 @@ function openAllergenModal(ingId, e) {
 function closeAllergenModal() { document.getElementById('allergen-modal').classList.add('hidden'); }
 
 // ---- CONTROLS ----
-function openPizzaPanel(mode) {
+function openPizzaPanel(mode, itemId = null) {
   if (mode === 'custom' && !state.customPizzasEnabled) return showToast('Elige una pizza de la carta.');
   cancelCartEdit();
+  editingItem = itemId;
   switchMode(mode);
+  if (!itemId && mode === 'classics') {
+    document.getElementById('seg-custom').focus();
+    return;
+  }
   const panel = document.getElementById('panel-' + mode);
   panel.tabIndex = -1;
   panel.focus({preventScroll:true});
@@ -201,6 +206,7 @@ function switchMode(mode, classicId = state.selectedClassicId) {
   document.getElementById('panel-classics').classList.toggle('hidden', !isC);
   document.getElementById('panel-custom').classList.toggle('hidden', isC);
   document.getElementById('custom-hud-counter').classList.toggle('hidden', isC);
+  syncOrderLayout();
   if (isC) selectClassic(classicId); else syncCustomPizzaVisuals();
 }
 
@@ -208,8 +214,10 @@ function setDough(t) {
   state.dough = t;
   document.getElementById('pizza-crust').classList.toggle('gluten-free', t === 'nogluten');
   document.getElementById('gluten-free-warning').classList.toggle('hidden', t !== 'nogluten');
-  document.getElementById('dough-gluten').className = t === 'gluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[var(--crema-horneada)] flex items-center gap-2.5';
-  document.getElementById('dough-nogluten').className = t === 'nogluten' ? 'tap-btn text-left p-3 rounded-2xl border-2 border-[var(--carbon)] bg-[var(--carbon)]/[0.03] flex items-center gap-2.5' : 'tap-btn text-left p-3 rounded-2xl border-2 border-transparent bg-[var(--crema-horneada)] flex items-center gap-2.5';
+  for (const type of ['gluten', 'nogluten']) {
+    document.getElementById('dough-' + type).setAttribute('aria-pressed', String(t === type));
+  }
+  pedido.precios();
   updateSummaryUI();
 }
 
@@ -231,8 +239,7 @@ function selectClassic(id) {
   renderToppingsDOM();
   for (const card of document.getElementById('classics-list').children) {
     const selected = card.dataset.classic === id;
-    card.classList.toggle('ring-2', selected);
-    card.classList.toggle('ring-[var(--carbon)]', selected);
+    card.setAttribute('aria-pressed',String(selected));
   }
   updateSummaryUI();
 }
@@ -401,27 +408,25 @@ function renderDietTags(tags) {
 
 function addClassicDirect(id) {
   cancelCartEdit();
-  if (state.customPizzasEnabled) switchMode('classics', id);
-  else state.selectedClassicId = id;
+  state.selectedClassicId = id;
   addCurrentPizzaToCart();
 }
+
 function renderClassicsList() {
-  document.getElementById('classics-list').innerHTML = getActiveFeatured().map(c => `
-    <div data-classic="${c.id}" onclick="selectClassic('${c.id}')" class="tap-btn apple-card p-3 cursor-pointer ${c.id === state.selectedClassicId ? 'ring-2 ring-[var(--carbon)]' : ''}">
-      <div class="flex items-center justify-between gap-3">
-        <img src="${miniaturaForno(c)}" alt="Ilustración cenital de pizza ${FornoArt.esc(c.name)}" width="54" height="54" loading="lazy" class="w-13 h-13 shrink-0" />
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-bold text-sm leading-tight">${FornoArt.esc(c.name)}</span>
-            ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">${FornoArt.esc(c.badge)}</span>` : ''}
-            ${renderDietTags(c.tags)}
-          </div>
-          <div class="text-xs text-[var(--corteza)] mt-0.5 leading-snug">${FornoArt.esc(c.desc)}</div><button type="button" class="min-h-[44px] underline font-bold" onclick="event.stopPropagation();addClassicDirect('${c.id}')">Añadir al pedido</button>
-        </div>
-        <div class="font-bold text-sm shrink-0 price-ui">${formatEuro(c.price)}</div>
-      </div>
-    </div>
-  `).join('');
+  const list = document.getElementById('classics-list');
+  list.replaceChildren(...getActiveFeatured().map(c => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.classic = c.id;
+    button.setAttribute('aria-pressed', String(c.id === state.selectedClassicId));
+    button.onclick = () => selectClassic(c.id);
+    button.innerHTML = `<img alt="" width="54" height="54" loading="lazy">
+      <span><strong>${FornoArt.esc(c.name)}</strong><small>${FornoArt.esc(c.desc)}</small></span>
+      <b class="precio"></b>`;
+    button.querySelector('img').src = miniaturaForno(c);
+    return button;
+  }));
+  pedido.precios();
 }
 
 function renderMenu() {
@@ -537,7 +542,6 @@ function updateSummaryUI() {
   document.getElementById('dose-limit-banner').classList.toggle('hidden', tot < 5);
 
   const hasPine = state.mode === 'custom' && Boolean(state.customToppings['pineapple_vip']);
-  document.getElementById('polemic-badge').classList.toggle('hidden', !hasPine);
   document.getElementById('pizza-stage').classList.toggle('golden-aura', hasPine);
   const title = state.mode === 'classics'
     ? ((getActiveFeatured().find(x => x.id === state.selectedClassicId) || getActiveFeatured()[0] || MENU.CLASSICS[0]).name)
@@ -565,17 +569,6 @@ function loadJaumePreset(id) {
   syncCustomPizzaVisuals(); showToast(`Cargada: ${p.name}`);
 }
 
-function shareMyPizza() {
-  const text = `He creado mi pizza en Il Forno di Jaume (${formatEuro(calculateCurrentPrice())}) con Polémica Imperial 100%.`;
-  if (navigator.share) navigator.share({ title: 'Il Forno di Jaume', text, url: window.location.origin + '/pizzas/' }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(`${text} ${window.location.origin}/pizzas/`).then(() => showToast('Enlace copiado'));
-}
-
-function dismissTutorial() {
-  document.getElementById('quick-tutorial').classList.add('hidden');
-  localStorage.setItem('ifj_tutorial_dismissed', '1');
-}
-
 // ---- INVITE & AUTH ----
 let inviteRequest = 0;
 async function validateInviteCode(code) {
@@ -601,7 +594,6 @@ async function validateInviteCode(code) {
       msg.textContent = '';
       updateInviteUI();
       closeInviteModal();
-      showToast('Invitación activa');
       return true;
     }
     if (res.status >= 500) throw Error();
@@ -619,18 +611,15 @@ async function validateInviteCode(code) {
 function updateInviteUI() {
   document.getElementById('vicolo-jugar').hidden = !state.invite.valid ||
     state.invite.game === 'directo' || Boolean(entradaPizzas.manage);
-  const have=document.getElementById('invite-start');
-  have.textContent=state.invite.valid?'Código activo ✓':'Tengo invitación';
-  document.querySelector('.choose p').textContent=state.invite.valid?'Tu invitación está activada.':'Para reservar necesitas invitación.';
   const pill = document.getElementById("invite-pill-header"), chk = document.getElementById("checkout-token-status");
   chk.closest("button").disabled = state.invite.valid;
   pedido.invitacion();
   updateCartUI();
   if (state.invite.valid) {
-    pill.textContent = "Invitación activada ✓"; pill.className = "text-[11px] font-semibold text-green-700 leading-none";
+    pill.textContent = "Invitación activada ✓";
     chk.textContent = state.invite.reward || "Invitación activada ✓"; chk.className = "font-bold truncate mt-0.5 text-green-700";
   } else {
-    pill.textContent = "Tengo invitación"; pill.className = "text-[11px] font-semibold text-amber-700 leading-none";
+    pill.textContent = "Tengo invitación";
     chk.textContent = "Sin código"; chk.className = "font-bold truncate mt-0.5 text-amber-700";
   }
 }
@@ -652,11 +641,10 @@ function getSavedLastOrder(email) {
 }
 
 function updateUserUI() {
-  updateHeaderCta();
-  const btn = document.getElementById("user-btn"), chk = document.getElementById("checkout-user-status");
+  const chk = document.getElementById("checkout-user-status");
   const repeatBox = document.getElementById("repeat-order-box"), repeatDesc = document.getElementById("repeat-order-desc");
   if (state.user) {
-    const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = state.user.email.split("@")[0]; chk.textContent = state.user.email;
+    chk.textContent = state.user.email;
     const nameEl = document.getElementById("checkout-name");
     if (!nameEl.value && state.user.name) nameEl.value = state.user.name;
     repeatBox.classList.remove("hidden");
@@ -664,7 +652,7 @@ function updateUserUI() {
     repeatBox.classList.toggle("hidden",saved.isExample);
     repeatDesc.textContent = saved.isExample ? "Ejemplo: 1x Margherita Verace" : `${saved.items.length} producto(s): ${saved.items.map(i => i.name).join(', ')}`;
   } else {
-    const lbl = document.getElementById("user-btn-label"); if (lbl) lbl.textContent = "Entrar"; chk.textContent = "Pedir como invitado";
+    chk.textContent = "Pedir como invitado";
     repeatBox.classList.add("hidden");
   }
 }
@@ -684,29 +672,11 @@ function repeatLastOrder() {
   updateCartUI(); openCart(); showToast(state.cart.length < saved.items.length ? 'Pedido cargado sin pizzas que ya no están disponibles' : 'Último pedido cargado');
 }
 
-let farmView=0;
-async function refreshFarmLink(session){
-  const version=++farmView;
-  const link=document.querySelector('.farm-visit'), start=document.getElementById('farm-start');
-  const quick=document.getElementById('play-link');
-  link.href=quick.href='/fattoria/';
-  start.textContent='Entrar en la granja';
-  quick.textContent=location.hostname.endsWith('.pages.dev')?'Probar la granja':'Prueba suerte en la granja';
-  if(!session?.access_token)return;
-  try{
-    const res=await fetch('/api/fattoria/game',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
-    if(!res.ok)return;
-    const {farm,now}=await res.json();
-    if(version!==farmView)return;
-    const reward=farm.prizes.find(p=>p.type&&!p.demo&&!p.redeemed&&p.expiresAt>now&&(p.code!==farm.lastBox?.code||farm.lastBox.revealedAt));
-    if(reward)link.href=quick.href='/fattoria/#pass';
-    start.textContent=quick.textContent=reward?'Tu invitación está lista':'Continuar · Nivel '+farm.level;
-  }catch{}
-}
 // ---- CART, DATES & SLOT CAPACITY ----
 let editingItem=null;
 function cancelCartEdit() {
   editingItem = null;
+  state.mode = 'classics';
   syncOrderLayout();
   document.getElementById('pizza-action-label').textContent = '+ Añadir a tu pedido';
   document.getElementById('cancel-edit').hidden = true;
@@ -716,13 +686,10 @@ function editPizza(id) {
   if(!item?.meta)return;
   const classic=getActiveFeatured().find(c=>c.id===item.meta.classicId || c.name===item.name);
   if (!classic && !state.customPizzasEnabled) return showToast('Retira esta pizza personalizada de tu pedido.');
-  if (!state.customPizzasEnabled) renderClassicsList();
-  closeCart(); openPizzaPanel(classic?'classics':'custom'); setDough(item.meta.dough);
+  if (classic) renderClassicsList();
+  closeCart(); openPizzaPanel(classic?'classics':'custom', id); setDough(item.meta.dough);
   if(classic)selectClassic(classic.id);
   else {state.base=item.meta.base;state.cheeseDoses=item.meta.cheese;state.customToppings={...item.meta.toppings};syncCustomPizzaVisuals()}
-  editingItem=id;
-  syncOrderLayout();
-  if (!state.customPizzasEnabled) document.getElementById('pizza-editor').scrollIntoView({block:'center'});
   document.getElementById('pizza-action-label').textContent = 'Guardar cambios';
   document.getElementById('cancel-edit').hidden = false;
 }
@@ -749,10 +716,10 @@ function addCurrentPizzaToCart() {
     cancelCartEdit();
     openCart();
   }
-  updateCartUI(); showToast(`Añadida: ${name}`);
+  updateCartUI();
 }
 
-function removeCartItem(id) { state.cart = state.cart.filter(x => x.id !== id); updateCartUI(); populateSlotsForDate(); }
+function removeCartItem(id) { state.cart = state.cart.filter(x => x.id !== id); updateCartUI(); }
 
 function updateCartUI() {
   const count = state.cart.length;
@@ -774,7 +741,8 @@ function updateCartUI() {
   document.getElementById('cart-total').textContent = fSum;
   document.getElementById('bottom-bar-count').textContent = count === 1 ? '1 producto' : count+' productos';
   document.getElementById('bottom-bar-total').textContent = fSum;
-  updateHeaderCta();
+  document.getElementById('order-dock').hidden = !count;
+  if (state.availableDates.length) pedido.fechas();
 }
 
 let dateRequest = 0;
@@ -784,42 +752,23 @@ async function loadAvailableDates() {
   const pill = document.getElementById("daily-quota-pill");
   pill.setAttribute('aria-busy','true');
   pill.textContent = 'Consultando disponibilidad…';
-  const previousDate = sel.value;
-  const previousSlot = document.getElementById('checkout-slot').value;
   document.getElementById('retry-dates').hidden = true;
   sel.disabled = true;
   try {
-    const res = await fetch("/api/dates");
+    const res = await fetch("/api/dates", {cache:'no-store'});
     const data = await res.json();
     if (attempt !== dateRequest) return;
     if (!res.ok || !data.ok) throw Error();
-    if (!data.dates.length) {
-      sel.innerHTML = `<option value="">No hay fechas abiertas ahora</option>`;
-      pill.textContent = "Próxima horneada: " + (CFG.diasHorneado || "fecha por anunciar");
-      if (CFG.whatsapp) { const a=document.createElement("a"); a.href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Avísame de la próxima horneada."); a.textContent=" · Avísame por WhatsApp"; pill.append(a); }
-      state.availableDates = [];
-      populateSlotsForDate();
-      return;
-    }
     state.availableDates = data.dates;
-    const next = data.dates.find(d => !d.sold_out) || data.dates[0];
-    pill.textContent = 'Masas para ' + next.service_date + ': quedan ' + next.remaining_pizzas;
-    sel.innerHTML = `<option value="">Selecciona una fecha...</option>` +
-      data.dates.map(d => {
-        const label = d.sold_out
-          ? `${d.service_date} — AGOTADA`
-          : `${d.service_date} (quedan ${d.remaining_pizzas} masas)`;
-        return `<option value="${FornoArt.esc(d.service_date)}" ${d.sold_out ? 'disabled' : ''}>${FornoArt.esc(label)}</option>`;
-      }).join("");
-    sel.value = data.dates.some(d => d.service_date === previousDate && !d.sold_out) ? previousDate : '';
-    populateSlotsForDate();
-    if (previousSlot && Array.from(document.getElementById('checkout-slot').options).some(o => o.value === previousSlot && !o.disabled))
-      document.getElementById('checkout-slot').value = previousSlot;
+    sel.replaceChildren(new Option('Selecciona una fecha', ''), ...data.dates.map(d => {
+      const option = new Option(d.service_date, d.service_date);
+      option.disabled = d.sold_out;
+      return option;
+    }));
   } catch {
     if (attempt !== dateRequest) return;
     state.availableDates = [];
     sel.innerHTML = `<option value="">Error cargando fechas</option>`;
-    populateSlotsForDate();
     document.getElementById('retry-dates').hidden = false;
     pill.innerHTML = '<button type="button" onclick="loadAvailableDates()">Error al cargar · Reintentar</button>';
   } finally {
@@ -838,7 +787,11 @@ function populateSlotsForDate() {
   warn.classList.add("hidden");
 
   const found = state.availableDates.find(d => d.service_date === dateVal);
-  document.getElementById("cutoff-date").textContent=found ? "Cierre: "+new Date(Date.parse(found.service_date+"T20:00:00Z")-(found.cutoff_hours??CFG.cierrePedidos)*3600000).toLocaleString("es-ES",{timeZone:"Europe/Madrid"}) : "";
+  const cutoff = Date.parse(found?.cutoff_at);
+  document.getElementById("cutoff-date").textContent = Number.isFinite(cutoff)
+    ? "Pedidos hasta el " + new Date(cutoff).toLocaleString("es-ES", {
+      timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+    }) + " (Pamplona)" : "";
   if (!found || !found.slots.length) {
     slotSel.innerHTML = `<option value="">Elige primero una fecha</option>`;
     return;
@@ -1052,70 +1005,17 @@ function trackFunnelStep(step, meta = {}) {
   } catch {}
 }
 
-// ---- SCROLLYTELLING (GSAP + ScrollTrigger + Lenis) & CTA DINÁMICO ----
-// Ajusta aquí la duración de cada paso (en porcentaje de altura de pantalla, 100 = 100vh por paso)
-let isConfiguratorInView = false;
-
-function scrollToOrder(e) {
-  if (e) e.preventDefault();
-  const target = document.getElementById(state.customPizzasEnabled ? 'pedido' : 'carta');
-  if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-}
-
-function updateHeaderCta() {
-  const labelEl = document.getElementById('header-cta-label');
-  if (!labelEl) return;
-  if ((state.user || isConfiguratorInView) && pizzaCount() > 0) {
-    const sum = state.cart.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
-    labelEl.textContent = `Tu pedido · ${formatEuro(invitationTotal(sum))}`;
-  } else {
-    labelEl.textContent = 'Haz tu pedido';
-  }
-}
-
-function handleHeaderCtaClick() {
-  if ((state.user || isConfiguratorInView) && pizzaCount() > 0) {
-    openCart();
-  } else {
-    scrollToOrder();
-  }
-}
-
-function observeConfigurator() {
-  // Observar cuándo el configurador está visible para actualizar el botón de cabecera
-  const pedidoEl = document.getElementById('carta');
-  const visible = new Set();
-  if (pedidoEl && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      for (const en of entries) en.isIntersecting ? visible.add(en.target) : visible.delete(en.target);
-      isConfiguratorInView = visible.size > 0;
-      updateHeaderCta();
-    }, { threshold: 0 });
-    io.observe(pedidoEl);
-    io.observe(document.getElementById('pizza-editor'));
-  }
-
-}
-
 const options = document.getElementById('order-options');
-const notice = document.querySelector('#pedido .invite-notice');
 const cartaOptions = document.getElementById('carta-options');
 const editorOptions = options.parentNode;
-const noticeHome = notice.parentNode;
 function syncOrderLayout() {
-  const enabled = state.customPizzasEnabled;
-  const editing = editingItem != null;
-  document.body.classList.toggle('custom-enabled', enabled);
-  document.body.classList.toggle('editing-classic', editing && state.mode === 'classics');
-  const host = enabled || editing ? editorOptions : cartaOptions;
+  const editing = editingItem != null || state.mode === 'custom';
+  document.body.classList.toggle('editing-pizza', editing);
+  const host = editing ? editorOptions : cartaOptions;
   if (options.parentNode !== host) host.prepend(options);
-  if (enabled && notice.parentNode !== noticeHome) noticeHome.insertBefore(notice, document.getElementById('quick-tutorial'));
-  if (!enabled && notice.parentNode !== cartaOptions) cartaOptions.prepend(notice);
-  document.querySelector('.story-skip').href = enabled ? '#pedido' : '#carta';
 }
 function followOrderLink() {
-  if (location.hash === '#pedido') scrollToOrder();
-  if (location.hash === '#carta') document.getElementById('carta').scrollIntoView();
+  if (['#pedido','#carta'].includes(location.hash)) document.getElementById('carta').scrollIntoView();
 }
 window.addEventListener('hashchange', followOrderLink);
 let menuRequest = 0;
@@ -1125,7 +1025,6 @@ async function loadMenuSettings() {
     const res = await fetch('/api/menu-settings', {cache:'no-store'});
     const data = await res.json();
     if (requestId !== menuRequest || !res.ok || !data.ok) return;
-    const wasEnabled = state.customPizzasEnabled;
     state.customPizzasEnabled = data.custom_pizzas_enabled === true;
     document.getElementById('seg-custom').classList.toggle('hidden', !state.customPizzasEnabled);
     if (!state.customPizzasEnabled && state.mode === 'custom') { cancelCartEdit(); switchMode('classics'); }
@@ -1154,14 +1053,13 @@ async function loadMenuSettings() {
     });
     const added = ingredientCount !== MENU.INGREDIENTS.length;
     const changed = added || before !== JSON.stringify(activeList);
-    const opened = !wasEnabled && state.customPizzasEnabled;
     if (changed) renderMenu();
     if (state.cart.length || changed) updateCartUI();
     if (state.mode === 'custom' && (added || disabled.size !== state.disabledIngredients.size ||
         [...disabled].some(id => !state.disabledIngredients.has(id)))) renderIngredientsByCategory();
-    if ((opened || changed) && (state.customPizzasEnabled || editingItem !== null)) {
+    if (changed && editingItem !== null && state.mode === 'classics') {
       renderClassicsList();
-      if (state.mode === 'classics' && activeList.length) selectClassic(state.selectedClassicId);
+      if (activeList.length) selectClassic(state.selectedClassicId);
     }
   } catch {}
 }
@@ -1169,18 +1067,10 @@ async function loadMenuSettings() {
 // INIT
 renderMenu();
 updateCartUI();
-if (location.hostname.endsWith('.pages.dev')) {
-  document.getElementById('farm-copy').textContent='Siembra trigo, muele el grano y hornea pizzas. Aquí puedes probar la granja como invitado.';
-  document.getElementById('play-link').textContent='Probar la granja';
-}
-const quota=document.getElementById('daily-quota-pill');
-const syncQuota=()=>document.getElementById('next-bake').textContent=quota.textContent.trim();
-new MutationObserver(syncQuota).observe(quota,{childList:true,subtree:true,characterData:true});
-syncQuota();
-initAuth((user, session) => {
+document.querySelector('#auth-modal a[href="/fattoria/"]')?.remove();
+initAuth(user => {
   state.user = user;
   updateUserUI();
-  refreshFarmLink(session);
 });
 loadAvailableDates();
 syncOrderLayout();
@@ -1188,15 +1078,11 @@ loadMenuSettings().finally(followOrderLink);
 window.addEventListener('pageshow', event => { if (event.persisted) loadMenuSettings(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMenuSettings(); });
 window.addEventListener('storage', event => { if (event.key === 'ifj_menu_updated') loadMenuSettings(); });
-document.getElementById('faq-celiacos').hidden = !CFG.respuestaCeliacos;
 document.querySelectorAll('[data-confirmacion]').forEach(node => {
   node.textContent = CFG.tipoConfirmacion === 'manual' ? 'Jaume revisa tu reserva y te comunica la confirmación.' : 'Recibirás la confirmación automática de la reserva.';
 });
 window.addEventListener('forno:analytics', () => trackFunnelStep('view_pizzas'));
 initCookieBanner();
-observeConfigurator();
-if (localStorage.getItem('ifj_tutorial_dismissed') === '1') document.getElementById('quick-tutorial').classList.add('hidden');
-
 const qrCode = entradaPizzas.codigo;
 const urlCode = qrCode || (!entradaPizzas.manage && sessionStorage.getItem('ifj_invite_code'));
 const chase = document.getElementById('vicolo-jugar');

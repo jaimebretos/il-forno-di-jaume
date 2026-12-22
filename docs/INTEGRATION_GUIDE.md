@@ -26,7 +26,13 @@ Los nombres reflejan el dominio. Por ejemplo, `game-rules.js` concentra reglas, 
 
 ### Cabecera compartida
 
-La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido mantiene su barra de bolsa. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
+La portada usa la cabecera y enlaza directamente a `/pizzas/`. Conserva la marca de invitación, el acceso a `/#cuenta` y el pie legal. El pedido conserva el acceso a la bolsa, el código y la cuenta opcional en la reserva. La barra inferior aparece al añadir productos. `navegacion/visita.js` reúne cuenta, ayuda y preferencias. `trasAviso` espera a que se cierre la elección de cookies antes de mostrar la gestión, los errores de QR o la intro.
+
+### Abrir días de recogida
+
+En [Patata](../public/patata/index.html), entra en **Fechas → Fechas y capacidad**, elige una fecha nueva y pulsa **Guardar**. Los valores iniciales son seis pizzas al día, seis por franja, recogida de 20:30 a 21:00 y cierre doce horas antes, a las 08:30 de Pamplona. Son editables. Guardar una fecha existente actualiza y vuelve a abrir esa jornada. Comprueba primero las reservas y el horario en la tabla. Para suspenderla utiliza **Cerrar**.
+
+El panel admite varias franjas separadas por comas. Cada etiqueta debe empezar por la hora local, por ejemplo `19:30 - 20:00`. El cierre se cuenta desde la primera recogida del día. [La carta](../public/recoger/pedido.js) consulta `/api/dates` al entrar y al abrir la bolsa. Las fechas se administran en Patata sin editar el HTML ni desplegar. [Las pruebas](../tests/web/pizzas.mjs) cubren la selección, el cambio de cupo y el alta desde el panel.
 
 Usa [el ejemplo aislado](../tests/web/cabecera.html) y [el mapa de destinos](fase-2-web.md). En el documento anfitrión carga `/fonts/forno.css` y `/navegacion/cabecera.css`. Deja el salto a contenido antes de un `header` reservado al módulo, un `main` enfocable y el pie con privacidad, aviso y cookies. En [Sobre mí](../public/sobre-mi/pagina.js), `biografia` marca la sección activa. En el menú compartido Juegos y secretos abre `/universo/`, Taller abre `/bottega/#taller` y Sobre mí abre `/sobre-mi/`.
 
