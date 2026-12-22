@@ -60,7 +60,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 // POST /api/order -> Valida capacidad por franja y día, guarda 'pending' y avisa a Jaume por WhatsApp
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const body = await request.json().catch(() => null);
   if (!body) return errorJson("Cuerpo JSON inválido.");
 
@@ -183,6 +183,19 @@ export async function onRequestPost({ request, env }) {
   ]);
   if (results[2].meta.changes !== 1) {
     return errorJson("La invitación o el aforo han cambiado. Revisa la disponibilidad.", 409);
+  }
+
+  if (env.RESERVAS && waitUntil) {
+    // Solo tras insertar el pedido. No enviar código, notas, alergias ni teléfono.
+    waitUntil(Promise.resolve().then(async () => {
+      const result = await env.RESERVAS.fetch('https://reservas.internal/', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:orderId, name:userName, date:serviceDate, slot:pickupSlot,
+          items:items.map(item => item.name)})
+      });
+      if (!result.ok) throw new Error('Aviso rechazado');
+    }).catch(() => console.warn('Aviso de reserva no enviado', orderId)));
   }
 
   if (reward) {

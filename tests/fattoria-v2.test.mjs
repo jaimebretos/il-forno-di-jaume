@@ -826,3 +826,22 @@ test('Patata · invitación gratuita de inicio, tarifas opcionales y vuelta al m
   assert.equal((await set(false)).status,200);
   assert.equal((await (await send('C',true)).json()).total_price,0);
 });
+
+test('Avisos · una sola notificación tras insertar, sin datos de gestión ni alergias', async t=>{
+  const {env,sqlite}=createDb();
+  t.after(()=>sqlite.close());
+  createOrders(sqlite);
+  sqlite.exec("INSERT INTO invite_tokens(code,status,max_pizzas_allowed) VALUES ('PRIVADO','active',2)");
+  const tasks=[], sent=[];
+  env.RESERVAS={fetch:async (_,req)=>{sent.push(JSON.parse(req.body));throw Error('offline')}};
+  const send=()=>order({env,waitUntil:p=>tasks.push(p),request:new Request(origin+'/api/order',{method:'POST',
+    body:JSON.stringify({token_code:'PRIVADO',user_name:'María',user_phone:'123456789',service_date:'2099-12-10',
+      pickup_slot:'21:00',allergies:'privado',allergy_consent:true,
+      items:[{meta:{classicId:globalThis.IFJ_MENU.CLASSICS[0].id,dough:'gluten'}}]})})});
+  const result=await (await send()).json();
+  assert.ok(result.ok);
+  assert.ok(!(await send()).ok);
+  await Promise.all(tasks);
+  assert.deepEqual(sent,[{id:result.order_id,name:'María',date:'2099-12-10',slot:'21:00',
+    items:[globalThis.IFJ_MENU.CLASSICS[0].name]}]);
+});

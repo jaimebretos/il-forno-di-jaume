@@ -26,6 +26,11 @@ database_id = "ec3085c4-8890-4024-9985-bd496d5bf733"
 # - ADMIN_SECRET: Clave maestra para entrar a /patata
 # - SUPABASE_JWT_SECRET (opcional): Para verificar criptográficamente el JWT de Supabase
 
+# Avisos de pedidos reales. Los enlaces a servicios no se heredan en preview.
+[[services]]
+binding = "RESERVAS"
+service = "forno-avisos-reservas"
+
 # Isolated Pages previews. The game uses FATTORIA_DB explicitly.
 [env.preview.vars]
 SUPABASE_URL = "https://gibnujlngtjeosumazdj.supabase.co"

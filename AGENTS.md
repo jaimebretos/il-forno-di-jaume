@@ -15,7 +15,7 @@ Empieza aquí en cada chat sobre Il Forno di Jaume. Trabaja desde la raíz de `j
 ## Arquitectura en un minuto
 
 - Cloudflare Pages sirve **`public/`**. HTML, CSS, JavaScript vanilla (scripts clásicos y módulos ES), SVG y Canvas, con CSS ya generado. Si cambian las utilidades de portada, pizzas, cuenta o legal, ejecuta `npm run css` y guarda `public/utilidades.css`.
-- `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js` y `workers/jail.js` se ejecutan por separado. La [portada anterior](docs/ARCHITECTURE.md#workers) vive en un Worker independiente de Pages.
+- `functions/api/` contiene Cloudflare Pages Functions. `_middleware.js` envuelve `/api/*`. Los auxiliares con `_` no son endpoints. Los Cloudflare Workers `workers/avisos.js`, `workers/reservas.js` (correo privado de Pizzas) y `workers/jail.js` se ejecutan por separado. La [portada anterior](docs/ARCHITECTURE.md#workers) vive en un Worker independiente de Pages.
 - `wrangler.toml` enlaza D1 SQLite. `DB` usa `schema.sql` para reservas. `FATTORIA_DB` usa las migraciones 002 a 006 de `migrations/` para granja, aventura, colección y los contadores de La Bottega. Supabase Auth identifica al jugador. El panel tiene sesión propia.
 - `tests/*.test.mjs` usa `node:test` y, para D1, adaptadores de `node:sqlite` en memoria. Arranque comprobado en [README.md](README.md).
 
