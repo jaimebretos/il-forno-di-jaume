@@ -55,6 +55,11 @@ html:has(.carta-sellada[open]) {overflow:hidden}
   transform:translateY(-7%);
 }
 .solapa::after {transform:translateY(-8.6%);opacity:.42}
+#invitacion-sellada .solapa span {
+  position:absolute;top:11%;inset-inline:0;color:#ffe1a0;
+  font:800 clamp(10px,2.7vw,13px)/1.2 Nunito,sans-serif;
+  letter-spacing:.22em;text-transform:uppercase;
+}
 .medallon {
   border-radius:50%;box-sizing:border-box;
   background:linear-gradient(140deg,#b57d3d,#feebb0 27%,#a7602a 64%,#f7d084 85%);
@@ -83,8 +88,12 @@ html:has(.carta-sellada[open]) {overflow:hidden}
   box-shadow:0 2px 4px #5a332122,0 18px 48px -12px #5a332144;
   overflow-wrap:anywhere;
 }
+.carta-sellada .membrete img {
+  width:62px;height:62px;border-radius:50%;border:2px solid #c29654;
+  box-shadow:0 2px 0 #976631,0 4px 8px #601e3026;background:var(--vino);
+}
 .membrete {display:flex;align-items:center;justify-content:center;gap:14px}
-.membrete::before,.membrete::after {content:"";height:1px;width:22%;background:#c49961}
+.membrete::before,.membrete::after {content:"";height:5px;width:22%;border-block:1px solid #c49961}
 #invitacion-sellada .tarjeta h2 {
   margin:16px auto 24px;max-width:14em;text-align:center;text-wrap:balance;
   font:800 clamp(24px,6.6vw,32px)/1.12 var(--titulo);letter-spacing:-.03em;color:var(--vino);

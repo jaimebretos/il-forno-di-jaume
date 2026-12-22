@@ -384,3 +384,33 @@ test('Resguardo · error, respuesta incompleta y doble clic, una sola animación
   assert.ok(await page.locator('#success-modal').isHidden());
   assert.equal(await page.evaluate(()=>window.golpes),1);
 });
+
+test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a terceros',async t=>{
+  const {page}=await visita(t,{width:360});
+  await simularPanel(page);
+  await page.route(forno+'/api/admin/verify',r=>r.fulfill({json:{ok:true,siteUrl:'https://fornodijaume.com'}}));
+  await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:[]}}));
+  await page.route(forno+'/api/tokens',r=>r.fulfill({json:{ok:true,created:[
+    {code:'IFJ-DEMO-TEST',discount_percent:50,label:'Solo administración'}
+  ]}}));
+  await page.goto('/patata/',{waitUntil:'networkidle'});
+  await page.locator('#tab-btn-tokens').press('Enter');
+  await page.locator('form[data-submit="generateTokens"] button[type="submit"]').press('Enter');
+  const panel=page.locator('#qr-grid article');
+  const archivo=async(nombre)=>{
+    const [f]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:nombre}).press('Enter')]);
+    return f.suggestedFilename();
+  };
+  assert.equal(await archivo('Descargar imagen'),'invitacion-IFJ-DEMO-TEST.png');
+  assert.equal(await panel.locator(':scope > canvas').getAttribute('height'),'1440');
+  await panel.locator('summary').press('Enter');
+  const visor=panel.locator('details canvas');
+  await visor.waitFor();
+  assert.match(await visor.getAttribute('aria-label'),/horno/);
+  await panel.getByRole('button',{name:'Ver reverso'}).press('Enter');
+  await panel.getByRole('button',{name:'Ver anverso'}).waitFor();
+  assert.match(await visor.getAttribute('aria-label'),/Reverso/);
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await archivo(/Descargar llavero/),'Sello-IFJ-DEMO-TEST.3mf');
+  assert.doesNotMatch(await panel.innerText(),/STL|Solo administración/);
+});

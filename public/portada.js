@@ -1133,7 +1133,8 @@ async function startChase() {
       if (state.invite === invitation && !document.querySelector('dialog[open],[role="dialog"]:not(.hidden)')) {
         mostrarCarta({
           nombre:invitation.nombre, limite:invitation.maxPizzas,
-          entrar:() => document.getElementById('carta-titulo').focus()
+          entrar:() => document.getElementById('carta-titulo').focus(),
+          volver:() => chase.focus({preventScroll:true})
         });
       }
       return;

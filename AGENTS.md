@@ -47,6 +47,7 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 | `./` | Pasaporte, puertas y partida por cuenta | `pasaporte.js`, `viaje.js`, `/api/aventura` | `accademia-sync.test.mjs` |
 | `fattoria/` | Granja, misiones, economía y premios | `index.html`, `app.js`, `game-rules.js`, `economy.js`, `clock.js` | `fattoria-v2.test.mjs`, `fattoria-clock.test.mjs` |
 | `patata/` | Panel, pedidos, fechas, QR y carta | `index.html`, `panel.js` → `saveDate`, `loadDates`, `bindSetting` → [precios](docs/INTEGRATION_GUIDE.md#precios-de-las-invitaciones), `editor.js`, `qr-share.js` | `reservas.test.mjs`, `web/pizzas.mjs` (fechas), `fattoria-v2.test.mjs` (API), manual |
+| `patata/` | [Tarjeta QR y llavero de una pieza](docs/INTEGRATION_GUIDE.md#imprimir-el-sello-del-horno) | `panel.js` → `renderQRCards`, `qr-share.js` → `invitacionSello`, `matriz-qr.js`, `scatolina-a1.js` → `llavero`, `archivo3mf`, `pintarLlavero`, `perfil-a1.js`, `sello-a1.js` desde `../scripts/sello-a1.py` | `sello-a1.test.mjs`, `web/pizzas.mjs` |
 | `patata/` | Eventos y granja del panel | `events.js`, `fattoria-admin.js` | `events.test.mjs`, `fattoria-v2.test.mjs` (API) |
 | `vicolo/` | Carrera en Canvas | `index.html`, `carrera.js`, `pista.js`, `corredores.js` | `vicolo.test.mjs` |
 | `secreto/` | Caso de la piña y calabozo, desde portada | `caso.js`, `reparto.js`, `rutas.js`, `traslado.js`, `calabozo.js` | `caso-404.test.mjs`, `calabozo.test.mjs` (Worker) |
@@ -107,5 +108,5 @@ Carpetas relativas a `public/`, archivos de entrada relativos a su fila, pruebas
 ## Alertas para ahorrar lecturas y evitar errores
 
 - Edita `public/index.html` para la portada y `public/pizzas/index.html` para el pedido. El `index.html` de la raíz difiere. Para `/historia/` comprueba los archivos de la subcarpeta.
-- Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/portada.js`. Evita abrir en bloque `public/patata/scatolina-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
+- Busca por símbolo con salida acotada, por ejemplo `rg -n --max-columns 160 --max-columns-preview 'submitOrder|loadMenuSettings' public/portada.js`. Evita abrir en bloque la geometría y los perfiles de `public/patata/*-a1.js`, los SVG y los JSON de mundos. Edita preguntas en `content/accademia/` y regenera.
 - El script `dev` cambia el enlace local de D1. Sigue el README. `schema.sql` por sí solo deja tablas fuera. La vista previa comparte una base para los dos enlaces. Consulta [alertas y deuda técnica](docs/ARCHITECTURE.md#alertas-y-deuda-técnica).

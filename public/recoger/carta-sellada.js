@@ -1,5 +1,5 @@
 // Patata muestra la misma pieza sin crear un código ni navegar fuera del panel.
-export function mostrarCarta({nombre, limite, entrar}) {
+export function mostrarCarta({nombre, limite, entrar, volver}) {
   if (document.querySelector('.carta-sellada[open]')) return;
   const dialogo = document.createElement('dialog');
   dialogo.className = 'carta-sellada';
@@ -10,7 +10,7 @@ export function mostrarCarta({nombre, limite, entrar}) {
       <div class="cubierta">
         <div class="sobre" aria-hidden="true">
           <div class="pliegues"></div>
-          <div class="solapa"></div>
+          <div class="solapa"><span>Il Forno di Jaume</span></div>
           <img class="medallon" src="/recoger/sello.svg" alt="">
         </div>
         <button type="button" class="abrir" autofocus>Abrir invitación</button>
@@ -47,6 +47,7 @@ export function mostrarCarta({nombre, limite, entrar}) {
   dialogo.addEventListener('close', () => {
     dialogo.remove();
     if (dialogo.returnValue === 'carta') entrar?.();
+    else volver?.();
   }, {once:true});
   document.body.append(dialogo);
   dialogo.showModal();
