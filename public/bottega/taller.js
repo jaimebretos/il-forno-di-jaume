@@ -1,4 +1,4 @@
-import {byId,library,states} from './biblioteca-data.js';
+import {byId,library,states,revision} from './biblioteca-data.js';
 
 const tareas=[
   ['calculadora','masa','Calcular la masa','Bolas, hidratación y tiempos de fermentación'],
@@ -24,7 +24,7 @@ export function taller(cover){
       <span><b>${label}</b>${info}</span><span aria-hidden="true">→</span>
     </a>`).join('')}
   </nav>
-  <a class="practica" href="#REC-02"><small>${recipe.id} · ${recipe.confirmed?'Receta':'Fórmula pendiente de confirmar'}</small>
+  <a class="practica" href="#REC-02"><small>${recipe.id} · ${revision(recipe)||'Receta'}</small>
     <b>${recipe.title} →</b>Calcula la tanda y marca en la caja cuánto sube la masa.</a>
   <div class="volumenes">${sections.map(([key,title,links])=>`<section class="${key}">
     <h2><a href="#${key}">${title} →</a></h2>

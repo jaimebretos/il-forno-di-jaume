@@ -69,7 +69,7 @@ test('El Taller distingue el prototipo, los bocetos y las fórmulas sin confirma
   const html=taller(()=>''),receta=byId.get('REC-02'),pieza=byId.get('CAD-01');
   assert.ok(receta.links.includes('CAD-01')&&pieza.links.includes(receta.id));
   assert.ok(!receta.confirmed);
-  assert.match(html,/Fórmula pendiente de confirmar/);
+  assert.match(html,/REC-02 · Revisada técnicamente/);
   assert.equal(pieza.state,'prototype');
   assert.equal(byId.get('CAD-02').state,'soon');
   assert.match(html,/CAD-02 · Boceto sin archivo/);

@@ -1,5 +1,5 @@
 import {busquedas,medir} from './metricas.js';
-import {byId} from './biblioteca-data.js';
+import {byId,revision} from './biblioteca-data.js';
 import {findRecipes,kitchens,times,duration,origin} from './indexer.js';
 import {capitulos,capituloDe} from './capitulos.js';
 
@@ -57,7 +57,7 @@ function card(recipe){
   const details=[origin(recipe)];
   if(minutes==null)details.push(duration());
   else link.querySelector('.tiempo').textContent=duration(minutes);
-  if(byId.has(id)&&!byId.get(id).confirmed)details.push('Pendiente de confirmar');
+  if(byId.has(id)&&revision(byId.get(id)))details.push(revision(byId.get(id)));
   link.querySelector('small').textContent=details.join(' · ');
   return li;
 }

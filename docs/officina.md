@@ -72,7 +72,7 @@ Para contrastar una fila revisa `git show --stat <cambio>` y `git merge-base --i
 | Ficha | Decisión en la vista previa | Dato o prueba pendiente |
 | --- | --- | --- |
 | REC-01 | Directa de 24 h. 250–260 g, 66 % de agua y 2,8 % de sal. Referencia de cálculo de 19 h en frío y 5 h en ambiente. | Confirmar gramaje, sal, levadura y tiempos de una tanda repetida. |
-| REC-02 | Contemporánea de 48 h. 260–270 g, 70–72 % de agua, 2,8 % de sal. 42 h de frío y 6 h en ambiente. | Confirmar absorción final y si se cuenta el tiempo previo de autólisis y mezcla en la duración total. |
+| REC-02 | Contemporánea de 48 h. 260–270 g, 70–72 % de agua, 2,8 % de sal. 42 h de frío y 6 h en ambiente. | Confirmar absorción final. Las 48 h excluyen autólisis y amasado. |
 | REC-03 | Poolish y biga permanecen en ensayos. | Comparar tipo y proporción de prefermento por separado antes de fijar fórmula. |
 | REC-04 | Masa madre en ensayos. | Registrar refresco, estado del cultivo, dosis y temperatura antes de ajustar la receta. |
 | REC-05 | Ficha de coberturas para disco de 30 cm. Se enlaza con la base y se evita otra fórmula de masa. | Validar escurrido y gramajes de cobertura. |
@@ -80,7 +80,7 @@ Para contrastar una fila revisa `git show --stat <cambio>` y `git merge-base --i
 | LOG-002 | Publicación documental, precalentamiento por estudiar. | Modelo de horno, punto de lectura y serie original de temperaturas. |
 | LOG-003 | Ensayo abierto al 64, 66 y 68 % de agua. | Pérdida de masa, incidencias al cargar y fotografías comparables. |
 
-Los capítulos del anexo contienen ejemplos numéricos. No sustituyen las mediciones del obrador. Las fichas `REC-01`, `REC-02` y `REC-05` conservan la nota de revisión hasta que se confirme su fórmula. `confirmed: true` elimina la nota en una ficha concreta. Los ensayos conservan la evidencia y enlazan con el protocolo que originan.
+Los capítulos del anexo contienen ejemplos numéricos. No sustituyen las mediciones del obrador. Las fichas `REC-01`, `REC-02` y `REC-05` llevan `reviewed: true` y muestran «Revisada técnicamente». Sus fórmulas, sumas de tiempo y horneado se repasaron sobre el papel. `confirmed: true` queda para una tanda medida en el obrador y retira la nota. Sin ninguno de los dos aparece «Pendiente de confirmar». `biblioteca-data.js:revision` decide el texto en todas las vistas. Los ensayos conservan la evidencia y enlazan con el protocolo que originan.
 
 ### Contrato de lectura por capas
 

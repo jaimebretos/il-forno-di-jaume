@@ -13,6 +13,9 @@ export const groups={
   equipo:'Equipamiento y útiles',disenos:'Diseños 3D'
 };
 export const states={published:'Publicado',lab:'En laboratorio',prototype:'Prototipo',soon:'Próximamente'};
+// `reviewed` indica fórmula y tiempos repasados sobre el papel. `confirmed` queda
+// para una tanda medida en el obrador y retira cualquier aviso.
+export const revision=e=>e.confirmed?'':e.reviewed?'Revisada técnicamente':'Pendiente de confirmar';
 export const owner=group=>Object.keys(spaces).find(k=>spaces[k].groups.includes(group));
 const items=[];
 function add(id,group,title,summary,links,extra={}){
@@ -53,30 +56,38 @@ export const protocols={
 };
 add('REC-01','ricettario','Masa directa · 24 h al 66 %','La base de la casa. Una masa fácil de abrir, con centro fino y un borde tierno. Cuenta unas 24 horas en total.',
   'GUI-01 GUI-02 GUI-03 GUI-04 LAB-2.3 TOOL-01 TOOL-02/ddt LOG-001 TOOL-04/encoge',{
-  tags:['Pizza','Masa directa'],metrics:[['Bola','250–260 g'],['Frío','18–20 h a 4 °C'],['Masa final','23–24 °C']],
-  timeline:['15 min · Amasado','1 h 30 · Bloque','18–20 h · Frío','3–4 h · En bola'],
+  reviewed:true,tags:['Pizza','Masa directa'],metrics:[['Bola','250–260 g'],['Frío','18–20 h a 4 °C'],['Masa final','23–24 °C']],
+  timeline:['15 min · Amasado','1 h 30 · Bloque','18–20 h · Frío','3–4 h · En bola','60–90 s a 450 °C o 90–120 s a 400 °C · Horno'],
   steps:['Calcula la temperatura del agua según tu cocina y el método de amasado. Pesa cada ingrediente por separado.',
   'Disuelve la levadura fresca en el agua. Si usas instantánea, sigue el envase. Mezcla con cuatro quintas partes de la harina hasta que desaparezcan las zonas secas.',
   'Incorpora la sal y el resto de la harina. Amasa hasta que la piel se alise y se pueda estirar una membrana fina.',
   'Tapa y deja reposar 90 minutos a 21–22 °C. Haz un pliegue a los 30 minutos.',
   'Guarda el bloque tapado entre 18 y 20 horas a 4 °C. Divide en frío, bolea y deja las piezas cubiertas entre 3 y 4 horas a 21–22 °C.',
-  'Abre con las yemas, coloca los ingredientes y hornea. En un horno de pizza a 400–450 °C empieza a comprobar el punto antes de los 90–120 segundos previstos.'],
+  'Abre con las yemas, coloca los ingredientes y hornea. Calcula 60–90 segundos a 450 °C o 90–120 segundos a 400 °C y empieza a mirar el punto un poco antes. Cambia con la temperatura real de la piedra y la potencia de la resistencia superior.'],
+  sections:[['Harina','Fuerza recomendada de W 260–280. Caputo Pizzeria es la referencia y puedes usar otra harina de fuerza parecida.'],
+  ['Fermentación y levadura','Entre bloque, frío y bola suma de 22,5 a 25,5 horas, sin contar el amasado. La levadura es un punto de partida. Ajústala según la temperatura real de tu nevera y cómo evoluciona la masa.']],
   check:'La bola cede bajo los dedos y el disco mantiene el tamaño al soltarlo. Si vuelve hacia el centro, dale algo más de reposo en caja.'});
 add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más húmeda para un borde de alvéolos grandes. El agua entra en dos tandas para que puedas evaluar la estructura.',
   'Q-00.6 GUI-01 GUI-02 GUI-04 LAB-2.2 LOG-003 TOOL-02/ddt TOOL-04/pegajosa CAD-01',{
-  tags:['Pizza','Masa contemporánea'],level:'Avanzado',metrics:[['Bola','260–270 g'],['Frío','40–42 h a 4 °C'],['Masa final','Hasta 24 °C']],
-  timeline:['30 min · Autólisis','15 min · Amasado','2 h · Pliegues','40–42 h · Frío','4 h · En bola'],
+  reviewed:true,tags:['Pizza','Masa contemporánea'],level:'Avanzado',metrics:[['Bola','260–270 g'],['Frío','40–42 h a 4 °C'],['Masa final','Hasta 24 °C']],
+  timeline:['30 min · Autólisis','15 min · Amasado','2 h · Pliegues','40–42 h · Frío','4 h · En bola','60–90 s · Horno a 450 °C'],
   steps:['Mezcla la harina con agua equivalente al 62 % del peso de la harina. Cubre y deja reposar 30 minutos.',
   'Añade la levadura con una pequeña parte del agua reservada. Cuando la mezcla gane consistencia, incorpora la sal.',
   'Añade el resto en hilo fino, dejando que se absorba antes de continuar. Apunta el peso real si decides parar antes.',
   'Termina en torno a 24 °C. Durante dos horas de reposo cubierto haz dos pliegues, uno a los 30 minutos y otro a los 60.',
   'Refrigera el bloque tapado de 40 a 42 horas a 4 °C. Porciona nada más sacarlo y bolea con suavidad.',
-  'Deja relajar unas 4 horas en caja a 21–22 °C. Abre sin aplastar la corona y hornea según el equipo de la guía de horneado.'],
+  'Deja relajar unas 4 horas en caja a 21–22 °C. Abre sin aplastar la corona y hornea a 450 °C durante 60–90 segundos. Vigila sobre todo cómo se desarrolla y se dora el cornicione.'],
+  table:[['4 bolas de 265 g','70 % · Referencia','72 % · Avanzada'],['Harina','613 g','606 g'],['Agua','429 g','436 g'],['Sal','17,2 g','17 g'],['Levadura fresca','0,92 g','0,91 g'],['Total','1.060 g','1.060 g']],
+  sections:[['Hidratación','El 70 % es la receta de referencia. El 72 % es una variante avanzada, para cuando ya controles la masa.'],
+  ['Harina','Fuerza recomendada de W 320–340. Caputo Nuvola Super es la referencia y puedes usar otra harina de fuerza parecida.'],
+  ['Fermentación y levadura','Entre pliegues, frío y bola suma de 46 a 48 horas, sin contar la autólisis ni el amasado. La levadura es un punto de partida. Ajústala según la temperatura real de tu nevera y cómo evoluciona la masa.']],
   check:'Después de cada pliegue la masa debe sostenerse un poco mejor. Si se desparrama y se calienta, interrumpe el amasado y mide la temperatura.'});
 add('REC-05','ricettario','Bases bianche y equilibrio de ingredientes','Para una pizza blanca, reparte la crema en una capa fina y limita el líquido que llega al centro.',
-  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{tags:['Pizza','Bases blancas'],minutes:12,timeline:['Punto de partida · Masa ya fermentada','10 min · Preparación','60–90 s · Horno a 450 °C','12 min · Total aproximado'],metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
+  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{reviewed:true,tags:['Pizza','Bases blancas'],minutes:12,timeline:['10 min · Preparación','60–90 s · Horno a 450 °C','12 min · Total'],
+  sections:[['Preparación previa','Los 12 minutos cuentan con la masa ya fermentada y los ingredientes listos. Si eliges la calabaza, ásala antes entre 25 y 35 minutos. Si eliges el guanciale, cocínalo antes entre 5 y 8 minutos.']],
+  metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
   table:[['Base','Al horno','Al salir'],['Ricotta batida','Fior di latte escurrido','Limón, pimienta y albahaca'],['Calabaza asada','Provola escurrida','Guanciale cocinado y romero'],['Fior di latte','Queso curado rallado','Mortadela, stracciatella y pistacho']],
-  steps:['Escurre el queso en frío y corta en piezas de tamaño parecido.','Extiende una película fina de base. Si el queso hace de base, cuenta su peso una sola vez.','Distribuye la cobertura sin amontonar en el centro. Hornea y añade los acabados al salir.'],
+  steps:['Ten la masa fermentada. Si usas calabaza o guanciale, deben estar ya cocinados.','Escurre el queso en frío y corta en piezas de tamaño parecido.','Extiende una película fina de base. Si el queso hace de base, cuenta su peso una sola vez.','Distribuye la cobertura sin amontonar en el centro. Hornea y añade los acabados al salir. La mortadela, la stracciatella y el pistacho van siempre después del horno.'],
   check:'Al levantar una porción, el centro se dobla pero conserva su estructura.'});
 
 function guide(n,title,summary,metrics,steps,check,warning,links){

@@ -33,7 +33,7 @@ test('Portada y buscador general enlazan la misma ficha pública sin cargar Asia
     if(recipe===sushi){
       assert.match(await link.getAttribute('rel'),/noreferrer/);
       assert.ok((await link.innerText()).includes(recipe.minutes+' min'));
-    }else assert.match(await link.innerText(),/pendiente de confirmar/);
+    }else assert.match(await link.innerText(),/Revisada técnicamente/);
   }
   await page.getByRole('link',{name:'Abrir el Cuaderno'}).click();
   await page.locator('#search').fill('sushi');
@@ -101,7 +101,7 @@ test('Enlace antiguo, 48 h, ficha y vuelta al Cuaderno sin perder la selección'
   await page.keyboard.press('Enter');
   await page.locator('.sheet h1').filter({hasText:'Contemporánea'}).waitFor();
   assert.equal(page.url(),forno+'/bottega/#REC-02');
-  assert.match(await page.locator('.sheet .note').first().innerText(),/Pendiente de confirmar/);
+  assert.match(await page.locator('.sheet .note').first().innerText(),/Revisada técnicamente/);
   await page.getByRole('link',{name:'Volver al Cuaderno'}).click();
   assert.equal(await input.inputValue(),'48 h');
   assert.equal(await page.locator('[data-kitchen=italia]').getAttribute('aria-pressed'),'true');

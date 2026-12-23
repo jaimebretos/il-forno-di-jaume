@@ -1,5 +1,5 @@
 import {busquedas,medir} from './metricas.js';
-import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
+import {spaces,groups,states,library,byId,owner,protocols,revision} from './biblioteca-data.js';
 import {cover,diagram,sequence} from './dibujos.js';
 import {find,annotate,origin} from './indexer.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
@@ -117,7 +117,7 @@ function tile(e){
   return `<article class="tile">
     <a href="#${e.id}"><div class="meta"><small>${tag(e)}</small>${mark(e.id)}${e.state==='published'?'':state(e)}<span class="arrow">→</span></div>
     ${owner(e.group)==='officina'?icon(e):''}${e.image?`<img width="54" height="54" alt="" loading="lazy" src="${e.image}">`:''}<h3>${e.title}</h3>
-    <p>${e.summary}</p>${e.group==='ricettario'&&!e.confirmed?'<small>Pendiente de confirmar en el obrador</small>':''}</a>${example}</article>`
+    <p>${e.summary}</p>${e.group==='ricettario'&&revision(e)?`<small>${revision(e)}</small>`:''}</a>${example}</article>`
 }
 function grid(list){return `<div class="grid">${list.map(tile).join('')}</div>`}
 function overview(){
@@ -201,7 +201,7 @@ function detail(e){
   return `${crumbs()}${back}<article class="sheet${e.design?.generator?' part':''}">
     <div class="meta">${state(e)}<small>${tag(e)} · ${e.level} · ${tool||e.design?.generator?'Interactivo':e.state==='soon'?'Avance':minutes+' min de lectura'}</small></div>
     <h1>${e.title}</h1><p class="lead">${text(e.summary)}</p>
-    ${e.group==='ricettario'&&!e.confirmed?'<p class="note">Fórmula de referencia del borrador. Pendiente de confirmar en el obrador.</p>':''}
+    ${e.group==='ricettario'&&revision(e)?`<p class="note"><b>${revision(e)}.</b> ${e.reviewed?'Tiempos y cantidades orientativos. Ajústalos a tu horno y a tu masa.':'Fórmula de referencia del borrador.'}</p>`:''}
     ${e.id.startsWith('LOG-')&&e.state==='published'?'<p class="note">Ensayo del documento base · Resultados pendientes de contrastar con las mediciones del obrador.</p>':''}
     ${e.modeloIngenieria?layers(e):''}
     ${e.metrics&&!e.modeloIngenieria?`<dl class="metrics">${e.metrics.map(([k,v])=>`<div><dt>${text(k)}</dt><dd>${text(v)}</dd></div>`).join('')}</dl>`:''}

@@ -6,7 +6,7 @@ import {recipes} from '../public/bottega/recetas-publicas.js';
 import {capitulos,capituloDe,ordenar} from '../public/bottega/capitulos.js';
 import {sueltas} from '../public/ediciones/recetas-sueltas.js';
 import {vista} from '../public/bottega/edicion.js';
-import {library,byId} from '../public/bottega/biblioteca-data.js';
+import {library,byId,revision} from '../public/bottega/biblioteca-data.js';
 import {find,findRecipes,duration,origin} from '../public/bottega/indexer.js';
 import {recetas} from '../asia/site/cocina.js';
 import {regalos} from '../asia/site/puestos.js';
@@ -24,7 +24,9 @@ test('El índice se regenera byte a byte desde las fuentes y solo contiene metad
   const local=library.filter(e=>e.group==='ricettario' && e.state==='published');
   const publicas=recetas.filter(r=>visible(normalizar(),r));
   assert.deepEqual(ids(local),['REC-01','REC-02','REC-05']);
-  assert.ok(local.every(e=>!e.confirmed));
+  assert.ok(local.every(e=>!e.confirmed&&revision(e)==='Revisada técnicamente'));
+  assert.equal(revision({}),'Pendiente de confirmar');
+  assert.equal(revision({confirmed:true,reviewed:true}),'');
   assert.equal(publicas.length,22);
   assert.deepEqual(recipes.filter(r=>!r.cromo&&!sueltas.some(p=>p.id===r.id)),[
     ...local.map(({id,title,tags})=>({
