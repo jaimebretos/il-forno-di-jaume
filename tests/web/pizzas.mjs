@@ -263,7 +263,7 @@ test('Patata · previsualizar la carta no crea un código y el QR solo recibe el
   await page.locator('.abrir:focus').press('Enter');
   assert.equal(await page.textContent('.saludo'),'Hola, Ángela.');
   assert.equal(await page.textContent('.pie-carta small'),'Hasta 1 pizza');
-  assert.match(await page.locator('.tarjeta h2').evaluate(el=>getComputedStyle(el).fontFamily),/Fraunces/);
+  assert.match(await page.locator('.tarjeta h2').evaluate(el=>getComputedStyle(el).fontFamily),/Cormorant/);
   await page.keyboard.press('Escape');
   await page.locator('#tk-preview button:focus').waitFor();
   assert.deepEqual(issued,[]);
@@ -285,6 +285,7 @@ test('Carta sellada · texto, teclado, salida directa y repetición a 320 px con
   await rechazar(page);
   const dialogo=page.locator('dialog.carta-sellada');
   await dialogo.locator('.abrir:focus').waitFor();
+  assert.ok(await dialogo.locator('.sonido-sobre').isHidden());
   assert.equal(page.url(),forno+'/pizzas/');
   assert.ok(await dialogo.locator('article').isHidden());
   await page.keyboard.press('Enter');
@@ -306,6 +307,48 @@ test('Carta sellada · texto, teclado, salida directa y repetición a 320 px con
   await page.locator('#vicolo-jugar:focus').waitFor();
   await page.keyboard.press('Enter');
   await dialogo.getByText('Ir a la carta').press('Enter');
+  await page.locator('#carta-titulo:focus').waitFor();
+  assert.equal(await guardado(page),'IFJ-DEMO');
+  assert.ok(!solicitudes.some(url=>url.includes('abrir-sobre.mp3')));
+});
+
+test('Carta sellada · el lacre abre una sola vez, el sonido es opcional y la firma termina antes de entrar',async t=>{
+  const {page}=await visita(t,{width:375,height:720,motion:'no-preference'});
+  await page.route(api,r=>r.fulfill({json:{...activa,game:'sellada',guest_name:'Sofía'}}));
+  await page.addInitScript(()=>{
+    window.sonidos=[];
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      window.sonidos.push(new URL(this.src).pathname);
+      return play.call(this);
+    };
+  });
+  await page.goto('/?codigo=IFJ-DEMO');
+  await rechazar(page);
+  const dialogo=page.locator('dialog.carta-sellada');
+  const sonido=dialogo.getByRole('button',{name:'Sonido del sobre'});
+  await sonido.tap();
+  assert.equal(await sonido.getAttribute('aria-pressed'),'false');
+  await dialogo.locator('.abrir').tap();
+  assert.ok(await dialogo.locator('h2:focus').isVisible());
+  assert.deepEqual(await page.evaluate(()=>window.sonidos),[]);
+  await page.keyboard.press('Escape');
+  await page.locator('#vicolo-jugar').press('Enter');
+  assert.equal(await sonido.getAttribute('aria-pressed'),'false');
+  await sonido.tap();
+  await dialogo.locator('.abrir').tap();
+  await dialogo.evaluate(async el=>{
+    const animaciones=el.getAnimations({subtree:true});
+    const nombres=animaciones.map(a=>a.animationName);
+    for (const nombre of ['girarSolapa','extraerCarta','firmarCarta']) {
+      if (!nombres.includes(nombre)) throw Error('Falta el movimiento de '+nombre);
+    }
+    await Promise.all(animaciones.map(a=>a.finished));
+  });
+  assert.deepEqual(await page.evaluate(()=>window.sonidos),['/recoger/abrir-sobre.mp3']);
+  assert.equal(await dialogo.locator('.saludo').textContent(),'Hola, Sofía.');
+  assert.ok(await dialogo.evaluate(el=>el.scrollWidth===el.clientWidth && el.scrollHeight===el.clientHeight));
+  await dialogo.getByRole('button',{name:'Ver la carta'}).tap();
   await page.locator('#carta-titulo:focus').waitFor();
   assert.equal(await guardado(page),'IFJ-DEMO');
 });
@@ -383,4 +426,52 @@ test('Resguardo · error, respuesta incompleta y doble clic, una sola animación
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#success-modal').isHidden());
   assert.equal(await page.evaluate(()=>window.golpes),1);
+});
+
+test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a terceros',async t=>{
+  const {page}=await visita(t,{width:360});
+  await simularPanel(page);
+  await page.route(forno+'/api/admin/verify',r=>r.fulfill({json:{ok:true,siteUrl:'https://fornodijaume.com'}}));
+  await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:[]}}));
+  await page.route(forno+'/api/tokens',r=>r.fulfill({json:{ok:true,created:[
+    {code:'IFJ-DEMO-TEST',discount_percent:50,label:'Solo administración',guest_name:'Saludo privado'}
+  ]}}));
+  await page.goto('/patata/',{waitUntil:'networkidle'});
+  await page.evaluate(()=>{
+    const original=CanvasRenderingContext2D.prototype.fillText;
+    window.lineas=[];
+    CanvasRenderingContext2D.prototype.fillText=function(texto,...args){
+      if(this.canvas.matches('#qr-grid article > canvas'))window.lineas.push(texto);
+      return original.call(this,texto,...args);
+    };
+  });
+  await page.locator('#tab-btn-tokens').press('Enter');
+  await page.locator('form[data-submit="generateTokens"] button[type="submit"]').press('Enter');
+  const panel=page.locator('#qr-grid article');
+  const archivo=async(nombre)=>{
+    const [f]=await Promise.all([page.waitForEvent('download'),panel.getByRole('button',{name:nombre}).press('Enter')]);
+    return f.suggestedFilename();
+  };
+  assert.equal(await archivo('Descargar imagen'),'invitacion-IFJ-DEMO-TEST.png');
+  assert.equal(await panel.locator(':scope > canvas').getAttribute('height'),'1440');
+  const nombre=panel.getByLabel('Nombre en la tarjeta');
+  for(const [valor,dedicatoria] of [['','para ti'],['  María   José ','para María José'],['','para ti']]){
+    if(await nombre.inputValue()!==valor)await nombre.fill(valor);
+    await page.waitForFunction(()=>window.lineas.includes('fornodijaume.com'));
+    const lineas=await page.evaluate(()=>window.lineas.splice(0));
+    assert.ok(lineas.includes(dedicatoria));
+    assert.ok(lineas.includes('IFJ-DEMO-TEST'));
+    assert.equal(lineas.join(' ').match(/fornodijaume\.com/gi)?.length,1);
+    assert.doesNotMatch(lineas.join(' '),/pamplona|recogida|administración|privado|50\s*%/i);
+  }
+  await panel.locator('summary').press('Enter');
+  const visor=panel.locator('details canvas');
+  await visor.waitFor();
+  assert.match(await visor.getAttribute('aria-label'),/horno/);
+  await panel.getByRole('button',{name:'Ver reverso'}).press('Enter');
+  await panel.getByRole('button',{name:'Ver anverso'}).waitFor();
+  assert.match(await visor.getAttribute('aria-label'),/Reverso/);
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.equal(await archivo(/Descargar llavero/),'Sello-IFJ-DEMO-TEST.3mf');
+  assert.doesNotMatch(await panel.innerText(),/STL|Solo administración/);
 });

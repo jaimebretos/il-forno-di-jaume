@@ -253,24 +253,75 @@ function renderQRCards(tokens) {
   tokens.forEach(t=>{
     const url=PUBLIC_SITE_URL.replace(/\/$/,"")+"/?codigo="+encodeURIComponent(t.code);
     const card=document.createElement("article");
-    card.className="p-3 rounded-2xl border border-black/10 flex flex-col gap-2";
-    const preview=document.createElement("canvas");preview.style.width="100%";preview.style.height="auto";
+    card.className="invitacion-qr";
+    const preview=document.createElement("canvas");
     preview.setAttribute("aria-label","Invitación QR "+t.code);
-    const note=document.createElement("p");note.className="no-print text-xs";
-    note.textContent="Tarifa guardada · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
-    card.append(preview,note);grid.append(card);
-    const task=window.paintInvite(preview,url,t.code);
-    for(const [text,handler] of [
-      ["Copiar enlace",()=>copyText(url)],
-      ["Descargar imagen",async()=>{await task;await window.saveInvite(preview,t.code,false)}],
-      ["Descargar llavero 3D · 3MF",async()=> (await import("/patata/scatolina-a1.js")).download(url,t.code)],
-      ["STL por color · ZIP",async()=> (await import("/patata/scatolina-a1.js")).download(url,t.code,true)],
-      ["Compartir por WhatsApp u otra app",async()=>{await task;await window.saveInvite(preview,t.code,true)}]
-    ]) {
-      const button=document.createElement("button");button.textContent=text;button.className="no-print min-h-[44px] rounded-full border border-black/20 text-xs";
-      button.onclick=async()=>{button.disabled=true;try{await handler()}catch(e){alert(e.message||"No se pudo preparar la imagen.")}finally{button.disabled=false}};
-      card.append(button);
+    const note=document.createElement("p");note.className="no-print";
+    const tarifa="Tarifa guardada · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
+    const label=document.createElement("label");label.className="no-print";
+    label.textContent="Nombre en la tarjeta (opcional)";
+    const nombre=document.createElement("input");
+    nombre.type="text";nombre.maxLength=24;nombre.autocomplete="off";nombre.placeholder="Para ti";
+    label.append(nombre);
+    card.append(preview,label,note);grid.append(card);
+    let task;
+    function dibujar(){
+      note.textContent=tarifa;
+      preview.hidden=false;
+      task=Promise.resolve(window.paintInvite(preview,url,t.code,null,nombre.value)).catch(error=>{
+        note.textContent=error.message||"No se pudo crear la invitación.";
+        preview.hidden=true;
+      });
     }
+    nombre.addEventListener("input",dibujar);
+    dibujar();
+    async function imagen(compartir){
+      await task;
+      if(!preview.hidden)await window.saveInvite(preview,t.code,compartir);
+    }
+    function accion(contenedor,texto,handler){
+      const button=document.createElement("button");
+      button.type="button";button.textContent=texto;button.className="no-print";
+      button.onclick=async()=>{
+        if(button.getAttribute('aria-busy')==='true')return;
+        button.setAttribute('aria-busy','true');
+        try{await handler()}catch(e){alert(e.message||"No se pudo preparar la descarga.")}
+        finally{button.removeAttribute('aria-busy')}
+      };
+      contenedor.append(button);
+      return button;
+    }
+    accion(card,"Compartir invitación",()=>imagen(true));
+    accion(card,"Descargar imagen",()=>imagen(false));
+    accion(card,"Copiar enlace",()=>copyText(url));
+
+    const detalle=document.createElement('details');
+    detalle.className='no-print';
+    detalle.innerHTML='<summary>Ver llavero · 35 × 35 mm</summary><canvas hidden></canvas><p>Una pieza de 3,6 mm de grosor. Coloca el QR sobre la placa y el sello hacia arriba.</p><p>Bambu Lab A1 · 0,4 mm · AMS Lite<br>1 Burdeos · 2 Latón · 3 Marfil · 4 Negro</p>';
+    const vista=detalle.querySelector('canvas');
+    const aviso=detalle.querySelector('p');
+    let dorso=false;
+    const girar=accion(detalle,'Ver reverso',async()=>{
+      const {pintarLlavero}=await import('./scatolina-a1.js');
+      dorso=!dorso;
+      pintarLlavero(vista,url,dorso);
+      girar.textContent=dorso?'Ver anverso':'Ver reverso';
+    });
+    girar.hidden=true;
+    vista.after(girar);
+    detalle.addEventListener('toggle',async()=>{
+      if(!detalle.open || !vista.hidden)return;
+      try{
+        const {pintarLlavero}=await import('./scatolina-a1.js');
+        pintarLlavero(vista,url);
+        vista.hidden=girar.hidden=false;
+      }catch(error){aviso.textContent=error.message}
+    });
+    card.append(detalle);
+    accion(card,"Descargar llavero 3D · 3MF",async()=>{
+      const {download}=await import('./scatolina-a1.js');
+      download(url,t.code);
+    });
   });
 }
 
