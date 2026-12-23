@@ -61,35 +61,47 @@
 .resumen-recetas {grid-column:1/-1;justify-content:space-between;margin-top:-.6rem}
 .resumen-recetas strong {font:600 1.28rem var(--round)}
 .resumen-recetas button {color:var(--tomato);text-decoration:underline;text-underline-offset:.2rem}
-.platos {
+/* Índice y capítulos. Filetes finos y Fraunces, como la carta y las mesas. */
+.indice {display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1.3rem 0 0}
+.indice[hidden] {display:none}
+#cuaderno .indice button {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));
-  gap:1rem;
-  margin:.6rem 0 1.6rem;
-  padding:0;
-  list-style:none;
+  grid-template-columns:40px 1fr auto;
+  align-items:center;
+  gap:.6rem;
+  padding:.5rem .8rem .5rem .55rem;
+  text-align:left;
+  background:var(--card);
+  border:1px solid #dcb987;
+  border-radius:14px;
+  font:800 .95rem/1.2 Nunito,system-ui;
 }
+#cuaderno .indice button:hover:enabled {background:#fff0cd;border-color:#8d3c28}
+.indice button:disabled {opacity:.45;cursor:default}
+.indice small {font:700 .85rem Nunito,system-ui;color:var(--muted)}
+.vineta {width:100%;height:auto;aspect-ratio:1}
+.capitulo {margin-top:2.6rem}
+.capitulo header {display:flex;align-items:center;gap:.8rem;padding-bottom:.7rem;border-bottom:2px solid #632233}
+.capitulo header .vineta {width:46px;flex:none}
+.capitulo h2 {font:800 clamp(1.5rem,3vw,1.95rem)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em;color:#592131;margin:0}
+.capitulo header small {margin-left:auto;font:700 .9rem Nunito,system-ui;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.platos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.4rem;margin:0;padding:0;list-style:none}
+.platos li {border-bottom:1px solid #e6d3ac}
 .plato {
   display:grid;
+  grid-template-columns:1fr auto;
+  align-content:start;
+  gap:.2rem 1rem;
   height:100%;
-  grid-template-columns:4.6rem 1fr auto;
-  align-items:center;
-  gap:.9rem;
-  padding:1.05rem .95rem;
-  background:var(--card);
-  border:1.6px solid var(--ink);
-  box-shadow:0 3px var(--ink);
-  border-radius:20px;
+  min-height:66px;
+  padding:.75rem .3rem;
   text-decoration:none;
 }
 .plato:is(:hover,:focus-visible) {background:#fff0cd}
-.vineta {background:#fbe2aa;border-radius:50%;width:100%;height:auto;aspect-ratio:1}
-.plato[data-key^="asia:"] .vineta {background:#dfefda}
-.texto-plato {display:grid;gap:.28rem}
-.texto-plato small {font:800 .84rem/1.2 Nunito,system-ui;color:var(--leaf)}
-.texto-plato b {font:600 1.27rem/1.12 var(--round);text-wrap:balance}
-.duracion {color:var(--muted);font:700 .88rem/1.34 Nunito,system-ui}
-.flecha {font-size:1.25rem;align-self:start}
+.plato b {font:800 1.06rem/1.25 Nunito,system-ui;text-wrap:pretty}
+.plato small {font:600 .88rem/1.3 Nunito,system-ui;letter-spacing:0;color:var(--muted)}
+.tiempo {font:700 .92rem/1.45 Nunito,system-ui;color:#863a27;white-space:nowrap}
+.salida {justify-self:end;align-self:center;color:var(--muted)}
 @media(max-width:700px) {
   .cuaderno-portada {padding:1rem .7rem 1rem 1.45rem}
   .cuaderno-portada h1 {font-size:clamp(1.75rem,7.8vw,2.4rem)}
@@ -99,8 +111,11 @@
   .cocinas {gap:.3rem}
   .cocinas button {flex:1 0 auto;white-space:nowrap;font-size:.875rem;padding-inline:.46rem}
   .resumen-recetas {margin-top:0}
-  .plato {grid-template-columns:3.85rem 1fr auto;gap:.72rem;padding:.9rem .75rem}
-  .texto-plato b {font-size:1.16rem}
+  .indice {grid-template-columns:repeat(2,1fr);gap:.45rem}
+  .indice button:last-child:nth-child(odd) {grid-column:1/-1}
+  #cuaderno .indice button {grid-template-columns:32px 1fr auto;gap:.45rem;padding:.4rem .6rem .4rem .4rem;font-size:.88rem}
+  .platos {grid-template-columns:1fr}
+  .capitulo {margin-top:2.1rem}
 }
 @media(max-width:550px) {
   .cuaderno-enlaces {display:grid;grid-template-columns:repeat(3,auto)}
@@ -108,7 +123,7 @@
 
 /* Edición 01 */
 .edicion-portada,.mesas header,.mesas a,.elaboracion label {display:flex;align-items:center;gap:1rem}
-.edicion-portada {padding:.6rem 1.2rem;margin:1rem 0;border-radius:20px;background:#632233;
+.edicion-portada {padding:.6rem 1.2rem;margin:3rem 0 1rem;border-radius:20px;background:#632233;
   color:#fff5da;text-decoration:none;font:800 clamp(1.05rem,3vw,1.55rem)/1.15 Fraunces,Georgia,serif}
 .edicion-portada span:last-child,.mesas a b {margin-left:auto}
 .edicion-portada small,.edicion small {display:block;text-transform:uppercase;letter-spacing:.1em;

@@ -94,7 +94,7 @@ node --test tests/*.test.mjs
 
 En `/` comprueba que puedes abrir el Cuaderno y la cuenta con teclado. Recorrer la página hasta el portal de Asia no debe descargar carta, bolsa ni motores. En `/pizzas/` comprueba que «Tengo invitación» permite reintentar sin perder la bolsa y que solo una validación correcta permite elegir recogida.
 
-En [el Cuaderno local](http://127.0.0.1:8788/bottega/#quaderno) busca «48 h» y vuelve desde la ficha. Comprueba «Sin tiempo indicado», limpia y prueba «sushi». [El recorrido automatizado](tests/web/cuaderno.mjs) intercepta el enlace de Asia y sirve la ficha desde 8263. Con Atrás deben volver búsqueda, cocina, tiempo, foco y posición. El enlace normal sale al dominio canónico.
+En [el Cuaderno local](http://127.0.0.1:8788/bottega/#quaderno) busca «48 h» y vuelve desde la ficha. Elige «Hasta 30 min», limpia y prueba «sushi». [El recorrido automatizado](tests/web/cuaderno.mjs) intercepta el enlace de Asia y sirve la ficha desde 8263. Con Atrás deben volver búsqueda, cocina, tiempo, foco y posición. El enlace normal sale al dominio canónico.
 
 En [el Taller](http://127.0.0.1:8788/bottega/#taller) registra una medición ficticia y exporta el JSON. Desde `REC-02` abre la calculadora y el indicador. Comprueba Atrás y el enlace de vuelta. [La variante 6-32-100](http://127.0.0.1:8788/bottega/#CAD-01/6-32-100) debe dar 38 y 70 mm. [La prueba de navegador](tests/web/taller.mjs) compara los archivos STL y OpenSCAD y comprueba una hoja A4 en Chromium.
 

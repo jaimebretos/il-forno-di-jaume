@@ -1,5 +1,6 @@
 import {recipes} from './recetas-publicas.js';
-import {library,groups,spaces,owner,terms} from './biblioteca-data.js';
+import {ordenar,kitchens} from './capitulos.js';
+import {library,groups,spaces,owner,terms,byId} from './biblioteca-data.js';
 import {flours,failures} from './lab-data.js';
 import {PRESETS} from './bottega-data.js';
 
@@ -22,8 +23,8 @@ export function find(query){
     (q==='ddt'||q==='temperatura del agua')&&item.id==='TOOL-02'?3:title.includes(q)?2:0;
   const local=records.filter(({index})=>bits.every(bit=>index.includes(bit)))
     .sort((a,b)=>score(b)-score(a)).map(r=>r.item);
-  // El Ricettario ya está en library. Incorporar solo las otras cocinas.
-  return local.concat(findRecipes({query}).filter(r=>r.source!=='italia'||r.cromo));
+  // El Ricettario ya está en library. Incorporar solo las demás fichas.
+  return local.concat(findRecipes({query}).filter(r=>!byId.has(r.id)));
 }
 
 const dictionary=new Map(terms.flatMap(t=>t.words.map(w=>[w.toLowerCase(),t.id])));
@@ -42,7 +43,12 @@ export function annotate(text){
 
 // El Cuaderno solo indexa metadatos de recetas. Las lecturas, guías y pruebas
 // siguen en la biblioteca, cada una con su grupo y su enlace de siempre.
-export const kitchens={italia:'Italia',francia:'Francia',china:'China',asia:'Asia'};
+export {kitchens};
+// Asia indica el país en su segunda etiqueta. El resto lleva el de su cocina.
+export const origin=({source,tags})=>source==='asia'?tags[1]:kitchens[source];
+// China es también Asia. Cada receta aparece en los dos filtros, venga de donde venga.
+const enCocina=(kitchen,recipe)=>kitchen===recipe.source || kitchens[kitchen]===origin(recipe) ||
+  (kitchen==='asia'&&recipe.source==='china');
 export const times={
   '30':['Hasta 30 min',m=>m<=30],
   '60':['Hasta 1 hora',m=>m<=60],
@@ -51,19 +57,21 @@ export const times={
 };
 export function duration(minutes){
   if(minutes==null)return 'Sin tiempo indicado';
-  return minutes%60===0 ? minutes/60+' h' : minutes+' min';
+  const h=Math.floor(minutes/60), m=minutes%60;
+  return [h&&h+' h',m&&m+' min'].filter(Boolean).join(' ');
 }
-const recipeIndex=recipes.map(recipe=>{
+const recipeIndex=ordenar(recipes).map(recipe=>{
   const {source,id,title,tags,minutes}=recipe;
   const text=[id,title,...tags,kitchens[source]];
-  if(minutes!=null)text.push(duration(minutes),minutes+' min');
+  // Solo horas exactas y minutos totales. Así «45 min» no encuentra las de 4 h 45 min.
+  if(minutes!=null)text.push(minutes%60?'':duration(minutes),minutes+' min');
   return {recipe,text:clean(text.join(' '))};
 });
 export function findRecipes({query='',kitchen='',time=''}={}){
   const term=clean(query), words=term.split(' ');
   const codigo=/^(m\d+|s\d+) \d{2}$/.test(term);
   return recipeIndex.filter(({recipe,text})=>
-    (!kitchen||kitchen===recipe.source) &&
+    (!kitchen||enCocina(kitchen,recipe)) &&
     (!time||Object.hasOwn(times,time)&&times[time][1](recipe.minutes)) &&
     (!codigo||[recipe.id,recipe.cromo].some(id=>id&&clean(id)===term)) &&
     words.every(word=>text.includes(word))

@@ -74,7 +74,7 @@ add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más h
   'Deja relajar unas 4 horas en caja a 21–22 °C. Abre sin aplastar la corona y hornea según el equipo de la guía de horneado.'],
   check:'Después de cada pliegue la masa debe sostenerse un poco mejor. Si se desparrama y se calienta, interrumpe el amasado y mide la temperatura.'});
 add('REC-05','ricettario','Bases bianche y equilibrio de ingredientes','Para una pizza blanca, reparte la crema en una capa fina y limita el líquido que llega al centro.',
-  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{tags:['Pizza','Bases blancas'],metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
+  'LAB-4.2 TOOL-04/piscina REC-01 GUI-04',{tags:['Pizza','Bases blancas'],minutes:12,timeline:['Punto de partida · Masa ya fermentada','10 min · Preparación','60–90 s · Horno a 450 °C','12 min · Total aproximado'],metrics:[['Disco','Ø 30 cm'],['Base','60–75 g'],['Fior di latte','80–90 g']],
   table:[['Base','Al horno','Al salir'],['Ricotta batida','Fior di latte escurrido','Limón, pimienta y albahaca'],['Calabaza asada','Provola escurrida','Guanciale cocinado y romero'],['Fior di latte','Queso curado rallado','Mortadela, stracciatella y pistacho']],
   steps:['Escurre el queso en frío y corta en piezas de tamaño parecido.','Extiende una película fina de base. Si el queso hace de base, cuenta su peso una sola vez.','Distribuye la cobertura sin amontonar en el centro. Hornea y añade los acabados al salir.'],
   check:'Al levantar una porción, el centro se dobla pero conserva su estructura.'});

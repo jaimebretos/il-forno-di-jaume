@@ -1,9 +1,10 @@
 import {busquedas,medir} from './metricas.js';
-import {mesas} from '../ediciones/mesas.js';
 import {byId} from './biblioteca-data.js';
-import {findRecipes,kitchens,times,duration} from './indexer.js';
+import {findRecipes,kitchens,times,duration,origin} from './indexer.js';
+import {capitulos,capituloDe} from './capitulos.js';
 
-const drawings={Pizza:'pizza',Arroces:'arroz',Guisos:'olla',Bocados:'bao',Fideos:'fideos',Dulces:'dulce'};
+const dibujo=id=>`<svg class="vineta" width="56" height="56" aria-hidden="true"><use href="/bottega/platos.svg#${id}"/></svg>`;
+const total=n=>n===1?'1 receta':n+' recetas';
 
 export function cookbook(cover){
   return `<section class="banner quaderno cuaderno-portada">
@@ -14,10 +15,6 @@ export function cookbook(cover){
     <a href="#ricettario">Ricettario</a><a href="#guias">Técnicas</a><a href="#glosario">Glosario</a>
     <a href="#despensa">Despensa</a><a href="#ensayos">Ensayos</a><a href="#estanteria">Estantería</a>
   </nav>
-  <a class="edicion-portada" href="#quaderno/mesas-01">
-    <img src="/ediciones/reparto.svg#pomina" width="70" height="70" alt="">
-    <span><small>Edición 01 · 30 recetas</small>Diez mesas, tres cocinas</span><span aria-hidden="true">→</span>
-  </a>
   <section id="cuaderno" aria-label="Recetas por cocina y tiempo">
     <form role="search" aria-label="Recetas">
       <label class="buscar-receta">
@@ -35,44 +32,48 @@ export function cookbook(cover){
       <div class="resumen-recetas"><strong role="status"></strong><button type="reset">Limpiar filtros</button></div>
     </form>
     <p class="note" hidden>Prueba con otro nombre, cambia la cocina o quita el límite de tiempo.</p>
-    <ul class="platos" aria-label="Recetas"></ul>
-  </section>`;
+    <nav class="indice" aria-label="Capítulos">
+      ${capitulos.map(c=>`<button type="button" data-capitulo="${c.id}">${dibujo(c.dibujo)}<span>${c.titulo}</span><small></small></button>`).join('')}
+    </nav>
+    <div class="capitulos"></div>
+  </section>
+  <a class="edicion-portada" href="#quaderno/mesas-01">
+    <img src="/ediciones/reparto.svg#pomina" width="70" height="70" alt="">
+    <span><small>Edición 01 · 30 recetas</small>Diez mesas, tres cocinas</span><span aria-hidden="true">→</span>
+  </a>`;
 }
 
 function card(recipe){
-  const {source,id,title,tags,minutes,url}=recipe;
-  const local=source!=='asia';
-  const illustration=drawings[tags[0]]||'olla';
+  const {source,id,title,minutes,url}=recipe;
+  const local=url.startsWith('/');
   const li=document.createElement('li');
-  li.innerHTML=`<a class="plato">
-    <svg class="vineta" width="72" height="72" aria-hidden="true"><use href="/bottega/platos.svg#${illustration}"/></svg>
-    <span class="texto-plato"><small></small><b></b><span class="duracion"></span></span>
-    <span aria-hidden="true" class="flecha">${local?'→':'<svg width="18" height="18"><use href="/bottega/platos.svg#salir"/></svg>'}</span>
-  </a>`;
+  li.innerHTML=`<a class="plato"><b></b><span class="tiempo"></span><small></small>${local?'':
+    '<svg class="salida" width="14" height="14" aria-hidden="true"><use href="/bottega/platos.svg#salir"/></svg>'}</a>`;
   const link=li.firstElementChild;
-  if(recipe.cromo){
-    const retrato=new Image(72,72);
-    retrato.alt='';
-    retrato.loading='lazy';
-    retrato.className='vineta';
-    retrato.src=mesas.find(m=>m.cromo===recipe.cromo).imagen;
-    link.firstElementChild.replaceWith(retrato);
-  }
   link.href=url;
   link.dataset.key=source+':'+id;
   if(!local)link.rel='noopener noreferrer';
-  link.querySelector('small').textContent=kitchens[source]+' · '+(local?tags[0]:tags[1]);
   link.querySelector('b').textContent=title;
-  const details=[];
-  if(!title.includes(duration(minutes)))details.push(duration(minutes));
+  const details=[origin(recipe)];
+  if(minutes==null)details.push(duration());
+  else link.querySelector('.tiempo').textContent=duration(minutes);
   if(byId.has(id)&&!byId.get(id).confirmed)details.push('Pendiente de confirmar');
-  link.querySelector('.duracion').textContent=details.join(' · ');
+  link.querySelector('small').textContent=details.join(' · ');
   return li;
+}
+
+function capitulo({id,titulo,dibujo:arte},recetas){
+  const section=document.createElement('section');
+  section.className='capitulo';
+  section.innerHTML=`<header>${dibujo(arte)}<h2 id="cap-${id}" tabindex="-1">${titulo}</h2><small>${total(recetas.length)}</small></header>
+    <ul class="platos" aria-labelledby="cap-${id}"></ul>`;
+  section.lastElementChild.append(...recetas.map(card));
+  return section;
 }
 
 export function mountCookbook(root){
   const input=root.querySelector('input'), select=root.querySelector('select');
-  const buttons=root.querySelectorAll('[data-kitchen]'), list=root.querySelector('ul');
+  const buttons=root.querySelectorAll('[data-kitchen]'), list=root.querySelector('.capitulos'), indice=root.querySelector('.indice');
   const medidas=busquedas(input);
   const saved=history.state?.cuaderno;
   let kitchen=saved?.kitchen||'';
@@ -89,10 +90,22 @@ export function mountCookbook(root){
   function paint(){
     const items=findRecipes(filters());
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.kitchen===kitchen));
-    root.querySelector('[role=status]').textContent=items.length===0?'Sin resultados':
-      items.length===1?'1 receta':items.length+' recetas';
+    root.querySelector('[role=status]').textContent=items.length?total(items.length):'Sin resultados';
     root.querySelector('.note').hidden=items.length!==0;
-    list.replaceChildren(...items.map(card));
+    const grupos=new Map();
+    for(const receta of items){
+      const c=capituloDe(receta);
+      grupos.set(c,[...(grupos.get(c)||[]),receta]);
+    }
+    list.replaceChildren(...capitulos.filter(c=>grupos.has(c)).map(c=>capitulo(c,grupos.get(c))));
+    // Al escribir, los resultados quedan justo debajo del buscador.
+    indice.hidden=Boolean(input.value.trim());
+    for(const c of capitulos){
+      const boton=indice.querySelector(`[data-capitulo=${c.id}]`), n=grupos.get(c)?.length||0;
+      boton.disabled=!n;
+      boton.querySelector('small').textContent=n;
+      boton.setAttribute('aria-label',c.titulo+', '+total(n));
+    }
   }
   function update(){
     paint();
@@ -103,6 +116,13 @@ export function mountCookbook(root){
   for(const button of buttons)button.onclick=()=>{
     kitchen=button.dataset.kitchen;
     update();
+  };
+  indice.onclick=e=>{
+    const boton=e.target.closest('button');
+    if(!boton)return;
+    const titulo=list.querySelector('#cap-'+boton.dataset.capitulo);
+    titulo.focus({preventScroll:true});
+    titulo.closest('section').scrollIntoView();
   };
   input.form.onsubmit=e=>{e.preventDefault();medidas.confirmar();list.querySelector('a')?.focus()};
   input.form.onreset=e=>{

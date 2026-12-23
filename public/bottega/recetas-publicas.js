@@ -2,7 +2,7 @@
 export const recipes=[
   {"source":"italia","id":"REC-01","title":"Masa directa · 24 h al 66 %","tags":["Pizza","Masa directa"],"minutes":1440,"url":"/bottega/#REC-01"},
   {"source":"italia","id":"REC-02","title":"Contemporánea · 48 h al 70–72 %","tags":["Pizza","Masa contemporánea"],"minutes":2880,"url":"/bottega/#REC-02"},
-  {"source":"italia","id":"REC-05","title":"Bases bianche y equilibrio de ingredientes","tags":["Pizza","Bases blancas"],"url":"/bottega/#REC-05"},
+  {"source":"italia","id":"REC-05","title":"Bases bianche y equilibrio de ingredientes","tags":["Pizza","Bases blancas"],"minutes":12,"url":"/bottega/#REC-05"},
   {"source":"asia","id":"gohan","title":"Gohan","tags":["Arroces","Japón"],"minutes":55,"url":"https://asia.fornodijaume.com/#receta/gohan"},
   {"source":"asia","id":"sushi","title":"Arroz para sushi","tags":["Arroces","Japón"],"minutes":65,"url":"https://asia.fornodijaume.com/#receta/sushi"},
   {"source":"asia","id":"jazmin","title":"Arroz jazmín","tags":["Arroces","Tailandia"],"minutes":25,"url":"https://asia.fornodijaume.com/#receta/jazmin"},

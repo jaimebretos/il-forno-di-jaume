@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {forno,asia,visita} from './entorno.mjs';
 import {recipes} from '../../public/bottega/recetas-publicas.js';
+import {capitulos,ordenar} from '../../public/bottega/capitulos.js';
+import {findRecipes} from '../../public/bottega/indexer.js';
 
 const cuaderno='/bottega/#quaderno';
 const sushi=recipes.find(r=>r.id==='sushi');
@@ -56,7 +58,7 @@ for(const width of [360,768,1440]){
       r.selectNodeContents(b);
       return r.getClientRects().length===1 && b.scrollWidth<=b.clientWidth;
     })));
-    assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),recipes.map(r=>r.url));
+    assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),ordenar(recipes).map(r=>r.url));
     assert.deepEqual(await page.locator('.cuaderno-enlaces a').evaluateAll(links=>links.map(a=>a.hash)),
       ['#ricettario','#guias','#glosario','#despensa','#ensayos','#estanteria']);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -74,16 +76,16 @@ for(const width of [360,768,1440]){
     assert.ok(await page.locator('#cuaderno .note').isVisible());
     await form.getByRole('button',{name:'Limpiar filtros'}).press('Enter');
     assert.ok(await input.evaluate(el=>document.activeElement===el));
-    assert.equal(await cards.count(),55);
-    await time.selectOption('unknown');
-    assert.equal(await cards.getAttribute('href'),'/bottega/#REC-05');
-    assert.match(await cards.innerText(),/Sin tiempo indicado/);
+    assert.equal(await cards.count(),recipes.length);
+    // La opción solo se ofrece si queda alguna receta sin tiempo.
+    assert.equal(await time.locator('option[value=unknown]').count(),recipes.some(r=>r.minutes==null)?1:0);
     await time.selectOption('30');
     assert.ok(await cards.count()>0);
-    assert.equal(await page.locator('[data-key="italia:REC-05"]').count(),0);
+    assert.match(await page.locator('[data-key="italia:REC-05"]').innerText(),/12 min/);
+    assert.equal(await page.locator('[data-key="italia:REC-01"]').count(),0);
     await form.getByRole('button',{name:'Limpiar filtros'}).click();
     assert.equal(await time.inputValue(),'');
-    assert.equal(await cards.count(),55);
+    assert.equal(await cards.count(),recipes.length);
   });
 }
 
@@ -160,13 +162,13 @@ test('Edición 01 · filtros y Atrás, directorio y las 30 fichas con teclado',a
   const {page}=await visita(t,{width:360});
   await page.goto(cuaderno,{waitUntil:'networkidle'});
   await page.locator('[data-kitchen=china]').press('Enter');
-  assert.equal(await page.locator('.plato').count(),5);
+  assert.equal(await page.locator('.plato').count(),findRecipes({kitchen:'china'}).length);
   const link=page.locator('[data-key="china:M01-06"]');
   await link.press('Enter');
   await page.locator('.elaboracion').waitFor();
   await page.goBack();
   await page.locator('[data-key="china:M01-06"]:focus').waitFor();
-  assert.equal(await page.locator('.plato').count(),5);
+  assert.equal(await page.locator('.plato').count(),findRecipes({kitchen:'china'}).length);
   await page.locator('.edicion-portada').press('Enter');
   await page.locator('.mesas article').first().waitFor();
   assert.equal(await page.locator('.mesas article a').count(),30);
@@ -180,3 +182,29 @@ test('Edición 01 · filtros y Atrás, directorio y las 30 fichas con teclado',a
     assert.ok(await ingrediente.isChecked());
   }
 });
+
+for(const width of [360,1440]){
+  test('Capítulos a '+width+' px · índice, salto, recuento con filtros y vuelta',async t=>{
+    const {page}=await visita(t,{width});
+    await page.goto(cuaderno,{waitUntil:'networkidle'});
+    const indice=page.locator('.indice'), botones=indice.locator('button');
+    assert.deepEqual(await page.locator('.capitulo h2').allInnerTexts(),capitulos.map(c=>c.titulo));
+    const suma=async()=>(await botones.locator('small').allInnerTexts()).reduce((n,s)=>n+Number(s),0);
+    assert.equal(await suma(),recipes.length);
+    assert.ok(await botones.locator('span').evaluateAll(els=>els.every(el=>el.scrollWidth<=el.clientWidth)));
+    await indice.getByRole('button',{name:/^Arroces/}).press('Enter');
+    const titulo=page.locator('#cap-arroces');
+    assert.ok(await titulo.evaluate(el=>document.activeElement===el));
+    // La cabecera fija no tapa el título.
+    const {alto,arriba}=await titulo.evaluate(el=>({arriba:el.getBoundingClientRect().top,
+      alto:document.querySelector('.mast').getBoundingClientRect().bottom}));
+    assert.ok(arriba>=alto&&arriba<alto+80,arriba+' bajo '+alto);
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('.capitulo:has(#cap-arroces) .plato').first().evaluate(el=>document.activeElement===el));
+    await page.locator('[data-kitchen=china]').click();
+    assert.equal(await suma(),findRecipes({kitchen:'china'}).length);
+    assert.ok(await botones.filter({hasText:'Pizza'}).isDisabled());
+    await page.getByRole('searchbox',{name:'Buscar recetas'}).fill('huevo');
+    assert.ok(await indice.isHidden());
+  });
+}

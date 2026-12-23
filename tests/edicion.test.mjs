@@ -10,7 +10,7 @@ import {catalogo,destino} from '../public/coleccion/catalogo.js';
 test('La primera edición tiene 30 enlaces locales únicos, buscables y completos',()=>{
   assert.equal(platos.length,30);
   assert.equal(new Set(platos.map(p=>p.title)).size,30);
-  assert.equal(findRecipes().length,55);
+  assert.equal(findRecipes().filter(r=>r.cromo).length,30);
   for(const [pais,n] of Object.entries({italia:15,francia:10,china:5}))
     assert.equal(platos.filter(p=>p.source===pais).length,n);
   for(const p of platos){

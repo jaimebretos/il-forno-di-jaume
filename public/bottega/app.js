@@ -1,7 +1,7 @@
 import {busquedas,medir} from './metricas.js';
 import {spaces,groups,states,library,byId,owner,protocols} from './biblioteca-data.js';
 import {cover,diagram,sequence} from './dibujos.js';
-import {find,annotate,kitchens} from './indexer.js';
+import {find,annotate,origin} from './indexer.js';
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
 
 let closeBook, shelf, mountShelf, mountTool, notebook, story, icon, featured, configure;
@@ -82,9 +82,9 @@ function attachSearch(){
       const a=document.createElement('a'),caption=document.createElement('small');
       if(entry.source){
         a.href=entry.url;
-        if(entry.source==='asia')a.onclick=()=>medir('receta_abierta');
+        if(!entry.url.startsWith('/'))a.onclick=()=>medir('receta_abierta');
         a.rel='noopener noreferrer';
-        caption.textContent='Receta · Abrir en '+kitchens[entry.source];
+        caption.textContent='Receta · '+origin(entry);
       }else{
         a.href='#'+route(entry);
         caption.textContent=entry.id==='taller'?'Il Laboratorio + L’Officina':entry.id==='ingegnere'?'04 // Jaume':

@@ -38,11 +38,13 @@ La entrada `public/bottega/index.html` declara el mapa de importación antes de 
 
 `#quaderno` y `#biblioteca` abren el Cuaderno. `#recetas` y `#ricettario` conservan la lista italiana. Cada enlace `#REC-xx` lleva a su ficha original. `#guias` reúne técnicas, `#glosario` conceptos y `#despensa` ingredientes y preparaciones anteriores. Los ensayos siguen en `#ensayos` y la estantería en `#estanteria`. El buscador general distingue estos tipos y añade las recetas externas una sola vez.
 
-[El generador](../scripts/cuaderno.mjs) reúne tres fichas publicadas del Ricettario, [22 platos abiertos de Asia](asia.md#platos-visibles-en-el-cuaderno) y [30 recetas locales de la edición 01](paquetes.md). `REC-01` y `REC-02` suman las horas de ambiente y frío del protocolo. `REC-05` carece de tiempo informado. Las tres siguen pendientes de confirmación en el obrador. Solo activa `confirmed` con la validación correspondiente. Los minutos de lectura de la ficha son independientes de la duración de la receta.
+[El generador](../scripts/cuaderno.mjs) reúne tres fichas publicadas del Ricettario, [22 platos abiertos de Asia](asia.md#platos-visibles-en-el-cuaderno), [30 recetas locales de la edición 01](paquetes.md) y las [recetas sueltas](#añadir-una-receta). `REC-01` y `REC-02` suman las horas de ambiente y frío del protocolo. `REC-05` declara `minutes` en su ficha, 12 min con la masa ya fermentada. Las tres siguen pendientes de confirmación en el obrador. Solo activa `confirmed` con la validación correspondiente. Los minutos de lectura de la ficha son independientes de la duración de la receta.
 
 La edición se abre en `#quaderno/mesas-01`. Cada `#quaderno/M01-NN` carga `edicion.js` y el recetario al pedirlo, con un enlace de vuelta y dos platos relacionados. El buscador general comparte el índice y el título de la pestaña distingue las fichas. Para volver a una receta concreta se puede buscar su ID. Buscar `S1-25` devuelve la mesa de Pomina. Las casillas de ingredientes duran hasta salir de la vista. Las fichas son propuestas domésticas con tiempos orientativos.
 
-`findRecipes` cruza palabras sin tildes, cocina y duración. Los límites de 30 y 60 min son inclusivos. Las recetas sin tiempo aparecen con «Cualquier duración» o «Sin tiempo indicado». Intro en el buscador enfoca el primer resultado y «Limpiar filtros» vuelve al campo. `mountCookbook` guarda consulta, cocina, tiempo, posición y clave de tarjeta en `history.state.cuaderno` de esa entrada. Atrás los recupera incluso tras visitar Asia. «Volver al Cuaderno» recupera también la selección al salir de una ficha italiana. Nada se añade al enlace.
+La lista se lee por capítulos. [capitulos.js](../public/bottega/capitulos.js) fija su orden y qué familias reúne cada uno. La familia es la primera etiqueta de la receta. Dentro del capítulo manda el orden alfabético y el orden de escritura no influye. El índice salta a cada capítulo y muestra cuántas recetas quedan con los filtros puestos. Se oculta al escribir en el buscador. Cada fila indica el país con `origin`. China también forma parte de Asia, así que sus platos aparecen en ambos filtros aunque la ficha sea de otra fuente.
+
+`findRecipes` cruza palabras sin tildes, cocina y duración. Los límites de 30 y 60 min son inclusivos. Las recetas sin tiempo aparecen con «Cualquier duración». «Sin tiempo indicado» solo se ofrece si hay alguna. Intro en el buscador enfoca el primer resultado y «Limpiar filtros» vuelve al campo. `mountCookbook` guarda consulta, cocina, tiempo, posición y clave de tarjeta en `history.state.cuaderno` de esa entrada. Atrás los recupera incluso tras visitar Asia. «Volver al Cuaderno» recupera también la selección al salir de una ficha italiana. Nada se añade al enlace.
 
 `app.js:cargarSala` descarga el módulo y los estilos de la estantería al entrar en la sala. Si el usuario cambia de sección mientras se carga la sala, la respuesta tardía respeta la última navegación. [La prueba de salida](../tests/web/salida.mjs) comprueba la ausencia del CSS al buscar, su carga al abrir la estantería y la vuelta a la consulta con Atrás.
 
@@ -52,11 +54,33 @@ La edición se abre en `#quaderno/mesas-01`. Cada `#quaderno/M01-NN` carga `edic
 
 [La API de contadores](ARCHITECTURE.md#campañas-y-contadores) solo recibe el tipo de evento y el consentimiento. Los fallos no bloquean la navegación ni generan una cola. La pestaña Campañas del panel muestra ambos totales aparte de las cifras de canje. [Cómo comprobarlos en local](../README.md#campañas-de-prueba). Para evaluar la facilidad de búsqueda usa la [prueba de dos recetas en un minuto](salida-web.md#dos-recetas-en-un-minuto) y los [cortes de seguimiento](salida-web.md#seguimiento).
 
+### Añadir una receta
+
+1. Copia el ejemplo de [recetas-sueltas.js](../public/ediciones/recetas-sueltas.js) dentro de la lista y cámbialo. Da igual en qué posición quede. El `id` forma parte del enlace y no se cambia después de publicar.
+2. Elige la familia, que es la primera etiqueta. Si ninguna encaja, añádela al capítulo que corresponda en [capitulos.js](../public/bottega/capitulos.js). Para crear un capítulo añade una línea con un símbolo de [platos.svg](../public/bottega/platos.svg).
+
+| Capítulo | Familias |
+|---|---|
+| Pizza | Pizza |
+| Panes y masas | Panes, Crêpes |
+| Para picar | Bocados |
+| De la huerta | Ensaladas, Verduras |
+| Sopas y guisos | Sopas, Guisos |
+| Pasta y fideos | Pasta, Fideos |
+| Arroces | Arroces |
+| Huevos y gratinados | Huevos, Salteados, Tartas, Gratinados |
+| Dulces | Dulces |
+
+3. Ejecuta `npm run prepare` con Node 24. Si falta un dato o la familia no tiene capítulo, el mensaje dice qué receta corregir. El comando actualiza `recetas-publicas.js` y la huella de ambos archivos en `bottega/index.html`, para que la caché no conserve la lista anterior.
+4. Ejecuta `node --test tests/cuaderno.test.mjs` y guarda juntos los tres archivos.
+
+Las recetas sueltas no tienen mesa ni cromo. Para una edición con anfitriones sigue [Paquetes del Cuaderno](paquetes.md).
+
 ### Añadir una cocina
 
 1. Mantén una única ficha en su catálogo original. En `scripts/cuaderno.mjs` añade a `generar` un adaptador que lea solo lo abierto a una visita nueva. Excluye borradores, premios y elementos condicionados al progreso.
 2. Pasa a `ficha` un `source` estable, el `id` original validado, `title`, `tags` (familia y procedencia), `minutes` si se conoce y `url`. Construye el destino con un origen y una ruta fijos y el identificador validado. Omite parámetros, cuerpos de receta y datos personales. Se rechazan claves `source:id` y URL repetidas.
-3. Añade el nombre de la cocina en `indexer.js:kitchens`. Puedes asociar la primera etiqueta a un símbolo de `platos.svg` en `cuaderno.js:drawings`. Por defecto se usa la olla. La portada enlaza dos fichas directamente. Si cambias una de ellas revisa `public/index.html` y ejecuta `npm run css`.
+3. Añade el nombre de la cocina en `capitulos.js:kitchens` y comprueba que cada familia tiene capítulo. La portada enlaza dos fichas directamente. Si cambias una de ellas revisa `public/index.html` y ejecuta `npm run css`.
 4. Ejecuta `npm run prepare` y revisa el cambio en `public/bottega/recetas-publicas.js`. Amplía [la prueba de regeneración](../tests/cuaderno.test.mjs) con la selección pública exacta y las exclusiones de la nueva fuente. Prueba su recorrido con [ambos orígenes locales](../README.md#compatibilidad-de-la-web).
 
 ## Cómo editar el catálogo
@@ -68,7 +92,8 @@ Todo lo que sigue vive en `public/bottega/`. Se sirve como módulos ES sin compi
 | `biblioteca-data.js` | Catálogo, espacios, grupos, estados, protocolos, términos y relaciones. Los identificadores son enlaces permanentes. |
 | `bottega-data.js` | Las 18 fichas heredadas y los 4 perfiles de masa previos. Se importan por referencia al crear la despensa. |
 | `indexer.js` | Búsqueda sin tildes y primera mención de cada concepto por párrafo. Las variantes del término viven en `words` del glosario. |
-| `cuaderno.js` y `cuaderno.css` | Buscador de recetas, filtros, tarjetas con `platos.svg` y vuelta a la lista. |
+| `cuaderno.js` y `cuaderno.css` | Buscador de recetas, filtros, índice, capítulos con `platos.svg` y vuelta a la lista. |
+| `capitulos.js` | Cocinas, orden de los capítulos y familias de cada uno. |
 | `recetas-publicas.js` | Metadatos generados al instalar. Se edita la fuente de cada cocina. |
 | `calculator.js` y `tools.js` | Matemáticas y presentación de las herramientas. Una receta invoca el mismo cálculo que la vista completa. |
 | `lab-data.js` | Referencias de harinas, ventanas de uso y diagnóstico por síntoma. |

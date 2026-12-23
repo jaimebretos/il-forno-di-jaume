@@ -19,6 +19,8 @@ Desde `/bottega/#quaderno` abre [el índice de las diez mesas](../public/bottega
 
 ## Preparar otra edición
 
+Para añadir una sola receta, sin anfitrión ni cromo, sigue [Añadir una receta](bottega.md#añadir-una-receta).
+
 1. **Seleccionar el contenido público.** Revisa duplicados con `REC-xx`, Asia y ediciones previas. Mantén fuera de este repositorio todo el material de planificación privado, también en ramas, pruebas y mensajes de commit.
 2. **Escribir y contrastar.** [Recetas](../public/ediciones/recetas-01.js) conserva medidas métricas, raciones, minutos totales, pasos, indicador sensorial y consejo. Comprobar cantidades contra los pasos, tiempo de reposo y equipo. Confirmar con una elaboración real antes de atribuir una prueba de cocina.
 3. **Vincular por identificadores.** Reserva un prefijo de edición nuevo, conserva los enlaces existentes y define cada trío en [mesas](../public/ediciones/mesas.js). Se puede reutilizar un anfitrión. Mantén la receta de entrada de cada cromo. Para añadir otra edición, amplía el registro de ediciones del generador, el enrutado y la selección por mesa sin mezclar tríos de distintas ediciones. Hoy solo existe M01.
