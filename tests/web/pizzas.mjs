@@ -263,7 +263,7 @@ test('Patata · previsualizar la carta no crea un código y el QR solo recibe el
   await page.locator('.abrir:focus').press('Enter');
   assert.equal(await page.textContent('.saludo'),'Hola, Ángela.');
   assert.equal(await page.textContent('.pie-carta small'),'Hasta 1 pizza');
-  assert.match(await page.locator('.tarjeta h2').evaluate(el=>getComputedStyle(el).fontFamily),/Fraunces/);
+  assert.match(await page.locator('.tarjeta h2').evaluate(el=>getComputedStyle(el).fontFamily),/Cormorant/);
   await page.keyboard.press('Escape');
   await page.locator('#tk-preview button:focus').waitFor();
   assert.deepEqual(issued,[]);
@@ -285,6 +285,7 @@ test('Carta sellada · texto, teclado, salida directa y repetición a 320 px con
   await rechazar(page);
   const dialogo=page.locator('dialog.carta-sellada');
   await dialogo.locator('.abrir:focus').waitFor();
+  assert.ok(await dialogo.locator('.sonido-sobre').isHidden());
   assert.equal(page.url(),forno+'/pizzas/');
   assert.ok(await dialogo.locator('article').isHidden());
   await page.keyboard.press('Enter');
@@ -306,6 +307,48 @@ test('Carta sellada · texto, teclado, salida directa y repetición a 320 px con
   await page.locator('#vicolo-jugar:focus').waitFor();
   await page.keyboard.press('Enter');
   await dialogo.getByText('Ir a la carta').press('Enter');
+  await page.locator('#carta-titulo:focus').waitFor();
+  assert.equal(await guardado(page),'IFJ-DEMO');
+  assert.ok(!solicitudes.some(url=>url.includes('abrir-sobre.mp3')));
+});
+
+test('Carta sellada · el lacre abre una sola vez, el sonido es opcional y la firma termina antes de entrar',async t=>{
+  const {page}=await visita(t,{width:375,height:720,motion:'no-preference'});
+  await page.route(api,r=>r.fulfill({json:{...activa,game:'sellada',guest_name:'Sofía'}}));
+  await page.addInitScript(()=>{
+    window.sonidos=[];
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      window.sonidos.push(new URL(this.src).pathname);
+      return play.call(this);
+    };
+  });
+  await page.goto('/?codigo=IFJ-DEMO');
+  await rechazar(page);
+  const dialogo=page.locator('dialog.carta-sellada');
+  const sonido=dialogo.getByRole('button',{name:'Sonido del sobre'});
+  await sonido.tap();
+  assert.equal(await sonido.getAttribute('aria-pressed'),'false');
+  await dialogo.locator('.abrir').tap();
+  assert.ok(await dialogo.locator('h2:focus').isVisible());
+  assert.deepEqual(await page.evaluate(()=>window.sonidos),[]);
+  await page.keyboard.press('Escape');
+  await page.locator('#vicolo-jugar').press('Enter');
+  assert.equal(await sonido.getAttribute('aria-pressed'),'false');
+  await sonido.tap();
+  await dialogo.locator('.abrir').tap();
+  await dialogo.evaluate(async el=>{
+    const animaciones=el.getAnimations({subtree:true});
+    const nombres=animaciones.map(a=>a.animationName);
+    for (const nombre of ['girarSolapa','extraerCarta','firmarCarta']) {
+      if (!nombres.includes(nombre)) throw Error('Falta el movimiento de '+nombre);
+    }
+    await Promise.all(animaciones.map(a=>a.finished));
+  });
+  assert.deepEqual(await page.evaluate(()=>window.sonidos),['/recoger/abrir-sobre.mp3']);
+  assert.equal(await dialogo.locator('.saludo').textContent(),'Hola, Sofía.');
+  assert.ok(await dialogo.evaluate(el=>el.scrollWidth===el.clientWidth && el.scrollHeight===el.clientHeight));
+  await dialogo.getByRole('button',{name:'Ver la carta'}).tap();
   await page.locator('#carta-titulo:focus').waitFor();
   assert.equal(await guardado(page),'IFJ-DEMO');
 });
