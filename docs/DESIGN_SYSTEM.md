@@ -105,7 +105,7 @@ Conserva el `href` y el resultado de la acción aunque se omita la animación. P
 
 [La papelería](../public/recoger/papeleria.css) comparte sello, Fraunces y Nunito en el panel y la carta. El sobre muestra primero la solapa y el medallón. Al abrirlo, el foco pasa al título de la tarjeta. El resguardo mantiene las acciones y el resumen accesibles mientras se cierra la caja, cae el sello y sale el talón. Con movimiento reducido ambas escenas pasan directamente a su estado final al abrir o registrar.
 
-[La tarjeta de Patata](../public/patata/qr-share.js) imprime la solapa, la marca, el sello y dos espigas sobre marfil en un lienzo de 1080 × 1440. El código se escribe también bajo el QR. Las tarifas, etiquetas y datos personales quedan fuera. Los premios de La Fattoria conservan su tarjeta de estrellas.
+[La tarjeta de Patata](../public/patata/qr-share.js) lleva el sello del horno sobre marfil, un filete dorado y una dedicatoria en Cormorant Garamond. La firma de Jaume en Mrs Saint Delafield y el dominio aparecen juntos al pie del lienzo de 1080 × 1440. El código se imprime bajo el QR. La dedicatoria solo incluye el nombre escrito para esa tarjeta. Se omiten el saludo de la carta, la etiqueta privada y la tarifa. Los premios de La Fattoria conservan su tarjeta de estrellas.
 
 En [el llavero](INTEGRATION_GUIDE.md#imprimir-el-sello-del-horno) el relieve dorado forma la orla, las siete dovelas del horno, la llama y los destellos. El anverso queda sin texto para que el sello se distinga a 35 mm. Reserva el negro y el marfil para el dorso y su contraste. El visor dibuja la malla de impresión y permite girarla con teclado.
 

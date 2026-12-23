@@ -257,12 +257,24 @@ function renderQRCards(tokens) {
     const preview=document.createElement("canvas");
     preview.setAttribute("aria-label","Invitación QR "+t.code);
     const note=document.createElement("p");note.className="no-print";
-    note.textContent="Tarifa guardada · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
-    card.append(preview,note);grid.append(card);
-    const task=Promise.resolve(window.paintInvite(preview,url,t.code)).catch(error=>{
-      note.textContent=error.message||"No se pudo crear la invitación.";
-      preview.hidden=true;
-    });
+    const tarifa="Tarifa guardada · "+(t.discount_percent===100?"Gratis":t.discount_percent===50?"50 %":"Precio de carta");
+    const label=document.createElement("label");label.className="no-print";
+    label.textContent="Nombre en la tarjeta (opcional)";
+    const nombre=document.createElement("input");
+    nombre.type="text";nombre.maxLength=24;nombre.autocomplete="off";nombre.placeholder="Para ti";
+    label.append(nombre);
+    card.append(preview,label,note);grid.append(card);
+    let task;
+    function dibujar(){
+      note.textContent=tarifa;
+      preview.hidden=false;
+      task=Promise.resolve(window.paintInvite(preview,url,t.code,null,nombre.value)).catch(error=>{
+        note.textContent=error.message||"No se pudo crear la invitación.";
+        preview.hidden=true;
+      });
+    }
+    nombre.addEventListener("input",dibujar);
+    dibujar();
     async function imagen(compartir){
       await task;
       if(!preview.hidden)await window.saveInvite(preview,t.code,compartir);

@@ -391,9 +391,17 @@ test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a 
   await page.route(forno+'/api/admin/verify',r=>r.fulfill({json:{ok:true,siteUrl:'https://fornodijaume.com'}}));
   await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:[]}}));
   await page.route(forno+'/api/tokens',r=>r.fulfill({json:{ok:true,created:[
-    {code:'IFJ-DEMO-TEST',discount_percent:50,label:'Solo administración'}
+    {code:'IFJ-DEMO-TEST',discount_percent:50,label:'Solo administración',guest_name:'Saludo privado'}
   ]}}));
   await page.goto('/patata/',{waitUntil:'networkidle'});
+  await page.evaluate(()=>{
+    const original=CanvasRenderingContext2D.prototype.fillText;
+    window.lineas=[];
+    CanvasRenderingContext2D.prototype.fillText=function(texto,...args){
+      if(this.canvas.matches('#qr-grid article > canvas'))window.lineas.push(texto);
+      return original.call(this,texto,...args);
+    };
+  });
   await page.locator('#tab-btn-tokens').press('Enter');
   await page.locator('form[data-submit="generateTokens"] button[type="submit"]').press('Enter');
   const panel=page.locator('#qr-grid article');
@@ -403,6 +411,16 @@ test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a 
   };
   assert.equal(await archivo('Descargar imagen'),'invitacion-IFJ-DEMO-TEST.png');
   assert.equal(await panel.locator(':scope > canvas').getAttribute('height'),'1440');
+  const nombre=panel.getByLabel('Nombre en la tarjeta');
+  for(const [valor,dedicatoria] of [['','para ti'],['  María   José ','para María José'],['','para ti']]){
+    if(await nombre.inputValue()!==valor)await nombre.fill(valor);
+    await page.waitForFunction(()=>window.lineas.includes('fornodijaume.com'));
+    const lineas=await page.evaluate(()=>window.lineas.splice(0));
+    assert.ok(lineas.includes(dedicatoria));
+    assert.ok(lineas.includes('IFJ-DEMO-TEST'));
+    assert.equal(lineas.join(' ').match(/fornodijaume\.com/gi)?.length,1);
+    assert.doesNotMatch(lineas.join(' '),/pamplona|recogida|administración|privado|50\s*%/i);
+  }
   await panel.locator('summary').press('Enter');
   const visor=panel.locator('details canvas');
   await visor.waitFor();
