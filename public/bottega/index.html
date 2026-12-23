@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>La Bottega · Recetas, ciencia y taller | Il Forno di Jaume</title>
+  <title>La Bottega · Cuaderno de recetas y calculadora de masas | Il Forno di Jaume</title>
   <meta name="description" content="Calcula tu masa de pizza, focaccia o pan. Aprende a elegir harinas y fermentos y descubre las preparaciones de La Bottega de Il Forno di Jaume.">
   <link rel="canonical" href="https://fornodijaume.com/bottega/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
   <link rel="preload" href="/fonts/fredoka-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/fraunces-72-latin-v40.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/forno.css">
-  <link rel="stylesheet" href="./bottega.css">
+  <link rel="stylesheet" href="./bottega.css?v=2">
   <link rel="stylesheet" href="./taller.css?v=8">
   <link rel="stylesheet" href="./cuaderno.css?v=9">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://fornodijaume.com/bottega/","url":"https://fornodijaume.com/bottega/","name":"La Bottega · Recetas, ciencia y taller","inLanguage":"es-ES","description":"Calculadora de masas y biblioteca de harinas, fermentaciones y preparaciones de obrador.","isPartOf":{"@type":"WebSite","name":"Il Forno di Jaume","url":"https://fornodijaume.com/"}}</script>
@@ -27,7 +27,10 @@
       "./indexer.js": "./indexer.js?v=9",
       "./capitulos.js": "./capitulos.js?v=9",
       "./edicion.js": "./edicion.js?v=9",
-      "./biblioteca-data.js": "./biblioteca-data.js?v=10",
+      "./biblioteca-data.js": "./biblioteca-data.js?v=11",
+      "./calculator.js": "./calculator.js?v=11",
+      "./tools.js": "./tools.js?v=11",
+      "./lab-data.js": "./lab-data.js?v=11",
       "./cuaderno.js": "./cuaderno.js?v=10",
       "./ensayo.js": "./ensayo.js?v=8",
       "./officina.js": "./officina.js?v=8",
@@ -37,11 +40,11 @@
       "../ediciones/recetas-sueltas.js": "../ediciones/recetas-sueltas.js?v=67833e76"
     }
   }</script>
-  <link rel="modulepreload" href="./biblioteca-data.js?v=10">
+  <link rel="modulepreload" href="./biblioteca-data.js?v=11">
   <link rel="modulepreload" href="./bottega-data.js">
   <link rel="modulepreload" href="./indexer.js?v=9">
   <link rel="modulepreload" href="./capitulos.js?v=9">
-  <script type="module" src="./app.js?v=10"></script>
+  <script type="module" src="./app.js?v=11"></script>
 <link rel="stylesheet" href="/movimiento.css">
 </head>
 <body>
@@ -62,7 +65,7 @@
   </div>
   <dialog id="drawer" aria-label="Índice de La Bottega"><button class="close" autofocus>Cerrar ×</button></dialog>
   <dialog id="definition" aria-labelledby="term-title"></dialog>
-  <noscript>Activa JavaScript para consultar las fichas y calcular tu fórmula. <a href="/">Volver a la pizzería</a></noscript>
-  <footer class="wrap"><span>Il Forno di Jaume</span><nav><a href="/">Inicio</a><a href="/pizzas/">Pizzas · Solo por invitación</a><a href="/legal/privacidad">Privacidad</a></nav></footer>
+  <noscript>Activa JavaScript para consultar las fichas y calcular tu fórmula. <a href="/">Volver al inicio</a> o consulta <a href="/recetas/">las recetas</a>.</noscript>
+  <footer class="wrap"><span>Il Forno di Jaume</span><nav><a href="/">Inicio</a><a href="/recetas/">Todas las recetas</a><a href="/calculadora/">Calculadora rápida</a><a href="/pizzas/">Pizzas · Solo por invitación</a><a href="/legal/privacidad">Privacidad</a></nav></footer>
 </body>
 </html>

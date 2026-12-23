@@ -72,9 +72,20 @@ La lista se lee por capítulos. [capitulos.js](../public/bottega/capitulos.js) f
 | Dulces | Dulces |
 
 3. Ejecuta `npm run prepare` con Node 24. Si falta un dato o la familia no tiene capítulo, el mensaje dice qué receta corregir. El comando actualiza `recetas-publicas.js` y la huella de ambos archivos en `bottega/index.html`, para que la caché no conserve la lista anterior.
-4. Ejecuta `node --test tests/cuaderno.test.mjs` y guarda juntos los tres archivos.
+4. Ejecuta `node --test tests/cuaderno.test.mjs tests/paginas.test.mjs` y guarda juntos todos los archivos que cambien, incluida la página nueva en `public/recetas/`.
 
 Las recetas sueltas no tienen mesa ni cromo. Para una edición con anfitriones sigue [Paquetes del Cuaderno](paquetes.md).
+
+### Páginas públicas
+
+El Cuaderno usa fragmentos (`#`). Para un buscador, todas sus fichas son una sola dirección. [paginas.mjs](../scripts/paginas.mjs) genera desde el mismo catálogo una página con dirección propia para cada receta local en `/recetas/<nombre>/`, el índice `/recetas/`, la calculadora breve `/calculadora/`, `404.html` y `sitemap.xml`. Se ejecuta con `npm run prepare` después del índice del Cuaderno. Las páginas se leen sin JavaScript e incluyen datos estructurados.
+
+- **Direcciones.** Salen del título. Si cambias el título de una receta ya publicada, añade `slug` con la dirección anterior para no romper enlaces ni vídeos. Las del Ricettario están en `ricettario`, dentro del generador.
+- **Fotos.** Guarda la foto real del plato como `public/recetas/fotos/<nombre>.jpg`, en horizontal 4:3 y con 1.200 px de ancho como mínimo. La página la muestra, la usa al compartir y la declara para los resultados de recetas de Google. Sin foto no se declara ninguna imagen.
+- **Vídeos.** Enlaza siempre estas direcciones desde las redes, nunca las que llevan `#`.
+- Las 22 recetas de Asia siguen en su propio sitio, también con fragmentos.
+
+La orientación de harina tiene una única fuente, `calculator.js:fuerzas`. W 270–300 para horno normal y W 310–350 para horno pro de más de 350 °C. La usan la calculadora, el comparador, las fichas y la página pública. Una harina fuera del rango es válida.
 
 ### Añadir una cocina
 

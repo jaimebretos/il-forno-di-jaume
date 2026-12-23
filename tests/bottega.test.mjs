@@ -90,3 +90,14 @@ test('DDT, Q₁₀ y límites de las curvas de horno',()=>{
     assert.equal(thermal(oven,oven.seconds+1,key),null)
   }
 });
+
+test('Dos rangos de harina según el horno, iguales en calculadora, recetas y comparador',async()=>{
+  const {fuerzas,secreto}=await import('../public/bottega/calculator.js');
+  assert.deepEqual(fuerzas.map(f=>f.w),['W 270–300','W 310–350']);
+  for(const id of ['REC-01','REC-02']){
+    const [,texto]=byId.get(id).sections.find(([t])=>t==='Harina');
+    for(const f of fuerzas)assert.ok(texto.includes(f.w));
+    assert.ok(texto.endsWith(secreto));
+  }
+  assert.deepEqual(flours.find(f=>f.name.includes('Nuvola Super')).w,[320,340]);
+});

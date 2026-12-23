@@ -6,8 +6,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>if (location.hostname.endsWith('.pages.dev')) { const tag = document.createElement('meta'); tag.name = 'robots'; tag.content = 'noindex, nofollow'; document.head.append(tag); }</script>
-  <title>Il Forno di Jaume · Recetas, taller y juegos</title>
-  <meta name="description" content="Abre el Cuaderno de recetas de Jaume, calcula tu masa en el Taller y descubre los juegos y secretos del horno.">
+  <title>Il Forno di Jaume · Recetas de pizza, masas y calculadora</title>
+  <meta name="description" content="Recetas de pizza y masas con medidas en gramos, calculadora de harina y agua, y los juegos y secretos del horno de Jaume.">
   <link rel="canonical" href="https://fornodijaume.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -15,6 +15,9 @@
   <meta property="og:description" content="Entra en la cocina de Jaume. Recetas, herramientas y secretos entre harina y fuego.">
   <meta property="og:url" content="https://fornodijaume.com/">
   <meta property="og:image" content="https://fornodijaume.com/assets/cartoon/og-forno.png">
+  <meta property="og:site_name" content="Il Forno di Jaume">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Il Forno di Jaume","alternateName":"Forno di Jaume","url":"https://fornodijaume.com/","inLanguage":"es-ES","author":{"@type":"Person","name":"Jaume","url":"https://fornodijaume.com/sobre-mi/"}}</script>
   <script>
     // Antes del primer recurso. El fragmento transitorio no viaja en el segundo GET.
     function continuarEnPizzas() {
@@ -52,7 +55,7 @@
     <link rel="stylesheet" href="/secreto/caso.css">
     <link rel="stylesheet" href="/rincones/secretos.css?v=2">
     <link rel="stylesheet" href="/navegacion/cabecera.css">
-    <link rel="stylesheet" href="/navegacion/inicio.css">
+    <link rel="stylesheet" href="/navegacion/inicio.css?v=2">
   </template>
   <script>
     if (!saliendo) document.head.append(document.getElementById('estilos').content);
@@ -61,7 +64,7 @@
     <link rel="stylesheet" href="/utilidades.css">
     <link rel="stylesheet" href="/entrada.css?v=web3">
     <link rel="stylesheet" href="/secreto/caso.css">
-    <link rel="stylesheet" href="/navegacion/inicio.css">
+    <link rel="stylesheet" href="/navegacion/inicio.css?v=2">
   </noscript>
 </head>
 <body>
@@ -107,6 +110,7 @@
           <svg width="20" height="20" aria-hidden="true"><use href="/bottega/platos.svg#salir"/></svg>
         </a>
       </div>
+      <p class="todas"><a href="/recetas/">Ver todas las recetas</a><a href="/calculadora/">Calculadora rápida de masa</a></p>
     </section>
     <div class="accesos">
       <a href="/bottega/#calculadora">

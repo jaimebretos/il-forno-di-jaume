@@ -1,4 +1,4 @@
-import {sizeBatch,waterTemperature,recommendedW,activity,ovens,thermal} from './calculator.js';
+import {sizeBatch,waterTemperature,fuerzas,secreto,activity,ovens,thermal} from './calculator.js';
 import {PRESETS} from './bottega-data.js';
 import {protocols,byId} from './biblioteca-data.js';
 import {annotate} from './indexer.js';
@@ -119,7 +119,9 @@ function dough(root,p,mini){
       p.baking||'Consulta la guía de horneado para tu equipo.'
     ].filter(Boolean);
     copy+='\n'+steps.join('\n');
-    return card+`<div class="model"><h3>${annotate(recommendedW(total))} · orientación</h3>
+    return card+`<div class="model"><h3>Qué harina usar</h3>
+    ${fuerzas.map(f=>`<p><b>${f.w}</b> · ${f.horno}, ${f.alcance}</p>`).join('')}
+    <p>${secreto}</p>
     <p>${fmt(equivalent)} horas equivalentes a 22 °C. El frío se pondera al 10 %.</p>
     <details open><summary>Volumen relativo × tiempo (h)</summary>${chart}
     <p>Ejemplo a dosis constante con un cuarto del tiempo ambiente antes del frío. La curva ilustra el efecto de la temperatura. El volumen real depende de la harina y del fermento.</p></details>
@@ -159,7 +161,8 @@ function compare(root){
   watch(root,'flour',v=>{
     const pair=[flours[v.a],flours[v.b]];
     const bars=[['w','Fuerza W',350,''],['pl','P/L',1,''],['protein','Proteína',16,' %'],['water','Agua orientativa',85,' %'],['hours','Ventana de trabajo',72,' h']];
-    return `<p>${v.a===v.b?'Estás comparando la misma harina. ':''}Fuerza, P/L y proteína según el molino. Agua y tiempos son orientaciones de trabajo. La genérica es un ejemplo.</p>
+    return `<p>${v.a===v.b?'Estás comparando la misma harina. ':''}Fuerza, P/L y proteína según el molino o su distribuidor. Agua y tiempos son orientaciones de trabajo. La genérica es un ejemplo.</p>
+    <p>${fuerzas.map(f=>`${f.horno} (${f.alcance}), ${f.w}`).join('. ')}. ${secreto}</p>
     <div class="comparison">${bars.map(([key,label,max,unit])=>`<h3>${annotate(label)}</h3><div class="fields">${pair.map(f=>{
       const range=f[key];
       return range?`<div><strong>${range.map(n=>fmt(n)).join('–')}${unit}</strong><meter min="0" max="${max}" value="${range.at(-1)}" aria-label="${label} máximo de ${f.name}"></meter></div>`:'<div>Sin dato</div>'

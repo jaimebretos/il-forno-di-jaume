@@ -1,0 +1,32 @@
+/* Páginas públicas de recetas. La base es bottega.css y cuaderno.css. */
+.publica {padding:1.6rem 0 3rem;max-width:920px;outline:none}
+.marca-fija {display:flex;align-items:center;min-height:78px;padding:0 4%;font:600 1.35rem Fredoka,system-ui;text-decoration:none}
+.edicion .entradilla {font-size:1.16rem;max-width:62ch}
+.edicion h1 {text-wrap:balance}
+.edicion>h2 {margin:2.2rem 0 .8rem}
+.publica .crumbs [aria-current] {color:var(--ink)}
+.publica .plato small {text-transform:none;letter-spacing:0;font:600 .88rem/1.3 Nunito,system-ui;color:var(--muted);margin:0}
+.foto {width:100%;border-radius:20px;aspect-ratio:4/3;object-fit:cover}
+.elaboracion li {scroll-margin-top:1rem}
+.tabla {overflow-x:auto;margin:1.2rem 0}
+.tabla table {width:100%;border-collapse:collapse;font-size:1rem}
+.tabla :is(th,td) {text-align:left;padding:.7rem .6rem;border-bottom:1px solid #e6d3ac}
+.tabla th {background:#f6e4c2;font-weight:800}
+.acciones {display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0}
+.boton {display:inline-flex;align-items:center;min-height:48px;padding:.6rem 1.3rem;border-radius:26px;background:#632233;color:#fff5da;font-weight:800;text-decoration:none}
+.boton:hover {background:#4d1826;color:#fff5da}
+.boton.claro {background:none;color:#592131;box-shadow:inset 0 0 0 2px #632233}
+.boton.claro:hover {background:#fff0cd}
+.masa {display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;padding:1.3rem;border:1px solid #dcb987;border-radius:20px;background:#fffaf0}
+.masa label {display:grid;gap:.3rem;font-weight:800;font-size:.95rem}
+.masa :is(input,select) {width:100%;min-height:48px;padding:.4rem .7rem;border:1.5px solid #9a775e;border-radius:12px;background:#fff}
+.masa output {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.masa output div {padding:.8rem;border-radius:12px;background:#ffe8b1}
+.masa output b {display:block;font:800 1.5rem/1.1 Fraunces,Georgia,serif;color:#592131}
+.masa output p {grid-column:1/-1;margin:0}
+@media(max-width:700px) {
+  .masa,.masa output {grid-template-columns:1fr 1fr}
+  .masa label:has(select) {grid-column:1/-1}
+  .tabla table {font-size:.92rem}
+  .tabla :is(th,td) {padding:.6rem .35rem}
+}

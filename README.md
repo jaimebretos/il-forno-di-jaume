@@ -20,7 +20,7 @@ npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/005_coleccion.sq
 npx wrangler d1 execute FATTORIA_DB --local --file=./migrations/006_campanas.sql
 ```
 
-La instalación ejecuta `npm run prepare`. Con Node 24, [el generador del Cuaderno](scripts/cuaderno.mjs) lee los catálogos del repositorio y escribe `public/bottega/recetas-publicas.js`. Si has desactivado los scripts de npm o editas las recetas, ejecútalo expresamente. Guarda el índice junto con los cambios de origen. En un clon limpio, `git diff --exit-code -- public/bottega/recetas-publicas.js` debe quedar vacío tras regenerar.
+La instalación ejecuta `npm run prepare`. Con Node 24, [el generador del Cuaderno](scripts/cuaderno.mjs) lee los catálogos del repositorio y escribe `public/bottega/recetas-publicas.js`. Después [las páginas públicas](docs/bottega.md#páginas-públicas) se generan en `public/recetas/` y `public/calculadora/`. Si has desactivado los scripts de npm o editas las recetas, ejecútalo expresamente. Guarda el índice junto con los cambios de origen. En un clon limpio, `git diff --exit-code -- public/bottega/recetas-publicas.js` debe quedar vacío tras regenerar.
 
 El primer script SQL aplica [schema.sql](schema.sql) a la base de reservas. Las cinco migraciones preparan granja, aventura, colección y campañas. Las seis campañas se crean en pausa. Los datos locales persisten en `.wrangler/state`. Los comandos `npm run db:init:remote` y `npm run deploy` afectan a Cloudflare y quedan fuera de este arranque.
 

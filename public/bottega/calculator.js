@@ -58,9 +58,13 @@ export function waterTemperature({target,room,flour,friction}){
   return 3*target-room-flour-friction
 }
 
-export function recommendedW(hours){
-  return hours<=6?'W 160–220':hours<=12?'W 220–260':hours<=24?'W 260–280':hours<=48?'W 270–310':'W 300–330'
-}
+// Dos orientaciones, según el horno. Única fuente para la calculadora, el
+// comparador, las recetas y la página pública de la calculadora.
+export const fuerzas=[
+  {horno:'Horno normal',alcance:'hasta 350 °C',w:'W 270–300'},
+  {horno:'Horno pro',alcance:'más de 350 °C',w:'W 310–350'}
+];
+export const secreto='Si tu harina se sale del rango, no pasa nada. Cada pizzero tiene sus secretos.';
 
 // Interpolación didáctica entre hitos de cocción. No procede de sondas.
 export const ovens=[

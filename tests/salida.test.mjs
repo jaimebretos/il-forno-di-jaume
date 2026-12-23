@@ -27,7 +27,7 @@ test('Salida · canónicas, metadatos y rutas privadas fuera del mapa', () => {
     for(const [,imagen] of html.matchAll(/property="og:image" content="([^"]+)"/g))
       assert.ok(archivos.has(new URL(imagen).pathname.slice(1)),imagen);
     for(const [,json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
-      assert.equal(JSON.parse(json).url,direccion);
+      if(JSON.parse(json)['@type']!=='BreadcrumbList') assert.equal(JSON.parse(json).url,direccion);
   }
   assert.equal(publicas.size,direcciones.length);
   for(const archivo of archivos) if (archivo.endsWith('.html') && !publicas.has(archivo))

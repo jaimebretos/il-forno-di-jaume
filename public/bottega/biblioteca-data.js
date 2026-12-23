@@ -1,4 +1,7 @@
 import {KNOWLEDGE,CATEGORIES} from './bottega-data.js';
+import {fuerzas,secreto} from './calculator.js';
+
+const harina=casa=>['Harina',`${casa} Como orientación, ${fuerzas.map(f=>`${f.w} para ${f.horno.toLowerCase()} (${f.alcance})`).join(' y ')}. ${secreto}`];
 
 export const spaces={
   quaderno:{n:'01',title:'Il Quaderno',verb:'Cocinar',summary:'Recetas de Italia y Asia, guías, glosario y despensa del obrador.',groups:['glosario','ricettario','guias','despensa']},
@@ -64,7 +67,7 @@ add('REC-01','ricettario','Masa directa · 24 h al 66 %','La base de la casa. Un
   'Tapa y deja reposar 90 minutos a 21–22 °C. Haz un pliegue a los 30 minutos.',
   'Guarda el bloque tapado entre 18 y 20 horas a 4 °C. Divide en frío, bolea y deja las piezas cubiertas entre 3 y 4 horas a 21–22 °C.',
   'Abre con las yemas, coloca los ingredientes y hornea. Calcula 60–90 segundos a 450 °C o 90–120 segundos a 400 °C y empieza a mirar el punto un poco antes. Cambia con la temperatura real de la piedra y la potencia de la resistencia superior.'],
-  sections:[['Harina','Fuerza recomendada de W 260–280. Caputo Pizzeria es la referencia y puedes usar otra harina de fuerza parecida.'],
+  sections:[harina('La referencia es Caputo Pizzeria, con W 260–280.'),
   ['Fermentación y levadura','Entre bloque, frío y bola suma de 22,5 a 25,5 horas, sin contar el amasado. La levadura es un punto de partida. Ajústala según la temperatura real de tu nevera y cómo evoluciona la masa.']],
   check:'La bola cede bajo los dedos y el disco mantiene el tamaño al soltarlo. Si vuelve hacia el centro, dale algo más de reposo en caja.'});
 add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más húmeda para un borde de alvéolos grandes. El agua entra en dos tandas para que puedas evaluar la estructura.',
@@ -79,7 +82,7 @@ add('REC-02','ricettario','Contemporánea · 48 h al 70–72 %','Una masa más h
   'Deja relajar unas 4 horas en caja a 21–22 °C. Abre sin aplastar la corona y hornea a 450 °C durante 60–90 segundos. Vigila sobre todo cómo se desarrolla y se dora el cornicione.'],
   table:[['4 bolas de 265 g','70 % · Referencia','72 % · Avanzada'],['Harina','613 g','606 g'],['Agua','429 g','436 g'],['Sal','17,2 g','17 g'],['Levadura fresca','0,92 g','0,91 g'],['Total','1.060 g','1.060 g']],
   sections:[['Hidratación','El 70 % es la receta de referencia. El 72 % es una variante avanzada, para cuando ya controles la masa.'],
-  ['Harina','Fuerza recomendada de W 320–340. Caputo Nuvola Super es la referencia y puedes usar otra harina de fuerza parecida.'],
+  harina('La referencia es Caputo Nuvola Super, con W 320–340.'),
   ['Fermentación y levadura','Entre pliegues, frío y bola suma de 46 a 48 horas, sin contar la autólisis ni el amasado. La levadura es un punto de partida. Ajústala según la temperatura real de tu nevera y cómo evoluciona la masa.']],
   check:'Después de cada pliegue la masa debe sostenerse un poco mejor. Si se desparrama y se calienta, interrumpe el amasado y mide la temperatura.'});
 add('REC-05','ricettario','Bases bianche y equilibrio de ingredientes','Para una pizza blanca, reparte la crema en una capa fina y limita el líquido que llega al centro.',

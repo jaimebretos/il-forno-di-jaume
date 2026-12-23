@@ -43,7 +43,8 @@ small{color:var(--muted)}
 .pill:active,.order:active,#open:active{translate:0 2px;box-shadow:none}
 #open,body[data-space=home] :is(#rail,.back){display:none}
 footer{padding:1.25rem 0 2rem;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted);gap:1rem}
-footer nav{gap:1.1rem}
+footer nav{gap:0 1.1rem;flex-wrap:wrap;justify-content:center}
+footer nav a{white-space:nowrap}
 footer a{display:inline-flex;align-items:center}
 footer span{font:600 1.15rem var(--round)}
 /* Portada */
