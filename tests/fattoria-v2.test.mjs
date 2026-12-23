@@ -845,3 +845,21 @@ test('Avisos · una sola notificación tras insertar, sin datos de gestión ni a
   assert.deepEqual(sent,[{id:result.order_id,name:'María',date:'2099-12-10',slot:'21:00',
     items:[globalThis.IFJ_MENU.CLASSICS[0].name]}]);
 });
+
+test('Carta · la yema antigua usa su ilustración y conserva la selección posterior', async()=>{
+  const {sqlite,env}=createDb();
+  createOrders(sqlite);
+  await readMenu({env});
+  const old={id:'custom_yema_de_huevo',name:'Yema de huevo',category:'Otros',price:1,allergens:[],icon:'/assets/cartoon/ing-basil.svg'};
+  const other={...old,id:'custom_hierba',name:'Hierba'};
+  sqlite.prepare("INSERT OR REPLACE INTO app_settings(key,value_json) VALUES ('custom_ingredients',?)").run(JSON.stringify([old,other]));
+  const read=async()=> (await (await readMenu({env})).json()).custom_ingredients;
+  const [yolk,herb]=await read();
+  assert.equal(yolk.icon,'/assets/cartoon/ing-yema.svg');
+  assert.deepEqual(yolk.allergens,['huevos']);
+  assert.deepEqual(herb,other);
+  const put=icon=>saveMenu({env,request:new Request(origin+'/api/menu-settings',{method:'PUT',headers:{Authorization:'Bearer '+env.ADMIN_SECRET},body:JSON.stringify({custom_ingredients:[{...yolk,icon,imageSelected:true}]})})});
+  assert.equal((await put(old.icon)).ok,true);
+  assert.equal((await read())[0].icon,old.icon);
+  assert.equal((await put('https://example.org/img.svg')).ok,false);
+});

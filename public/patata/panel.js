@@ -536,6 +536,71 @@ async function loadAdminMenuSettings() {
   renderAdminFeaturedList();
 }
 
+// Biblioteca de ilustraciones. No se añaden ingredientes ni precios al catálogo.
+const artGroups = [
+  ['Huevo', [['yema','Yema de huevo']]],
+  ['Quesos', [['emmental','Cuña de emmental'],['feta','Dados de feta'],['cheddar','Loncha de cheddar'],['brie','Porción de brie'],['queso-rallado','Queso rallado']]],
+  ['Frutas', [['higo','Higo'],['manzana','Manzana verde'],['melocoton','Melocotón'],['granada','Granada'],['uvas','Uvas negras']]],
+  ['Carnes', [['chorizo','Chorizo'],['bresaola','Bresaola'],['pulled-pork','Pulled pork'],['ternera','Ternera a la parrilla'],['albondiga','Albóndiga']]]
+].map(([group,items])=>[group,items.map(([id,name])=>({name,icon:'/assets/cartoon/ing-'+id+'.svg'}))]);
+artGroups.push(['En la carta', [...IFJ_MENU.INGREDIENTS,{name:'Mozzarella',icon:'/assets/cartoon/ing-mozzarella.svg'}]
+  .sort((a,b)=>a.name.localeCompare(b.name,'es'))]);
+const artDialog=document.getElementById('ing-gallery');
+const artSearch=document.getElementById('ing-search');
+const artButton=document.getElementById('new-ing-art');
+const artName=document.getElementById('new-ing-name');
+const artKey=value=>value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let chosenArt=null;
+function previewArt(art) {
+  chosenArt=art;
+  const img=artButton.querySelector('img');
+  img.hidden=!art;
+  if(art)img.src=art.icon;
+  artButton.querySelector('span').textContent=art ? art.name+' · Cambiar' : 'Elegir imagen';
+}
+function openArt(ingredient,button) {
+  const current=ingredient||chosenArt;
+  artDialog.querySelector('h2').textContent=ingredient?'Imagen de '+ingredient.name:'Elige una imagen';
+  artSearch.value='';
+  function draw(){
+    const grid=artDialog.querySelector('.art-options');
+    grid.replaceChildren();
+    const query=artKey(artSearch.value);
+    for(const [group,items] of artGroups){
+      const matches=items.filter(item=>artKey(group+' '+item.name).includes(query));
+      if(!matches.length)continue;
+      const title=document.createElement('h3');
+      title.textContent=group;
+      grid.append(title);
+      for(const art of matches){
+        const option=document.createElement('button');
+        option.type='button';
+        option.setAttribute('aria-pressed',String(current?.icon===art.icon));
+        const img=new Image(42,42);
+        img.alt='';img.src=art.icon;
+        option.append(img,art.name);
+        option.onclick=()=>{
+          if(ingredient){
+            ingredient.icon=art.icon;
+            ingredient.imageSelected=true;
+            button.querySelector('img').src=art.icon;
+            renderAdminFeaturedList();
+          }else previewArt(art);
+          artDialog.close();
+        };
+        grid.append(option);
+      }
+    }
+    if(!grid.childElementCount)grid.textContent='Sin resultados. Prueba otro nombre.';
+    grid.scrollTop=0;
+  }
+  artSearch.oninput=draw;
+  draw();
+  artDialog.showModal();
+}
+artButton.onclick=()=>openArt(null,artButton);
+artDialog.querySelector('.art-close').onclick=()=>artDialog.close();
+
 function renderAdminIngredientsToggles() {
   const allIngs = getAllAdminIngredients();
   const customIds = new Set(ADMIN_CUSTOM_INGS.map(c => c.id));
@@ -549,16 +614,17 @@ function renderAdminIngredientsToggles() {
           ${items.map(ing => {
             const enabled = !ADMIN_DISABLED_INGS.has(ing.id);
             const isCustom = customIds.has(ing.id);
+            const image = '<img src="'+FornoArt.esc(FornoArt.icon(ing))+'" alt="" width="28" height="28" class="shrink-0">';
             return `
               <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl text-xs">
-                <label class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                  <img src="${FornoArt.esc(ing.icon)}" alt="" class="w-5 h-5 shrink-0" />
+                ${isCustom ? `<button type="button" class="art-edit" aria-haspopup="dialog" aria-label="Cambiar imagen de ${FornoArt.esc(ing.name)}" data-panel="image" data-key="${FornoArt.esc(ing.id)}">${image}</button>` : image}
+                <label for="stock-${FornoArt.esc(ing.id)}" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
                   <span class="font-semibold truncate ${enabled ? '' : 'line-through text-[#6E6E73]'}">${FornoArt.esc(ing.name)}</span>
                   <span class="text-[10px] text-[#6E6E73] shrink-0">+${Number(ing.price || 0).toFixed(2).replace('.', ',')}€</span>
                 </label>
                 <div class="flex items-center gap-2 shrink-0">
                   ${isCustom ? `<button type="button" data-panel="remove" data-key="${FornoArt.esc(ing.id)}" class="text-[10px] text-red-600 font-bold">✕</button>` : ''}
-                  <input type="checkbox" ${enabled ? 'checked' : ''} data-ingredient="${FornoArt.esc(ing.id)}" class="w-4 h-4 shrink-0" />
+                  <input type="checkbox" ${enabled ? 'checked' : ''} id="stock-${FornoArt.esc(ing.id)}" data-ingredient="${FornoArt.esc(ing.id)}" class="w-4 h-4 shrink-0" />
                 </div>
               </div>
             `;
@@ -576,6 +642,8 @@ function addCustomIngredient(e) {
   const price = parseFloat(document.getElementById("new-ing-price").value) || 0.80;
   if (!name) return;
   const slug = "custom_" + name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_");
+  if(getAllAdminIngredients().some(item=>item.id===slug))return alert("Ya existe ese ingrediente. Pulsa su imagen para cambiarla.");
+  if(!chosenArt)return openArt(null,artButton);
   ADMIN_CUSTOM_INGS.push({
     id: slug,
     name,
@@ -586,10 +654,12 @@ function addCustomIngredient(e) {
     momento: "pre-horno",
     tags: category === "Fruta" ? ["Vegetariano", "Vegano"] : [],
     allergens: [],
-    icon: category === "Fruta" ? "/assets/cartoon/ing-pera.svg" : (category === "Proteínas" ? "/assets/cartoon/ing-pollo.svg" : "/assets/cartoon/ing-basil.svg"),
+    icon: chosenArt.icon,
+    imageSelected: true,
     color: "#F29B26"
   });
-  document.getElementById("new-ing-name").value = "";
+  artName.value = "";
+  previewArt(null);
   renderAdminIngredientsToggles();
 }
 
@@ -656,6 +726,7 @@ document.addEventListener('click', event => {
     case 'active': case 'revoked': return setTokenStatus(listedTokens[key].code,panel);
     case 'toggleDate': return toggleDate(Number(key),Number(open));
     case 'deleteDate': return deleteDate(Number(key));
+    case 'image': return openArt(ADMIN_CUSTOM_INGS.find(ing=>ing.id===key),button);
     case 'remove': return removeCustomIngredient(key);
   }
 });

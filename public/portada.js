@@ -68,7 +68,8 @@ function renderCheeseLayer() {
   ).join('')}</svg>`;
 }
 
-function generateWavePositions(count, existing) {
+function generateWavePositions(ingredient, existing) {
+  const count = FornoArt.isYolk(ingredient) ? 1 : ingredient.piecesPerDose;
   if (count === 1) {
     return [{ x: 50, y: 50, rot: 0 }];
   }
@@ -99,16 +100,23 @@ function renderToppingsDOM() {
     toppingNodes.delete(piece);
   }
   state.renderedPieces.forEach((piece, idx) => {
-    if (toppingNodes.has(piece)) return;
     const ing = getIngObj(piece.id);
     if (!ing) return;
-    const el = document.createElement('div');
+    const yolk = FornoArt.isYolk(ing);
+    const el = toppingNodes.get(piece) || document.createElement('div');
+    if (yolk) {
+      const pair = state.renderedPieces.some(other=>other.id===piece.id && other!==piece);
+      el.style.left = (pair ? (piece.doseIndex===1 ? 39 : 61) : 50)+'%';
+      el.style.zIndex = '1';
+    }
+    if (toppingNodes.has(piece)) return;
     el.className = 'topping-piece';
-    el.style.left = piece.x + '%'; el.style.top = piece.y + '%';
+    if (!yolk) el.style.left = piece.x + '%';
+    el.style.top = piece.y + '%';
     el.style.setProperty('--rot', piece.rot + 'deg');
     el.style.animationDelay = (idx % 7) * 22 + 'ms';
     // Tamaño proporcional según ración: 1 grande (burrata), 11 pequeños (aceitunas/guanciale), 7 estándar
-    const sizePx = ing.piecesPerDose === 1 ? 64 : (ing.piecesPerDose >= 11 ? 18 : (ing.vip ? 28 : 25));
+    const sizePx = yolk ? 58 : ing.piecesPerDose === 1 ? 64 : (ing.piecesPerDose >= 11 ? 18 : (ing.vip ? 28 : 25));
     el.innerHTML = `<img src="${FornoArt.esc(ing.icon)}" alt="" width="${sizePx}" height="${sizePx}" style="width:${sizePx}px;height:${sizePx}px;display:block;pointer-events:none;${ing.vip ? 'filter:drop-shadow(0 0 6px rgba(255,215,0,0.95));' : ''}" />`;
     container.appendChild(el);
     toppingNodes.set(piece, el);
@@ -233,7 +241,7 @@ function selectClassic(id) {
     const ing = getIngObj(ingId);
     if (!ing) continue;
     for (let d = 1; d <= doses; d++) {
-      generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
+      generateWavePositions(ing, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
     }
   }
   renderToppingsDOM();
@@ -347,7 +355,7 @@ function addIngredientDose(ingId) {
   if (getTotalExtraDoses() >= MENU.PRICES.maxTotalExtraDoses) return showFloatBadge('Límite de 5 dosis');
   state.customToppings[ingId] = cur + 1;
   trackFunnelStep('add_ingredient', { ingredient: ingId });
-  generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: cur + 1, ...pt }));
+  generateWavePositions(ing, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: cur + 1, ...pt }));
   renderToppingsDOM(); syncIngredientCards(); updateSummaryUI();
   showFloatBadge(ing.vip && CFG.SHOW_PRICES ? `Piña Oro (${formatEuro(ing.price)})` : `+${ing.name}`, ing.vip);
 }
@@ -382,7 +390,7 @@ function syncCustomPizzaVisuals() {
     const ing = getIngObj(ingId);
     if (!ing) continue;
     for (let d = 1; d <= doses; d++) {
-      generateWavePositions(ing.piecesPerDose, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
+      generateWavePositions(ing, state.renderedPieces).forEach(pt => state.renderedPieces.push({ id: ingId, doseIndex: d, ...pt }));
     }
   }
   renderToppingsDOM(); renderIngredientsByCategory(); updateSummaryUI();
@@ -423,7 +431,11 @@ function renderClassicsList() {
     button.innerHTML = `<img alt="" width="54" height="54" loading="lazy">
       <span><strong>${FornoArt.esc(c.name)}</strong><small>${FornoArt.esc(c.desc)}</small></span>
       <b class="precio"></b>`;
-    button.querySelector('img').src = miniaturaForno(c);
+    const thumb=button.querySelector('img');
+    if (Object.keys(c.toppings||{}).some(id=>id.startsWith('custom_'))) {
+      thumb.outerHTML=FornoArt.pizza(c,MENU.INGREDIENTS);
+      button.querySelector('svg').style.cssText='width:54px;height:54px;flex:none';
+    } else thumb.src = miniaturaForno(c);
     return button;
   }));
   pedido.precios();

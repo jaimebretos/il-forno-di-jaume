@@ -214,3 +214,36 @@
   #qr-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm}
   #qr-preview-box,.invitacion-qr {padding:0;border:none;box-shadow:none}
 }
+
+/* Biblioteca de ilustraciones de ingredientes. */
+#obrador form[data-submit=addCustomIngredient] {grid-template-columns:repeat(2,minmax(0,1fr))}
+#new-ing-name,#new-ing-art,form[data-submit=addCustomIngredient] button[type=submit] {grid-column:1/-1}
+#obrador #new-ing-art,#obrador #admin-ingredients-toggles .art-edit {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:4px 8px;border-radius:12px;background:#fffcf6;border:1px solid #aa855d;
+}
+#obrador #admin-ingredients-toggles .art-edit {flex:none;width:44px;position:relative}
+.art-edit::after {content:"✎";position:absolute;right:-3px;bottom:-4px;background:#601e30;color:white;border-radius:50%;width:18px;line-height:18px}
+#obrador #admin-ingredients-toggles button[data-panel=remove] {padding:0;width:32px;min-height:44px}
+@media(min-width:950px){
+  #obrador form[data-submit=addCustomIngredient] {grid-template-columns:2fr 1.25fr 1fr 1.65fr 1fr}
+  #obrador form[data-submit=addCustomIngredient]>* {grid-column:auto}
+}
+body:has(#ing-gallery[open]) {overflow:hidden}
+#obrador #ing-gallery {
+  margin:auto;border:2px solid #2b1b14;border-radius:22px;padding:16px;width:min(94vw,730px);
+  max-width:94vw;max-height:88dvh;background:#fff6e6;color:#351c22;
+}
+#ing-gallery[open] {display:flex;flex-direction:column;gap:12px}
+#ing-gallery::backdrop {background:#271610aa}
+#ing-gallery header {display:flex;align-items:center;justify-content:space-between;overflow-wrap:anywhere;gap:8px}
+#ing-gallery .art-close {width:44px;min-height:44px;flex:none;border-radius:50%;background:#f3e1cb}
+#ing-gallery input {min-height:44px;padding:8px 14px;border:1px solid #987454;border-radius:12px;background:white;font-size:16px}
+#ing-gallery .art-options {display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(min(100%,86px),1fr));gap:7px;overflow:auto;overscroll-behavior:contain;padding:6px}
+#ing-gallery h3 {grid-column:1/-1;color:#752237;margin:5px 0 0;font:600 17px Fredoka,system-ui}
+#ing-gallery .art-options button {overflow-wrap:anywhere;
+  min-height:94px;padding:7px 3px;border:1px solid #d5b78e;border-radius:13px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;background:#fffdf9;font:800 13px/1.2 Nunito,sans-serif;
+}
+#ing-gallery .art-options button:hover {background:#ffebbe}
+#ing-gallery button[aria-pressed=true] {outline:2px solid #601e30;outline-offset:-3px;background:#f9e3dc}

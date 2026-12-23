@@ -42,7 +42,7 @@
 | [`/api/admin/verify`](../functions/api/admin/verify.js) | POST | Clave Bearer del panel o sesión de panel | Con clave abre sesión. Con cookie y cabecera comprueba la vigente. Devuelve la URL y disponibilidad de WhatsApp. |
 | [`/api/admin/verify`](../functions/api/admin/verify.js) | DELETE | `X-Forno-Panel: 1` | Cierra la sesión de la cookie si existe y la caduca. |
 | [`/api/menu-settings`](../functions/api/menu-settings.js) | GET | Público | Inicializa ajustes y revisión de precios. Devuelve ingredientes, destacadas, permiso de personalización y estado de los precios. |
-| [`/api/menu-settings`](../functions/api/menu-settings.js) | PUT | Panel | Valida y guarda los ajustes de carta suministrados. |
+| [`/api/menu-settings`](../functions/api/menu-settings.js) | PUT | Panel | Valida y guarda los ajustes de carta suministrados. En los ingredientes personalizados, `icon` apunta a un SVG local e `imageSelected` distingue una elección explícita del icono antiguo de la yema. |
 | [`/api/tokens`](../functions/api/tokens.js) | GET | Público con `?code=` no vacío. Panel sin código | Valida estado, límite y descuento. Puede crear una invitación a partir de un premio. El listado devuelve hasta 200 y admite buscar por código exacto con `?buscar=`. Devuelve la modalidad resuelta y solo para una carta sellada activa el nombre opcional `guest_name`. |
 | [`/api/tokens`](../functions/api/tokens.js) | POST | Panel | Genera de 1 a 50 códigos. Guarda en el mismo lote el descuento, `game_mode` (por defecto `vicolo`) y, para `sellada`, `guest_name` opcional de hasta 160 caracteres. |
 | [`/api/tokens`](../functions/api/tokens.js) | PATCH | Panel | Revoca o reactiva según pedido asociado, o guarda la intro de un código activo. Los premios `FJ-` no se reactivan. |

@@ -3,6 +3,19 @@ import { json, errorJson, isAdminAuthorized } from "./_utils.js";
 
 const safeId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value) && !Object.hasOwn(Object.prototype,value);
 const localArt = path => /^\/assets\/cartoon\/[\w-]+\.svg$/.test(path);
+// La yema de la Carbonara se creó cuando «Otros» siempre recibía albahaca.
+// La lectura antigua no escribe en D1 ni sustituye elecciones explícitas.
+function normalizeYolk(item) {
+  if (item?.id !== 'custom_yema_de_huevo' || String(item.name).trim().toLowerCase() !== 'yema de huevo') return item;
+  const updated = {...item};
+  if (!item.imageSelected && (!item.icon || item.icon === '/assets/cartoon/ing-basil.svg')) {
+    updated.icon = '/assets/cartoon/ing-yema.svg';
+  }
+  if (Array.isArray(item.allergens) && !item.allergens.includes('huevos')) {
+    updated.allergens = [...item.allergens,'huevos'];
+  }
+  return updated;
+}
 const validList = values => values.length <= 40 && values.every(v => typeof v === 'string' && v.length <= 80 && !/[<>]/.test(v));
 const validProduct = item => safeId(item.id) && Number.isFinite(item.price) && item.price >= 0 &&
   item.price <= 9999 && !/[<>]/.test(item.name) && validList(item.tags);
@@ -47,7 +60,7 @@ export async function onRequestGet({ env }) {
 
     if (!Array.isArray(disabled_ingredients) || !Array.isArray(custom_ingredients) ||
         (featured_pizzas !== null && !Array.isArray(featured_pizzas))) throw Error('Carta no válida');
-    return json({ ok: true, disabled_ingredients, custom_ingredients, featured_pizzas, custom_pizzas_enabled, prices_enabled });
+    return json({ ok: true, disabled_ingredients, custom_ingredients: custom_ingredients.map(normalizeYolk), featured_pizzas, custom_pizzas_enabled, prices_enabled });
   } catch (err) {
     return errorJson('No se pudo cargar la carta.',503);
   }
@@ -92,8 +105,9 @@ export async function onRequestPut({ request, env }) {
       tags: Array.isArray(ing.tags) ? ing.tags : [],
       allergens: Array.isArray(ing.allergens) ? ing.allergens : [],
       icon: String(ing.icon || "/assets/cartoon/ing-basil.svg").trim(),
+      ...(ing.imageSelected === true ? {imageSelected:true} : {}),
       color: String(ing.color || "#F29B26").trim()
-    }));
+    })).map(normalizeYolk);
     if (cleanCustom.some(i=>!validProduct(i) || !localArt(i.icon) || !/^#[a-f0-9]{6}$/i.test(i.color) ||
       !validList(i.allergens) || i.allergens.some(a=>!safeId(a)))) {
       return errorJson('Revisa los nombres, precios e ilustraciones de los ingredientes.');

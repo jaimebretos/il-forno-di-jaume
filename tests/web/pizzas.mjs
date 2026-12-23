@@ -475,3 +475,49 @@ test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a 
   assert.equal(await archivo(/Descargar llavero/),'Sello-IFJ-DEMO-TEST.3mf');
   assert.doesNotMatch(await panel.innerText(),/STL|Solo administración/);
 });
+
+test('Patata · elegir, revisar y guardar imágenes sin cambiar los ingredientes de una pizza',async t=>{
+  const {page}=await visita(t,{width:360,height:780});
+  await simularPanel(page);
+  let menu={ok:true,custom_ingredients:[{id:'custom_yema_de_huevo',name:'Yema de huevo',category:'Otros',price:1,icon:'/assets/cartoon/ing-yema.svg'}],
+    featured_pizzas:[{id:'especial',name:'Carbonara',base:'white',price:10,cheese:1,toppings:{custom_yema_de_huevo:1,guanciale:2,parmigiano:1}}]};
+  await page.route(forno+'/api/menu-settings',r=>{
+    if(r.request().method()==='PUT')menu={...menu,...r.request().postDataJSON()};
+    return r.fulfill({json:menu});
+  });
+  await page.route(forno+'/api/dates?all=1',r=>r.fulfill({json:{ok:true,dates:[]}}));
+  await page.goto('/patata/',{waitUntil:'networkidle'});
+  await page.locator('#tab-btn-menu').click();
+  const gallery=page.locator('#ing-gallery');
+  await page.locator('#new-ing-name').fill('Higo de temporada');
+  await page.selectOption('#new-ing-cat','Fruta');
+  await page.locator('#new-ing-art').press('Enter');
+  await gallery.waitFor();
+  await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+  const sources=await gallery.locator('img').evaluateAll(imgs=>imgs.map(img=>img.src));
+  assert.ok(new Set(sources).size>=69);
+  assert.ok(await gallery.evaluate(el=>el.clientWidth>=el.scrollWidth));
+  assert.ok(await gallery.locator('.art-options button').evaluateAll(items=>items.every(b=>b.scrollHeight<=b.clientHeight+1)));
+  await gallery.locator('input').fill('higo');
+  await gallery.getByRole('button',{name:'Higo',exact:true}).click();
+  await page.locator('[data-submit=addCustomIngredient] [type=submit]').click();
+  const edit=page.getByRole('button',{name:'Cambiar imagen de Higo de temporada'});
+  await edit.click();
+  await page.keyboard.press('Escape');
+  assert.match(await edit.locator('img').getAttribute('src'),/ing-higo.svg$/);
+  await edit.click();
+  await gallery.locator('input').fill('melocoton');
+  await gallery.getByRole('button',{name:'Melocotón'}).click();
+  const saved=page.waitForResponse(r=>r.request().method()==='PUT');
+  await page.locator('[data-panel=saveMenuSettings]').click();
+  await saved;
+  assert.equal(menu.custom_ingredients[1].icon,'/assets/cartoon/ing-melocoton.svg');
+  assert.equal(menu.custom_ingredients[1].price,.96);
+  assert.equal(menu.featured_pizzas[0].toppings.custom_yema_de_huevo,1);
+  await page.goto('/pizzas/');
+  await rechazar(page);
+  const pizza=page.locator('#menu-cards article').filter({hasText:'Carbonara'});
+  await pizza.waitFor();
+  assert.equal(await pizza.locator('image[href$="ing-yema.svg"]').count(),1);
+  assert.equal(await pizza.locator('image[href$="ing-basil.svg"]').count(),0);
+});

@@ -19,13 +19,13 @@
     input, select, textarea { font-size: 16px; }
     @media print { .no-print { display: none !important; } body { background: #fff; } }
   </style>
-<script defer src="/recoger/pizza.js"></script><script defer src="/patata/editor.js"></script>
+<script defer src="/recoger/pizza.js?v=2"></script><script defer src="/patata/editor.js"></script>
 <link rel="preload" href="/fonts/nunito-latin-v32.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/fredoka-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/forno.css">
 <link rel="stylesheet" href="/patata/events.css">
 <link rel="stylesheet" href="/juegos/cartelera.css">
-<link rel="stylesheet" href="/patata/obrador.css?v=9">
+<link rel="stylesheet" href="/patata/obrador.css?v=10">
 <link rel="stylesheet" href="/recoger/papeleria.css"></head>
 <body id="obrador" class="min-h-screen pb-16">
 
@@ -282,16 +282,18 @@
           </div>
           <!-- Añadir nuevo ingrediente personalizado -->
           <form data-submit="addCustomIngredient" class="p-3.5 rounded-2xl bg-[#F5F5F7] grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
-            <input id="new-ing-name" type="text" required placeholder="Nuevo ingrediente (ej: Higo)" class="px-3 py-2 rounded-xl bg-white sm:col-span-2" />
-            <select id="new-ing-cat" class="px-3 py-2 rounded-xl bg-white">
+            <input id="new-ing-name" maxlength="50" aria-label="Nombre del ingrediente" type="text" required placeholder="Nuevo ingrediente (ej: Higo)" class="px-3 py-2 rounded-xl bg-white sm:col-span-2" />
+            <select id="new-ing-cat" aria-label="Categoría del ingrediente" class="px-3 py-2 rounded-xl bg-white">
               <option value="Proteínas">Proteínas</option>
               <option value="Fruta">Fruta</option>
               <option value="Otros">Otros</option>
             </select>
-            <input id="new-ing-price" type="number" step="0.10" min="0" value="0.96" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
+            <input id="new-ing-price" aria-label="Precio del ingrediente" type="number" step="0.01" min="0" value="0.96" placeholder="Precio €" class="px-3 py-2 rounded-xl bg-white" />
+            <button type="button" class="art-pick" id="new-ing-art" aria-haspopup="dialog"><img hidden alt="" width="32" height="32"><span>Elegir imagen</span></button>
             <button type="submit" class="py-2 px-3 rounded-xl bg-[#1D1D1F] text-white font-bold">+ Añadir</button>
           </form>
 
+          <p>Para cambiar la imagen de un ingrediente personalizado, pulsa su dibujo. Después, pulsa «Guardar cambios».</p>
           <div id="admin-ingredients-toggles" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
 
@@ -299,7 +301,12 @@
     </main>
   </div>
 
-  <script defer src="/patata/panel.js?v=12"></script>
+  <dialog id="ing-gallery" aria-labelledby="gallery-title">
+    <header><h2 id="gallery-title">Elige una imagen</h2><button type="button" class="art-close" aria-label="Cerrar sin cambiar">✕</button></header>
+    <input id="ing-search" type="search" aria-label="Buscar imagen" placeholder="Buscar por nombre o grupo" autocomplete="off">
+    <div class="art-options"></div>
+  </dialog>
+  <script defer src="/patata/panel.js?v=13"></script>
 <script type="module" src="/patata/campanas.js"></script>
 <script type="module" src="/patata/fattoria-admin.js?v=2"></script><script defer src="/patata/qr-share.js"></script><script type="module" src="/patata/events.js?v=2"></script></body>
 </html>

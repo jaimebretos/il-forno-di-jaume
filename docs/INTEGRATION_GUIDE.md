@@ -188,3 +188,9 @@ Para una edición de recetas o personajes sigue [Paquetes del Cuaderno](paquetes
 - [ ] Se ejecutaron las pruebas afectadas y la suite. Se compararon los resultados con la [referencia de partida](../README.md#pruebas).
 - [ ] [AGENTS.md](../AGENTS.md) localiza módulo y prueba. Se han actualizado las guías afectadas de `docs/`, la matriz de API y el esquema cuando proceda.
 - [ ] Si cambia una decisión de arquitectura, se ha registrado en [DECISIONS.md](DECISIONS.md). El resumen de entrega indica cambios, comprobaciones y limitaciones.
+
+### Ilustraciones de ingredientes en Patata
+
+En **Carta → Ingredientes disponibles** escribe el nombre, indica categoría y precio y pulsa **Elegir imagen**. Busca por nombre o grupo. Elige el dibujo, pulsa **Añadir** y después **Guardar cambios**. Para cambiar el dibujo de un ingrediente personalizado, pulsa el icono con el lápiz y guarda. Escape cancela la selección. Los dibujos se pueden reutilizar y no dan de alta productos por sí mismos.
+
+La biblioteca `artGroups` de [Patata](../public/patata/panel.js) combina ilustraciones adicionales con la carta base. Los SVG tienen un área de 48 × 48. La yema se dibuja una vez por dosis, centrada o en pareja. [La API](../functions/api/menu-settings.js) reconoce la antigua «Yema de huevo» por identificador y nombre, incorpora el alérgeno huevos y sustituye la albahaca automática. La elección manual de otro dibujo tiene prioridad. Las ilustraciones no determinan los alérgenos de los ingredientes nuevos.
