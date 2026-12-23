@@ -447,7 +447,7 @@ async function deleteDate(id) {
   await fetch(`/api/dates?id=${id}`, { method: "DELETE", headers: apiHeaders() });
   loadDates();
 }
-function copyText(txt) { navigator.clipboard.writeText(txt).then(() => alert("Enlace copiado.")); }
+async function copyText(txt) { if (await window.copyInvite(txt)) alert("Enlace copiado."); }
 
 {
   fetch("/api/admin/verify", { method: "POST", headers: apiHeaders() })

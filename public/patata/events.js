@@ -120,7 +120,7 @@ edit.onsubmit=e=>{e.preventDefault();sync({...fields(),action:'save'})};
 issue.onsubmit=e=>{e.preventDefault();if(!dirty)sync({action:'issue',name:issue.elements.guest.value,game_mode:issue.elements.game_mode.value})};
 for(const id of ['save','share','copy'])q(id).onclick=async()=>{
   try{
-    if(id==='copy'){await navigator.clipboard.writeText(url);msg('Enlace copiado.')}
+    if(id==='copy')msg(await window.copyInvite(url)?'Enlace copiado.':'')
     else await window.saveInvite(canvas,active.date+'-'+selected.ticket.slice(0,6),id==='share');
   }catch{msg('No se pudo compartir. Descarga la imagen y adjúntala por WhatsApp.')}
 };

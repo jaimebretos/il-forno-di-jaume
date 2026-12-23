@@ -439,7 +439,22 @@ test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a 
   await page.goto('/patata/',{waitUntil:'networkidle'});
   await page.evaluate(()=>{
     const original=CanvasRenderingContext2D.prototype.fillText;
-    window.lineas=[];
+    const patron=CanvasRenderingContext2D.prototype.createPattern;
+    window.lineas=[];window.patrones=[];window.compartidos=[];
+    // Safari no exporta un lienzo cuyo patrón sale de un SVG.
+    CanvasRenderingContext2D.prototype.createPattern=function(origen,...args){
+      window.patrones.push(origen.tagName);
+      return patron.call(this,origen,...args);
+    };
+    navigator.canShare=()=>true;
+    navigator.share=async({files})=>{
+      if(window.rechazar)throw new DOMException('Sin permiso','NotAllowedError');
+      window.compartidos.push(files[0].name+' '+files[0].type);
+    };
+    navigator.clipboard.writeText=async texto=>{
+      if(window.rechazar)throw Error('Sin permiso');
+      window.copiado=texto;
+    };
     CanvasRenderingContext2D.prototype.fillText=function(texto,...args){
       if(this.canvas.matches('#qr-grid article > canvas'))window.lineas.push(texto);
       return original.call(this,texto,...args);
@@ -454,6 +469,27 @@ test('Patata · invita y genera un único 3MF sin enviar el QR ni la etiqueta a 
   };
   assert.equal(await archivo('Descargar imagen'),'invitacion-IFJ-DEMO-TEST.png');
   assert.equal(await panel.locator(':scope > canvas').getAttribute('height'),'1440');
+  assert.deepEqual(await page.evaluate(()=>[...new Set(window.patrones)]),['CANVAS']);
+  await panel.getByRole('button',{name:'Compartir invitación'}).press('Enter');
+  await page.waitForFunction(()=>window.compartidos[0]==='invitacion-IFJ-DEMO-TEST.png image/png');
+  // Si el móvil rechaza compartir o copiar, queda la descarga y el enlace a la vista.
+  await page.evaluate(()=>{window.rechazar=true});
+  assert.equal(await archivo('Compartir invitación'),'invitacion-IFJ-DEMO-TEST.png');
+  await page.evaluate(()=>{window.rechazar=false});
+  const enlace='https://fornodijaume.com/?codigo=IFJ-DEMO-TEST';
+  const copiar=async()=>{
+    const [aviso]=await Promise.all([
+      page.waitForEvent('dialog').then(async d=>{const r=[d.type(),d.message(),d.defaultValue()];await d.accept();return r}),
+      panel.getByRole('button',{name:'Copiar enlace'}).press('Enter')
+    ]);
+    return aviso;
+  };
+  assert.deepEqual(await copiar(),['alert','Enlace copiado.','']);
+  assert.equal(await page.evaluate(()=>window.copiado),enlace);
+  await page.evaluate(()=>{window.rechazar=true});
+  const manual=await copiar();
+  assert.equal(manual[0],'prompt');
+  assert.equal(manual[2],enlace);
   const nombre=panel.getByLabel('Nombre en la tarjeta');
   for(const [valor,dedicatoria] of [['','para ti'],['  María   José ','para María José'],['','para ti']]){
     if(await nombre.inputValue()!==valor)await nombre.fill(valor);

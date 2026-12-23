@@ -12,12 +12,21 @@ async function prepararTarjeta() {
     document.fonts.load('110px Firma').catch(()=>{}),
     document.fonts.load('600 30px Nunito').catch(()=>{})
   ]);
-  return {sello,papel,matrizQR};
+  return {sello,fibra:trama(papel),matrizQR};
+}
+// Safari bloquea la exportación si el patrón sale directamente de un SVG.
+// La fibra pasa antes por un lienzo propio.
+function trama(papel) {
+  if(!papel.naturalWidth)return null;
+  const paso=document.createElement('canvas');
+  paso.width=paso.height=160;
+  paso.getContext('2d').drawImage(papel,0,0,160,160);
+  return paso;
 }
 
 async function invitacionSello(canvas,url,code,nombre='') {
   recursosTarjeta??=prepararTarjeta().catch(error=>{recursosTarjeta=null;throw error});
-  const {sello,papel,matrizQR}=await recursosTarjeta;
+  const {sello,fibra,matrizQR}=await recursosTarjeta;
   canvas.width=1080;
   canvas.height=1440;
   const c=canvas.getContext('2d');
@@ -35,9 +44,9 @@ async function invitacionSello(canvas,url,code,nombre='') {
   const marfil=c.createRadialGradient(515,630,160,540,705,970);
   marfil.addColorStop(0,'#fffdf7');marfil.addColorStop(1,'#f8efdf');
   c.fillStyle=marfil;c.fillRect(0,0,1080,1440);
-  if(papel.naturalWidth) {
+  if(fibra) {
     c.save();c.globalAlpha=.062;c.globalCompositeOperation='multiply';
-    c.fillStyle=c.createPattern(papel,'repeat');c.fillRect(0,0,1080,1440);c.restore();
+    c.fillStyle=c.createPattern(fibra,'repeat');c.fillRect(0,0,1080,1440);c.restore();
   }
   const oro=c.createLinearGradient(0,110,1080,1040);
   oro.addColorStop(0,'#a58149');oro.addColorStop(.52,'#e1c592');oro.addColorStop(1,'#ad8852');
@@ -131,13 +140,22 @@ window.paintInvite=async function(canvas,url,code,reward=null,nombre='') {
   checks(1380);
 };
 window.saveInvite=async function(canvas,code,share) {
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob)throw Error('No se pudo crear la imagen.');
-  const file=new File([blob],'invitacion-'+code+'.png',{type:'image/png'});
+  // Sin toBlob, que puede tardar segundos y dejar caducar el permiso del toque.
+  const datos=canvas.toDataURL('image/png').split(',')[1];
+  if(!datos)throw Error('No se pudo crear la imagen.');
+  const file=new File([Uint8Array.from(atob(datos),x=>x.charCodeAt(0))],'invitacion-'+code+'.png',{type:'image/png'});
   if(share && navigator.canShare?.({files:[file]})) {
     try{await navigator.share({files:[file],title:'Tu invitación a Il Forno di Jaume'});return}
-    catch(e){if(e.name==='AbortError')return;throw e}
+    catch(e){if(e.name==='AbortError')return}
   }
-  const link=document.createElement('a'),objectURL=URL.createObjectURL(blob);
-  link.href=objectURL;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(objectURL),1000);
+  // Sin menú de compartir, o si el móvil lo rechaza, la imagen se descarga.
+  const link=document.createElement('a'),objectURL=URL.createObjectURL(file);
+  link.href=objectURL;link.download=file.name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectURL),60000);
+};
+// Devuelve false si hubo que mostrar el enlace para copiarlo a mano.
+window.copyInvite=async function(url) {
+  try{await navigator.clipboard.writeText(url);return true}
+  catch{prompt('Mantén pulsado el enlace para copiarlo:',url);return false}
 };
