@@ -36,7 +36,7 @@ export const hitos=[
     fechas:[['Diez mundos','2026-12-19','01:29','07:17']]
   },
   {
-    titulo:'El viaje a Asia',icono:'/bottega/platos.svg#arroz',
+    titulo:'El viaje a Asia',icono:'/bottega/platos.svg?v=2#arroz',
     texto:'Abrí una puerta al pie del Forno. Al otro lado, el gato cambia la pala por los palillos y te lleva a preparar arroz para sushi, guisos y fideos.',
     enlaces:[['Cruzar el portal','https://asia.fornodijaume.com/#portal']],
     fechas:[['Portal del Forno','2026-12-19','13:47','19:19']]

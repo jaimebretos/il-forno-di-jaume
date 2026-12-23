@@ -150,7 +150,7 @@ function indice(todas){
   const cuerpo=`${migas(camino)}
     <section class="edicion"><h1>Recetas de pizza, pan y cocina de casa</h1>
       <p class="entradilla">Todas llevan las medidas en gramos, el tiempo total y una señal para saber si van bien. Empieza por la masa o ve directo al capítulo que te apetezca.</p></section>
-${capitulos.map(c=>[c,todas.filter(r=>capituloDe(r)===c)]).filter(([,l])=>l.length).map(([c,l])=>`    <section class="capitulo"><header><svg class="vineta" width="56" height="56" aria-hidden="true"><use href="/bottega/platos.svg#${c.dibujo}"/></svg><h2 id="${c.id}">${e(c.titulo)}</h2><small>${l.length===1?'1 receta':l.length+' recetas'}</small></header>
+${capitulos.map(c=>[c,todas.filter(r=>capituloDe(r)===c)]).filter(([,l])=>l.length).map(([c,l])=>`    <section class="capitulo"><header><svg class="vineta" width="56" height="56" aria-hidden="true"><use href="/bottega/platos.svg?v=2#${c.dibujo}"/></svg><h2 id="${c.id}">${e(c.titulo)}</h2><small>${l.length===1?'1 receta':l.length+' recetas'}</small></header>
       <ul class="platos" aria-labelledby="${c.id}">${l.map(fila).join('')}</ul></section>`).join('\n')}
     <p class="acciones"><a class="boton" href="/bottega/#quaderno">Buscar por cocina o tiempo en el Cuaderno</a></p>`;
   return pagina({ruta,title:'Recetas de pizza, pan y pasta con medidas | Il Forno di Jaume',description,cuerpo,datos:[

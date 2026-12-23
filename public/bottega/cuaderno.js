@@ -3,7 +3,7 @@ import {byId,revision} from './biblioteca-data.js';
 import {findRecipes,kitchens,times,duration,origin} from './indexer.js';
 import {capitulos,capituloDe} from './capitulos.js';
 
-const dibujo=id=>`<svg class="vineta" width="56" height="56" aria-hidden="true"><use href="/bottega/platos.svg#${id}"/></svg>`;
+const dibujo=id=>`<svg class="vineta" width="56" height="56" aria-hidden="true"><use href="/bottega/platos.svg?v=2#${id}"/></svg>`;
 const total=n=>n===1?'1 receta':n+' recetas';
 
 export function cookbook(cover){
@@ -48,7 +48,7 @@ function card(recipe){
   const local=url.startsWith('/');
   const li=document.createElement('li');
   li.innerHTML=`<a class="plato"><b></b><span class="tiempo"></span><small></small>${local?'':
-    '<svg class="salida" width="14" height="14" aria-hidden="true"><use href="/bottega/platos.svg#salir"/></svg>'}</a>`;
+    '<svg class="salida" width="14" height="14" aria-hidden="true"><use href="/bottega/platos.svg?v=2#salir"/></svg>'}</a>`;
   const link=li.firstElementChild;
   link.href=url;
   link.dataset.key=source+':'+id;

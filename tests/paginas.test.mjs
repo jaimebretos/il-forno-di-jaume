@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {paginas,catalogo,direccion} from '../scripts/paginas.mjs';
+import {capitulos} from '../public/bottega/capitulos.js';
 import {recipes} from '../public/bottega/recetas-publicas.js';
 
 const leer=ruta=>readFileSync(new URL('../public/'+ruta,import.meta.url),'utf8');
@@ -42,4 +43,15 @@ test('La calculadora publica las cantidades revisadas y las direcciones desconoc
   for(const fila of ['<td>4</td><td>615 g</td><td>406 g</td><td>17 g</td><td>1,2 g</td>','<td>4</td><td>613 g</td><td>429 g</td><td>17 g</td><td>0,9 g</td>'])
     assert.ok(html.includes(fila),fila);
   assert.match(leer('404.html'),/name="robots" content="noindex"/);
+});
+
+test('Todos los dibujos que se piden existen y platos.svg se pide con una única versión',()=>{
+  // Sin versión, quien ya visitó la web conserva la hoja anterior y ve huecos en los iconos nuevos.
+  const fuentes=['index.html','bottega/cuaderno.js','sobre-mi/relato.js','recetas/index.html'].map(leer).join('\n');
+  const pedidos=[...fuentes.matchAll(/platos\.svg(\?v=\d+)?#([a-z]+)?/g)];
+  assert.equal(new Set(pedidos.map(m=>m[1])).size,1);
+  assert.ok(pedidos[0][1]);
+  const hoja=leer('bottega/platos.svg');
+  for(const id of [...pedidos.map(m=>m[2]).filter(Boolean),...capitulos.map(c=>c.dibujo)])
+    assert.ok(hoja.includes('id="'+id+'"'),id);
 });
